@@ -31,10 +31,9 @@ function demarrerConfirmation(elements) {
   let rappelDeRefus = null;
 
   // Capture puis EFFACE `rappelEnCours` AVANT `dialogue.close()` : fermer
-  // un <dialog> declenche son evenement `close` de facon SYNCHRONE (voir
-  // plus bas, qui remet aussi `rappelEnCours` a null) — l'appeler apres
-  // aurait donc toujours trouve `rappelEnCours` deja efface, et le rappel
-  // de confirmation ne se serait jamais declenche.
+  // un <dialog> declenche son evenement `close` (voir plus bas, qui remet
+  // aussi `rappelEnCours` a null) — le lire apres aurait pu le trouver
+  // deja efface, et le rappel de confirmation ne se serait pas declenche.
   elements.confirmer.addEventListener('click', () => {
     const rappel = rappelEnCours;
     rappelEnCours = null;
@@ -55,7 +54,12 @@ function demarrerConfirmation(elements) {
   // Fermer par Echap n'appelle ni l'un ni l'autre rappel : on renonce a tout
   // — cette seule ligne couvre Echap ET les deux boutons (deja surs, les
   // rappels y sont deja a null a ce stade).
+  // L'evenement `close` arrive en fait un instant APRES `close()` : quand un rappel ouvre aussitot une 2e question dans cette meme
+  // boite, il arrive alors qu'elle est deja rouverte, et effacait le rappel de la 2e (saab, 2026-11-26 : « Je n'arrive pas à supprimer
+  // les partie du navigateur plein?? » — « Supprimer définitivement » ne faisait plus rien, interface/mes-parties.js). Rouverte : on
+  // garde ses rappels.
   elements.dialogue.addEventListener('close', () => {
+    if (elements.dialogue.open) return;
     rappelEnCours = null;
     rappelDeRefus = null;
   });

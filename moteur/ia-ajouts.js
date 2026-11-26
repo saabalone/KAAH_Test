@@ -141,6 +141,34 @@ const OPTIONS_IA = [
   { cle: 'petitsMorceaux', suffixe: 'Pm', terme: false },
   // Ra : les reponses adverses au premier coup triees par une petite recherche (KAI++ seulement : solveur/kai-plus.cpp, meilleurs_coups).
   { cle: 'elagageReponseAdverse', suffixe: 'Ra', terme: false },
+  // Ej : l'ejection qui coupe le groupe de la machine (KAI++ seulement : solveur/kai-plus.cpp, malus_de_l_ejection_qui_coupe).
+  { cle: 'ejectionQuiCoupe', suffixe: 'Ej', terme: false },
+  // Cu : tout coup qui coupe le groupe de la machine (KAI++ seulement : solveur/kai-plus.cpp, malus_du_coup_qui_coupe).
+  { cle: 'coupQuiCoupe', suffixe: 'Cu', terme: false },
+  // Rc : l'ejection face a l'adversaire replie au centre (KAI++ seulement : solveur/kai-plus.cpp, malus_de_l_ejection_face_au_centre).
+  { cle: 'ejectionFaceAuCentre', suffixe: 'Rc', terme: false },
+  // Pl : le piege ne compte pas plus de billes piegees d'un camp qu'il ne lui en reste a perdre (KAI++ seulement : solveur/kai-plus.cpp,
+  // billes_piegees_comptees).
+  { cle: 'piegePlafonne', suffixe: 'Pl', terme: false },
+  // Bc : la position evaluee sans les billes adverses que la machine peut ejecter tout de suite (KAI++ seulement : solveur/kai-plus.cpp,
+  // sans_les_billes_condamnees).
+  { cle: 'billesCondamnees', suffixe: 'Bc', terme: false },
+  // Sr : chaque ejection, des deux cotes, rend ce que la bille ejectee rapportait deja a la position (KAI++ seulement : solveur/kai-plus.cpp,
+  // bonus_sans_remboursement).
+  { cle: 'ejectionSansRemboursement', suffixe: 'Sr', terme: false },
+  // Rt : en retard sans retard de billes, la machine cherche avec ses poids de regroupement multiplies par 1 + Rt (KAI++ seulement :
+  // solveur/kai-plus.cpp, regrouper_si_en_retard).
+  { cle: 'enRetard', suffixe: 'Rt', terme: false },
+  // Dg : la recherche continue Dg profondeurs plus loin quand la derniere decouvre un danger (KAI++ seulement : solveur/kai-plus.cpp,
+  // danger_decouvert).
+  { cle: 'approfondirEnDanger', suffixe: 'Dg', terme: false },
+  // Ar : a la racine, un coup qui ramene les billes de la machine sur des cases qu'elle occupait dans ses derniers tours coute Ar (KAI++
+  // seulement : solveur/kai-plus.cpp, malus_du_retour).
+  { cle: 'retourDesBilles', suffixe: 'Ar', terme: false },
+  // Am : Ar ne compte que quand la machine mene au score d'au moins Am billes (KAI++ seulement : solveur/kai-plus.cpp, malus_du_retour).
+  { cle: 'retourEnMenant', suffixe: 'Am', terme: false },
+  // Ad : Ar ne compte plus quand l'adversaire n'a plus qu'une bille a perdre (KAI++ seulement : solveur/kai-plus.cpp, malus_du_retour).
+  { cle: 'retourSaufDerniereBille', suffixe: 'Ad', terme: false },
   // Le centre tenu (moteur/ia-phase.js) choisit le profil qui cherche : KAI++ ne le voit jamais.
   { cle: 'centreTenu', suffixe: 'Ct', terme: false, horsDeKaiPlus: true },
   // Les phases au score, de meme (moteur/ia-phase.js).
@@ -149,8 +177,14 @@ const OPTIONS_IA = [
   { cle: 'avancePourLaFinEnAvance', suffixe: 'Fa', terme: false, horsDeKaiPlus: true },
   // La phase de chaque position, avec Ph et Fa : KAI++ recoit les poids des phases apres les siens (moteur/ia-phase.js, phasesPourKaiPlus).
   { cle: 'phaseDeChaquePosition', suffixe: 'Pc', terme: false, horsDeKaiPlus: true },
+  // La phase selon la position, avec Ph : face au repli de l'adversaire au centre, le profil d'ouverture (moteur/ia-phase.js).
+  { cle: 'phaseSelonLaPosition', suffixe: 'Pp', terme: false, horsDeKaiPlus: true },
+  // Le milieu au tour Tm, avec Ph : l'ouverture finit aussi a ce tour, meme sans bille sortie (moteur/ia-phase.js).
+  { cle: 'toursPourLeMilieu', suffixe: 'Tm', terme: false, horsDeKaiPlus: true },
   // La mort subite choisit le niveau et l'elagage de la recherche (moteur/ia-phase.js).
   { cle: 'niveauMortSubite', suffixe: 'Ms', terme: false, horsDeKaiPlus: true },
+  // Dg jusqu'au niveau Dn : au-dela, la machine cherche sans Dg (moteur/ia-phase.js).
+  { cle: 'approfondirEnDangerJusquAuNiveau', suffixe: 'Dn', terme: false, horsDeKaiPlus: true },
   // Le solveur en fin de partie : avant KAI++, un gain force en So tours (moteur/solveur-en-fin.js).
   { cle: 'solveurEnFin', suffixe: 'So', terme: false, horsDeKaiPlus: true },
 ];
@@ -260,20 +294,49 @@ const PETITS_MORCEAUX_PROPOSES = BILLES_MAX_PAR_COUP;
 // Ra : comme er 3, une recherche de 2 demi-coups (saab, 2026-11-13) — au tour 21 de boulet_2611130819, il fallait 2 demi-coups
 // pour voir ce que b3a2 preparait.
 const ELAGAGE_REPONSE_ADVERSE_PROPOSE = 3;
+// Ej : 40 par bille coupee (saab, 2026-11-18 : « ok, prépare ») — une bille hors du groupe en coute 20 (Hp), et une ejection en rapporte 300.
+const EJECTION_QUI_COUPE_PROPOSEE = 40;
+// Cu : 40 par bille retiree du groupe, comme Ej (saab, 2026-11-19 : « Ok, prépare »).
+const COUP_QUI_COUPE_PROPOSE = 40;
+// Rc : 40 par ejection, comme Ej et Cu (saab, 2026-11-20 : « ok »).
+const EJECTION_FACE_AU_CENTRE_PROPOSEE = 40;
+// Pl : 1, coche ; c'est un interrupteur (saab, 2026-11-21 : « Oui le piege n'est pas bien defini ou mal evalue »).
+const PIEGE_PLAFONNE_PROPOSE = 1;
+// Bc : 1, coche ; un interrupteur aussi (saab, 2026-11-21 : « ok »).
+const BILLES_CONDAMNEES_PROPOSEES = 1;
+// Sr : 1, tout le remboursement rendu (saab, 2026-11-22 : « ok ») ; 0,5 : la moitie.
+const EJECTION_SANS_REMBOURSEMENT_PROPOSEE = 1;
+// Rt : 1, les poids de regroupement doubles quand la machine glisse (saab, 2026-11-22 : « prepare RT »).
+const EN_RETARD_PROPOSE = 1;
+// Dg : 2, la meme parite que le niveau demande — le dernier demi-coup reste a l'adversaire (saab, 2026-11-23 : « OK fais »).
+const APPROFONDIR_EN_DANGER_PROPOSE = 2;
+// Ar : 50, environ ce que coute un retour selon AP (0,5 de moins qu'un autre coup ; 100 points de position de KAI valent environ 0,65
+// pour AP) — saab, 2026-11-24 : « OK, ».
+const RETOUR_DES_BILLES_PROPOSE = 50;
+// Am : 1, des la premiere bille d'avance (saab, 2026-11-25 : « ok ») — dans 2611252318, KAI menait 3-2 et tournait en rond 79 tours.
+const RETOUR_EN_MENANT_PROPOSE = 1;
+// Ad : 1, l'ajout mis (saab, 2026-11-26 : « ok ») — 0 : Ar compte jusqu'au bout.
+const RETOUR_SAUF_DERNIERE_BILLE_PROPOSE = 1;
 // La 1re bille sortie finit l'ouverture ; 2 la laisse encore dans l'ouverture (saab : « les 2 possibilités »).
 const PHASES_AU_SCORE_PROPOSEES = 1;
 // Fa : il sacrifie tant qu'il mene de 2 billes, plus a 1 (aux essais 69 a 73, c'est de 1 bille d'avance a l'egalite que tout bascule).
 const AVANCE_POUR_LA_FIN_EN_AVANCE_PROPOSEE = 2;
 // Pc : 1, chaque position de la recherche evaluee avec les poids de sa phase ; 0, comme avant.
 const PHASE_DE_CHAQUE_POSITION_PROPOSEE = 1;
+// Pp : 4 billes hors de son groupe, comme Rc (a la 5e ejection, KAI en a 5,4 dans les parties qu'il ne gagne pas, 4,4 dans les gagnees).
+const PHASE_SELON_LA_POSITION_PROPOSEE = 4;
+// Tm : le tour 30 (dans 2611210115, l'evaluation de KAI, +422 au tour 18, passe sous 0 au tour 31, sans aucune bille sortie).
+const TOURS_POUR_LE_MILIEU_PROPOSES = 30;
 // La mort subite au niveau de la machine marron, qui a battu KAI++8 6 fois sur 6 (1 a 9 s par coup).
 const NIVEAU_DE_LA_MORT_SUBITE_PROPOSE = 6;
+// Dn : 7 (saab, 2026-11-23 : « on ne mets pas le niveau 8 ») — au niveau 8, Dg 2 ne gagnait rien de net pour un tiers de temps en plus.
+const APPROFONDIR_EN_DANGER_JUSQU_AU_NIVEAU_PROPOSE = 7;
 // So : 4 tours (saab : « on peut mettre 4 ou 5 tours pour la dernière billes ») ; a 4 tours, le solveur repond en quelques secondes.
 const TOURS_DU_SOLVEUR_EN_FIN_PROPOSES = 4;
 const POIDS_PROPOSES_OPTIONS_IA = Object.fromEntries(
   Object.keys(STYLES_IA).map((style) => [
     style,
-    { sumitoVide: -STYLES_IA_V2[style].sumito, etendueCentre: STYLES_IA[style].centre, etendueCases: PART_DES_CASES_ETENDUE, etendueReference: BILLES_DE_REFERENCE_ETENDUE, elagageReponse: DISTANCE_ELAGAGE_PAR_REPONSE, elagageSuite: DISTANCE_ELAGAGE_SUITE, etendueProfondeur: PROFONDEUR_D_ETENDUE_PAR_DEFAUT, elagageFin: EJECTIONS_SANS_ELAGAGE_PROPOSEES, elagageFinNiveau: NIVEAU_MAX_SANS_ELAGAGE_EN_FIN_PROPOSE, gainFibonacci: PREMIER_TERME_DU_SCORE_PROGRESSIF, perteFibonacci: PREMIER_TERME_DU_SCORE_PROGRESSIF, piegeProgressifAdverse: PREMIER_TERME_DU_PIEGE_PROGRESSIF, piegeProgressifMien: PREMIER_TERME_DU_PIEGE_PROGRESSIF, piegeGagnantAdverse: PIEGE_GAGNANT_PROPOSE, piegeGagnantMien: PIEGE_GAGNANT_PROPOSE, piegeFinAdverse: PIEGE_GAGNANT_PROPOSE, piegeFinMien: PIEGE_GAGNANT_PROPOSE, elagageGarde: ELAGAGE_GARDE_LES_EJECTIONS, groupesSepares: GROUPES_SEPARES_PROPOSES, sumitoContre: -STYLES_IA_V2[style].sumito, ...BILLES_VULNERABLES_PROPOSEES, billesPousseesAEffet: BILLES_POUSSEES_A_EFFET_PROPOSEES, pousseesRetournees: POUSSEES_RETOURNEES_PROPOSEES, ejectionTot: EJECTION_TOT_PROPOSEE, ejectionTotSansEchange: EJECTION_TOT_SANS_ECHANGE_PROPOSEE, pousseeRetournableJouee: POUSSEE_RETOURNABLE_JOUEE_PROPOSEE, pousseeRetournableJoueeMachineSeule: POUSSEE_RETOURNABLE_JOUEE_MACHINE_SEULE_PROPOSEE, menaceDeCoupure: MENACE_DE_COUPURE_PROPOSEE, anglesDeTriangles: ANGLES_DE_TRIANGLES_PROPOSES, billesHorsDuGroupePrincipal: BILLES_HORS_DU_GROUPE_PRINCIPAL_PROPOSEES, billesHorsDuGroupeSelonLEcart: BILLES_HORS_DU_GROUPE_SELON_L_ECART_PROPOSEES, lignesSurLeCoin: LIGNES_SUR_LE_COIN_PROPOSEES, elagageDebut: ELAGAGE_DEBUT_PROPOSE, elagageDebutPlis: ELAGAGE_DEBUT_PLIS_PROPOSES, lignesQuiPoussentLeCoin: LIGNES_QUI_POUSSENT_LE_COIN_PROPOSEES, centreAdverse: CENTRE_ADVERSE_PROPOSE, repetitionsGardees: REPETITIONS_GARDEES_PROPOSEES, controleDuCentre: CONTROLE_DU_CENTRE_PROPOSE, billesAmies: BILLES_AMIES_PROPOSEES, lignesTroisDeuxOuvertes: LIGNES_TROIS_DEUX_OUVERTES_PROPOSEES, petitsMorceaux: PETITS_MORCEAUX_PROPOSES, elagageReponseAdverse: ELAGAGE_REPONSE_ADVERSE_PROPOSE, centreTenu: CENTRE_TENU_PROPOSE, phasesAuScore: PHASES_AU_SCORE_PROPOSEES, avancePourLaFinEnAvance: AVANCE_POUR_LA_FIN_EN_AVANCE_PROPOSEE, phaseDeChaquePosition: PHASE_DE_CHAQUE_POSITION_PROPOSEE, niveauMortSubite: NIVEAU_DE_LA_MORT_SUBITE_PROPOSE, solveurEnFin: TOURS_DU_SOLVEUR_EN_FIN_PROPOSES },
+    { sumitoVide: -STYLES_IA_V2[style].sumito, etendueCentre: STYLES_IA[style].centre, etendueCases: PART_DES_CASES_ETENDUE, etendueReference: BILLES_DE_REFERENCE_ETENDUE, elagageReponse: DISTANCE_ELAGAGE_PAR_REPONSE, elagageSuite: DISTANCE_ELAGAGE_SUITE, etendueProfondeur: PROFONDEUR_D_ETENDUE_PAR_DEFAUT, elagageFin: EJECTIONS_SANS_ELAGAGE_PROPOSEES, elagageFinNiveau: NIVEAU_MAX_SANS_ELAGAGE_EN_FIN_PROPOSE, gainFibonacci: PREMIER_TERME_DU_SCORE_PROGRESSIF, perteFibonacci: PREMIER_TERME_DU_SCORE_PROGRESSIF, piegeProgressifAdverse: PREMIER_TERME_DU_PIEGE_PROGRESSIF, piegeProgressifMien: PREMIER_TERME_DU_PIEGE_PROGRESSIF, piegeGagnantAdverse: PIEGE_GAGNANT_PROPOSE, piegeGagnantMien: PIEGE_GAGNANT_PROPOSE, piegeFinAdverse: PIEGE_GAGNANT_PROPOSE, piegeFinMien: PIEGE_GAGNANT_PROPOSE, elagageGarde: ELAGAGE_GARDE_LES_EJECTIONS, groupesSepares: GROUPES_SEPARES_PROPOSES, sumitoContre: -STYLES_IA_V2[style].sumito, ...BILLES_VULNERABLES_PROPOSEES, billesPousseesAEffet: BILLES_POUSSEES_A_EFFET_PROPOSEES, pousseesRetournees: POUSSEES_RETOURNEES_PROPOSEES, ejectionTot: EJECTION_TOT_PROPOSEE, ejectionTotSansEchange: EJECTION_TOT_SANS_ECHANGE_PROPOSEE, pousseeRetournableJouee: POUSSEE_RETOURNABLE_JOUEE_PROPOSEE, pousseeRetournableJoueeMachineSeule: POUSSEE_RETOURNABLE_JOUEE_MACHINE_SEULE_PROPOSEE, menaceDeCoupure: MENACE_DE_COUPURE_PROPOSEE, anglesDeTriangles: ANGLES_DE_TRIANGLES_PROPOSES, billesHorsDuGroupePrincipal: BILLES_HORS_DU_GROUPE_PRINCIPAL_PROPOSEES, billesHorsDuGroupeSelonLEcart: BILLES_HORS_DU_GROUPE_SELON_L_ECART_PROPOSEES, lignesSurLeCoin: LIGNES_SUR_LE_COIN_PROPOSEES, elagageDebut: ELAGAGE_DEBUT_PROPOSE, elagageDebutPlis: ELAGAGE_DEBUT_PLIS_PROPOSES, lignesQuiPoussentLeCoin: LIGNES_QUI_POUSSENT_LE_COIN_PROPOSEES, centreAdverse: CENTRE_ADVERSE_PROPOSE, repetitionsGardees: REPETITIONS_GARDEES_PROPOSEES, controleDuCentre: CONTROLE_DU_CENTRE_PROPOSE, billesAmies: BILLES_AMIES_PROPOSEES, lignesTroisDeuxOuvertes: LIGNES_TROIS_DEUX_OUVERTES_PROPOSEES, petitsMorceaux: PETITS_MORCEAUX_PROPOSES, elagageReponseAdverse: ELAGAGE_REPONSE_ADVERSE_PROPOSE, ejectionQuiCoupe: EJECTION_QUI_COUPE_PROPOSEE, coupQuiCoupe: COUP_QUI_COUPE_PROPOSE, ejectionFaceAuCentre: EJECTION_FACE_AU_CENTRE_PROPOSEE, piegePlafonne: PIEGE_PLAFONNE_PROPOSE, billesCondamnees: BILLES_CONDAMNEES_PROPOSEES, ejectionSansRemboursement: EJECTION_SANS_REMBOURSEMENT_PROPOSEE, enRetard: EN_RETARD_PROPOSE, approfondirEnDanger: APPROFONDIR_EN_DANGER_PROPOSE, retourDesBilles: RETOUR_DES_BILLES_PROPOSE, retourEnMenant: RETOUR_EN_MENANT_PROPOSE, retourSaufDerniereBille: RETOUR_SAUF_DERNIERE_BILLE_PROPOSE, centreTenu: CENTRE_TENU_PROPOSE, phasesAuScore: PHASES_AU_SCORE_PROPOSEES, avancePourLaFinEnAvance: AVANCE_POUR_LA_FIN_EN_AVANCE_PROPOSEE, phaseDeChaquePosition: PHASE_DE_CHAQUE_POSITION_PROPOSEE, phaseSelonLaPosition: PHASE_SELON_LA_POSITION_PROPOSEE, toursPourLeMilieu: TOURS_POUR_LE_MILIEU_PROPOSES, niveauMortSubite: NIVEAU_DE_LA_MORT_SUBITE_PROPOSE, approfondirEnDangerJusquAuNiveau: APPROFONDIR_EN_DANGER_JUSQU_AU_NIVEAU_PROPOSE, solveurEnFin: TOURS_DU_SOLVEUR_EN_FIN_PROPOSES },
   ])
 );
 

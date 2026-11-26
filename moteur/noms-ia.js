@@ -41,6 +41,18 @@ const NUMEROS_FIXES_DES_AJOUTS = Object.freeze({
   SvErEpEfFnGfPfPpaPpmPgaPgmBpBmpBpbAtHpHeEdDpNrCcPhFaSo: 10,
   // Le P6 avec So 4 et Ms 6 (2026-11-16 : « on va ajouter So et Ms sur profile défaut ») : l'IA par defaut, son Agressif et son Defensif.
   SvEpEfFnGfPfPpaPpmPgaPgmBpBmpBpbAtHpHePhMsSo: 11,
+  // Le P11 avec Ej 40 a chaque phase (2026-11-18 : « ok ») : un profil de travail, a jouer contre AbaPro.
+  SvEpEfFnGfPfPpaPpmPgaPgmBpBmpBpbAtHpHeEjPhMsSo: 12,
+  // Le P11_k2 avec Pl et Dg 2 a chaque phase, Dn 7 (2026-11-23 : « Ok 3 mais on ne mets pas le niveau 8 ») : un profil de travail.
+  SvEpEfFnGfPfPpaPpmPgaPgmBpBmpBpbAtHpHePlDgPhMsDnSo: 13,
+  // Le P13_k3 avec Dg 0 et Ar (0 a l'ouverture et au milieu, 50 en fin) (2026-11-25 : « fais moi le réglage que je teste AP6 ») : un
+  // profil de travail.
+  SvEpEfFnGfPfPpaPpmPgaPgmBpBmpBpbAtHpHePlDgArPhMsDnSo: 14,
+  // Le P14 avec Ar 50 et Am 1 a toutes les phases (2026-11-25 : « ok ») : un profil de travail.
+  SvEpEfFnGfPfPpaPpmPgaPgmBpBmpBpbAtHpHePlDgArAmPhMsDnSo: 15,
+  // Le P15_k2 avec Ad a toutes les phases, sans Dg ni Dn (2026-11-26 : « ok », « comme Dg est à 0, ce n'est pas la peine de le
+  // publier ») : l'IA par defaut, son Agressif et son Defensif.
+  SvEpEfFnGfPfPpaPpmPgaPgmBpBmpBpbAtHpHePlArAmAdPhMsSo: 16,
 });
 
 // Un jeu d'ajouts A SOI (saab, 2026-10-31 : « On pourrait faire comme v et k pour P, càd si je modifie Pn il devient

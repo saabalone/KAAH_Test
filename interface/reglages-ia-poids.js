@@ -76,7 +76,7 @@ function creerLesChampsDesPoidsIA(elements, retoucher, pendantLaFrappe) {
   function lireValeurs() {
     const choix = elements.version.value;
     const elague = choix.endsWith(SUFFIXE_ELAGAGE_IA);
-    return {
+    const ouverture = {
       style: elements.style.value,
       version: Number.parseInt(choix, 10),
       livre: elements.livre.checked,
@@ -84,14 +84,15 @@ function creerLesChampsDesPoidsIA(elements, retoucher, pendantLaFrappe) {
       poids: Object.fromEntries(
         CLES_POIDS.filter((cle) => !ligneDe(cle).hidden && (cases[cle].checked || !estUnAjout(cle))).map((cle) => [cle, cases[cle].checked ? Number(champPoids(cle).value) : 0])
       ),
-      ...copiesDesPhases.lire(),
     };
+    return { ...ouverture, ...copiesDesPhases.lire(ouverture) };
   }
 
   for (const cle of CLES_POIDS) {
     cases[cle].addEventListener('change', () => {
       if (cases[cle].checked) champPoids(cle).value = valeurProposee(cle);
       else valeursAvantDecoche[cle] = Number(champPoids(cle).value);
+      copiesDesPhases.pareilDansLesPhases(cle, cases[cle].checked ? champPoids(cle).value : 0);
       retoucher();
     });
   }

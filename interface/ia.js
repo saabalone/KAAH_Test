@@ -145,6 +145,12 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
   evaluations.definirMachines(machines);
   partie.definirNulleAutomatique(() => Boolean(machines.noir && machines.blanc));
   partie.definirPauseSansRideau(() => Boolean(machines.noir || machines.blanc));
+  // Le plateau refuse les clics au trait d'une machine en marche (interface/saisie.js, traitDeLaMachine) : pour jouer a sa place,
+  // Arret dans la boite du nom.
+  partie.definirTraitDeLaMachine(() => {
+    const camp = etatCourant(partie.obtenirArbre()).joueurAuTrait;
+    return Boolean(machines[camp]) && enMarche[camp];
+  });
 
 
   // Les noms (cadre vert d'une machine) et le tableau de reflexion, montre
@@ -157,6 +163,7 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       marquerNomMachine(svg, camp, { machine: Boolean(machine), enMarche: enMarche[camp] });
       colorerLeNom(svg, camp, machine ? morceauxColoresDuNom(machine) : []);
     }
+    partie.actualiserTraitDeLaMachine(); // Marche/Arret, une autre machine : le vert grise ou revient
     montrerTableau();
   }
 
@@ -344,14 +351,16 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       // Sans limite (moteur/ia.js) : un temps qui ne finit jamais avant elle.
       // Dans un PZL, ef a tous les niveaux (moteur/ia.js, poidsPourUnPuzzle).
       // L'ajout Ct (moteur/ia-phase.js) : le profil du milieu des qu'elle tient le centre — jamais dans un PZL.
-      bascule = aide ? null : phaseDuReglage(machine, etat);
+      // L'ajout Tm : le tour du coup compte aussi (les demi-coups deja joues : l'historique part de la racine et finit sur `etat`).
+      const demiCoupsJoues = historique.length - 1;
+      bascule = aide ? null : phaseDuReglage(machine, etat, demiCoupsJoues);
       reflexionEnCours.bascule = bascule; // le cadre de son evaluation le dit pendant qu'elle cherche
-      const jouee = aide ? machine : reglageDeLaPhase(machine, etat);
+      const jouee = aide ? machine : reglageDeLaPhase(machine, etat, demiCoupsJoues);
       const sansLimite = { ...jouee, reflexionMax: reflexionPourChercher(machine.reflexionMax), ...(aide ? { poids: poidsPourUnPuzzle(machine.poids) } : {}) };
       const pourChercher = aide?.plis ? { ...sansLimite, niveau: Math.min(machine.niveau, aide.plis) } : aide ? sansLimite : { ...sansLimite, reflexionMax: reflexionDeLaPosition(etat, sansLimite.reflexionMax) };
 
       // L'ajout Pc (moteur/ia-phase.js) : les poids des phases, jamais dans un PZL.
-      const recherche = { etat, machine: pourChercher, phases: aide ? '' : phasesPourKaiPlus(machine, etat), suivi, historique, livre, jouer, finir };
+      const recherche = { etat, machine: pourChercher, phases: aide ? '' : phasesPourKaiPlus(machine, etat, demiCoupsJoues), suivi, historique, livre, jouer, finir };
       if (machine.moteur === 'kai++') {
         kaiPlus ??= creerKaiPlus();
         // Ses premiers coups tires parmi les meilleurs du livre (moteur/coups-varies.js) : en partie seulement, jamais dans un PZL ;

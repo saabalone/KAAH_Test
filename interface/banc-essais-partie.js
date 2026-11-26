@@ -70,12 +70,13 @@ async function jouerUnePartieDuBanc(tache, reference, essai, parametres, kai, ba
       const debut = performance.now();
       suivi({ coup: coups.length + 1, camp: reglage === reference ? 'référence' : 'essai', debut, score: scoreDuBanc(etat), profondeur: null, evaluation: null });
       // L'ajout Ct (moteur/ia-phase.js) : le profil du milieu des qu'il tient le centre.
-      const jouee = reglageDeLaPhase(reglage, etat);
+      // L'ajout Tm : le tour du coup compte aussi (les demi-coups deja joues).
+      const jouee = reglageDeLaPhase(reglage, etat, coups.length);
       const texte = await kai.chercher({
         position: ecrirePosition(etat),
         joueurNoir: etat.joueurAuTrait === 'noir',
         profondeur: jouee.niveau, // l'ajout Ms le baisse en mort subite (moteur/ia-phase.js)
-        poids: poidsEnTexte(jouee.poids) + phasesPourKaiPlus(reglage, etat), // l'ajout Pc (moteur/ia-phase.js)
+        poids: poidsEnTexte(jouee.poids) + phasesPourKaiPlus(reglage, etat, coups.length), // l'ajout Pc (moteur/ia-phase.js)
         version: jouee.version,
         graine: Math.floor(hasard() * GRAINE_MAX_BANC),
         dureeMs: dureeDeReflexionDuBancMs(reglage.temps),

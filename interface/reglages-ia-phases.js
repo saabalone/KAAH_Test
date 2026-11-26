@@ -76,6 +76,7 @@ function creerLesCopiesDesPhases({ cases, ligneDe, clesDesPoids, rubrique, retou
     for (const cle of clesDesColonnes) {
       const champ = champs[copie][cle];
       champ.hidden = !estCochee(copie) || !rubrique.classList.contains('avec-colonnes-de-phases');
+      champ.disabled = !cases[cle].checked;
       champ.value = celle?.poids[cle] ?? '';
       champ.placeholder = modele.poids[cle] ?? '';
       // Pareil que l'ouverture : en retrait, pour que ce qui change se voie.
@@ -99,23 +100,50 @@ function creerLesCopiesDesPhases({ cases, ligneDe, clesDesPoids, rubrique, retou
     return profil ? copieDuProfilDuMilieu({ ...profil, nom: libelleProfilIA(profil) }) : affichees[copie];
   }
 
-  function lireLaCopie(copie) {
+  // Une case vide dans une copie joue la valeur de la phase d'avant, comme le dit son chiffre gris (saab, 2026-11-25 : « Pourquoi les
+  // poids ne sont pas tjs dans toutes les phases? », puis « oui ») : avant, elle jouait 0 — Ar, coche a l'ouverture, n'etait dans aucune
+  // copie faite avant lui (la branche de 2611252013 jouee sans Ar en fin). `precedente` : les poids de la phase d'avant, tels qu'on les
+  // lit maintenant, sans ceux qui ne vivent que dans le profil (Ph, Fa, Ms... : moteur/ia.js, lireProfilDuMilieu).
+  function lireLaCopie(copie, precedente) {
     if (!estCochee(copie)) return null;
     const choisie = copieDeLaListe(copie);
-    // Un autre profil dans la liste remplace la colonne.
-    if ((affichees[copie]?.profil ?? '') !== COPIES[copie].liste.value) return choisie;
+    // Un autre profil dans la liste remplace la colonne : ce qu'il n'a pas, il le prend a la phase d'avant.
+    if ((affichees[copie]?.profil ?? '') !== COPIES[copie].liste.value) {
+      if (!choisie) return null;
+      const manquants = Object.keys(precedente).filter((cle) => !(cle in choisie.poids));
+      return manquants.length === 0 ? choisie : copieRetouchee(choisie, { ...precedente, ...choisie.poids });
+    }
     const tapes = Object.fromEntries(clesDesColonnes.filter((cle) => !ligneDe(cle).hidden).map((cle) => [cle, champs[copie][cle].value.trim()]));
     if (!choisie && Object.values(tapes).every((tape) => tape === '')) return null;
     // Une colonne vide ou l'on tape : a partir de ce que jouait sa phase.
-    const base = choisie ?? { profil: LIBELLES_DES_COPIES_DES_PHASES[copie], version: valeursAffichees.version, elagage: valeursAffichees.elagage, style: valeursAffichees.style, poids: { ...phaseDAvant(valeursAffichees, copie).poids } };
+    const base = choisie ?? { profil: LIBELLES_DES_COPIES_DES_PHASES[copie], version: valeursAffichees.version, elagage: valeursAffichees.elagage, style: valeursAffichees.style, poids: { ...precedente } };
     const poids = { ...base.poids };
     for (const [cle, tape] of Object.entries(tapes)) {
-      if (tape === '' && choisie) delete poids[cle];
-      else if (tape !== '') poids[cle] = Number(tape);
+      if (tape !== '') poids[cle] = Number(tape);
+      else if (cle in precedente) poids[cle] = precedente[cle];
+      else delete poids[cle];
     }
     return Object.keys(tapes).some((cle) => poids[cle] !== base.poids[cle]) || !choisie ? copieRetouchee(base, poids) : base;
   }
 
-  const lire = () => Object.fromEntries(CLES_DES_COPIES_DES_PHASES.map((copie) => [copie, lireLaCopie(copie)]).filter(([, copie]) => copie));
-  return { afficher, lire };
+  // Une case decochee vaut 0 dans toutes les phases, pas seulement a l'ouverture (saab, 2026-11-25 : « oui », apres avoir vu Dg
+  // decoche chercher encore jusqu'au niveau 8 en Fin+ : les colonnes gardaient leur 2). Recochee : la valeur de l'ouverture dans
+  // chaque colonne, a retoucher phase par phase. Une colonne vide joue deja la phase d'avant : la remplir creerait une copie.
+  function pareilDansLesPhases(cle, valeur) {
+    for (const copie of CLES_DES_COPIES_DES_PHASES) if (champs[copie][cle] && champs[copie][cle].value !== '') champs[copie][cle].value = valeur;
+  }
+
+  // `ouverture` : les valeurs lues dans la colonne Ouv ({ version, elagage, style, poids }). Chaque phase herite de celle d'avant (moteur/ia-phase.js, copieDeLaPhase).
+  function lire(ouverture) {
+    const lues = {};
+    let precedente = lireProfilDuMilieu(ouverture).poids;
+    for (const copie of CLES_DES_COPIES_DES_PHASES) {
+      const lue = lireLaCopie(copie, precedente);
+      if (!lue) continue;
+      lues[copie] = lue;
+      precedente = lue.poids;
+    }
+    return lues;
+  }
+  return { afficher, lire, pareilDansLesPhases };
 }

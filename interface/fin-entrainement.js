@@ -53,7 +53,8 @@ function messageDEntrainement({ evenement, parcours, avant, regles }, jeu) {
     case 'rate':
       return `Raté. (Entraînement : vos ceintures ne changent pas.)`;
     case 'reste la revanche':
-      return `Gagné ! Il reste ${autre} de ce jeu, tout de suite ou plus tard.`;
+      // « Réussi » : une nulle peut aussi le reussir (moteur/entrainement-serie.js, nulleReussie).
+      return `Réussi ! Il reste ${autre} de ce jeu, tout de suite ou plus tard.`;
     case 'victoire': {
       const victoires = parcours.enCours[jeu.nom]?.victoires ?? 0;
       return `Victoire sur ${jeu.nom} : ${victoires} sur ${regles.victoiresParJeu}. Encore ${pluriel(regles.victoiresParJeu - victoires, 'victoire')} sur ce jeu.`;

@@ -219,7 +219,9 @@ function noterResultatDEntrainement(enCours, resultat, typesDe, proposablesDe = 
   ecrireStockageEntrainement(CLE_ENTRAINEMENT_EN_COURS, { ...enCours, date: 'fini' });
   // Un nouveau PZL gagne est valide (interface/entrainement-nouveaux.js).
   if (resultat === true) validerUnNouveauPzl(enCours.joueur, enCours.sorte, enCours.nom);
-  if (enCours.mode === 'entrainement') return { evenement: resultat === true ? 'reussi' : 'rate', parcours: null, avant: null, regles: null };
+  // Une nulle reussit aussi en Entrainement si la serie le dit (moteur/entrainement-serie.js, nulleReussie).
+  const nulleReussie = resultat === RESULTAT_NULLE && reglagesDeLEntrainement().serie.nulleReussie;
+  if (enCours.mode === 'entrainement') return { evenement: resultat === true || nulleReussie ? 'reussi' : 'rate', parcours: null, avant: null, regles: null };
   const avant = parcoursDuJoueur(enCours.joueur, enCours.sorte);
   const regles = reglesDeSerieDuGrade(reglagesDeLEntrainement(), avant.cible ?? enCours.ceinture, enCours.sorte, typesDe, proposablesDe);
   const { parcours, evenement } = apresUnResultat(avant, enCours.ceinture, enCours.nom, enCours.sens, resultat, regles);

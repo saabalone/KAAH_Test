@@ -35,8 +35,9 @@ const GROUPES_REGLES_ENTRAINEMENT = [
       // Saab, 2026-10-15 : « on ajoutera une partie en fin de tentatives ... si c'est encore
       // Nulle c'est réussi » (moteur/entrainement-serie.js, suiteDUnEssai).
       ['rattrapageSurNulle', 'Essais ratés sur un jeu avec au moins une nulle : une partie de plus, réussie par une nulle (décochée : le jeu repart de zéro)', 'case', D_ENTRAINEMENT.serie.rattrapageSurNulle, true],
+      // Saab, 2026-11-22 : « une nulle ne serait pas suffisant pour valider ? » — « On coche partout ».
+      ['nulleReussie', 'Une nulle réussit le jeu, comme une victoire (décochée : un essai raté)', 'case', D_ENTRAINEMENT.serie.nulleReussie, true],
       ['joursSansJouer', 'Jours sans jouer à son grade (ou plus haut) avant de redescendre d’une ceinture, une seule fois (décochée : jamais)', 'nombre', D_ENTRAINEMENT.serie.joursAvantRegression, true],
-      ['nulleDefaite', 'Une nulle compte comme une défaite (décochée : elle ne compte pas)', 'case', true, true],
       ['nonJoueeIgnoree', 'Une partie où le joueur n’a pas joué ne compte pas', 'case', true, true],
     ],
   },

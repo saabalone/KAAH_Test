@@ -219,6 +219,12 @@ function demarrerPartie(
   // interface). Le predicat est relu A CHAQUE CLIC et non retenu : reculer
   // dans l'arbre suffit alors a rouvrir le jeu, sans rien avoir a annuler.
   let sansSuite = () => false;
+  // Le TRAIT D'UNE MACHINE EN MARCHE (saab, 2026-11-21 : « sur les parties avec KAI, il ne faut pas que je puisse jouer à sa place par
+  // clic sur les billes [...] (et peut être mettre le vert des billes grisé), par contre si on veut jouer à la place de KAI, on doit
+  // pouvoir le faire en passant par la boite Nom/Arrêt machine ») : le plateau refuse alors les clics, et les ronds verts passent au
+  // gris (styles.css, #plateau.trait-de-la-machine). Seulement le plateau : le coup de la machine, ou celui touche dans son tableau,
+  // passe par jouerCoupTexte. Relu a chaque clic, comme sansSuite (interface/ia.js le definit).
+  let traitDeLaMachine = () => false;
   // Correspondance (phase 24) : aucune pendule a lancer, on joue quand son tour
   // vient, parfois des jours plus tard — les pendules restent figees, comme dans
   // KAAWA (qui les arrete en mode correspondance). Voir jeuSuspendu.
@@ -643,6 +649,7 @@ function demarrerPartie(
     // n'est pas verifie ici.
     if (etat.vainqueur || estStatutDefinitif(noeudCourant(arbre).statutFin)) return;
     if (sansSuite()) return;
+    if (traitDeLaMachine()) return; // a elle de jouer : Arret (boite du nom) rend la main
 
     if (selection === null) {
       if (estAMoi(etat, notation)) selectionner(notation);
@@ -965,6 +972,7 @@ function demarrerPartie(
     // (deselectionner() a deja ete appele par tous les appelants de cette
     // fonction), d'ou le `null`.
     actualiserBillesSelectionnables(svg, joueurAuTrait);
+    svg.classList.toggle('trait-de-la-machine', traitDeLaMachine());
     // Fleche du coup qui a mene A CE noeud precis (phase 19bis) — jamais
     // celle du dernier noeud de la branche : lue sur le noeud COURANT,
     // suit donc fidelement toute navigation dans l'historique. `undefined`
@@ -1027,6 +1035,13 @@ function demarrerPartie(
       sansSuite = predicat;
       actualiserAffichagePartie(); // abandon et nulle n'ont pas de sens sur une position sans suite
     },
+    // Voir `traitDeLaMachine` plus haut. Marche/Arret ne change pas la position : interface/ia.js rappelle alors
+    // actualiserTraitDeLaMachine pour griser ou rendre le vert.
+    definirTraitDeLaMachine: (predicat) => {
+      traitDeLaMachine = predicat;
+      svg.classList.toggle('trait-de-la-machine', traitDeLaMachine());
+    },
+    actualiserTraitDeLaMachine: () => svg.classList.toggle('trait-de-la-machine', traitDeLaMachine()),
     // Voir marquerStatutFin/notifierChangement plus haut : une defaite au
     // temps ne laisse aucune trace dans `etat`, c'est le seul endroit ou
     // ce renseignement existe (utile a l'export, voir index.html).

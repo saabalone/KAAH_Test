@@ -53,11 +53,11 @@ function reglagesDuProfilEntrainement(profil) {
       reinitialisationsAvantLEchec: r.reinitialisations ?? Infinity,
       joursAvantRegression: r.joursSansJouer ?? Infinity,
       rattrapageSurNulle: Boolean(r.rattrapageSurNulle),
+      nulleReussie: Boolean(r.nulleReussie),
     },
     pausesMax: r.pauses ?? Infinity,
     supplementIAApresTemps: r.supplementIA ?? 0,
     options: {
-      nulleDefaite: Boolean(r.nulleDefaite),
       nonJoueeIgnoree: Boolean(r.nonJoueeIgnoree),
       bloquer: ['Conseils', 'Menaces', 'Sequence', 'Commentaires', 'Occurrences', 'Reglages'].filter((quoi) => r[`bloquer${quoi}`]).map((quoi) => quoi.toLowerCase()),
       cacherEvaluation: Boolean(r.cacherEvaluation),

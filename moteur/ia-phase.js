@@ -9,7 +9,7 @@
 // d'une position a l'autre pousserait la machine a franchir (ou eviter) le seuil pour lui-meme.
 // Pur.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : couleurAdverse (regles.js), estEnBloc (ia-groupe-principal.js),
+// Pas d'import ni d'export (voir moteur/plateau.js) : couleurAdverse (regles.js), estEnBloc et billesHorsDuGroupePrincipal (ia-groupe-principal.js),
 // EJECTIONS_FIN_DE_PARTIE (ia-evaluation.js), EJECTIONS_POUR_GAGNER (partie.js), CASES_VOISINES_IA (ia-evaluation-v2.js),
 // couleursDuPlateau (partie.js), lireProfilDuMilieu (ia.js) viennent de fichiers charges avant
 // celui-ci.
@@ -52,10 +52,35 @@ function phaseAuScore(etat, billesPourLeMilieu, avancePourLaFinEnAvance = 0) {
   return noires + blanches >= billesPourLeMilieu ? 'milieu' : 'ouverture';
 }
 
-// La phase pour le camp au trait de `etat` : avec Ph, celle du score ; avec Ct, 'debut' ou 'milieu' ; null sans l'un ni l'autre (ou,
-// pour Ct, sans profil du milieu). `reglage` : une machine (moteur/ia.js) ou un reglage du banc — { poids, milieu, fin, finEnAvance }.
-function phaseDuReglage(reglage, etat) {
-  if ('phasesAuScore' in reglage.poids) return phaseAuScore(etat, reglage.poids.phasesAuScore, reglage.poids.avancePourLaFinEnAvance);
+// L'ajout Pp, la PHASE SELON LA POSITION (saab, 2026-11-20 : « Pour les phases, si il s'adaptait à la position plutôt qu'au score » ;
+// « ok ») : a la 5e ejection, dans les parties que KAI ne gagne pas, l'adversaire est groupe au centre et KAI disperse (5,4 billes
+// hors de son groupe) ; ULA contre AP10 aussi, et il y perd des billes. Le milieu et la fin y poussent a ejecter : face a ce repli,
+// la machine qui a Pp billes ou plus hors de son groupe reprend son profil d'ouverture, celui qui se regroupe, quel que soit le score.
+const BILLES_ADVERSES_AU_CENTRE_DU_REPLI = 4;
+
+function faceAuRepli(etat, billesDehors) {
+  const camp = etat.joueurAuTrait;
+  const adverse = couleurAdverse(camp);
+  const couleurs = couleursDuPlateau(etat.plateau);
+  return billesAuCentre(etat, adverse) >= BILLES_ADVERSES_AU_CENTRE_DU_REPLI && estEnBloc(couleurs, adverse) && billesHorsDuGroupePrincipal(couleurs, camp) >= billesDehors;
+}
+
+// L'ajout Tm, le MILIEU AU TOUR Tm (saab, 2026-11-21 : « Pourquoi il n'attaque pas? », puis « ok ») : dans 2611210115, personne
+// n'ejecte avant le tour 53 ; avec Ph 2, KAI y joue son profil d'ouverture, celui qui se regroupe, jusqu'au tour 55, sans attaquer, et
+// son evaluation glisse de +422 a -400. Avec Tm, l'ouverture finit aussi au tour Tm, meme sans bille sortie. Le tour du coup a jouer :
+// les demi-coups deja joues divises par 2, plus 1.
+const tourDuCoup = (demiCoupsJoues) => Math.floor(demiCoupsJoues / 2) + 1;
+
+// La phase pour le camp au trait de `etat` : avec Ph, celle du score (ou l'ouverture face au repli, avec Pp ; le milieu au tour Tm,
+// avec Tm) ; avec Ct, 'debut' ou 'milieu' ; null sans l'un ni l'autre (ou, pour Ct, sans profil du milieu). `reglage` : une machine
+// (moteur/ia.js) ou un reglage du banc — { poids, milieu, fin, finEnAvance }. `demiCoupsJoues` : depuis le debut de la partie (Tm).
+function phaseDuReglage(reglage, etat, demiCoupsJoues = 0) {
+  const { phasesAuScore, avancePourLaFinEnAvance, phaseSelonLaPosition, toursPourLeMilieu } = reglage.poids;
+  if ('phasesAuScore' in reglage.poids) {
+    if (phaseSelonLaPosition > 0 && faceAuRepli(etat, phaseSelonLaPosition)) return 'ouverture';
+    const phase = phaseAuScore(etat, phasesAuScore, avancePourLaFinEnAvance);
+    return phase === 'ouverture' && toursPourLeMilieu > 0 && tourDuCoup(demiCoupsJoues) >= toursPourLeMilieu ? 'milieu' : phase;
+  }
   if (!reglage.milieu || !('centreTenu' in reglage.poids)) return null;
   return billesAuCentre(etat, etat.joueurAuTrait) >= reglage.poids.centreTenu ? 'milieu' : 'debut';
 }
@@ -75,10 +100,10 @@ function copieDeLaPhase(reglage, phase) {
 // Le texte que KAI++ lit apres ses poids (solveur/kai-plus.cpp, lire_les_phases) : « |Ph,Fa|v;poids du milieu|v;fin|v;fin en
 // avance » ; '' sinon.
 const PHASES_POUR_KAI_PLUS = ['milieu', 'fin', 'fin-en-avance'];
-function phasesPourKaiPlus(reglage, etat) {
+function phasesPourKaiPlus(reglage, etat, demiCoupsJoues = 0) {
   const { phaseDeChaquePosition, phasesAuScore, avancePourLaFinEnAvance } = reglage.poids;
   if (!(phaseDeChaquePosition > 0) || !(phasesAuScore > 0) || !(avancePourLaFinEnAvance > 0)) return '';
-  if (phaseDuReglage(reglage, etat) === 'ouverture') return '';
+  if (phaseDuReglage(reglage, etat, demiCoupsJoues) === 'ouverture') return '';
   const copies = PHASES_POUR_KAI_PLUS.map((phase) => copieDeLaPhase(reglage, phase));
   if (copies.some((copie) => !copie)) return '';
   return ['', `${phasesAuScore},${avancePourLaFinEnAvance}`, ...copies.map((copie) => `${copie.version};${poidsEnTexte(copie.poids)}`)].join('|');
@@ -90,11 +115,20 @@ function phasesPourKaiPlus(reglage, etat) {
 // 6 fois sur 6 ; KAI++8 sans elagage y mettait de 32 s a plus de 3 min par coup. Comme Ph, il vit dans le profil, jamais dans une copie.
 const enMortSubite = ({ billesEjecteesNoires, billesEjecteesBlanches }) => Math.min(billesEjecteesNoires, billesEjecteesBlanches) >= EJECTIONS_POUR_GAGNER - 1;
 
+// L'ajout Dn (saab, 2026-11-23 : « on ne mets pas le niveau 8 ») : Dg 2 gagne aux niveaux 4 et 6 (essais 122 et 124), rien de net au
+// niveau 8 pour un tiers de temps en plus (essai 123). Au-dela du niveau Dn de la machine, sa recherche se fait sans Dg. Comme Ms, il vit
+// dans le profil, jamais dans une copie.
+function sansDgAuDelaDeDn(joue, reglage) {
+  const { approfondirEnDangerJusquAuNiveau: niveauMax } = reglage.poids;
+  if (!(niveauMax > 0) || reglage.niveau <= niveauMax || !(joue.poids.approfondirEnDanger > 0)) return joue;
+  return { ...joue, poids: { ...joue.poids, approfondirEnDanger: 0 } };
+}
+
 // Le reglage qui cherche le coup : la version, l'elagage, le style et les poids de la copie de sa
 // phase — le niveau, la reflexion, le livre et le nom restent ceux de la machine (sauf Ms, plus haut).
-function reglageDeLaPhase(reglage, etat) {
-  const copie = copieDeLaPhase(reglage, phaseDuReglage(reglage, etat));
-  const joue = copie ? { ...reglage, version: copie.version, elagage: copie.elagage, style: copie.style, poids: copie.poids } : reglage;
+function reglageDeLaPhase(reglage, etat, demiCoupsJoues = 0) {
+  const copie = copieDeLaPhase(reglage, phaseDuReglage(reglage, etat, demiCoupsJoues));
+  const joue = sansDgAuDelaDeDn(copie ? { ...reglage, version: copie.version, elagage: copie.elagage, style: copie.style, poids: copie.poids } : reglage, reglage);
   if (!('niveauMortSubite' in reglage.poids) || !enMortSubite(etat)) return joue;
   return { ...joue, niveau: Math.min(joue.niveau, reglage.poids.niveauMortSubite), elagage: 0 };
 }
@@ -102,6 +136,10 @@ function reglageDeLaPhase(reglage, etat) {
 // Les COLONNES d'un reglage, une par phase, avec les poids qu'elle joue vraiment (saab, 2026-11-04 : « le profil n'a qu'une colonne il en
 // faudrait autant que de phase, non ? ») : Ph, ses quatre ; Ct avec son profil du milieu, ses deux ; sinon une, sans titre.
 const MARQUES_DES_PHASES_AU_SCORE = { ouverture: 'Ouv', milieu: 'Mil', fin: 'Fin', 'fin-en-avance': 'Fin+' };
+
+// La phase a dire d'une reflexion (saab, 2026-11-19 : « Mil est au tour 9 [...] c'est donc trop tôt, non ? ») : celle que KAI joue avec Ph
+// (`bascule`), sinon celle de la partie (moteur/ia-evaluation.js, phaseDeLaPartie : le milieu des la premiere bille) ; '' sans l'une ni l'autre.
+const phaseADire = ({ phase, bascule }) => MARQUES_DES_PHASES_AU_SCORE[bascule] ?? ABREVIATIONS_PHASES[phase] ?? '';
 
 function colonnesDesPhases(reglage) {
   const { poids } = reglage;

@@ -95,10 +95,12 @@ const POIDS_NORMAL_V5EL_V8 = { ...POIDS_NORMAL_V5EL_V7, cohesion: 15, gainFibona
 // dans les 2 camps) ; avant, Normal v5ElP5 (du 2 au 5/11 ; saab : « on repasse P5 en défaut »), Normal v5ElP5_k2 (du
 // 28/10 au 2/11 ; saab : « il attaque qd même s'il est en bloc »), Normal v5ElP5 (du 22 au 28/10), Normal v5ElP4_k4
 // (du 20 au 22/10).
-const NOM_PROFIL_IA_PAR_DEFAUT_DE_TRAVAIL = 'Normal v5el_v18';
+// Normal v5ElP16Ph2 depuis le 2026-11-26 (saab : « on publie qd même P16 tel quel », « P16 par defaut + Agr et def ») : il bat AP8 dans
+// les deux couleurs (2611261953, 2611262006) et AP6 en Noir (2611262111) ; nulle en Blanc contre AP6 (2611262031).
+const NOM_PROFIL_IA_PAR_DEFAUT_DE_TRAVAIL = 'Normal v5el_v27';
 // Les profils de travail publies pour les testeurs (saab, 2026-11-05 : « On pourra publier aussi Agr et Def, de toutes façons on est tjs en test donc autant
 // faire tester ») : l'IA par defaut, son Agressif et son Defensif ; les autres restent dans la version de travail.
-const NOMS_PROFILS_IA_PUBLIES = [NOM_PROFIL_IA_PAR_DEFAUT_DE_TRAVAIL, 'Agressif v5el_v18', 'Défensif v5el_v17'];
+const NOMS_PROFILS_IA_PUBLIES = [NOM_PROFIL_IA_PAR_DEFAUT_DE_TRAVAIL, 'Agressif v5el_v19', 'Défensif v5el_v18'];
 
 // Le profil HOMOLOGUE de `nom` dans le style `style` (saab, 2026-11-10 : « qd on est sur le profil IA par défaut, et qu'on veut
 // changer Nor en Agr ou Def, le profil de l'IA se mets sur le 1er de la liste des profil, ce n'est pas pratique, il faut qu'il
@@ -251,6 +253,127 @@ function profilDuP11(nom, style, description) {
   return { ...p6, poids: { ...avecSo(p6).poids, niveauMortSubite: NIVEAU_DE_LA_MORT_SUBITE_PROPOSE }, milieu: avecSo(p6.milieu), fin: avecSo(p6.fin), finEnAvance: avecSo(p6.finEnAvance) };
 }
 
+// Le P12 (saab, 2026-11-18 : « ok » a jouer Ej contre AbaPro) : le P11 avec Ej a chaque phase. Le champ des Reglages ne retouche que les
+// poids de l'ouverture ; c'est au milieu que KAI ejecte.
+function profilDuP12(nom, style, description) {
+  const p11 = profilDuP11(nom, style, description);
+  const avecEj = (copie) => ({ ...copie, poids: { ...copie.poids, ejectionQuiCoupe: EJECTION_QUI_COUPE_PROPOSEE } });
+  return { ...avecEj(p11), milieu: avecEj(p11.milieu), fin: avecEj(p11.fin), finEnAvance: avecEj(p11.finEnAvance) };
+}
+
+// Le P11_k2 (saab, 2026-11-21 : « ok » a jouer contre AP8 le candidat D de l'essai 113) : ce qu'AbaPro valorise et que KAI sous-estime
+// (essais/outils-banc/ce-que-valorise-ap.cjs, 3686 coups d'AP compares a la reponse que KAI attendait) — AP fait mieux en compacite
+// (57 % contre 40 %) et en repoussant KAI vers le bord. Le P11 avec la compacite a 100 apres l'ouverture (50 ; l'ouverture garde 150),
+// et les billes adverses au bord a 30 a chaque phase (15). Les memes ajouts : son 2e jeu de poids, _k2.
+const COMPACITE_APRES_L_OUVERTURE_P11_K2 = 100;
+const BORD_ADVERSE_P11_K2 = 30;
+const JEU_DE_POIDS_DU_P11_K2 = 2;
+
+function profilDuP11K2(nom, style, description) {
+  const p11 = profilDuP11(nom, style, description);
+  const apres = (copie) => ({ ...copie, poids: { ...copie.poids, compacite: COMPACITE_APRES_L_OUVERTURE_P11_K2, bordAdverse: BORD_ADVERSE_P11_K2 } });
+  return { ...p11, numeroDePoids: JEU_DE_POIDS_DU_P11_K2, poids: { ...p11.poids, bordAdverse: BORD_ADVERSE_P11_K2 }, milieu: apres(p11.milieu), fin: apres(p11.fin), finEnAvance: apres(p11.finEnAvance) };
+}
+
+// Le P13 (saab, 2026-11-23 : « Ok 3 mais on ne mets pas le niveau 8 ») : le P11_k2 avec, a chaque phase, Pl (le piege plafonne) et Dg 2
+// (en danger, la recherche continue 2 profondeurs plus loin) — contre le P11, 27-1-12 au niveau 6 (essai 122) et 28-3-9 au niveau 4
+// (essai 124). Au niveau 8, Dg ne gagnait rien de net pour un tiers de temps en plus (essai 123) : Dn 7, dans le profil seulement.
+// Un nouveau jeu d'ajouts : son premier jeu de poids.
+function profilDuP13(nom, style, description) {
+  const { numeroDePoids, ...k2 } = profilDuP11K2(nom, style, description);
+  const avecPlDg = (copie) => ({ ...copie, poids: { ...copie.poids, piegePlafonne: PIEGE_PLAFONNE_PROPOSE, approfondirEnDanger: APPROFONDIR_EN_DANGER_PROPOSE } });
+  const poids = { ...avecPlDg(k2).poids, approfondirEnDangerJusquAuNiveau: APPROFONDIR_EN_DANGER_JUSQU_AU_NIVEAU_PROPOSE };
+  return { ...k2, poids, milieu: avecPlDg(k2.milieu), fin: avecPlDg(k2.fin), finEnAvance: avecPlDg(k2.finEnAvance) };
+}
+
+// Le P13_k2 (saab, 2026-11-23 : « ok prépare le profile ») : la bille plus lourde face a la position, a jouer contre AP8. Dans les 87
+// parties contre AbaPro (essais/outils-banc/confiance-contre-abapro.cjs), 600 points de position ne rapportaient que 0,7 bille quand une
+// bille en vaut 300 : KAI se croyait mieux en etant mene. Au banc contre le P13 (essai 125, niveau 6), x1,5 ne perd rien de net (8-3-29,
+// temoin 12-3-25), x2 perd (2-13-25). Les memes ajouts : son 2e jeu de poids, _k2.
+const BILLE_FOIS_P13_K2 = 1.5;
+const JEU_DE_POIDS_DU_P13_K2 = 2;
+
+function profilDuP13K2(nom, style, description) {
+  const p13 = profilDuP13(nom, style, description);
+  const billePlusLourde = (poids) => ({ ...poids, gain: poids.gain * BILLE_FOIS_P13_K2, perte: poids.perte * BILLE_FOIS_P13_K2 });
+  const copie = (cle) => ({ ...p13[cle], poids: billePlusLourde(p13[cle].poids) });
+  return { ...p13, numeroDePoids: JEU_DE_POIDS_DU_P13_K2, poids: billePlusLourde(p13.poids), milieu: copie('milieu'), fin: copie('fin'), finEnAvance: copie('finEnAvance') };
+}
+
+// Le P13_k3 (saab, 2026-11-24 : « Ok prépare profile ») : a jouer contre AP8. Dans trois parties dont saab a recopie les evaluations
+// d'AP8 (essais/outils-banc/ap-professeur.cjs), la menace d'ejection ne suit pas AP (correlation 0,15, quand le centre le suit a 0,70).
+// A 10 au lieu de 20 a chaque phase : 25-4-11 contre le P13 au niveau 6 (essai 126, temoin 12-3-25), environ 40 % plus lent. Retirer
+// les angles de triangles, l'autre terme sans lien avec AP, faisait perdre (13-11-16). Les memes ajouts : son 3e jeu de poids, _k3.
+const MENACE_EJECTION_P13_K3 = 10;
+const JEU_DE_POIDS_DU_P13_K3 = 3;
+
+function profilDuP13K3(nom, style, description) {
+  const p13 = profilDuP13(nom, style, description);
+  const menaceReduite = (poids) => ({ ...poids, menaceEjection: MENACE_EJECTION_P13_K3 });
+  const copie = (cle) => ({ ...p13[cle], poids: menaceReduite(p13[cle].poids) });
+  return { ...p13, numeroDePoids: JEU_DE_POIDS_DU_P13_K3, poids: menaceReduite(p13.poids), milieu: copie('milieu'), fin: copie('fin'), finEnAvance: copie('finEnAvance') };
+}
+
+// Le P14 (saab, 2026-11-25 : « fais moi le réglage que je teste AP6 car Ar complet a perdu AP6 ») : le P13_k3 sans Dg (saab l'avait
+// decoche : dans 2611250050, Dg 2 en fin en avance cherchait au niveau 8 pour rien), avec Ar en fin et en fin en avance seulement. Contre
+// AP8, Ar a l'ouverture changeait des le 4e coup les trois parties gagnees ; en fin, seulement ou KAI pietinait avec l'avance, et sa
+// branche de 2611252013 (4-2, nulle 4-3 au tour 121) se gagne 6-3 au tour 102. Un nouveau jeu d'ajouts : son premier jeu de poids.
+const RETOUR_DES_BILLES_DU_P14 = { ouverture: 0, milieu: 0, fin: RETOUR_DES_BILLES_PROPOSE, finEnAvance: RETOUR_DES_BILLES_PROPOSE };
+
+function profilDuP14(nom, style, description) {
+  const { numeroDePoids, ...k3 } = profilDuP13K3(nom, style, description);
+  const reglee = (poids, phase) => ({ ...poids, approfondirEnDanger: 0, retourDesBilles: RETOUR_DES_BILLES_DU_P14[phase] });
+  const copie = (cle) => ({ ...k3[cle], poids: reglee(k3[cle].poids, cle) });
+  return { ...k3, poids: reglee(k3.poids, 'ouverture'), milieu: copie('milieu'), fin: copie('fin'), finEnAvance: copie('finEnAvance') };
+}
+
+// Le P15 (saab, 2026-11-25 : « ok », a « Ar seulement quand KAI mene ») : le P14 avec Ar 50 et Am 1 a toutes les phases. Dans
+// 2611252318, le P14 menait 3-2 au milieu, ou il n'a pas Ar, et tournait en rond 79 tours ; Am 1 ne change aucun coup avant la premiere
+// avance de KAI dans les trois parties gagnees contre AP8 (essais/outils-banc/ar-sur-une-partie.cjs). Un nouveau jeu d'ajouts.
+function profilDuP15(nom, style, description) {
+  const p14 = profilDuP14(nom, style, description);
+  const enMenant = (poids) => ({ ...poids, retourDesBilles: RETOUR_DES_BILLES_PROPOSE, retourEnMenant: RETOUR_EN_MENANT_PROPOSE });
+  const copie = (cle) => ({ ...p14[cle], poids: enMenant(p14[cle].poids) });
+  return { ...p14, poids: enMenant(p14.poids), milieu: copie('milieu'), fin: copie('fin'), finEnAvance: copie('finEnAvance') };
+}
+
+// Le P15_k2 (saab, 2026-11-26 : « ok ») : le P15 avec Am 2, Ar seulement a partir de 2 billes d'avance. Contre AP8, Am 1 faisait jouer
+// Ar des la 1re bille d'avance : 2611260119 quittait 2611252013 au tour 73 (3-2) et finissait nulle, 2611260217 quittait la victoire
+// 2611250050 au tour 14 (2-1) et perdait. Avec Am 2, 2611252013 ne change qu'au tour 88 (4-2), par e8e7, le coup de la branche
+// gagnante de saab, et 2611211517 et 2611240420 ne changent pas ; mais 2611252318 (AP6, 3-2) non plus. Les memes ajouts : _k2.
+const RETOUR_EN_MENANT_DU_P15_K2 = 2;
+const JEU_DE_POIDS_DU_P15_K2 = 2;
+
+function profilDuP15K2(nom, style, description) {
+  const p15 = profilDuP15(nom, style, description);
+  const deuxBilles = (poids) => ({ ...poids, retourEnMenant: RETOUR_EN_MENANT_DU_P15_K2 });
+  const copie = (cle) => ({ ...p15[cle], poids: deuxBilles(p15[cle].poids) });
+  return { ...p15, numeroDePoids: JEU_DE_POIDS_DU_P15_K2, poids: deuxBilles(p15.poids), milieu: copie('milieu'), fin: copie('fin'), finEnAvance: copie('finEnAvance') };
+}
+
+// Le P16 (saab, 2026-11-26 : « ok ») : le P15_k2 avec Ad a toutes les phases. Dans 2611261044, le P15_k2 suivait la branche gagnante
+// de 2611250050 jusqu'a 5-1 ; Ar y ecartait b4e7, qui gagnait de force 4 tours plus tard, et KAI a perdu. Sans Ar, seuls les coups a la
+// derniere bille d'AP changeaient ; dans 2611261019 (gagnee en Blanc), Ar ne changeait rien apres 4-2. Un nouveau jeu d'ajouts.
+// Sans Dg ni Dn (saab, 2026-11-26 : « comme Dg est à 0, ce n'est pas la peine de le publier, non? ») : Dg a 0 ne joue pas, Dn ne
+// compte qu'avec Dg.
+function profilDuP16(nom, style, description) {
+  const { numeroDePoids, ...k2 } = profilDuP15K2(nom, style, description);
+  const pasALaDerniere = ({ approfondirEnDanger, approfondirEnDangerJusquAuNiveau, ...poids }) => ({ ...poids, retourSaufDerniereBille: RETOUR_SAUF_DERNIERE_BILLE_PROPOSE });
+  const copie = (cle) => ({ ...k2[cle], poids: pasALaDerniere(k2[cle].poids) });
+  return { ...k2, poids: pasALaDerniere(k2.poids), milieu: copie('milieu'), fin: copie('fin'), finEnAvance: copie('finEnAvance') };
+}
+
+// L'Agressif et le Défensif du P16 (saab, 2026-11-26 : « P16 par defaut + Agr et def »), comme ceux du P11 : l'Agressif et le Défensif du
+// P11 avec les ajouts du P16 a chaque phase (Pl, Ar 50, Am 2, Ad) — sans les retouches de poids faites pour le Normal contre AbaPro
+// (compacite et bord adverse du P11_k2, menace du P13_k3).
+const AJOUTS_DU_P16 = { piegePlafonne: PIEGE_PLAFONNE_PROPOSE, retourDesBilles: RETOUR_DES_BILLES_PROPOSE, retourEnMenant: RETOUR_EN_MENANT_DU_P15_K2, retourSaufDerniereBille: RETOUR_SAUF_DERNIERE_BILLE_PROPOSE };
+
+function profilDuP16DesStyles(nom, style, description) {
+  const p11 = profilDuP11(nom, style, description);
+  const avecLesAjouts = (copie) => ({ ...copie, poids: { ...copie.poids, ...AJOUTS_DU_P16 } });
+  return { ...avecLesAjouts(p11), milieu: avecLesAjouts(p11.milieu), fin: avecLesAjouts(p11.fin), finEnAvance: avecLesAjouts(p11.finEnAvance) };
+}
+
 const PROFILS_IA_DE_TRAVAIL = [
   {
     nom: 'Normal v5el_v4',
@@ -386,11 +509,65 @@ const PROFILS_IA_DE_TRAVAIL = [
     'normal',
     "Le P10 au milieu réglé sur AbaPro (2026-11-15) : en milieu de partie, les poids qui retrouvent le plus de coups d'AbaPro dans les parties de saab — moins de pénalité pour une bille hors du groupe principal (−10), compacité 75, e5 10, contrôle du centre 5, coins b2, a2, a3 plus évités. Au niveau 6, il retrouve le coup d'AP dans 46,0 % des positions de milieu au lieu de 42,8 %. Depuis la Marguerite Belge contre le P10, au niveau 6 : 22 gagnées, 8 perdues, 10 nulles. L'ouverture et la fin restent celles du P10."
   ),
-  // Le P11 (saab, 2026-11-16 : « on va ajouter So et Ms sur profile défaut ») : l'IA par defaut depuis le 16/11.
+  // Le P11 (saab, 2026-11-16 : « on va ajouter So et Ms sur profile défaut ») : l'IA par defaut du 16 au 26/11.
   profilDuP11(
-    NOM_PROFIL_IA_PAR_DEFAUT_DE_TRAVAIL,
+    'Normal v5el_v18',
     'normal',
-    "L'IA par défaut depuis le 16/11/2026 : Normal v5ElP11Ph2, sans livre — Normal v5ElP6Ph2, le seul profil à 3 victoires sur 4 contre AbaPro sans livre (AP6 dans les 2 camps, AP8 en Noir), avec So 4 (le solveur dès que la dernière bille adverse est piégée) et Ms 6 (à 5-5, la recherche au niveau 6 au plus, sans élagage). Pas encore joué contre AbaPro ni au banc."
+    "L'IA par défaut du 16 au 26/11/2026 : Normal v5ElP11Ph2, sans livre — Normal v5ElP6Ph2, le seul profil à 3 victoires sur 4 contre AbaPro sans livre (AP6 dans les 2 camps, AP8 en Noir), avec So 4 (le solveur dès que la dernière bille adverse est piégée) et Ms 6 (à 5-5, la recherche au niveau 6 au plus, sans élagage). Pas encore joué contre AbaPro ni au banc."
+  ),
+  // Le P12 (saab, 2026-11-18 : « ok ») : a jouer contre AbaPro, dans la version de travail seulement.
+  profilDuP12(
+    'Normal v5el_v19',
+    'normal',
+    "Le P12 (2026-11-18), à essayer contre AbaPro : Normal v5ElP11Ph2 avec, à chaque phase, Ej 40 — une éjection de la machine coûte 40 par bille qu'elle coupe de son groupe principal, sauf celle qui gagne la partie. Depuis la Marguerite Belge contre Normal v5ElP11Ph2, au niveau 6 : 18 gagnées, 3 perdues, 19 nulles (Normal v5ElP11Ph2 lui-même : 17-2-21)."
+  ),
+  // Le P11_k2 (saab, 2026-11-21 : « ok ») : a jouer contre AP8, dans la version de travail seulement.
+  profilDuP11K2(
+    'Normal v5el_v20',
+    'normal',
+    "Le P11_k2 (2026-11-21), à essayer contre AbaPro : Normal v5ElP11Ph2 avec la compacité à 100 au lieu de 50 après l'ouverture (l'ouverture garde 150), et les billes adverses au bord à 30 au lieu de 15 à chaque phase — ce qu'AbaPro cherche plus que KAI dans les parties de saab (rester compact, repousser l'adversaire vers le bord). Depuis la Marguerite Belge contre Normal v5ElP11Ph2, au niveau 6 : 21 gagnées, 7 perdues, 12 nulles (Normal v5ElP11Ph2 lui-même : 17-2-21), des parties plus courtes (76 tours contre 101)."
+  ),
+  // Le P13 (saab, 2026-11-23 : « Ok 3 mais on ne mets pas le niveau 8 ») : dans la version de travail seulement.
+  profilDuP13(
+    'Normal v5el_v21',
+    'normal',
+    "Le P13 (2026-11-23) : Normal v5ElP11Ph2_k2 avec, à chaque phase, Pl (le piège ne compte pas plus de billes qu'il n'en reste à perdre) et Dg 2 (quand la recherche découvre un danger, elle continue 2 niveaux plus loin), jusqu'au niveau 7 (Dn 7), sans livre. Depuis la Marguerite Belge contre Normal v5ElP11Ph2 : au niveau 6, 27 gagnées, 1 perdue, 12 nulles (sans Dg : 19-6-15) ; au niveau 4, 28-3-9 (sans Dg : 26-3-11). Au niveau 8, Dg ne gagnait rien de net (17-12-11 contre 17-14-9) pour un tiers de temps en plus : il n'y joue pas."
+  ),
+  // Le P13_k2 (saab, 2026-11-23 : « ok prépare le profile ») : a jouer contre AP8, dans la version de travail seulement.
+  profilDuP13K2(
+    'Normal v5el_v22',
+    'normal',
+    "Le P13_k2 (2026-11-23), à essayer contre AbaPro : Normal v5ElP13Ph2 avec le gain et la perte ×1,5 à chaque phase — une bille perdue au milieu vaut 450 au lieu de 300. Contre AbaPro, KAI se croyait mieux en étant mené : ses termes de position pesaient environ 2,5 fois trop face à une bille. Depuis la Marguerite Belge contre Normal v5ElP13Ph2, au niveau 6 : 8 gagnées, 3 perdues, 29 nulles (Normal v5ElP13Ph2 lui-même : 12-3-25), environ 20 % plus lent ; ×2 perdait (2-13-25)."
+  ),
+  // Le P13_k3 (saab, 2026-11-24 : « Ok prépare profile ») : a jouer contre AP8, dans la version de travail seulement.
+  profilDuP13K3(
+    'Normal v5el_v23',
+    'normal',
+    "Le P13_k3 (2026-11-24), à essayer contre AbaPro : Normal v5ElP13Ph2 avec la menace d'éjection à 10 au lieu de 20 à chaque phase. Dans trois parties contre AP8 dont l'évaluation d'AbaPro a été recopiée, la menace d'éjection ne suivait presque pas son jugement. Depuis la Marguerite Belge contre Normal v5ElP13Ph2, au niveau 6 : 25 gagnées, 4 perdues, 11 nulles (Normal v5ElP13Ph2 lui-même : 12-3-25), environ 40 % plus lent."
+  ),
+  // Le P14 (saab, 2026-11-25 : « fais moi le réglage que je teste AP6 ») : a jouer contre AbaPro, dans la version de travail seulement.
+  profilDuP14(
+    'Normal v5el_v24',
+    'normal',
+    "Le P14 (2026-11-25), à essayer contre AbaPro : le P13_k3 sans Dg, avec Ar (aller-retour) à 50 en fin et en fin en avance seulement, 0 à l'ouverture et au milieu. Un coup qui ramène les billes de la machine là où elles étaient dans ses 10 derniers tours coûte 50 : contre ses allers-retours quand elle mène. Contre AP8, la partie 2611252013 (nulle 4-3 au tour 121, KAI menant 4-2 pendant 40 tours) se gagne 6-3 au tour 102 avec Ar depuis le tour 88. Au banc, Ar 50 à toutes les phases ne changeait rien contre le P13_k3 (14-14-12, témoin 15-13-12) ; à l'ouverture, il a perdu contre AP6."
+  ),
+  // Le P15 (saab, 2026-11-25 : « ok ») : a jouer contre AbaPro, dans la version de travail seulement.
+  profilDuP15(
+    'Normal v5el_v25',
+    'normal',
+    "Le P15 (2026-11-25), à essayer contre AbaPro : le P14 avec Ar 50 à toutes les phases, mais seulement quand la machine mène au score d'au moins une bille (Am 1). Contre AP6 (2611252318), le P14 menait 3-2 au milieu, où il n'a pas Ar, et a tourné en rond 79 tours. Dans les trois parties gagnées contre AP8, Am 1 ne change aucun coup avant la première avance de KAI."
+  ),
+  // Le P15_k2 (saab, 2026-11-26 : « ok ») : a jouer contre AP8, dans la version de travail seulement.
+  profilDuP15K2(
+    'Normal v5el_v26',
+    'normal',
+    "Le P15_k2 (2026-11-26), à essayer contre AP8 : le P15 avec Am 2 — Ar ne compte qu'à partir de 2 billes d'avance. Avec Am 1, contre AP8, KAI changeait de coup dès la 1re bille d'avance et quittait deux parties qu'il avait gagnées ou presque. Avec Am 2, 2611252013 ne change qu'au tour 88 (4-2), par e8e7, le coup de la branche gagnante ; mais contre AP6 (2611252318, 3-2), Ar ne jouerait plus."
+  ),
+  // Le P16 (saab, 2026-11-26 : « ok ») : a jouer contre AP8, dans la version de travail seulement.
+  profilDuP16(
+    'Normal v5el_v27',
+    'normal',
+    "L'IA par défaut depuis le 26/11/2026 : le P13_k3 (menace d'éjection à 10) avec Ar — un aller-retour coûte 50 quand la machine mène de 2 billes ou plus (Am 2), sauf à la dernière bille adverse (Ad). Contre AbaPro au niveau 6, sans livre : bat AP8 en Noir (6-3 en 30 tours) et en Blanc (6-3 en 102 tours), bat AP6 en Noir (6-2), nulle en Blanc contre AP6 (4-4)."
   ),
   // Son Agressif (saab, 2026-10-19 : « Ok, 1 et 2 » ; « Agr plus fort que Nor, on peut la mettre
   // mais pas en défaut ») : plus de pression (menace, sumitos, bord adverse), mais le gain garde
@@ -479,6 +656,12 @@ const PROFILS_IA_DE_TRAVAIL = [
     'agressif',
     "L'Agressif de l'IA par défaut (2026-11-16) : l'Agressif v5ElP6Ph2 avec So 4 et Ms 6, sans livre. Pas encore essayé au banc."
   ),
+  // L'Agressif du P16 (saab, 2026-11-26 : « P16 par defaut + Agr et def »).
+  profilDuP16DesStyles(
+    'Agressif v5el_v19',
+    'agressif',
+    "L'Agressif de l'IA par défaut (2026-11-26) : l'Agressif v5ElP11Ph2 avec les ajouts du P16 — Pl (le piège ne compte pas plus de billes qu'il n'en manque pour gagner), Ar 50 (un aller-retour coûte 50) quand il mène de 2 billes ou plus, sauf à la dernière bille adverse (Am 2, Ad). Pas encore essayé au banc ni contre AbaPro."
+  ),
   // Son Defensif (saab, 2026-10-19 : « Ok, 1 et 2 ») : partir de l'IA par defaut et serrer le
   // bloc battait les rapports des styles (essais/outils-banc) — au niveau 8 sans limite, le
   // livre pour les deux camps, 6 gagnees, 2 perdues, 12 nulles contre elle.
@@ -557,6 +740,12 @@ const PROFILS_IA_DE_TRAVAIL = [
     'Défensif v5el_v17',
     'defensif',
     "Le Défensif de l'IA par défaut (2026-11-16) : le Défensif v5ElP6Ph2 avec So 4 et Ms 6, sans livre. Pas encore essayé au banc."
+  ),
+  // Le Defensif du P16 (saab, 2026-11-26 : « P16 par defaut + Agr et def »).
+  profilDuP16DesStyles(
+    'Défensif v5el_v18',
+    'defensif',
+    "Le Défensif de l'IA par défaut (2026-11-26) : le Défensif v5ElP11Ph2 avec les ajouts du P16 — Pl (le piège ne compte pas plus de billes qu'il n'en manque pour gagner), Ar 50 (un aller-retour coûte 50) quand il mène de 2 billes ou plus, sauf à la dernière bille adverse (Am 2, Ad). Pas encore essayé au banc ni contre AbaPro."
   ),
 ];
 

@@ -13,6 +13,7 @@ const KAA_ENTRAINEMENT_SAAB = {
     "seriesRatees": 3,
     "reinitialisations": 3,
     "rattrapageSurNulle": true,
+    "nulleReussie": true,
     "joursSansJouer": 90,
     "nonJoueeIgnoree": true,
     "pauses": 3,

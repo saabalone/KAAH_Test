@@ -148,7 +148,7 @@ function demarrerReflexionIA(details, sequencePrevue) {
     return td;
   }
 
-  function ligne({ etat, camp, coupsJoues, coup, duree, profondeur, source, noeuds, evaluation, sequence, phase, niveau, hypothese, suggestion, jouer, chemin, actif }, classe) {
+  function ligne({ etat, camp, coupsJoues, coup, duree, profondeur, source, noeuds, evaluation, sequence, phase, bascule, niveau, hypothese, suggestion, jouer, chemin, actif }, classe) {
     const tr = document.createElement('tr');
     if (classe) tr.className = classe;
     // Le coup regarde sur le plateau, encadre (saab, 2026-10-02).
@@ -160,7 +160,7 @@ function demarrerReflexionIA(details, sequencePrevue) {
       cellule(`${duree.toFixed(DECIMALES_DUREE_REFLEXION)} s`),
       celluleProfondeur({ source, profondeur, evaluation, niveau }),
       cellule(String(noeuds ?? '')),
-      cellule(`${phase ? `${ABREVIATIONS_PHASES[phase]} ` : ''}${texteEvaluation({ source, evaluation })}`),
+      cellule(`${phaseADire({ phase, bascule }) ? `${phaseADire({ phase, bascule })} ` : ''}${texteEvaluation({ source, evaluation })}`), // moteur/ia-phase.js
       celluleSequence(etat, sequence, `Séquence prévue — ${texteCoup}`)
     );
     return tr;

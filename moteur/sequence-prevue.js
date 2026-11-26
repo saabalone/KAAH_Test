@@ -28,21 +28,22 @@ function etatsDeLaSequence(etat, textes) {
 // a1b2 i9h8 ».
 // Une recherche arretee par le temps avant la profondeur de son niveau le dit :
 // « prof. 3/5 (temps) » (moteur/ia-recherche.js, rechercheEcourtee).
-function commentaireDeReflexion(nomMachine, { source, profondeur, evaluation, noeuds, duree, sequence, phase, niveau }) {
+function commentaireDeReflexion(nomMachine, { source, profondeur, evaluation, noeuds, duree, sequence, phase, bascule, niveau }) {
+  const phaseDite = phaseADire({ phase, bascule }); // moteur/ia-phase.js
   const morceaux = [`${duree.toFixed(DECIMALES_DUREE_COMMENTAIRE)} s`];
   if (source === 'livre') {
     morceaux.push('livre');
   } else if (source === 'solution') {
     morceaux.push('fin déjà vue');
-    morceaux.push(`éval. ${phase ? `${ABREVIATIONS_PHASES[phase]} ` : ''}${libelleEvaluation(evaluation)}`);
+    morceaux.push(`éval. ${phaseDite ? `${phaseDite} ` : ''}${libelleEvaluation(evaluation)}`);
   } else if (source === 'varie') {
     // Un premier coup tire parmi les meilleurs du livre (moteur/coups-varies.js) ; avant le 16/11, parmi les bons a la profondeur du tirage.
     morceaux.push(profondeur ? `coup varié (prof. ${profondeur})` : 'coup varié du livre');
-    if (Number.isFinite(evaluation)) morceaux.push(`éval. ${phase ? `${ABREVIATIONS_PHASES[phase]} ` : ''}${libelleEvaluation(evaluation)}`);
+    if (Number.isFinite(evaluation)) morceaux.push(`éval. ${phaseDite ? `${phaseDite} ` : ''}${libelleEvaluation(evaluation)}`);
   } else {
     const ecourtee = niveau && rechercheEcourtee({ source, profondeur, evaluation }, niveau);
     morceaux.push(ecourtee ? `prof. ${profondeur}/${niveau} (temps)` : `prof. ${profondeur}`, `${noeuds} positions`);
-    if (Number.isFinite(evaluation)) morceaux.push(`éval. ${phase ? `${ABREVIATIONS_PHASES[phase]} ` : ''}${libelleEvaluation(evaluation)}`);
+    if (Number.isFinite(evaluation)) morceaux.push(`éval. ${phaseDite ? `${phaseDite} ` : ''}${libelleEvaluation(evaluation)}`);
   }
   if (sequence?.length) morceaux.push(`séquence ${sequence.join(' ')}`);
   return `${nomMachine} : ${morceaux.join(', ')}`;

@@ -55,6 +55,9 @@ const REGLES_DE_SERIE_PAR_DEFAUT = Object.freeze({
   // Saab, 2026-11-06 : « on va laisser plus de temps pour la régression si pas joué, on met 90 jours » (30 avant).
   joursAvantRegression: 90,
   rattrapageSurNulle: true,
+  // Saab, 2026-11-22 : « une nulle ne serait pas suffisant pour valider ? ... vu que Abalone doit se terminer en
+  // nulle d'après moi » — « On coche partout » (suiteDUnEssai).
+  nulleReussie: true,
 });
 const MS_PAR_JOUR = 24 * 60 * 60 * 1000;
 const SENS_DU_JEU = ['aller', 'revanche'];
@@ -173,9 +176,11 @@ const sansCle = (objet, cle) => Object.fromEntries(Object.entries(objet).filter(
 // une partie en fin de tentatives si on n'a pas réussi ; si c'est encore Nulle c'est
 // réussi ») : une nulle est un essai rate ; les essais finis, s'il y a eu au moins une
 // nulle (regle `rattrapageSurNulle`), une partie de plus est accordee, une seule —
-// gagnee ou nulle, ce sens est reussi ; perdue, le jeu repart de zero. Renvoie { jeu,
+// gagnee ou nulle, ce sens est reussi ; perdue, le jeu repart de zero. Avec `nulleReussie`,
+// une nulle vaut une victoire, et le rattrapage n'a plus lieu d'etre. Renvoie { jeu,
 // issue : 'gagne' | 'essai rate' | 'rattrapage' | 'reinitialiser' }.
 function suiteDUnEssai(jeu, gagne, regles) {
+  if (regles.nulleReussie && gagne === RESULTAT_NULLE) return { jeu, issue: 'gagne' };
   const nulle = gagne === RESULTAT_NULLE;
   if (jeu.rattrapage === 'accorde') return gagne === true || nulle ? { jeu: { ...jeu, rattrapage: 'joue' }, issue: 'gagne' } : { jeu, issue: 'reinitialiser' };
   if (gagne === true) return { jeu, issue: 'gagne' };

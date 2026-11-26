@@ -48,6 +48,8 @@ function reglageDuBancPourLaMachine(brut) {
 // on fait une 4eme tentative et si nulle ou gagnée on valide ») : comme pour un joueur, une nulle
 // est un essai rate, et la regle « rattrapage sur nulle » de la serie (moteur/entrainement-serie.js,
 // suiteDUnEssai) accorde la partie de plus. Avant, une nulle se rejouait dans le meme essai.
+// Depuis le 2026-11-22 (saab : « On coche partout »), la regle « nulle reussie » de la serie la
+// compte comme une victoire, ici comme pour un joueur.
 // Renvoie { reussi (vrai, faux ou RESULTAT_NULLE), issue } ou null (arretee).
 async function jouerLaVarianteDuPassage(jeu, variante, candidat, grade, base, kai, controle, suivi) {
   const campDeLIA = jeu.sens === 'aller' ? 'noir' : 'blanc';

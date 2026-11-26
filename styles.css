@@ -3672,6 +3672,12 @@ button,
   display: none;
 }
 
+/* Au trait d'une machine en marche, le plateau refuse les clics (interface/saisie.js, traitDeLaMachine) : ses billes gardent
+   leur rond, mais gris (saab, 2026-11-21 : « peut être mettre le vert des billes grisé »). Arret, dans la boite du nom, rend le vert. */
+#plateau.trait-de-la-machine .voile-selectionnable {
+  fill: #8a8a8a;
+}
+
 /* Fleche (chevron) du dernier coup, phase 19bis (rendu/fleche-dernier-coup.js) :
    contraste inverse de la bille qui la porte, meme principe que
    .coordonnee-bille juste au-dessus. `fill: none` : seul le CONTOUR du

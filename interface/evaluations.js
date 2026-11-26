@@ -74,7 +74,8 @@ function demarrerEvaluations(svg) {
         const cherche = enCours?.camp === camp;
         const valeur = cherche && enCours.profondeur ? libelleEvaluation(enCours.evaluation) : texteDeLaReflexion(derniereReflexion(camp) ?? {});
         const bascule = cherche && enCours.bascule ? enCours.bascule : derniereReflexion(camp)?.bascule;
-        afficherEvaluation(svg, camp, `${phase} ${valeur}${marqueDeLaBascule(machines[camp], bascule)}`, false);
+        const avecPh = bascule && 'phasesAuScore' in machines[camp].poids;
+        afficherEvaluation(svg, camp, avecPh ? `${MARQUES_DES_PHASES_AU_SCORE[bascule]} ${valeur}` : `${phase} ${valeur}${marqueDeLaBascule(machines[camp], bascule)}`, false);
       } else if (visibles[camp]) {
         afficherEvaluation(svg, camp, `${phase} ${valeurPourUnHumain(etat, camp)}`, false);
       } else {
