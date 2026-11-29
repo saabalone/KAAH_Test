@@ -72,18 +72,32 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     () => previsualise?.nom ?? nomDuPuzzleEnJeu(),
     () => previsualise && afficherApercu(previsualise)
   );
-  // Rangee de classement (phase 20ter) : seulement les categories non vides.
-  const filtre = creerBarreFiltres(
-    elements.filtres,
-    categoriesNonVides(CATEGORIES_PUZZLES, (cle) => filtrerPuzzles(puzzles, cle)),
-    'kaah-filtre-puzzles',
-    () => {
-      previsualiser(null);
-      rafraichir();
-    }
-  );
+  // Abalone ou Grand Abalone (phase 37, interface/plateau-des-listes.js) : aucun PZL de Grand Abalone pour l'instant.
+  const plateau = creerChoixDuPlateau(elements.plateau, () => {
+    construireFiltres();
+    previsualiser(null);
+    rafraichir();
+  });
+  // Rangee de classement (phase 20ter) : seulement les categories non vides, comptees sur le plateau affiche.
+  let filtre;
+  function construireFiltres() {
+    elements.filtres.replaceChildren();
+    const duPlateauAffiche = duPlateau(puzzles, plateau.nom());
+    filtre = creerBarreFiltres(
+      elements.filtres,
+      categoriesNonVides(CATEGORIES_PUZZLES, (cle) => filtrerPuzzles(duPlateauAffiche, cle)),
+      'kaah-filtre-puzzles',
+      () => {
+        previsualiser(null);
+        rafraichir();
+      }
+    );
+  }
+  construireFiltres();
 
   elements.bouton.addEventListener('click', () => {
+    plateau.auPlateauDeLaPartie();
+    construireFiltres();
     previsualiser(null);
     // Nouvelle visite de la boite : un nouveau tirage a chaque fois, plutot
     // que de proposer indefiniment la meme orientation deja vue.
@@ -126,7 +140,7 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     // alphabetique comme pour les variantes, et c'est voulu : les puzzles y
     // sont ranges du plus facile au plus difficile (Mini_PZL_E, puis Pzl_M,
     // puis PZL_H), un ordre qu'un tri alphabetique detruirait.
-    const triees = [...filtrerPuzzles(puzzles, filtre.cle())].sort((premier, second) => {
+    const triees = [...filtrerPuzzles(duPlateau(puzzles, plateau.nom()), filtre.cle())].sort((premier, second) => {
       const favoriPremier = favoris.includes(premier.nom);
       const favoriSecond = favoris.includes(second.nom);
       if (favoriPremier !== favoriSecond) return favoriPremier ? -1 : 1;

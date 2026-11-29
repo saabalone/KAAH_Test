@@ -278,7 +278,12 @@ function demarrerChoixJoueurs(section) {
     CAMPS_JOUEURS.map((camp) => [camp, brancherChoixMachine(section.querySelector(`.choix-joueur[data-camp="${camp}"]`))])
   );
 
-  function preparer(visible) {
+  // `sansMachines` (Grand Abalone, phase 37) : des humains seulement — les boutons de role caches (styles.css,
+  // .sans-machines), chaque camp mis en humain, et ce choix-la jamais retenu pour la partie suivante.
+  let sansMachines = false;
+  function preparer(visible, humainsSeulement = false) {
+    sansMachines = humainsSeulement;
+    section.classList.toggle('sans-machines', sansMachines);
     section.hidden = !visible;
     for (const champ of section.querySelectorAll('.choix-nom-joueur')) champ.value = '';
     // La liste des noms deja donnes sous chaque nom (saab, 2026-10-31 : « Dans Nouvelle Partie il faut aussi la liste
@@ -290,10 +295,13 @@ function demarrerChoixJoueurs(section) {
       }
     }
     const choix = lireDerniersJoueurs();
-    for (const camp of CAMPS_JOUEURS) blocs[camp].definir({ ...choix[camp], livre: livreDuProfil(choix[camp].profil) });
+    for (const camp of CAMPS_JOUEURS) {
+      blocs[camp].definir({ ...choix[camp], ...(sansMachines ? { role: ROLE_HUMAIN } : {}), livre: livreDuProfil(choix[camp].profil) });
+    }
   }
 
   function lire() {
+    if (sansMachines) return null;
     const choix = Object.fromEntries(CAMPS_JOUEURS.map((camp) => [camp, blocs[camp].lire()]));
     const machines = { noir: machineDuChoix(choix.noir), blanc: machineDuChoix(choix.blanc) };
     // Le temps de reflexion choisi ramene dans ses bornes (lireMachine) ; celui propose le reste.

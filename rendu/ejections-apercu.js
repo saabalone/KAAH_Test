@@ -16,7 +16,7 @@
 // camps, contrairement a deux colonnes cote a cote.)
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : creerElementSVG
-// (rendu/plateau-svg.js) et EJECTIONS_POUR_GAGNER (moteur/partie.js)
+// (rendu/plateau-svg.js) et formeDuPlateau (moteur/plateau.js)
 // viennent de fichiers charges avant celui-ci dans index.html.
 
 const RAYON_EJECT_APERCU = RAYON_CASE * 0.3;
@@ -38,7 +38,8 @@ const MARGE_COIN_EJECT_APERCU = RAYON_CASE * 0.4;
 // les ejections d'un clic (interface/editeur-position.js) ; ailleurs, inertes.
 function dessinerColonneEjectionsApercu(svg, x, yBase, nombreEjectees, couleur) {
   const groupe = creerElementSVG('g', { class: `piste-ejection-${couleur}` });
-  for (let i = 0; i < EJECTIONS_POUR_GAGNER; i++) {
+  // 10 pions au Grand Abalone (phase 37) : la forme du plateau dessine.
+  for (let i = 0; i < formeDuPlateau().ejectionsPourGagner; i++) {
     const rempli = i < nombreEjectees;
     groupe.appendChild(
       creerElementSVG('circle', {

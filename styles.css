@@ -186,6 +186,35 @@ button,
   border-color: #cc6a00;
 }
 
+/* Abalone / Grand Abalone en tete des Variantes et Puzzles (phase 37,
+   interface/plateau-des-listes.js) : le plateau affiche en orange, le meme
+   signal « actif » que ci-dessus. */
+.choix-plateau-listes {
+  display: flex;
+  gap: 4px;
+  margin: 2px 0;
+}
+.choix-plateau-listes button {
+  flex: 1;
+  min-height: var(--hauteur-commande);
+}
+/* Grand Abalone (phase 37) : les machines ne connaissent que le plateau
+   d'Abalone — pas de choix de machine en Nouvelle partie (interface/
+   choix-joueurs.js, .sans-machines), ni IA, Suggestion, Next Move (Conseils)
+   et conseil de KAI++ pendant la partie (index.html, body.grand-abalone). */
+.sans-machines [data-role]:not([data-role="humain"]),
+body.grand-abalone #machine-nom-joueur,
+body.grand-abalone #bouton-conseils,
+body.grand-abalone #bouton-conseil-ia {
+  display: none !important;
+}
+
+.choix-plateau-listes button.bouton-actif {
+  background: #cc6a00;
+  color: #0a0a0a;
+  border-color: #cc6a00;
+}
+
 /* Reorganisation des groupes (interface/ordre-colonne.js) : ▲ en haut et ▼ en
    bas de chaque groupe, un ✓ vert en tete de colonne pour terminer — rien de
    tout cela hors du mode. Les vrais boutons, eux, ne repondent plus pendant ce
@@ -2955,6 +2984,14 @@ button,
      des coordonnees pour etre comme celle de eject/date") — heritait avant
      des 14px de base d'#arbre-panneau. */
   font-size: 11px;
+}
+
+/* Grand Abalone (phase 37) : les 2 coups d'un demi-tour dans la meme colonne,
+   chacun son etiquette cliquable (rendu/arbre-demi-tours.js). */
+.arbre-demi-tour {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
 }
 
 /* Ejection " (b-w)", fin de partie " [N]"/"[T]" et date de creation d'une

@@ -7,12 +7,50 @@
 // (<script src="...">), pour que index.html s'ouvre par simple double-clic,
 // sans serveur — voir CLAUDE.md, "pourquoi pas de modules ES ici".
 
-// Le plateau s'etend sur 4 cases depuis le centre (e5), dans les 6
+// Le plateau d'Abalone s'etend sur 4 cases depuis le centre (e5), dans les 6
 // directions de la grille hexagonale. C'est ce rayon qui donne les 61 cases
-// et qui fixe les lettres et chiffres de la notation officielle.
+// et qui fixe les lettres et chiffres de la notation officielle. Les machines,
+// le rendu en relief et les tables qu'ils calculent au chargement ne
+// connaissent que ce plateau-la.
 const RAYON_PLATEAU = 4;
 
 const NOMBRE_DE_CASES = 61;
+
+// La forme du plateau en cours (saab, 2026-11-29, phase 37 : le Grand Abalone,
+// « un abalonier de 6x6 avec 21 billes par camp et 10 billes à éjecter, on peut
+// déplacer jusqu'à 4 billes »). Une seule forme a la fois, reglee au lancement
+// d'une partie (choix de saab : « plateau en cours » plutot que la forme passee
+// a chaque fonction). Regle du Grand Abalone : Noir joue 1 coup au premier
+// tour, puis chaque camp joue 2 coups.
+// `nom` : celui que les fichiers de KAAH ecrivent (champ Plateau, jamais pour
+// Abalone : un fichier d'Abalone reste celui de KAAWA).
+const FORME_ABALONE = { nom: 'Abalone', rayon: RAYON_PLATEAU, billesParCamp: 14, billesMaxParCoup: 3, ejectionsPourGagner: 6, coupsParTour: 1, coupsAuPremierTour: 1 };
+const FORME_GRAND_ABALONE = { nom: 'Grand Abalone', rayon: 5, billesParCamp: 21, billesMaxParCoup: 4, ejectionsPourGagner: 10, coupsParTour: 2, coupsAuPremierTour: 1 };
+let formeEnCours = FORME_ABALONE;
+
+function choisirFormeDuPlateau(forme) {
+  formeEnCours = forme;
+}
+function formeDuPlateau() {
+  return formeEnCours;
+}
+
+// La forme qui porte ce nom ; Abalone pour tout autre nom, ou aucun.
+function formeNommee(nom) {
+  return [FORME_ABALONE, FORME_GRAND_ABALONE].find((forme) => forme.nom === nom) ?? FORME_ABALONE;
+}
+
+// Le temps de `faire` seulement, une autre forme : un apercu, un fichier relu
+// dans une liste, sans changer le plateau de la partie en cours.
+function avecLaForme(forme, faire) {
+  const formeDeLaPartie = formeEnCours;
+  formeEnCours = forme;
+  try {
+    return faire();
+  } finally {
+    formeEnCours = formeDeLaPartie;
+  }
+}
 
 // Les 6 directions possibles sur une grille hexagonale, dans l'ordre utilise
 // par KAAWA (HEX_DIRECTIONS, kaa_constants_ClO_Co.py).
@@ -30,19 +68,17 @@ const DIRECTIONS = [
 // cette troisieme condition qui coupe les coins du losange pour donner la
 // forme hexagonale du plateau.
 function estCaseValide(q, r) {
-  return (
-    Math.abs(q) <= RAYON_PLATEAU &&
-    Math.abs(r) <= RAYON_PLATEAU &&
-    Math.abs(q + r) <= RAYON_PLATEAU
-  );
+  const rayon = formeEnCours.rayon;
+  return Math.abs(q) <= rayon && Math.abs(r) <= rayon && Math.abs(q + r) <= rayon;
 }
 
-// Renvoie les 61 cases du plateau, dans un ordre stable (q croissant, puis r
-// croissant).
+// Renvoie les cases du plateau (61 en Abalone), dans un ordre stable (q
+// croissant, puis r croissant).
 function casesDuPlateau() {
+  const rayon = formeEnCours.rayon;
   const cases = [];
-  for (let q = -RAYON_PLATEAU; q <= RAYON_PLATEAU; q++) {
-    for (let r = -RAYON_PLATEAU; r <= RAYON_PLATEAU; r++) {
+  for (let q = -rayon; q <= rayon; q++) {
+    for (let r = -rayon; r <= rayon; r++) {
       if (estCaseValide(q, r)) cases.push({ q, r });
     }
   }
@@ -62,17 +98,19 @@ function voisins(q, r) {
 // Regle observee dans KAAWA (table ABALONE_NOTATION, kaa_constants_ClO_Co.py) :
 // la lettre depend de r et le chiffre depend de q, tous deux decales du
 // rayon du plateau pour que la notation reste toujours positive.
+// Au Grand Abalone, les lettres vont jusqu'a k et les rangees jusqu'a 11 :
+// une rangee s'ecrit alors en 1 ou 2 chiffres, jamais avec un 0 en tete.
 const CODE_LETTRE_A = 'a'.charCodeAt(0);
-const NOTATION_VALIDE = /^[a-i][1-9]$/;
+const NOTATION_VALIDE = /^[a-k](?:[1-9]|1[01])$/;
 
 // Isolees de versNotation (au lieu d'y rester en ligne) : casesBordDuPlateau
 // (plus bas) a besoin exactement de la meme regle "lettre depuis r" / "chiffre
 // depuis q" — CLAUDE.md, une regle n'est jamais ecrite a deux endroits.
 function lettreDeRangee(r) {
-  return String.fromCharCode(CODE_LETTRE_A + (RAYON_PLATEAU - r));
+  return String.fromCharCode(CODE_LETTRE_A + (formeEnCours.rayon - r));
 }
 function chiffreDeColonne(q) {
-  return String(q + RAYON_PLATEAU + 1);
+  return String(q + formeEnCours.rayon + 1);
 }
 
 function versNotation(q, r) {
@@ -82,10 +120,11 @@ function versNotation(q, r) {
 
 function depuisNotation(notation) {
   if (!NOTATION_VALIDE.test(notation)) return null;
-  const r = RAYON_PLATEAU - (notation.charCodeAt(0) - CODE_LETTRE_A);
-  const q = Number(notation[1]) - RAYON_PLATEAU - 1;
+  const rayon = formeEnCours.rayon;
+  const r = rayon - (notation.charCodeAt(0) - CODE_LETTRE_A);
+  const q = Number(notation.slice(1)) - rayon - 1;
   // Le format peut etre syntaxiquement valide (ex. 'a6') sans designer une
-  // case reelle du plateau : la colonne 'a' ne va que jusqu'a 'a5'.
+  // case reelle du plateau : en Abalone, la colonne 'a' ne va que jusqu'a 'a5'.
   return estCaseValide(q, r) ? { q, r } : null;
 }
 
@@ -104,10 +143,10 @@ function caseDansLaDirection(notation, direction) {
 // ici parce que casesBordDuPlateau (juste apres) et elle en ont besoin
 // toutes les deux.
 function premiereColonneDeRangee(r) {
-  return Math.max(-RAYON_PLATEAU, -RAYON_PLATEAU - r);
+  return Math.max(-formeEnCours.rayon, -formeEnCours.rayon - r);
 }
 function derniereRangeeDeColonne(q) {
-  return Math.min(RAYON_PLATEAU, RAYON_PLATEAU - q);
+  return Math.min(formeEnCours.rayon, formeEnCours.rayon - q);
 }
 
 // Position des 18 "cases" fictives de la bordure du plateau (phase 19bis) :
@@ -128,10 +167,11 @@ function derniereRangeeDeColonne(q) {
 // le bas.
 function casesBordDuPlateau() {
   const bord = [];
-  for (let r = -RAYON_PLATEAU; r <= RAYON_PLATEAU; r++) {
+  const rayon = formeEnCours.rayon;
+  for (let r = -rayon; r <= rayon; r++) {
     bord.push({ q: premiereColonneDeRangee(r) - 1, r, texte: lettreDeRangee(r) });
   }
-  for (let q = -RAYON_PLATEAU; q <= RAYON_PLATEAU; q++) {
+  for (let q = -rayon; q <= rayon; q++) {
     bord.push({ q, r: derniereRangeeDeColonne(q) + 1, texte: chiffreDeColonne(q) });
   }
   return bord;

@@ -13,19 +13,20 @@
 // celui d'un cylindre. La bande a la couleur du plateau : rien ne la
 // distingue a l'oeil, on ne dessine donc que le contour exterieur.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : depuisNotation
+// Pas d'import ni d'export (voir moteur/plateau.js) : formeDuPlateau
 // (moteur/plateau.js), positionEcran, RAYON_CASE, creerElementSVG
 // (rendu/plateau-svg.js), centresCylindres, RAYON_BISEAU,
 // cheminPolygoneArrondi (rendu/relief-cylindres.js) viennent de fichiers
 // charges avant celui-ci dans index.html.
 
-// Les 6 coins reels du plateau (ou les rangees a/e/i commencent et
-// finissent), dans l'ordre du contour — jamais une forme hexagonale
-// inventee a part : c'est exactement la silhouette des 61 cases. Le cote i
-// va du coin i au coin i+1 : 0 = bas (chiffres 1-5), 1 = bas-droite
-// (chiffres 6-9), 2 = haut-droite, 3 = haut, 4 = haut-gauche (lettres i-f),
-// 5 = bas-gauche (lettres e-a).
-const COINS_PLATEAU = ['a1', 'a5', 'e9', 'i9', 'i5', 'e1'];
+// Les 6 coins reels du plateau (en Abalone a1, a5, e9, i9, i5, e1 : ou les
+// rangees a/e/i commencent et finissent ; au Grand Abalone a1, a6, f11, k11,
+// k6, f1), dans l'ordre du contour, en coordonnees (q, r) multipliees par le
+// rayon du plateau en cours — jamais une forme hexagonale inventee a part :
+// c'est exactement la silhouette des cases. Le cote i va du coin i au coin
+// i+1 : 0 = bas (chiffres 1-5), 1 = bas-droite (chiffres 6-9), 2 = haut-droite,
+// 3 = haut, 4 = haut-gauche (lettres i-f), 5 = bas-gauche (lettres e-a).
+const COINS_PLATEAU = [{ q: -1, r: 1 }, { q: 0, r: 1 }, { q: 1, r: 0 }, { q: 1, r: -1 }, { q: 0, r: -1 }, { q: -1, r: 0 }];
 const COTE_CHIFFRES_BAS = 0;
 const COTE_CHIFFRES_BAS_DROITE = 1;
 const COTE_LETTRES_HAUT = 4;
@@ -51,10 +52,8 @@ const COUPE_PAR_RAYON_COIN = 1 / Math.tan(Math.PI / 3);
 // la rangee juste derriere) — calcules d'apres les cylindres eux-memes,
 // jamais une distance a la main.
 function cotesDuCadre() {
-  const coins = COINS_PLATEAU.map((notation) => {
-    const { q, r } = depuisNotation(notation);
-    return positionEcran(q, r);
-  });
+  const rayon = formeDuPlateau().rayon;
+  const coins = COINS_PLATEAU.map(({ q, r }) => positionEcran(q * rayon, r * rayon));
   const centres = centresCylindres();
   return coins.map((debut, i) => {
     const fin = coins[(i + 1) % coins.length];

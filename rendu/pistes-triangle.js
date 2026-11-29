@@ -1,5 +1,5 @@
-// Les pistes des billes ejectees, en TRIANGLE de EJECTIONS_POUR_GAGNER cases
-// (3 + 2 + 1), avec leur compte numerique, dans les coins VIDES a gauche de
+// Les pistes des billes ejectees, en TRIANGLE d'autant de cases que
+// d'ejections pour gagner (3 + 2 + 1 ; 4 + 3 + 2 + 1 au Grand Abalone), avec leur compte numerique, dans les coins VIDES a gauche de
 // l'hexagone du plateau (rendu/cadre-plateau.js) — demande de saab, pour
 // rendre de la hauteur au plateau : plus de bande de piste au-dessus ni en
 // dessous.
@@ -20,7 +20,7 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : creerElementSVG
 // (rendu/plateau-svg.js), RAYON_PISTE (rendu/ejections.js) et
-// EJECTIONS_POUR_GAGNER (moteur/partie.js) viennent de fichiers charges avant
+// formeDuPlateau (moteur/plateau.js) viennent de fichiers charges avant
 // celui-ci dans index.html.
 
 // Espacement entre deux cases voisines d'une rangee, en rayons de case de
@@ -35,6 +35,15 @@ const HAUTEUR_COMPTE_PISTE = RAYON_PISTE * 3.4;
 // Degagement minimal entre une case de piste et l'hexagone, ou le bord du
 // viewBox.
 const JEU_PISTE = RAYON_PISTE * 0.4;
+
+// Le nombre de cases de la base du triangle : 3 pour les 6 ejections d'Abalone
+// (3 + 2 + 1), 4 pour les 10 du Grand Abalone (4 + 3 + 2 + 1, phase 37).
+function rangeesDeLaPiste() {
+  const ejections = formeDuPlateau().ejectionsPourGagner;
+  let base = 1;
+  while ((base * (base + 1)) / 2 < ejections) base++;
+  return base;
+}
 
 // Le cote de l'hexagone qui borde le coin haut-gauche : celui dont la normale
 // pointe le plus vers le haut-gauche. Son numero change quand le plateau est
@@ -56,16 +65,17 @@ function disposerPisteTriangle(cadre, limites, enHaut) {
   const yBase = limites.yMin + HAUTEUR_COMPTE_PISTE + RAYON_PISTE + JEU_PISTE;
   const xGauche = limites.xMin + RAYON_PISTE + JEU_PISTE;
 
+  const base = rangeesDeLaPiste();
   const disposer = (espacement) => {
     const ecart = espacement * RAYON_PISTE;
     const pas = ecart * (Math.sqrt(3) / 2);
     const cases = [];
-    [3, 2, 1].forEach((nombre, rangee) => {
-      for (let i = 0; i < nombre; i++) {
+    for (let rangee = 0; rangee < base; rangee++) {
+      for (let i = 0; i < base - rangee; i++) {
         cases.push({ x: xGauche + rangee * (ecart / 2) + i * ecart, y: yBase + rangee * pas });
       }
-    });
-    return { cases, xAxe: xGauche + ecart };
+    }
+    return { cases, xAxe: xGauche + ((base - 1) / 2) * ecart };
   };
   const degage = ({ cases }) =>
     cases.every(({ x, y }) => x * cote.normale.x + y * cote.normale.y - cote.exterieur >= RAYON_PISTE + JEU_PISTE);

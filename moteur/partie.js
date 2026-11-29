@@ -13,8 +13,10 @@
 // charges avant celui-ci dans index.html.
 
 // Regle d'Abalone : le premier camp qui fait sortir 6 billes adverses du
-// plateau gagne la partie.
-const EJECTIONS_POUR_GAGNER = 6;
+// plateau gagne la partie. Les machines et l'affichage d'Abalone lisent cette
+// constante ; appliquerCoup lit la forme du plateau en cours (10 au Grand
+// Abalone).
+const EJECTIONS_POUR_GAGNER = FORME_ABALONE.ejectionsPourGagner;
 
 // regles.js ne s'interesse qu'aux couleurs : les identifiants de billes ne
 // changent rien a la legalite d'un coup. Cette projection donne le plateau
@@ -34,6 +36,19 @@ function couleursDuPlateau(plateau) {
 // besoin pour que l'animation sache de quel cote la faire sortir.
 function deplacement(bille, depart, arrivee, direction) {
   return { id: bille.id, couleur: bille.couleur, depart, arrivee, direction, ejectee: arrivee === null };
+}
+
+// Le trait apres un coup. Abalone : il passe a chaque coup, et l'etat ne
+// garde rien de plus qu'avant la phase 37. Grand Abalone (saab, 2026-11-29 :
+// « le coup est validé qd on a joué les 2 coups ») : le camp au trait garde la
+// main tant qu'il lui reste un coup a jouer dans son tour.
+function traitApres(etat) {
+  const forme = formeDuPlateau();
+  if (forme.coupsParTour === 1) return { joueurAuTrait: couleurAdverse(etat.joueurAuTrait) };
+  if (etat.coupsRestantsAuTrait > 1) {
+    return { joueurAuTrait: etat.joueurAuTrait, coupsRestantsAuTrait: etat.coupsRestantsAuTrait - 1 };
+  }
+  return { joueurAuTrait: couleurAdverse(etat.joueurAuTrait), coupsRestantsAuTrait: forme.coupsParTour };
 }
 
 function appliquerCoup(etat, coup) {
@@ -70,19 +85,20 @@ function appliquerCoup(etat, coup) {
     deplacements.push(deplacement(bille, depart, arrivee, coup.direction));
   }
 
-  // Regle d'Abalone : le camp qui a fait sortir 6 billes adverses gagne
-  // immediatement, meme si son propre compteur d'ejectees subies est aussi
-  // eleve (une seule victoire par coup, on regarde d'abord les blanches
-  // ejectees : c'est arbitraire mais sans consequence, les deux compteurs
-  // ne peuvent pas atteindre 6 au meme coup).
+  // Regle d'Abalone : le camp qui a fait sortir 6 billes adverses (10 au
+  // Grand Abalone, meme au milieu de son tour) gagne immediatement, meme si
+  // son propre compteur d'ejectees subies est aussi eleve (une seule victoire
+  // par coup, on regarde d'abord les blanches ejectees : c'est arbitraire mais
+  // sans consequence, les deux compteurs ne peuvent pas l'atteindre au meme coup).
+  const ejectionsPourGagner = formeDuPlateau().ejectionsPourGagner;
   let vainqueur = null;
-  if (billesEjecteesNoires >= EJECTIONS_POUR_GAGNER) vainqueur = 'blanc';
-  else if (billesEjecteesBlanches >= EJECTIONS_POUR_GAGNER) vainqueur = 'noir';
+  if (billesEjecteesNoires >= ejectionsPourGagner) vainqueur = 'blanc';
+  else if (billesEjecteesBlanches >= ejectionsPourGagner) vainqueur = 'noir';
 
   return {
     etat: {
       plateau,
-      joueurAuTrait: couleurAdverse(etat.joueurAuTrait),
+      ...traitApres(etat),
       billesEjecteesNoires,
       billesEjecteesBlanches,
       vainqueur,

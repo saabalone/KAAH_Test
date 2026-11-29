@@ -85,9 +85,10 @@ function creerSuffixesVide() {
 
 // Le texte d'un coup : l'icone de branche si ce noeud a des freres
 // (plusieurs coups possibles a cet endroit), puis le prefixe "-" pour
-// Blanc (convention KAAWA).
-function texteDuCoup(noeud, estNoir, aDesFreres) {
-  const prefixe = estNoir ? '' : '-';
+// Blanc (convention KAAWA) — au Grand Abalone, devant le premier coup de son
+// demi-tour seulement (`avecLeTiret`, rendu/arbre-demi-tours.js).
+function texteDuCoup(noeud, estNoir, aDesFreres, avecLeTiret = true) {
+  const prefixe = estNoir || !avecLeTiret ? '' : '-';
   const icone = aDesFreres ? (estNoir ? '● ' : '○ ') : '';
   return `${icone}${prefixe}${noeud.coup}`;
 }

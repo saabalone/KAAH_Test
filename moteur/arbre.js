@@ -39,8 +39,8 @@
 // les noeuds sur le chemin concerne, les autres branches restent les memes
 // objets (partage structurel).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : aucune dependance
-// vers un autre fichier moteur.
+// Pas d'import ni d'export (voir moteur/plateau.js) : formeDuPlateau
+// (moteur/plateau.js), pour compter les tours, vient d'un fichier charge avant.
 
 function creerArbre(etatDepart) {
   return { racine: { etat: etatDepart, coup: null, enfants: [] }, chemin: [], cheminOrigine: [], nullesRefusees: [] };
@@ -458,6 +458,36 @@ function commentaireDuProfil(commentaire, machine, precedente, dejaLa) {
 // comptage des coups, et la regle de fin des puzzles s'en sert aussi
 // (moteur/puzzles.js) — elle ne doit surtout pas etre ecrite a deux
 // endroits (CLAUDE.md).
+//
+// Grand Abalone (saab, 2026-11-29 : « Noir commence et joue un coup, puis
+// Blanc joue 2 coups et ensuite chaque camp joue 2 coups ») : le tour 1 compte
+// les coups 1 a 3, puis chaque tour 4 coups (2 de Noir, 2 de Blanc).
 function numeroDeTour(nombreDeCoupsJoues) {
-  return Math.max(1, Math.floor((nombreDeCoupsJoues + 1) / 2));
+  const forme = formeDuPlateau();
+  if (forme.coupsParTour === 1) return Math.max(1, Math.floor((nombreDeCoupsJoues + 1) / 2));
+  const coupsDUnTour = 2 * forme.coupsParTour;
+  const decalage = forme.coupsParTour - forme.coupsAuPremierTour;
+  return Math.max(1, Math.floor((nombreDeCoupsJoues - 1 + decalage) / coupsDUnTour) + 1);
+}
+
+// Le camp qui joue le coup numero `rang` (1 : le premier coup de la partie).
+// Noir joue toujours le premier coup (CLAUDE.md) ; en Abalone, les camps
+// alternent a chaque coup.
+// La place du coup numero `rang` dans le demi-tour de son camp : 1 pour son
+// premier coup, 2 pour le second au Grand Abalone ; toujours 1 en Abalone.
+// C'est le nombre de coups qu'Annuler peut retirer juste apres lui (saab,
+// 2026-11-29 : « Annuler doit pouvoir retirer le 1er coup si on n'a pas joué
+// le 2eme, et on peut retirer le 2eme et aussi si on veut retirer le 1er, puis
+// on bloque comme d'habitude »).
+function rangDansLeDemiTour(rang) {
+  let place = 1;
+  while (rang - place >= 1 && campDuCoup(rang - place) === campDuCoup(rang)) place++;
+  return place;
+}
+
+function campDuCoup(rang) {
+  const forme = formeDuPlateau();
+  const decalage = forme.coupsParTour - forme.coupsAuPremierTour;
+  const rangDansLeTour = (rang - 1 + decalage) % (2 * forme.coupsParTour);
+  return rangDansLeTour < forme.coupsParTour ? 'noir' : 'blanc';
 }

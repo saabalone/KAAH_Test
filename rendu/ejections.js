@@ -39,8 +39,8 @@
 // reconstruire.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : creerElementSVG et
-// RAYON_CASE viennent de rendu/plateau-svg.js, EJECTIONS_POUR_GAGNER de
-// moteur/partie.js, calculerCadrePlateau de rendu/cadre-plateau.js, tous
+// RAYON_CASE viennent de rendu/plateau-svg.js, formeDuPlateau de
+// moteur/plateau.js, calculerCadrePlateau de rendu/cadre-plateau.js, tous
 // charges avant celui-ci dans index.html. Exception a l'ordre habituel :
 // dessinerPistesEjection appelle dessinerPendule et dessinerLibellePendule
 // (rendu/pendule.js) et disposerPisteTriangle/dessinerPisteTriangle
@@ -55,7 +55,12 @@ const RAYON_PISTE = RAYON_CASE * 0.4;
 // bandes pour les coins vides de l'hexagone (rendu/pistes-triangle.js,
 // rendu/pendule.js), ce qui rend de la hauteur au plateau.
 const HAUTEUR_BANDE = RAYON_PISTE * 2.6;
-const SEUIL_ALERTE_EJECTIONS = EJECTIONS_POUR_GAGNER - 1; // 5 : plus qu'une ejection avant la defaite
+// L'alerte : plus qu'une ejection avant la defaite (5 en Abalone, 9 au Grand
+// Abalone — la forme du plateau en cours, phase 37).
+const EJECTIONS_AVANT_LA_DEFAITE = 1;
+function seuilAlerteEjections() {
+  return formeDuPlateau().ejectionsPourGagner - EJECTIONS_AVANT_LA_DEFAITE;
+}
 
 const NOM_CAMP = { noir: 'Noir', blanc: 'Blanc' };
 
@@ -139,10 +144,10 @@ function actualiserPistesEjection(svg, billesEjecteesNoires, billesEjecteesBlanc
 
 // Remplit les `nombreEjectees` premieres cases de la piste `couleur`,
 // ecrit le meme compte en toutes lettres a cote (voir dessinerNombreEjecte)
-// et bascule l'alerte au seuil (voir SEUIL_ALERTE_EJECTIONS).
+// et bascule l'alerte au seuil (voir seuilAlerteEjections).
 function actualiserUnePiste(svg, couleur, nombreEjectees) {
-  const enAlerte = nombreEjectees >= SEUIL_ALERTE_EJECTIONS;
-  for (let i = 0; i < EJECTIONS_POUR_GAGNER; i++) {
+  const enAlerte = nombreEjectees >= seuilAlerteEjections();
+  for (let i = 0; i < formeDuPlateau().ejectionsPourGagner; i++) {
     const cercle = svg.querySelector(`#piste-${couleur}-${i}`);
     cercle.classList.toggle('piste-remplie', i < nombreEjectees);
     svg.querySelector(`#piste-anneau-${couleur}-${i}`).classList.toggle('piste-alerte', enAlerte);

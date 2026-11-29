@@ -435,8 +435,13 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
   // Protege par try/catch comme nomAffiche ci-dessous : une entree
   // corrompue affiche un apercu vide plutot que de faire planter le
   // dialogue entier.
+  // Chaque partie sur son plateau, quel que soit celui de la partie en cours (phase 37, le Grand Abalone).
   function afficherApercu(entree) {
     elements.apercu.innerHTML = '';
+    avecLaForme(formeDuFichier(entree.donnees), () => dessinerApercuDeLaPartie(entree));
+  }
+
+  function dessinerApercuDeLaPartie(entree) {
     dessinerPlateau(elements.apercu);
     try {
       const arbre = donneesVersArbre(entree.donnees);

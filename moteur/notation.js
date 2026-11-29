@@ -11,40 +11,72 @@
 // caseDansLaDirection et DIRECTIONS viennent de plateau.js, coupsDepuis de
 // regles.js — tous deux charges avant celui-ci dans index.html.
 
-// Un coup Nacre est toujours deux coordonnees de deux caracteres : la
-// premiere bille du groupe, puis la case d'arrivee.
+// Un coup Nacre d'Abalone est toujours deux coordonnees de deux caracteres :
+// la premiere bille du groupe, puis la case d'arrivee. Au Grand Abalone, une
+// rangee peut avoir 2 chiffres (« f10k11 ») : chaque case commence par sa
+// lettre, le texte se coupe donc toujours d'une seule facon.
 const LONGUEUR_COUP_NACRE = 4;
+const CASES_DU_COUP_NACRE = /^([a-k](?:1[01]|[1-9]))([a-k](?:1[01]|[1-9]))$/;
+
+// L'ordre des cases : par lettre, puis par rangee en nombre (f2 avant f10). En
+// Abalone, ou chaque rangee tient en un chiffre, c'est l'ordre alphabetique de
+// toujours, donc les memes identifiants de billes et les memes textes.
+function ordreDesCases(notationA, notationB) {
+  return notationA[0].localeCompare(notationB[0]) || Number(notationA.slice(1)) - Number(notationB.slice(1));
+}
+
+// Les rangees d'une lettre dans une position compressee (saab, 2026-11-29 :
+// « si je mets f11011, ça ne peut être que f1 f10 f11 ») : la seule lecture ou
+// elles vont en croissant, chacune sur le plateau en cours (1 a 11 au Grand
+// Abalone, 1 a 9 en Abalone, ou « a11 » reste donc a1 a1). Un chiffre seul est
+// essaye d'abord : en Abalone, c'est la lecture de toujours.
+function rangeesCroissantes(chiffres, precedente = 0) {
+  if (chiffres === '') return [];
+  const derniereRangee = 2 * formeDuPlateau().rayon + 1;
+  for (const longueur of [1, 2]) {
+    const rangee = Number(chiffres.slice(0, longueur));
+    if (chiffres.length < longueur || chiffres[0] === '0' || rangee <= precedente || rangee > derniereRangee) continue;
+    const suite = rangeesCroissantes(chiffres.slice(longueur), rangee);
+    if (suite !== null) return [rangee, ...suite];
+  }
+  return null;
+}
 
 // ---------------------------------------------------------------------
 // Position compressee
 // ---------------------------------------------------------------------
 
-// Chaque moitie commence par UN chiffre : le nombre de billes de cette
-// couleur qui ont ete ejectees. Dans les variantes a handicap, ce compteur
+// Chaque moitie commence par le nombre de billes de cette couleur qui ont ete
+// ejectees : UN chiffre en Abalone, jusqu'a « 10 » au Grand Abalone (la
+// premiere lettre le termine). Dans les variantes a handicap, ce compteur
 // demarre a 3, 4 ou 5 alors que les 14 billes sont toujours sur le
 // plateau : le handicap porte sur le score, pas sur le materiel.
 const SEPARATEUR_DES_CAMPS = '_';
 
 function lireDemiPosition(demi, couleur, plateau) {
+  const [ejectees] = demi.match(/^\d+/);
   const notations = [];
-  for (const [, lettre, chiffres] of demi.slice(1).matchAll(/([a-i])(\d+)/g)) {
-    for (const chiffre of chiffres) notations.push(`${lettre}${chiffre}`);
+  for (const [, lettre, chiffres] of demi.slice(ejectees.length).matchAll(/([a-k])(\d+)/g)) {
+    // Des rangees ecrites dans le desordre (« a21 », a la main) se lisaient
+    // chiffre par chiffre avant le Grand Abalone : elles le restent.
+    const rangees = rangeesCroissantes(chiffres) ?? [...chiffres];
+    for (const rangee of rangees) notations.push(`${lettre}${rangee}`);
   }
 
-  // Les identifiants sont attribues dans l'ordre alphabetique des cases,
-  // pour qu'une meme position relue deux fois donne toujours les memes.
+  // Les identifiants sont attribues dans l'ordre des cases, pour qu'une meme
+  // position relue deux fois donne toujours les memes.
   // Ce sont des etiquettes opaques, pas du texte a lire.
-  notations.sort();
+  notations.sort(ordreDesCases);
   notations.forEach((notation, index) => {
     plateau[notation] = { couleur, id: `bille-${couleur}-${index + 1}` };
   });
 
-  return Number(demi[0]);
+  return Number(ejectees);
 }
 
 // L'ancienne ecriture de saab (2026-11-28 : « sur des anciennes notations j'ai remplacé des - par des _ ») : un tiret devant chaque
 // camp, « -5a3c235d5e24f23-5a2b34c4d34e135 ». Elle se lit comme « 5a3c235d5e24f23_5a2b34c4d34e135 » ; on ne l'ecrit jamais.
-const ANCIENNE_ECRITURE_DE_POSITION = /^\s*-(\d[a-i\d]*)-(\d[a-i\d]*)\s*$/;
+const ANCIENNE_ECRITURE_DE_POSITION = /^\s*-(\d[a-k\d]*)-(\d[a-k\d]*)\s*$/;
 function positionNormalisee(texte) {
   const ancienne = ANCIENNE_ECRITURE_DE_POSITION.exec(String(texte));
   return ancienne ? `${ancienne[1]}${SEPARATEUR_DES_CAMPS}${ancienne[2]}` : String(texte);
@@ -61,21 +93,23 @@ function lirePosition(texte) {
   const billesEjecteesBlanches = lireDemiPosition(moities[1], 'blanc', plateau);
 
   // Une position compressee ne dit pas a qui est le trait : par convention
-  // KAAWA, Noir joue toujours le premier coup (voir CLAUDE.md).
+  // KAAWA, Noir joue toujours le premier coup (voir CLAUDE.md) — au Grand
+  // Abalone, un seul coup a ce premier tour.
+  const forme = formeDuPlateau();
   return {
     plateau,
     joueurAuTrait: 'noir',
+    ...(forme.coupsParTour > 1 ? { coupsRestantsAuTrait: forme.coupsAuPremierTour } : {}),
     billesEjecteesNoires,
     billesEjecteesBlanches,
     vainqueur: null,
   };
 }
 
-// Regroupe les cases par lettre : a1, a2, b3 -> "a12b3".
+// Regroupe les cases par lettre : a1, a2, b3 -> "a12b3" (f1, f10, f11 ->
+// "f11011", que rangeesCroissantes relit).
 function comprimer(notations) {
-  // Le tri alphabetique suffit a tout ordonner : les lettres se retrouvent
-  // dans l'ordre, et les chiffres aussi puisqu'il n'y en a qu'un par case.
-  const triees = [...notations].sort();
+  const triees = [...notations].sort(ordreDesCases);
 
   let texte = '';
   let lettrePrecedente = '';
@@ -84,7 +118,7 @@ function comprimer(notations) {
       texte += notation[0];
       lettrePrecedente = notation[0];
     }
-    texte += notation[1];
+    texte += notation.slice(1);
   }
   return texte;
 }
@@ -195,13 +229,14 @@ function ecrireCoupNacreAlternatif(coup) {
 // et la lecture ne peuvent pas diverger.
 function lireCoupNacre(plateau, joueurAuTrait, texte) {
   const normalise = String(texte).toLowerCase();
-  if (normalise.length !== LONGUEUR_COUP_NACRE) return null;
+  const cases = CASES_DU_COUP_NACRE.exec(normalise);
+  if (cases === null) return null;
 
   // Un meme texte Nacre peut designer deux coups physiquement differents
   // (bille seule contre groupe de 2, groupe de 2 contre groupe de 3 sur la
   // meme rangee). Regle retenue, identique a KAAWA : le plus petit groupe
   // gagne — voir CLAUDE.md.
-  const depart = normalise.slice(0, 2);
+  const depart = cases[1];
   const candidatsNormaux = coupsDepuis(plateau, joueurAuTrait, depart).filter(
     (coup) => ecrireCoupNacre(coup) === normalise
   );

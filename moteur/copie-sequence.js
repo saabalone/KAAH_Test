@@ -13,7 +13,8 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : caseDansLaDirection
 // (moteur/plateau.js), appliquerCoup, couleursDuPlateau (moteur/partie.js),
-// lireCoupNacre (moteur/notation.js) viennent de fichiers charges avant.
+// lireCoupNacre (moteur/notation.js), formeDuPlateau (moteur/plateau.js),
+// numeroDeTour et campDuCoup (moteur/arbre.js) viennent de fichiers charges avant.
 
 function directionOpposeeDe({ q, r }) {
   return { q: -q, r: -r };
@@ -41,7 +42,24 @@ function ecrireCoupAbaPro(coup) {
 
 // _file_copy_nacre : "1. a1a2 i9i8 2. b1b2" — Noir joue toujours en premier.
 function sequenceNacre(coups) {
+  if (formeDuPlateau().coupsParTour > 1) return sequenceParTours(coups);
   return numeroterSequence(coups, ' ');
+}
+
+// Grand Abalone (saab, 2026-11-29 : « La notation est en Nacre avec 2 groupes
+// par coup, par ex. 1.a1d4 -a6d6 b6e6 2.b2e5 c3f6 -c6f6 d6g6 ») : chaque tour,
+// les coups de Noir, puis ceux de Blanc derriere un tiret.
+function sequenceParTours(coups) {
+  const tours = [];
+  coups.forEach((coup, index) => {
+    const rang = index + 1;
+    const tour = numeroDeTour(rang);
+    if (!tours[tour - 1]) tours[tour - 1] = { noir: [], blanc: [] };
+    tours[tour - 1][campDuCoup(rang)].push(coup);
+  });
+  return tours
+    .map(({ noir, blanc }, index) => `${index + 1}.${noir.join(' ')}${blanc.length > 0 ? ` -${blanc.join(' ')}` : ''}`)
+    .join(' ');
 }
 
 // action_copy_sequence_abapro : rejoue la partie depuis `etatDepart` pour
@@ -55,7 +73,7 @@ function sequenceAbaPro(etatDepart, coupsNacre) {
     const coup = lireCoupNacre(couleursDuPlateau(etat.plateau), camp, texte);
     coupsAbaPro.push(ecrireCoupAbaPro(coup));
     etat = appliquerCoup(etat, coup).etat;
-    camp = camp === 'noir' ? 'blanc' : 'noir';
+    camp = etat.joueurAuTrait;
   }
   return numeroterSequence(coupsAbaPro, '');
 }

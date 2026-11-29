@@ -10,8 +10,10 @@
 // caseDansLaDirection et depuisNotation viennent de plateau.js, charge
 // avant celui-ci dans index.html.
 
-// Regle d'Abalone : un coup deplace au maximum 3 billes alignees.
-const BILLES_MAX_PAR_COUP = 3;
+// Regle d'Abalone : un coup deplace au maximum 3 billes alignees. Les
+// machines ne jouent qu'a Abalone et lisent cette constante ; les regles
+// elles-memes lisent la forme du plateau en cours (4 billes au Grand Abalone).
+const BILLES_MAX_PAR_COUP = FORME_ABALONE.billesMaxParCoup;
 
 function couleurEn(plateau, notation) {
   return plateau[notation] ?? null; // null = case vide
@@ -30,16 +32,17 @@ function directionOpposee(direction) {
 }
 
 // Construit tous les groupes de billes amies ancres sur `depart` : la bille
-// seule, puis chaque prolongement en ligne droite (2, puis 3 billes) dans
-// chacune des 6 directions.
+// seule, puis chaque prolongement en ligne droite (2, puis 3 billes, et 4 au
+// Grand Abalone) dans chacune des 6 directions.
 function groupesDepuis(plateau, joueurAuTrait, depart) {
+  const billesMax = formeDuPlateau().billesMaxParCoup;
   const groupes = [[depart]];
 
   for (const direction of DIRECTIONS) {
     let groupe = [depart];
     let derniereBille = depart;
 
-    while (groupe.length < BILLES_MAX_PAR_COUP) {
+    while (groupe.length < billesMax) {
       const suivante = caseDansLaDirection(derniereBille, direction);
       if (suivante === null || couleurEn(plateau, suivante) !== joueurAuTrait) break;
       groupe = [...groupe, suivante];
@@ -74,9 +77,10 @@ function coupLateral(groupe, direction, plateau) {
 }
 
 // Regle d'Abalone (deplacement en ligne, avec ou sans poussee / "sumito") :
-// un groupe de 2 ou 3 billes avance dans son propre axe. Il peut pousser
-// jusqu'a 2 billes adverses s'il est strictement plus nombreux qu'elles, et
-// que la case juste apres elles est libre ou hors du plateau (ejection).
+// un groupe de 2 ou 3 billes (4 au Grand Abalone) avance dans son propre axe.
+// Il pousse les billes adverses alignees devant lui s'il est strictement plus
+// nombreux qu'elles, et que la case juste apres elles est libre ou hors du
+// plateau (ejection).
 function coupEnLigne(groupe, direction, plateau, joueurAuTrait) {
   const derniereBille = groupe[groupe.length - 1];
   const cible = caseDansLaDirection(derniereBille, direction);
@@ -88,18 +92,17 @@ function coupEnLigne(groupe, direction, plateau, joueurAuTrait) {
   }
   if (couleurCible !== couleurAdverse(joueurAuTrait)) return null;
 
-  // On compte les billes adverses consecutives : au plus 2, puisqu'un
-  // groupe d'au plus 3 billes ne peut jamais en pousser davantage.
-  const adverses = [cible];
-  const suivante = caseDansLaDirection(cible, direction);
-  if (suivante !== null && couleurEn(plateau, suivante) === couleurAdverse(joueurAuTrait)) {
-    adverses.push(suivante);
+  // On compte les billes adverses consecutives, sans aller plus loin que la
+  // taille du groupe : a egalite, il ne pousse deja plus.
+  const adverses = [];
+  let caseApres = cible;
+  while (caseApres !== null && couleurEn(plateau, caseApres) === couleurCible && adverses.length < groupe.length) {
+    adverses.push(caseApres);
+    caseApres = caseDansLaDirection(caseApres, direction);
   }
 
   if (groupe.length <= adverses.length) return null; // pas assez nombreux pour pousser
 
-  const derniereAdverse = adverses[adverses.length - 1];
-  const caseApres = caseDansLaDirection(derniereAdverse, direction);
   const ejection = caseApres === null;
   const caseLibre = caseApres !== null && couleurEn(plateau, caseApres) === null;
   if (!ejection && !caseLibre) return null; // bloque par une bille, alliee ou adverse

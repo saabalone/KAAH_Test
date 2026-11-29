@@ -644,6 +644,8 @@
          principal (rendu/plateau-svg.js, ajusterViewBox). -->
     <svg id="apercu-variante"></svg>
     <!-- Classement (phase 20ter) : interface/filtres-classement.js. -->
+    <!-- Abalone / Grand Abalone (phase 37) : interface/plateau-des-listes.js. -->
+    <div id="plateau-variantes" class="choix-plateau-listes"></div>
     <div id="filtres-variantes" class="barre-filtres"></div>
     <div id="liste-variantes" class="liste-dialogue"></div>
     <!-- Positions « My » (phase 23bis, interface/formulaire-position-my.js) :
@@ -675,6 +677,7 @@
   <dialog id="dialogue-puzzles" class="dialogue dialogue-grand">
     <h2>Puzzles</h2>
     <svg id="apercu-puzzle"></svg>
+    <div id="plateau-puzzles" class="choix-plateau-listes"></div>
     <div id="filtres-puzzles" class="barre-filtres"></div>
     <div id="liste-puzzles" class="liste-dialogue"></div>
     <!-- Permutation aleatoire (phase 16bis, interface/puzzles-permutations.js) :
@@ -1767,6 +1770,8 @@
         <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Amical" title="Une partie ordinaire : seul le dernier coup de la partie se reprend">Amical</button>
         <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Test" title="Un essai (une IA contre une autre, recopiée à la main) : n'importe quel coup de la partie se supprime, sa branche voisine reprenant alors la partie, et une branche peut remonter au-dessus de la partie pour la remplacer — pour corriger une erreur de copie">Test</button>
       </div>
+      <!-- Abalone / Grand Abalone (phase 37) : interface/plateau-des-listes.js. -->
+      <div id="plateau-creation" class="choix-plateau-listes"></div>
       <label class="ligne-creation">
         Position de départ
         <input id="champ-position-creation" type="text" spellcheck="false" autocomplete="off" />
@@ -2464,6 +2469,7 @@
   <script src="./moteur/copie-sequence.js"></script>
   <script src="./moteur/correspondance.js"></script>
   <script src="./moteur/variantes.js"></script>
+  <script src="./moteur/variantes-grand-abalone.js"></script>
   <script src="./moteur/permutations.js"></script>
   <script src="./moteur/next-move.js"></script>
   <script src="./moteur/bases-coups.js"></script>
@@ -2557,6 +2563,7 @@
   <script src="./rendu/vol-ejection.js"></script>
   <script src="./rendu/animation.js"></script>
   <script src="./rendu/arbre-ligne.js"></script>
+  <script src="./rendu/arbre-demi-tours.js"></script>
   <script src="./rendu/arbre-html.js"></script>
   <script src="./rendu/commentaires-html.js"></script>
   <script src="./rendu/conseils.js"></script>
@@ -2619,6 +2626,7 @@
   <script src="./interface/parties-exportees.js"></script>
   <script src="./interface/mes-parties.js"></script>
   <script src="./interface/filtres-classement.js"></script>
+  <script src="./interface/plateau-des-listes.js"></script>
   <script src="./interface/variantes.js"></script>
   <script src="./interface/next-move-lignes.js"></script>
   <script src="./interface/next-move.js"></script>
@@ -2777,6 +2785,9 @@
       // dans ce cas (elle resterait donc posee pour le PROCHAIN "Nouvelle
       // partie", ce qui n'est pas le but).
       const positionChoisie = donneesReprises ? null : prendrePositionDepartSuivante();
+      // La forme du plateau de toute la partie (phase 37, moteur/plateau.js) : celle du fichier repris, ou de la
+      // variante choisie ; Abalone sinon. Avant tout le reste : la position de depart se lit deja sur elle.
+      choisirFormeDuPlateau(donneesReprises ? formeDuFichier(donneesReprises) : formeNommee(positionChoisie?.plateau));
       const dateDebut = donneesReprises?.Date ?? formaterDateKAAWA(new Date());
       // Le type choisi dans la boite Nouvelle partie (interface/nouvelle-partie.js), sinon Amical.
       const evenement = donneesReprises?.Event ?? evenementDeLaPartie(positionChoisie?.evenement);
@@ -2813,7 +2824,9 @@
       // fichier (ou l'ancien Adversaire), ou celles choisies au debut de la
       // partie ; null entre humains. Une partie neuve donne a chaque camp tenu
       // par une machine son nom (KAI2_Nor_5s : niveau, style, temps).
-      const machines = donneesReprises ? lireMachines(donneesReprises.Machines, donneesReprises.Adversaire) : lireMachines(positionChoisie?.machines);
+      // Jamais au Grand Abalone (phase 37) : les machines ne connaissent que le plateau d'Abalone.
+      const machinesLues = donneesReprises ? lireMachines(donneesReprises.Machines, donneesReprises.Adversaire) : lireMachines(positionChoisie?.machines);
+      const machines = formeDuPlateau() === FORME_ABALONE ? machinesLues : null;
       for (const camp of ['noir', 'blanc']) {
         if (machines?.[camp] && !donneesReprises) joueurs[camp] = nomDeLaMachine(machines[camp]);
       }
@@ -2963,6 +2976,9 @@
     // tourne, cordes et camps sont tjs noir en bas blanc en haut").
     const plateauAfficheRetourne = plateauRetourne;
     orienterPlateau(plateauAfficheRetourne);
+    // Grand Abalone (phase 37) : ni machine, ni Suggestion, ni Next Move (styles.css, body.grand-abalone) — ils ne connaissent
+    // que le plateau d'Abalone. Permutations reste (saab, 2026-11-29 : « on garde Permutation »).
+    document.body.classList.toggle('grand-abalone', formeDuPlateau() !== FORME_ABALONE);
     document.body.classList.toggle('plateau-retourne', plateauAfficheRetourne);
     dessinerPlateau(svg);
     // Reglages (phase 22, corrigee) : lus une fois ici, avant tout dessin —
@@ -3467,6 +3483,7 @@
             machines: suite.machines,
             optionsPrecedentes: finie,
             evenement: typeDePartieAReproposer(evenement), // une serie de Test reste en Test (interface/type-de-partie.js)
+            plateau: formeDuPlateau().nom, // une Revanche de Grand Abalone en reste une (phase 37)
           });
           if (refaite) supprimerPartieNommee(obtenirIdPartieActive());
           oublierPartieActive();
@@ -4185,15 +4202,16 @@
       // besoin de Valider a l'aveugle pour garder les reglages proposes.
       // La position de la partie en cours (saab : « ajouter la variante active ») : la meme, sauf apres un
       // puzzle ou un jeu d'Entrainement (la Marguerite belge).
-      const position = puzzleEnCours || entrainementEnCours ? { texte: MARGUERITE_BELGE, nom: 'Marguerite Belge' } : { texte: ecrirePosition(partie.obtenirArbre().racine.etat), nom: variantName };
-      const { machines: machinesChoisies, noms, evenement: evenementChoisi, ailleurs, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: position.nom, choixDeLaPosition: true, evenement });
+      // Au Grand Abalone, la position garde son plateau (phase 37) ; pas de machine (elles ne jouent qu'a Abalone).
+      const position = puzzleEnCours || entrainementEnCours ? { texte: MARGUERITE_BELGE, nom: 'Marguerite Belge' } : { texte: ecrirePosition(partie.obtenirArbre().racine.etat), nom: variantName, plateau: formeDuPlateau().nom };
+      const { machines: machinesChoisies, noms, evenement: evenementChoisi, ailleurs, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: position.nom, choixDeLaPosition: true, evenement, sansMachines: formeNommee(position.plateau) !== FORME_ABALONE });
       if (ailleurs) return document.getElementById(BOUTONS_D_UNE_AUTRE_POSITION[ailleurs]).click();
       const demarrer = () => {
         // Meme mecanique que Revanche/Same (interface/sauvegarde.js,
         // definirPositionDepartSuivante) : les reglages choisis survivent
         // au rechargement qui suit, `construireDonneesDepart` plus haut
         // les relit via `positionChoisie.reglagesPendules`.
-        definirPositionDepartSuivante(position.texte, position.nom, { reglagesPendules: reglagesChoisis, machines: machinesChoisies, joueurs: joueursTapes(noms), evenement: evenementChoisi });
+        definirPositionDepartSuivante(position.texte, position.nom, { reglagesPendules: reglagesChoisis, machines: machinesChoisies, joueurs: joueursTapes(noms), evenement: evenementChoisi, plateau: position.plateau });
         oublierPartieActive();
         demarrerRechargement();
       };
@@ -4308,6 +4326,7 @@
           champ: document.getElementById('champ-type-creation'),
           rapides: document.querySelectorAll('#ligne-type-creation .bouton-type-de-partie'),
         },
+        plateau: document.getElementById('plateau-creation'),
         position: document.getElementById('champ-position-creation'),
         sequence: document.getElementById('champ-sequence-creation'),
         notationAuto: document.getElementById('bouton-notation-auto'),
@@ -4319,7 +4338,7 @@
         valider: document.getElementById('bouton-valider-creation'),
       },
       {
-        creerLaPartie: (arbre, titre, joueurs, evenementChoisi) => creerEtOuvrirLaPartie(arbre, { variantName: titre, joueurs, evenement: evenementChoisi }),
+        creerLaPartie: (arbre, titre, joueurs, evenementChoisi, plateau) => creerEtOuvrirLaPartie(arbre, { variantName: titre, joueurs, evenement: evenementChoisi, plateau }),
         // Sans titre : le nom de sa variante si la position en est une (saab, 2026-11-03 : « Pourquoi le titre
         // n'indique pas la variante mBelg ») — moteur/variantes.js ; sinon le nom par defaut de KAAWA
         // (open_game_creation_popup).
@@ -4332,9 +4351,10 @@
     // Une partie faite d'un arbre (Creer une partie ; revoir une partie du banc), au format de
     // Mes parties. `options` : { variantName, joueurs, date, prefixe, evenement }.
     // `machines` : une partie du banc revue (interface/banc-essais-revoir.js) garde les reglages de ses deux machines.
-    function donneesDeLaPartieCreee(arbre, { variantName, joueurs = { ...NOMS_PAR_DEFAUT }, date = formaterDateKAAWA(new Date()), prefixe = null, evenement = EVENEMENT_PAR_DEFAUT, machines = null }) {
+    // `plateau` : le nom de la forme de l'arbre (phase 37 ; Abalone sans lui) — le fichier ecrit son champ Plateau.
+    function donneesDeLaPartieCreee(arbre, { variantName, joueurs = { ...NOMS_PAR_DEFAUT }, date = formaterDateKAAWA(new Date()), prefixe = null, evenement = EVENEMENT_PAR_DEFAUT, machines = null, plateau }) {
           const tempsInitial = REGLAGES_PENDULES_PAR_DEFAUT.tempsInitial;
-          return arbreVersDonnees(arbre, {
+          return avecLaForme(formeNommee(plateau), () => arbreVersDonnees(arbre, {
             date,
             event: evenement,
             variantName,
@@ -4345,7 +4365,7 @@
             pendulesActuelles: { tempsNoir: tempsInitial, tempsBlanc: tempsInitial },
             ...(prefixe ? { prefixe } : {}),
             ...(machines ? { machines } : {}),
-          });
+          }));
     }
 
     // Rangee dans Mes parties, puis ouverte.
@@ -4619,7 +4639,8 @@
     // empecher de jouer, seulement priver du dialogue Variantes.
     let variantesDisponibles = [];
     try {
-      variantesDisponibles = lireVariantes(KAA_VARIANTS_KAA);
+      // Le Grand Abalone (phase 37, moteur/variantes-grand-abalone.js) : celles de KAAWA en marguerites dans les angles.
+      variantesDisponibles = [...lireVariantes(KAA_VARIANTS_KAA), ...lireVariantes(variantesEnGrandAbalone(KAA_VARIANTS_KAA))];
     } catch (erreur) {
       console.error('Variantes illisibles :', erreur);
     }
@@ -4799,7 +4820,7 @@
     });
     document
       .getElementById('bouton-creer-partie-variantes')
-      .addEventListener('click', () => creationPartie.ouvrir(variantePrevisualisee?.texteBrut ?? positionDeLaPartieAffichee()));
+      .addEventListener('click', () => creationPartie.ouvrir(variantePrevisualisee?.texteBrut ?? positionDeLaPartieAffichee(), variantePrevisualisee && formeNommee(variantePrevisualisee.plateau).nom));
 
     demarrerSelectionVariantes(
       {
@@ -4807,6 +4828,7 @@
         dialogue: document.getElementById('dialogue-variantes'),
         liste: document.getElementById('liste-variantes'),
         filtres: document.getElementById('filtres-variantes'),
+        plateau: document.getElementById('plateau-variantes'),
         apercu: document.getElementById('apercu-variante'),
         fermer: document.getElementById('bouton-fermer-variantes'),
       },
@@ -4821,9 +4843,9 @@
           // `reglagesChoisis`, jamais `reglagesPendules` : ce nom-la, ceux de la partie en cours, est l'argument
           // (le reprendre ici le masquait, et la boite ne s'ouvrait plus — saab, 2026-10-28 : « Après un PZL,
           // j'ai voulu charger une variante mais elle ne s'affiche pas »).
-          const { machines: machinesChoisies, noms, evenement: evenementChoisi, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: variante.nom, evenement });
+          const { machines: machinesChoisies, noms, evenement: evenementChoisi, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: variante.nom, evenement, sansMachines: formeNommee(variante.plateau) !== FORME_ABALONE });
           oublierPartieActive();
-          definirPositionDepartSuivante(variante.texteBrut, variante.nom, { reglagesPendules: reglagesChoisis, machines: machinesChoisies, joueurs: joueursTapes(noms), evenement: evenementChoisi });
+          definirPositionDepartSuivante(variante.texteBrut, variante.nom, { reglagesPendules: reglagesChoisis, machines: machinesChoisies, joueurs: joueursTapes(noms), evenement: evenementChoisi, plateau: variante.plateau });
           demarrerRechargement();
         };
         // CORRIGE (saab : "si on clic sur un des 3 btn pendant qu'on a
@@ -4907,7 +4929,7 @@
     });
     document
       .getElementById('bouton-creer-partie-puzzles')
-      .addEventListener('click', () => creationPartie.ouvrir(puzzlePrevisualise?.texteBrut ?? positionDeLaPartieAffichee()));
+      .addEventListener('click', () => creationPartie.ouvrir(puzzlePrevisualise?.texteBrut ?? positionDeLaPartieAffichee(), puzzlePrevisualise && formeNommee(puzzlePrevisualise.plateau).nom));
 
     // La case Solver, en direct comme les reglages (phase 22). Celle de la permutation aleatoire est
     // branchee par la boite Puzzles (interface/puzzles.js, brancherCasePermutation) : elle suit le PZL regarde.
@@ -5013,6 +5035,7 @@
         dialogue: document.getElementById('dialogue-puzzles'),
         liste: document.getElementById('liste-puzzles'),
         filtres: document.getElementById('filtres-puzzles'),
+        plateau: document.getElementById('plateau-puzzles'),
         apercu: document.getElementById('apercu-puzzle'),
         fermer: document.getElementById('bouton-fermer-puzzles'),
         permutation: document.getElementById('case-permutation-aleatoire-puzzles'),

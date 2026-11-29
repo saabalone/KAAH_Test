@@ -24,7 +24,8 @@
 // (moteur/creation-partie.js), nomJoueurAutorise (moteur/nom-partie.js), NOMS_PAR_DEFAUT
 // (moteur/revanche.js), demarrerTypeDePartie (interface/type-de-partie.js), formaterDateKAAWA
 // (interface/sauvegarde.js) viennent de fichiers charges avant celui-ci ; afficherNomsConnus, retenirNomConnu
-// (interface/noms-connus.js) ne servent qu'a l'ouverture et a la validation.
+// (interface/noms-connus.js) ne servent qu'a l'ouverture et a la validation ; FORME_ABALONE, formeDuPlateau,
+// formeNommee, avecLaForme (moteur/plateau.js) et creerChoixDuPlateau (interface/plateau-des-listes.js) aussi.
 
 // Le message d'erreur, en toutes lettres, d'un resultat de
 // construirePartieDepuisSequence. La branche n'est citee que s'il y en a
@@ -47,6 +48,14 @@ function messageErreurCreation(erreur, plusieursBranches) {
 function demarrerCreationPartie(elements, rappels) {
   let notationForcee = null; // null = Auto
   const typeDePartie = demarrerTypeDePartie(elements.type);
+  // Abalone ou Grand Abalone (phase 37 ; saab, 2026-11-29 : « oui crée GA en Nacre ») : la position, la suite et le
+  // titre se lisent sur ce plateau (moteur/plateau.js, avecLaForme) ; au Grand Abalone, du Nacre seulement.
+  const plateau = creerChoixDuPlateau(elements.plateau, () => {
+    afficherNotation();
+    afficherErreur(null);
+    afficherLeNomDeLaPartie();
+  });
+  const surLePlateau = (faire) => avecLaForme(formeNommee(plateau.nom()), faire);
 
   // Un espace devient « _ », comme dans la boite du nom (interface/noms-joueurs.js) ; vide : le nom par defaut.
   function joueursDesChamps() {
@@ -54,11 +63,12 @@ function demarrerCreationPartie(elements, rappels) {
     return { noir: nomDe(elements.nomNoir, 'noir'), blanc: nomDe(elements.nomBlanc, 'blanc') };
   }
 
-  const titreDesChamps = () => elements.titre.value.trim() || rappels.titreParDefaut(positionNormalisee(elements.position.value.trim()));
+  const titreParDefaut = () => surLePlateau(() => rappels.titreParDefaut(positionNormalisee(elements.position.value.trim())));
+  const titreDesChamps = () => elements.titre.value.trim() || titreParDefaut();
 
   // Le debut du nom (moteur/nom-partie.js, nomDeFichierKAAWA) : la suite — score, tours, vainqueur — vient des coups.
   function afficherLeNomDeLaPartie() {
-    elements.titre.placeholder = rappels.titreParDefaut(positionNormalisee(elements.position.value.trim()));
+    elements.titre.placeholder = titreParDefaut();
     const joueurs = joueursDesChamps();
     const evenement = evenementDeLaPartie(elements.type.champ.value);
     elements.apercuNom.textContent = `Nom : ${formaterDateKAAWA(new Date())}, ${evenement}, ${titreDesChamps()}, ${joueurs.noir}-${joueurs.blanc}, …`;
@@ -78,6 +88,9 @@ function demarrerCreationPartie(elements, rappels) {
   // essaie l'autre notation si la suite ne se rejoue pas). Sans position
   // lisible, on ne peut rien rejouer : la devinette seule.
   function notationRetenue(texte) {
+    return surLePlateau(() => notationRetenueSurLePlateau(texte));
+  }
+  function notationRetenueSurLePlateau(texte) {
     try {
       const resultat = construirePartieDepuisSequence(lirePosition(elements.position.value.trim()), texte, notationForcee);
       return resultat.erreur ? resultat.erreur.notation : resultat.notation;
@@ -87,6 +100,7 @@ function demarrerCreationPartie(elements, rappels) {
   }
 
   function afficherNotation() {
+    elements.notationAbaPro.hidden = formeNommee(plateau.nom()) !== FORME_ABALONE;
     for (const [bouton, notation] of boutonsNotation) bouton.classList.toggle('bouton-actif', notation === notationForcee);
     const texte = elements.sequence.value;
     const detectee = notationRetenue(texte);
@@ -117,7 +131,8 @@ function demarrerCreationPartie(elements, rappels) {
 
   elements.annuler.addEventListener('click', () => elements.dialogue.close());
 
-  elements.valider.addEventListener('click', () => {
+  elements.valider.addEventListener('click', () => surLePlateau(valider));
+  function valider() {
     let etatDepart;
     try {
       etatDepart = lirePosition(elements.position.value.trim());
@@ -136,10 +151,12 @@ function demarrerCreationPartie(elements, rappels) {
     const titre = titreDesChamps();
     const evenement = typeDePartie.lire();
     elements.dialogue.close();
-    rappels.creerLaPartie(resultat.arbre, titre, joueurs, evenement);
-  });
+    rappels.creerLaPartie(resultat.arbre, titre, joueurs, evenement, plateau.nom());
+  }
 
-  function ouvrir(texteDePosition) {
+  // `nomDuPlateau` : celui de la variante d'ou l'on vient ; a defaut, celui de la partie en cours.
+  function ouvrir(texteDePosition, nomDuPlateau = null) {
+    plateau.choisir(nomDuPlateau ?? formeDuPlateau().nom);
     elements.titre.value = '';
     elements.nomNoir.value = '';
     elements.nomBlanc.value = '';

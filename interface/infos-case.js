@@ -97,7 +97,8 @@ function demarrerInfosCase(svg, obtenirEtat, poidsPour, caseSurvolValeur = null,
   // Le survol : interface/survol-case.js.
   const valeurDe = (etat, notation) => {
     const camp = etat?.plateau[notation]?.couleur;
-    if (!camp) return null;
+    // La valeur d'une bille vient de la machine, qui ne joue qu'a Abalone (phase 37, le Grand Abalone : plus tard).
+    if (!camp || formeDuPlateau() !== FORME_ABALONE) return null;
     const { poids, version } = poidsPour(camp);
     return valeurDeLaBille(etat, notation, poids, version);
   };

@@ -25,7 +25,7 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : creerElementSVG
 // (rendu/plateau-svg.js), RAYON_PISTE, HAUTEUR_BANDE, NOM_CAMP,
-// SEUIL_ALERTE_EJECTIONS (rendu/ejections.js), centreDeLEncre
+// seuilAlerteEjections (rendu/ejections.js), centreDeLEncre
 // (rendu/coordonnees-bord.js) et creerBoutonsAbandonNulle,
 // disposerBoutonsAbandonNulle (rendu/abandon-nulle.js), actualiserBoutonsFinPiste
 // (rendu/boutons-fin-piste.js), placeSousLaPendule (rendu/place-options-fin.js) viennent de fichiers
@@ -203,7 +203,7 @@ function redisposerLignesNoms(svg) {
 // lui-meme atteint le seuil de danger.
 function actualiserNomJoueur(svg, camp, nombreEjecteesDeCeCamp) {
   const groupe = svg.querySelector(`#nom-${camp}`);
-  groupe.classList.toggle('nom-en-danger', nombreEjecteesDeCeCamp >= SEUIL_ALERTE_EJECTIONS);
+  groupe.classList.toggle('nom-en-danger', nombreEjecteesDeCeCamp >= seuilAlerteEjections());
   disposerLigneNom(groupe); // le rouge est en gras : la largeur change
 }
 

@@ -102,7 +102,7 @@
 // mettreEnEvidenceSelection (rendu/selection.js), demarrerPendules,
 // demarrerAffichageSequence, forcerReaffichagePlateau,
 // demarrerAffichageCommentaires, demarrerAffichageOccurrences,
-// optionsDeFinDisponibles (moteur/arbre.js), repetitionAProposer (interface/nulle.js), refuserNulle (moteur/arbre.js),
+// optionsDeFinDisponibles, rangDansLeDemiTour (moteur/arbre.js), repetitionAProposer (interface/nulle.js), refuserNulle (moteur/arbre.js),
 // demarrerAbandonNulle (interface/abandon-nulle.js),
 // estStatutDefinitif, finDeLaPartie (moteur/arbre.js), couleurAdverse (moteur/regles.js),
 // perdantsDeLaSequence, tempsCumules (moteur/bilan-sequence.js),
@@ -244,8 +244,9 @@ function demarrerPartie(
   // Le DROIT A L'ERREUR (KAAWA, _last_move_can_be_removed) : sur la ligne
   // reellement jouee, une seule annulation par coup joue — saab, 2026-10-10 :
   // « si on veut rejouer des coups précédents on fait une Br ». Pose a chaque coup
-  // nouveau, consomme par Annuler ; faux au chargement, comme KAAWA.
-  let droitALErreur = false;
+  // nouveau, consomme par Annuler ; faux au chargement, comme KAAWA. Un NOMBRE depuis le Grand Abalone (phase 37,
+  // moteur/arbre.js, rangDansLeDemiTour) : apres le 2e coup d'un demi-tour, Annuler retire le 2e puis le 1er ; 1 en Abalone.
+  let annulationsPermises = 0;
   // L'Entrainement (phase 36 ; saab, 2026-10-10 : « ne pas activer la barre de
   // Navig tant qu'un PZL n'est pas terminé, sinon on peut faire des Br ») : pas
   // de navigation tant que le jeu n'est pas fini.
@@ -618,7 +619,9 @@ function demarrerPartie(
   let nulleAutomatique = () => false;
   function peutAnnuler() {
     if (suppressionsInterdites || !peutSupprimerNoeud(arbre, arbre.chemin)) return false;
-    return droitALErreur || !noeudCourant(arbre).estOrigine;
+    // En Test, la ligne jouee reste libre (moteur/arbre.js, peutSupprimerNoeud) : rien ne bloque (saab, 2026-11-29 : « puis on
+    // bloque comme d'habitude sauf en Test »).
+    return annulationsPermises > 0 || !noeudCourant(arbre).estOrigine || Boolean(arbre.lignePrincipaleLibre);
   }
   elementsNavigation.annuler.addEventListener('click', () => {
     if (!peutAnnuler()) return;
@@ -630,7 +633,7 @@ function demarrerPartie(
         return encore ? supprimerBranche(apres, apres.chemin) : apres;
       });
       if (surLaLigneJouee) {
-        droitALErreur = false;
+        annulationsPermises = Math.max(0, annulationsPermises - 1);
         actualiserBoutonsNavigation();
       }
     });
@@ -742,7 +745,7 @@ function demarrerPartie(
     // meme racine et ne doit donc pas ecraser sa date d'origine.
     if (arbre.racine !== arbreAvant.racine) {
       sequence.enregistrerDate(arbre.chemin);
-      droitALErreur = true;
+      annulationsPermises = rangDansLeDemiTour(arbre.chemin.length);
     }
     animerDeplacements(svg, resultat.deplacements);
     const ejection = resultat.deplacements.some((d) => d.ejectee);

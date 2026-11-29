@@ -85,10 +85,10 @@ function ajouterSegment(conteneur, info, arbre, rappels, datesParChemin) {
     return;
   }
 
-  const { cheminRepli, aDesEnfantsPourRepli, replie, numeroTexte, noeud, chemin, texte, etatParent } = info;
+  const { cheminRepli, aDesEnfantsPourRepli, replie, numeroTexte, coups, noeud, chemin, etatParent } = info;
   conteneur.appendChild(creerBoutonRepli(cheminRepli, aDesEnfantsPourRepli, replie, rappels));
   conteneur.appendChild(creerNumero(numeroTexte));
-  conteneur.appendChild(creerEtiquette(noeud, chemin, texte, arbre, rappels));
+  conteneur.appendChild(creerEtiquettesDuDemiTour(coups, arbre, rappels));
   conteneur.appendChild(creerSuffixes(noeud, etatParent, dateDuNoeud(noeud, chemin, datesParChemin)));
   conteneur.appendChild(creerBoutonSupprimer(chemin, arbre, rappels));
 }
@@ -120,55 +120,58 @@ function ajouterNomsDesMachines(conteneur, arbre, coups) {
   if (bloc) conteneur.appendChild(bloc);
 }
 
-// Dessine un tour complet : chaque enfant NOIR de `enfantsNoirs` (tous au
-// meme niveau — plusieurs s'il y a une branche a ce point), avec, pour
-// chacun, sa ou ses reponses BLANCHES sur la meme ligne (ou une ligne
-// chacune s'il y en a plusieurs). Recurse ensuite au tour suivant.
+// Dessine un tour complet : chaque demi-tour NOIR partant de `enfantsNoirs`
+// (plusieurs s'il y a une branche a ce point), avec, pour chacun, son ou ses
+// demi-tours BLANCS sur la meme ligne (ou une ligne chacun s'il y en a
+// plusieurs). Recurse ensuite au tour suivant. Un demi-tour : les coups d'un
+// camp dans un tour (rendu/arbre-demi-tours.js) — un seul en Abalone, ou la
+// Sequence reste donc celle d'avant ; 2 au Grand Abalone.
 // `etatParentDesNoirs` sert a detecter une ejection sur le coup noir
 // lui-meme (voir rendu/arbre-ligne.js, suffixeEjection). En resume, une
 // ligne sans rien a garder n'est pas dessinee, mais sa suite l'est ; un coup
 // replie l'est toujours (son triangle reste a portee).
 function dessinerTour(conteneur, enfantsNoirs, etatParentDesNoirs, cheminParent, numeroTour, arbre, cheminsReplies, datesParChemin, rappels, options) {
   const garde = (noeud, freres, chemin, replie) => !options.resume || replie || gardeDansLeResume(noeud, freres, chemin, arbre.chemin);
-  enfantsNoirs.forEach((noeudNoir, indexNoir) => {
-    const cheminNoir = [...cheminParent, indexNoir];
-    if (options.masquerBrDeBr && estUneBrancheDeBranche(cheminNoir)) return;
+  const dejaMontres = new Set(); // les coups noirs deja ecrits, quand deux demi-tours commencent par le meme
+  for (const demiTourNoir of demiToursDepuis(enfantsNoirs, cheminParent, etatParentDesNoirs)) {
+    const dernierNoir = demiTourNoir.at(-1);
+    const { noeud: noeudNoir, chemin: cheminNoir } = dernierNoir;
+    if (options.masquerBrDeBr && estUneBrancheDeBranche(cheminNoir)) continue;
     const cleNoir = cheminNoir.join('.');
-    const texteNoir = texteDuCoup(noeudNoir, true, enfantsNoirs.length > 1);
     const enfantsBlancs = noeudNoir.enfants;
     // Le repli de Noir masque TOUTES ses reponses blanches (et tout ce
     // qui suit) : independant du repli de chaque reponse blanche, qui ne
     // masque que sa propre suite (voir plus bas).
     const replieNoir = enfantsBlancs.length > 0 && cheminsReplies.has(cleNoir);
-    const gardeNoir = garde(noeudNoir, enfantsNoirs.length, cheminNoir, replieNoir);
+    const gardeNoir = garde(noeudNoir, dernierNoir.freres, cheminNoir, replieNoir);
     const segmentNoir = {
       cheminRepli: cleNoir,
       aDesEnfantsPourRepli: enfantsBlancs.length > 0,
       replie: replieNoir,
       numeroTexte: numeroTour,
+      coups: coupsAEcrire(demiTourNoir, true, dejaMontres),
       noeud: noeudNoir,
       chemin: cheminNoir,
-      texte: texteNoir,
       etatParent: etatParentDesNoirs,
     };
 
     // Une feuille, ou Noir replie : la ligne n'a que Noir.
     if (enfantsBlancs.length === 0 || replieNoir) {
-      if (!gardeNoir) return;
+      if (!gardeNoir) continue;
       ajouterSegment(conteneur, segmentNoir, arbre, rappels, datesParChemin);
       ajouterSegment(conteneur, null, arbre, rappels, datesParChemin);
-      if (options.resume) ajouterNomsDesMachines(conteneur, arbre, [{ noeud: noeudNoir, chemin: cheminNoir }]);
-      return;
+      if (options.resume) ajouterNomsDesMachines(conteneur, arbre, demiTourNoir);
+      continue;
     }
 
-    enfantsBlancs.forEach((noeudBlanc, indexBlanc) => {
-      const cheminBlanc = [...cheminNoir, indexBlanc];
+    const blancsMontres = new Set();
+    demiToursDepuis(enfantsBlancs, cheminNoir, noeudNoir.etat).forEach((demiTourBlanc, indexBlanc) => {
+      const { noeud: noeudBlanc, chemin: cheminBlanc, freres } = demiTourBlanc.at(-1);
       if (options.masquerBrDeBr && estUneBrancheDeBranche(cheminBlanc)) return;
-      const texteBlanc = texteDuCoup(noeudBlanc, false, enfantsBlancs.length > 1);
       const replieeBlanc = noeudBlanc.enfants.length > 0 && cheminsReplies.has(cheminBlanc.join('.'));
       const noirSurLaLigne = indexBlanc === 0;
 
-      if (garde(noeudBlanc, enfantsBlancs.length, cheminBlanc, replieeBlanc) || (noirSurLaLigne && gardeNoir)) {
+      if (garde(noeudBlanc, freres, cheminBlanc, replieeBlanc) || (noirSurLaLigne && gardeNoir)) {
         ajouterSegment(conteneur, noirSurLaLigne ? segmentNoir : null, arbre, rappels, datesParChemin);
         ajouterSegment(
           conteneur,
@@ -181,24 +184,21 @@ function dessinerTour(conteneur, enfantsNoirs, etatParentDesNoirs, cheminParent,
             // sinon Noir l'a deja montre juste a cote (voir l'en-tete du
             // fichier).
             numeroTexte: noirSurLaLigne ? '' : numeroTour,
+            coups: coupsAEcrire(demiTourBlanc, false, blancsMontres),
             noeud: noeudBlanc,
             chemin: cheminBlanc,
-            texte: texteBlanc,
             etatParent: noeudNoir.etat,
           },
           arbre,
           rappels,
           datesParChemin
         );
-        if (options.resume) {
-          const coups = [...(noirSurLaLigne ? [{ noeud: noeudNoir, chemin: cheminNoir }] : []), { noeud: noeudBlanc, chemin: cheminBlanc }];
-          ajouterNomsDesMachines(conteneur, arbre, coups);
-        }
+        if (options.resume) ajouterNomsDesMachines(conteneur, arbre, [...(noirSurLaLigne ? demiTourNoir : []), ...demiTourBlanc]);
       }
 
       if (!replieeBlanc && noeudBlanc.enfants.length > 0) {
         dessinerTour(conteneur, noeudBlanc.enfants, noeudBlanc.etat, cheminBlanc, numeroTour + 1, arbre, cheminsReplies, datesParChemin, rappels, options);
       }
     });
-  });
+  }
 }

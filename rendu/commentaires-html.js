@@ -36,8 +36,8 @@
 // changeait la structure de KAAWA sans le demander : "comment savoir les
 // commentaires de chaque branche si on ne les essaie pas toutes ???").
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : numeroDeTour vient
-// de moteur/arbre.js, gardeDansLeResume et estUneBrancheDeBranche de
+// Pas d'import ni d'export (voir moteur/plateau.js) : numeroDeTour et
+// campDuCoup viennent de moteur/arbre.js, gardeDansLeResume et estUneBrancheDeBranche de
 // moteur/resume-sequence.js (et separerCommentaire, recomposerCommentaire), texteDuCoup et classeCouleur de
 // rendu/arbre-ligne.js, creerNomsDesMachines de rendu/arbre-html.js — tous
 // charges avant celui-ci dans index.html.
@@ -118,9 +118,10 @@ function creerLigneCommentaire(noeud, chemin, cle, aDesFreres, parties, arbre, e
 
   // Le coup lui-meme : reconstruit EXACTEMENT comme l'onglet Sequence
   // (voir l'en-tete du fichier), jamais une mise en forme inventee ici.
-  // `estNoir` se lit sur la PARITE de la profondeur (Noir joue toujours en
-  // premier, CLAUDE.md) : profondeur 1, 3, 5... est un coup Noir.
-  const estNoir = chemin.length % 2 === 1;
+  // `estNoir` se lit sur la profondeur (Noir joue toujours en premier,
+  // CLAUDE.md) : en Abalone, profondeur 1, 3, 5... est un coup Noir ; au Grand
+  // Abalone, 1, 4, 5, 8, 9... (moteur/arbre.js, campDuCoup).
+  const estNoir = campDuCoup(chemin.length) === 'noir';
   const texteCoup =
     chemin.length === 0 ? 'Depart' : `${numeroDeTour(chemin.length)}. ${texteDuCoup(noeud, estNoir, aDesFreres)}`;
 

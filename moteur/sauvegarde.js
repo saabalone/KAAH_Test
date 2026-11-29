@@ -51,7 +51,8 @@
 // marquerFlecheDernierCoup, noeudA, cheminsEgaux,
 // lireCoupNacre, ecrireCoupNacreSansAmbiguite, coupsDesignesPar
 // (moteur/notation.js et moteur/arbre.js),
-// appliquerCoup, couleursDuPlateau (moteur/partie.js) et
+// appliquerCoup, couleursDuPlateau (moteur/partie.js), FORME_ABALONE,
+// formeDuPlateau, formeNommee, avecLaForme (moteur/plateau.js) et
 // informationFlecheDernierCoup (moteur/fleche-dernier-coup.js) viennent
 // tous des fichiers charges avant celui-ci dans index.html.
 
@@ -207,6 +208,9 @@ function arbreVersDonnees(arbre, metadonnees) {
     // Champ propre a KAAH (comme NullesRefusees, KAAWA l'ignore) : la Revanche en
     // face-a-face retourne le plateau de 180 degres (moteur/revanche.js).
     PlateauRetourne: metadonnees.plateauRetourne ?? false,
+    // Grand Abalone (phase 37) : champ propre a KAAH, ecrit seulement pour une
+    // autre forme qu'Abalone — un fichier d'Abalone reste celui d'avant.
+    ...(formeDuPlateau() !== FORME_ABALONE ? { Plateau: formeDuPlateau().nom } : {}),
     // Partie de correspondance (phase 24, moteur/correspondance.js) : les trois
     // champs que KAAWA ajoute lui-meme a ses fichiers (save_game_sequence_to_file),
     // pour qu'une telle partie se reconnaisse dans les deux applications.
@@ -364,11 +368,22 @@ function rejouerEnfants(arbre, chemin, enfantsDonnees) {
   return arbre;
 }
 
+// La forme du plateau d'un fichier (champ Plateau, phase 37) : Abalone sans lui.
+function formeDuFichier(donnees) {
+  return formeNommee(donnees?.Plateau);
+}
+
 // Reconstruit un arbre KAAH complet a partir de `donnees` (l'objet lu
 // depuis un fichier JSON, KAAWA comme KAAH). Lance une erreur explicite
 // si un coup du fichier est illisible, plutot que de construire un arbre
-// a moitie faux en silence.
+// a moitie faux en silence. Se relit toujours sur la forme du fichier,
+// quelle que soit celle de la partie en cours (Mes parties relit des parties
+// des deux formes).
 function donneesVersArbre(donnees) {
+  return avecLaForme(formeDuFichier(donnees), () => arbreDuFichier(donnees));
+}
+
+function arbreDuFichier(donnees) {
   const etatDepart = lirePosition(donnees.Tree.pos);
   let arbre = creerArbre(etatDepart);
 

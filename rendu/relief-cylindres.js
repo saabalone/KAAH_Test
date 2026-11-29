@@ -15,16 +15,19 @@
 // recolore le relief DEJA CONSTRUIT quand board.bg_color change dans les
 // reglages, sans reconstruire sa geometrie — voir interface/reglages.js.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : RAYON_PLATEAU,
+// Pas d'import ni d'export (voir moteur/plateau.js) : formeDuPlateau,
 // estCaseValide (moteur/plateau.js), positionEcran, RAYON_CASE,
 // creerElementSVG (rendu/plateau-svg.js), teinterNiveauGris
 // (moteur/couleurs.js, phase 22) viennent de fichiers charges avant celui-ci
 // dans index.html.
 
-// Rangees/colonnes fictives en plus de chaque cote (comme KAAWA, qui
+// Une rangee/colonne fictive en plus de chaque cote (comme KAAWA, qui
 // balaie q et r de -5 a 5 pour un plateau de rayon 4) : un triangle peut
-// toucher une case reelle sans que ses 3 coins en soient une.
-const MARGE_RELIEF_TRIANGLES = RAYON_PLATEAU + 1;
+// toucher une case reelle sans que ses 3 coins en soient une. Comptee depuis
+// le rayon du plateau en cours (6 au Grand Abalone, phase 37) : sur le rayon
+// d'Abalone, les cylindres du bord manquaient, et le cadre et les coordonnees,
+// poses contre eux, rentraient dans le plateau (saab, 2026-11-29).
+const RANGEES_FICTIVES_DU_RELIEF = 1;
 
 // Taille du dessus plat, en fraction du triangle plein (sommets aux centres
 // de 3 cases voisines), comme KAAWA (TRIANGLE_VERTICES_RATIO). Regle par
@@ -145,8 +148,9 @@ function trianglesDuRelief() {
     }));
     triangles.push({ pleins, centre, dessus });
   };
-  for (let q = -MARGE_RELIEF_TRIANGLES; q <= MARGE_RELIEF_TRIANGLES; q++) {
-    for (let r = -MARGE_RELIEF_TRIANGLES; r <= MARGE_RELIEF_TRIANGLES; r++) {
+  const marge = formeDuPlateau().rayon + RANGEES_FICTIVES_DU_RELIEF;
+  for (let q = -marge; q <= marge; q++) {
+    for (let r = -marge; r <= marge; r++) {
       ajouter(q, r, q + 1, r, q, r + 1);
       ajouter(q, r, q + 1, r, q + 1, r - 1);
     }

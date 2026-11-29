@@ -54,7 +54,8 @@ function basculerVarianteFavorite(nom) {
   }
 }
 
-// `elements` : { bouton, dialogue, liste, apercu, fermer, filtres }. `filtres` est la
+// `elements` : { bouton, dialogue, liste, apercu, fermer, filtres, plateau }. `plateau` : l'element vide qui
+// recoit le choix Abalone / Grand Abalone (interface/plateau-des-listes.js). `filtres` est la
 // rangee de boutons de classement (interface/filtres-classement.js). `apercu` est un
 // <svg> vide, dedie a l'apercu (jamais le plateau principal) : les billes
 // ejectees (rendu/ejections-apercu.js) s'y dessinent aussi, en 2 colonnes
@@ -67,18 +68,32 @@ function basculerVarianteFavorite(nom) {
 // elle.
 function demarrerSelectionVariantes(elements, variantes, surChargement, surPrevisualisation) {
   let previsualisee = null;
-  // Rangee de classement (phase 20ter) : seulement les categories non vides.
-  const filtre = creerBarreFiltres(
-    elements.filtres,
-    categoriesNonVides(CATEGORIES_VARIANTES, (cle) => filtrerVariantes(variantes, cle)),
-    'kaah-filtre-variantes',
-    () => {
-      previsualiser(null);
-      rafraichir();
-    }
-  );
+  // Abalone ou Grand Abalone (phase 37, interface/plateau-des-listes.js).
+  const plateau = creerChoixDuPlateau(elements.plateau, () => {
+    construireFiltres();
+    previsualiser(null);
+    rafraichir();
+  });
+  // Rangee de classement (phase 20ter) : seulement les categories non vides, comptees sur le plateau affiche.
+  let filtre;
+  function construireFiltres() {
+    elements.filtres.replaceChildren();
+    const duPlateauAffiche = duPlateau(variantes, plateau.nom());
+    filtre = creerBarreFiltres(
+      elements.filtres,
+      categoriesNonVides(CATEGORIES_VARIANTES, (cle) => filtrerVariantes(duPlateauAffiche, cle)),
+      'kaah-filtre-variantes',
+      () => {
+        previsualiser(null);
+        rafraichir();
+      }
+    );
+  }
+  construireFiltres();
 
   elements.bouton.addEventListener('click', () => {
+    plateau.auPlateauDeLaPartie();
+    construireFiltres();
     previsualiser(null);
     rafraichir();
     elements.dialogue.showModal();
@@ -110,7 +125,7 @@ function demarrerSelectionVariantes(elements, variantes, surChargement, surPrevi
     // alphabetique a l'interieur de chaque groupe, SAUF Marguerite Belge
     // et Standard (voir rangDePriorite) qui gardent toujours la meme place
     // l'une par rapport a l'autre, favorites ou non.
-    const triees = [...filtrerVariantes(variantes, filtre.cle())].sort((a, b) => {
+    const triees = [...filtrerVariantes(duPlateau(variantes, plateau.nom()), filtre.cle())].sort((a, b) => {
       const rangA = rangDePriorite(a, favoris);
       const rangB = rangDePriorite(b, favoris);
       if (rangA !== rangB) return rangA - rangB;
@@ -201,14 +216,15 @@ function demarrerSelectionVariantes(elements, variantes, surChargement, surPrevi
   // dans le meme document HTML, les id doivent rester uniques partout).
   function afficherApercu(variante) {
     elements.apercu.innerHTML = '';
-    // Noir en bas, comme la partie que la variante ouvrira (rendu/plateau-svg.js, dessinerNoirEnBas).
-    dessinerNoirEnBas(() => {
+    // Noir en bas, comme la partie que la variante ouvrira (rendu/plateau-svg.js, dessinerNoirEnBas) ; sur son
+    // plateau, celui du Grand Abalone compris (phase 37, moteur/plateau.js, avecLaForme).
+    dessinerNoirEnBas(() => avecLaForme(formeNommee(variante.plateau), () => {
       dessinerPlateau(elements.apercu);
       for (const [notation, bille] of Object.entries(variante.position.plateau)) {
         const { q, r } = depuisNotation(notation);
         poserBille(elements.apercu, { id: `apercu-${bille.id}`, q, r, couleur: bille.couleur });
       }
       dessinerEjectionsApercu(elements.apercu, variante.position.billesEjecteesNoires, variante.position.billesEjecteesBlanches);
-    });
+    }));
   }
 }

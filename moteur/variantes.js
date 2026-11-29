@@ -17,10 +17,11 @@
 // l'application, jamais modifie). `lireVariantes` ci-dessous est donc
 // deliberement pure : elle ne modifie jamais l'objet qu'on lui passe.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition et ecrirePosition viennent
-// de moteur/notation.js, charge avant celui-ci dans index.html.
+// Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition, ecrirePosition et rangeesCroissantes viennent
+// de moteur/notation.js ; FORME_ABALONE, formeDuPlateau, formeNommee et avecLaForme de
+// moteur/plateau.js — charges avant celui-ci dans index.html.
 
-const BILLES_MAX_PAR_CAMP = 14;
+const BILLES_MAX_PAR_CAMP = FORME_ABALONE.billesParCamp;
 
 // Les types que KAAH corrige a la lecture, le fichier de KAAWA ne se modifiant jamais
 // (saab, 2026-10-10 : « Marguerite Allemande est du même type que mBelge (elle est juste
@@ -33,8 +34,8 @@ const TYPES_CORRIGES_DES_VARIANTES = { 'Marguerite Allemande': ['sub_group_off']
 // erreurDePosition s'en sert pour les detecter avant qu'ils ne le soient.
 function notationsDuCamp(demi) {
   const notations = [];
-  for (const [, lettre, chiffres] of demi.slice(1).matchAll(/([a-i])(\d+)/g)) {
-    for (const chiffre of chiffres) notations.push(`${lettre}${chiffre}`);
+  for (const [, lettre, chiffres] of demi.replace(/^\d+/, '').matchAll(/([a-k])(\d+)/g)) {
+    for (const rangee of rangeesCroissantes(chiffres) ?? [...chiffres]) notations.push(`${lettre}${rangee}`);
   }
   return notations;
 }
@@ -52,8 +53,9 @@ function erreurDePosition(texte) {
   if (moities.length !== 2) return `position mal formee : "${texte}"`;
 
   const [noires, blanches] = moities.map(notationsDuCamp);
-  if (noires.length > BILLES_MAX_PAR_CAMP) return `trop de billes noires (${noires.length})`;
-  if (blanches.length > BILLES_MAX_PAR_CAMP) return `trop de billes blanches (${blanches.length})`;
+  const billesParCamp = formeDuPlateau().billesParCamp;
+  if (noires.length > billesParCamp) return `trop de billes noires (${noires.length})`;
+  if (blanches.length > billesParCamp) return `trop de billes blanches (${blanches.length})`;
 
   const vues = new Set();
   for (const notation of [...noires, ...blanches]) {
@@ -75,11 +77,13 @@ function erreurDePosition(texte) {
 // (TYPES_CORRIGES_DES_VARIANTES) ne valent que pour les variantes de KAAWA : une
 // position « My » garde ceux que son auteur lui a donnes.
 function lireVariantes(donnees, estMy = false) {
-  return (donnees.content ?? []).map((entree) => {
+  return (donnees.content ?? []).map((entree) => avecLaForme(formeNommee(entree.plateau), () => {
     const erreur = erreurDePosition(entree.pos);
     if (erreur) throw new Error(`Variante "${entree.variant_name}" invalide : ${erreur}`);
     return {
       nom: entree.variant_name,
+      // Le plateau de la variante (phase 37) : absent pour Abalone.
+      ...(entree.plateau ? { plateau: entree.plateau } : {}),
       position: lirePosition(entree.pos),
       texteBrut: entree.pos,
       createur: entree.creator ?? '',
@@ -89,7 +93,13 @@ function lireVariantes(donnees, estMy = false) {
       my: estMy,
       entree,
     };
-  });
+  }));
+}
+
+// Les variantes ou PZL du plateau `nomDuPlateau` (saab, 2026-11-29 : « séparer les variantes/PZL de abalone et Grand
+// Abalone ») : sans champ `plateau`, une entree est d'Abalone, comme tous les fichiers de KAAWA.
+function duPlateau(entrees, nomDuPlateau) {
+  return entrees.filter((entree) => (entree.plateau ?? FORME_ABALONE.nom) === nomDuPlateau);
 }
 
 // Le nom de la variante dont `texte` est la position (saab, 2026-11-03 : une partie creee d'une suite de coups collee

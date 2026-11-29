@@ -33,7 +33,8 @@
 //     suite AbaPro).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : depuisNotation,
-// caseDansLaDirection (moteur/plateau.js), coupsDepuis, directionsEgales,
+// caseDansLaDirection, formeDuPlateau, FORME_ABALONE (moteur/plateau.js),
+// CASES_DU_COUP_NACRE (moteur/notation.js), coupsDepuis, directionsEgales,
 // BILLES_MAX_PAR_COUP (moteur/regles.js), appliquerCoup, couleursDuPlateau
 // (moteur/partie.js), lireCoupNacre, ecrireCoupNacreSansAmbiguite, vecteurEntre,
 // estUneDirection (moteur/notation.js), creerArbre, allerALaRacine,
@@ -50,7 +51,11 @@ const SEPARATEUR_DE_BRANCHES = '|';
 // Memes motifs que KAAWA : un coup Nacre, un coup AbaPro (4 ou 6 caracteres),
 // un prefixe numerote ("1." ou "12.-").
 const MOTIF_COUP_NACRE = /[a-i]\d[a-i]\d/g;
+// Grand Abalone (phase 37 ; saab, 2026-11-29 : « oui crée GA en Nacre ») : les rangees 10 et 11, lettres jusqu'a k ;
+// Nacre seulement. La sequence par tours (« 1.a1d4 -a6d6 b6e6 ») se lit coup apres coup, dans l'ordre ou ils se jouent.
+const MOTIF_COUP_NACRE_GRAND_ABALONE = /[a-k](?:1[01]|[1-9])[a-k](?:1[01]|[1-9])/g;
 const MOTIF_COUP_ABAPRO = /[a-i]\d[a-i]\d(?:[a-i]\d)?/g;
+const auGrandAbalone = () => formeDuPlateau() !== FORME_ABALONE;
 const MOTIF_PREFIXE_NUMEROTE = /\d+\./;
 // Voir construirePartieDepuisSequence : un chemin qu'aucun noeud ne peut avoir.
 const CHEMIN_JAMAIS_ATTEINT = [-1];
@@ -78,6 +83,7 @@ function distanceEntreCases(notationA, notationB) {
 // AbaPro — sans consequence, ces coups s'ecrivent pareil dans les deux.
 // `notationForcee` ('nacre' ou 'abapro') l'emporte toujours.
 function detecterNotation(texte, notationForcee = null) {
+  if (auGrandAbalone()) return NOTATION_NACRE;
   if (notationForcee === NOTATION_NACRE || notationForcee === NOTATION_ABAPRO) return notationForcee;
   const coups = jetonsDeCoups(texte, MOTIF_COUP_ABAPRO);
   if (coups.length === 0) return NOTATION_INCONNUE;
@@ -147,9 +153,11 @@ function lireCoupAbaPro(plateau, joueurAuTrait, texte) {
 function lireCoupNacreDeSequence(plateau, joueurAuTrait, texte) {
   const coup = lireCoupNacre(plateau, joueurAuTrait, texte);
   if (coup) return coup;
-  const tete = texte.slice(2, 4);
+  const cases = CASES_DU_COUP_NACRE.exec(texte);
+  if (cases === null) return null;
+  const [, queue, tete] = cases;
   if (plateau[tete] !== joueurAuTrait) return null;
-  const groupe = alignement(texte.slice(0, 2), tete);
+  const groupe = alignement(queue, tete);
   if (groupe === null) return null;
   return coupDesignant(plateau, joueurAuTrait, groupe.cases, groupe.direction);
 }
@@ -173,7 +181,7 @@ function lireCoupNacreDeSequence(plateau, joueurAuTrait, texte) {
 function construirePartieDepuisSequence(etatDepart, texteSequence, notationForcee = null) {
   const devinee = detecterNotation(texteSequence, notationForcee);
   const premierEssai = construireDansLaNotation(etatDepart, texteSequence, devinee);
-  if (!premierEssai.erreur || notationForcee || devinee === NOTATION_INCONNUE) return premierEssai;
+  if (!premierEssai.erreur || notationForcee || devinee === NOTATION_INCONNUE || auGrandAbalone()) return premierEssai;
 
   const autre = devinee === NOTATION_NACRE ? NOTATION_ABAPRO : NOTATION_NACRE;
   const secondEssai = construireDansLaNotation(etatDepart, texteSequence, autre);
@@ -187,7 +195,8 @@ function estAlleePlusLoin(erreur, autreErreur) {
 }
 
 function construireDansLaNotation(etatDepart, texteSequence, notation) {
-  const motif = notation === NOTATION_ABAPRO ? MOTIF_COUP_ABAPRO : MOTIF_COUP_NACRE;
+  const motifNacre = auGrandAbalone() ? MOTIF_COUP_NACRE_GRAND_ABALONE : MOTIF_COUP_NACRE;
+  const motif = notation === NOTATION_ABAPRO ? MOTIF_COUP_ABAPRO : motifNacre;
   const lireCoup = notation === NOTATION_ABAPRO ? lireCoupAbaPro : lireCoupNacreDeSequence;
   const erreur = (raison, branche, rang, texte) => ({ erreur: { raison, branche, rang, texte, notation } });
 

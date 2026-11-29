@@ -183,7 +183,7 @@ function demarrerChoixModePendules(elements, choixJoueurs, changerLesPendulesHor
   function ouvrir(valeurs, options = {}) {
     valeursOuverture = valeurs;
     avecAdversaire = Boolean(options.avecAdversaire);
-    choixJoueurs.preparer(avecAdversaire);
+    choixJoueurs.preparer(avecAdversaire, Boolean(options.sansMachines));
     appliquerValeurs(valeurs);
     if (elements.horizontales) elements.horizontales.checked = lireReglagesActifs().kaah.horizontal_clocks;
     elements.dialogue.showModal();
