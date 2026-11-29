@@ -42,8 +42,16 @@ function lireDemiPosition(demi, couleur, plateau) {
   return Number(demi[0]);
 }
 
+// L'ancienne ecriture de saab (2026-11-28 : « sur des anciennes notations j'ai remplacé des - par des _ ») : un tiret devant chaque
+// camp, « -5a3c235d5e24f23-5a2b34c4d34e135 ». Elle se lit comme « 5a3c235d5e24f23_5a2b34c4d34e135 » ; on ne l'ecrit jamais.
+const ANCIENNE_ECRITURE_DE_POSITION = /^\s*-(\d[a-i\d]*)-(\d[a-i\d]*)\s*$/;
+function positionNormalisee(texte) {
+  const ancienne = ANCIENNE_ECRITURE_DE_POSITION.exec(String(texte));
+  return ancienne ? `${ancienne[1]}${SEPARATEUR_DES_CAMPS}${ancienne[2]}` : String(texte);
+}
+
 function lirePosition(texte) {
-  const moities = String(texte).split(SEPARATEUR_DES_CAMPS);
+  const moities = positionNormalisee(texte).split(SEPARATEUR_DES_CAMPS);
   if (moities.length !== 2 || !/^\d/.test(moities[0]) || !/^\d/.test(moities[1])) {
     throw new Error(`Position illisible : ${texte}`);
   }

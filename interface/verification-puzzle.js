@@ -27,7 +27,8 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : lireReponseSolveur,
 // brancheCompacte, fusionnerBranchesSolution, tourMaxEnCache,
-// correspondanceAuCache, verificationAnticipeeDue (moteur/solveur.js),
+// correspondanceAuCache, toursDuDebutEnCache, questionDeLaFin, verificationAnticipeeDue (moteur/solveur.js),
+// creerSolveur, SANS_LIMITE_DU_SOLVEUR_S (interface/solveur.js),
 // lireBranchesSolution (moteur/puzzles.js) viennent de fichiers charges avant.
 
 const CLE_SOLUTIONS_EN_CACHE = 'kaah-puzzles-sol-starts';
@@ -74,16 +75,31 @@ function demarrerVerificationPuzzle(solveur, puzzle, positionJouee, solutionDuFi
     return solutionEnCacheDuPuzzle(puzzle.nom, solutionDuFichier);
   }
 
-  function lancer(coupsAffiches, coupsCanoniques, finale) {
+  // `celuiCi` : le solveur qui verifie — par defaut celui des puzzles (ses limites de temps), ou celui sans limite.
+  function lancer(coupsAffiches, coupsCanoniques, finale, celuiCi = solveur) {
     const cle = coupsAffiches.join(' ');
-    resultats.set(cle, { verdict: 'en cours', finale });
-    solveur
-      .verifier({ position: positionJouee, noirGagne: decalage === 0, toursMaximum: puzzle.toursMaximum, coups: coupsAffiches })
+    const avant = resultats.get(cle);
+    resultats.set(cle, { verdict: 'en cours', finale, sansLimite: celuiCi !== solveur });
+    // Les tours que le cache prouve deja (saab, 2026-11-28 : « rajouter les début de séquences [...] pour avoir des résultat
+    // rapides ») : le solveur ne prouve que la fin, depuis la position atteinte (moteur/solveur.js, questionDeLaFin).
+    const toursProuves = toursDuDebutEnCache(solution(), coupsCanoniques, puzzle.campGagnant, puzzle.toursMaximum);
+    const question = questionDeLaFin(positionJouee, coupsAffiches, toursProuves, puzzle.toursMaximum);
+    celuiCi
+      .verifier({ position: question.position, noirGagne: decalage === 0, toursMaximum: question.toursMaximum, coups: question.coups })
       .then(({ reponse, duree }) => {
         // `lente` : au-dela de pzl.save_threshold_sec, KAAWA previent (popup
         // "Vérification lente") — ici, le bandeau (interface/puzzles.js).
         const lente = duree > rappels.reglagesPzl().save_threshold_sec;
-        const lu = { ...lireReponseSolveur(reponse), duree, finale, lente };
+        const brut = lireReponseSolveur(reponse);
+        if (celuiCi === sansLimite) sansLimite = null;
+        // La verification sans limite arretee : la fin redevient ce qu'elle etait (indecise).
+        if (brut.raison === 'ARRETE' && avant) {
+          resultats.set(cle, avant);
+          rappels.surVerdict();
+          return;
+        }
+        // Le rang d'un coup refuse compte depuis le debut de la partie, pas depuis la fin verifiee.
+        const lu = { ...brut, rang: brut.rang === null ? null : brut.rang + 2 * toursProuves, duree, finale, lente };
         resultats.set(cle, lu);
         if (finale) conclure(lu, coupsCanoniques);
         rappels.surVerdict();
@@ -148,5 +164,19 @@ function demarrerVerificationPuzzle(solveur, puzzle, positionJouee, solutionDuFi
     return resultats.get(cle);
   }
 
-  return { suivre };
+  // « Vérifier sans limite » (saab, 2026-11-29 : « On pourrait demander en option si on veut augmenter le temps du solver qd il
+  // n'a pas trouvé », puis « ok ») : la fin restee indecise, reverifiee par un solveur a part, sans limite de temps. Un seul a la
+  // fois ; `arreterSansLimite` l'abandonne (son worker est arrete net) et la fin redevient indecise.
+  let sansLimite = null;
+  function verifierSansLimite(coupsAffiches, coupsCanoniques) {
+    if (sansLimite) return;
+    sansLimite = creerSolveur({ limiteDepart: SANS_LIMITE_DU_SOLVEUR_S, limiteParCoup: SANS_LIMITE_DU_SOLVEUR_S });
+    lancer(coupsAffiches, coupsCanoniques, true, sansLimite);
+    rappels.surVerdict();
+  }
+  function arreterSansLimite() {
+    sansLimite?.arreter();
+  }
+
+  return { suivre, verifierSansLimite, arreterSansLimite };
 }

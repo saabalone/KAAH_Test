@@ -145,6 +145,37 @@ function correspondanceAuCache(solStarts, coupsJoues, campGagnant, toursMaximum)
   return meilleure;
 }
 
+// LE DEBUT EN CACHE (saab, 2026-11-28 : « rajouter les début de séquences pour toutes les solutions des PZL longs pour avoir des
+// résultat rapides ») : combien de tours de la partie (Noir d'abord) une branche du cache couvre DEJA, coup du gagnant ET coup du
+// perdant de chaque tour — un tour sans le coup du perdant ne prouve rien. Jamais le dernier tour : il reste toujours une fin a
+// verifier. Le solveur ne prouve alors que la fin (questionDeLaFin), au lieu de tout le PZL depuis le debut.
+function toursDuDebutEnCache(solStarts, coupsJoues, campGagnant, toursMaximum) {
+  const decalage = campGagnant === 'blanc' ? 1 : 0;
+  const gagnant = coupsJoues.filter((_, rang) => rang % 2 === decalage);
+  const perdant = coupsJoues.filter((_, rang) => rang % 2 !== decalage);
+  let meilleur = 0;
+  for (const texte of String(solStarts).split('|')) {
+    let tours = 0;
+    for (const [tour, coupGagnant, coupPerdant] of lireBrancheSolution(texte, decalage)) {
+      if (tour !== tours + 1 || coupPerdant === null || gagnant[tour - 1] !== coupGagnant || perdant[tour - 1] !== coupPerdant) break;
+      tours = tour;
+    }
+    meilleur = Math.max(meilleur, tours);
+  }
+  return Math.min(meilleur, toursMaximum - 1);
+}
+
+// La question au solveur pour la fin d'une partie dont les `tours` premiers tours sont deja prouves : la position apres leurs
+// 2 x tours demi-coups (Noir y est de nouveau au trait), les tours et les coups qui restent. `coups` : textes Nacre, Noir d'abord.
+function questionDeLaFin(position, coups, tours, toursMaximum) {
+  const demiCoups = 2 * tours;
+  let etat = { ...lirePosition(position), joueurAuTrait: 'noir' };
+  for (const nacre of coups.slice(0, demiCoups)) {
+    etat = appliquerCoup(etat, lireCoupNacre(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, nacre)).etat;
+  }
+  return { position: tours === 0 ? position : ecrirePosition(etat), toursMaximum: toursMaximum - tours, coups: coups.slice(demiCoups) };
+}
+
 // pzl_check_move_realtime : faut-il deja lancer le solveur, sans attendre la
 // fin ? Des qu'un coup du gagnant sort de toutes les branches connues
 // (`branches` : coups du gagnant seuls, voir lireBranchesSolution) — pour que

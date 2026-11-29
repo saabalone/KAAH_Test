@@ -47,7 +47,8 @@ function notationsDuCamp(demi) {
 // a toujours jusqu'a 14 billes sur le plateau, le chiffre n'est qu'un
 // score de depart, jamais des billes physiquement retirees du materiel.
 function erreurDePosition(texte) {
-  const moities = String(texte).split('_');
+  // L'ancienne ecriture « -5a3...-5a2... » aussi (moteur/notation.js, positionNormalisee).
+  const moities = positionNormalisee(texte).split('_');
   if (moities.length !== 2) return `position mal formee : "${texte}"`;
 
   const [noires, blanches] = moities.map(notationsDuCamp);

@@ -173,12 +173,11 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
 
     const texte = document.createElement('span');
     texte.className = 'ligne-liste-texte';
-    // Le nom brut contient le marqueur "(-5-5)xtr2x", illisible : on n'en
-    // garde que ce qui precede la virgule, et l'objectif s'ecrit en clair
-    // dans sa propre colonne.
+    // Le nom complet, score et tours compris (saab, 2026-11-28 : « il manque tous les scores et tours, par ex. Mini_PZL_E_0001,
+    // (-5-5)xtr2x1, on le voit seulement au survol mais ce serait mieux directement ») ; l'objectif s'ecrit aussi en clair a cote.
     // "(my) " : le prefixe de KAAWA pour les puzzles crees soi-meme.
-    texte.textContent = `${puzzle.my ? '(my) ' : ''}${puzzle.nom.split(',')[0]}`;
-    texte.title = puzzle.nom; // le nom complet reste consultable au survol
+    texte.textContent = `${puzzle.my ? '(my) ' : ''}${puzzle.nom}`;
+    texte.title = puzzle.nom;
     ligne.appendChild(texte);
 
     const objectif = document.createElement('span');

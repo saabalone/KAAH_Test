@@ -2246,6 +2246,9 @@
          colonne de droite, pour ne pas prendre de hauteur au plateau (voir
          #etat-sauvegarde, meme raison). -->
     <div id="bandeau-puzzle" hidden></div>
+    <!-- Un PZL gagne que le solveur n'a pas tranche dans sa limite : le reverifier sans limite, ou l'arreter (saab, 2026-11-29 :
+         « On pourrait demander en option si on veut augmenter le temps du solver qd il n'a pas trouvé » ; interface/verification-puzzle.js). -->
+    <button id="bouton-verifier-sans-limite" class="bouton-dialogue" type="button" hidden></button>
     <!-- Un PZL : remettre les billes du perdant a leur taille, pour ceux que ca derange
          (saab, 2026-10-17) ; le choix est retenu d'une partie a l'autre. -->
     <button id="bouton-taille-billes-pzl" class="bouton-dialogue" type="button" hidden></button>
@@ -3658,6 +3661,7 @@
     if (entrainementEnCours) document.getElementById('bouton-entrainement').classList.add('bouton-actif');
 
     const elementBandeauPuzzle = document.getElementById('bandeau-puzzle');
+    const boutonVerifierSansLimite = document.getElementById('bouton-verifier-sans-limite');
 
     // Les coups deja joues, dans l'ordre, depuis la racine jusqu'au noeud
     // regarde : la sequence que moteur.etatDuPuzzle compare a la solution.
@@ -3754,11 +3758,23 @@
     function actualiserBandeauPuzzle(arbre) {
       if (!puzzleEnCours) {
         afficherEtatPuzzle(elementBandeauPuzzle, null, null);
+        boutonVerifierSansLimite.hidden = true;
         return;
       }
       const etat = etatDuPuzzleCourant(arbre);
       const verdict = verificationPuzzle.suivre(coupsAffiches(arbre), coupsJoues(arbre), etat);
       afficherEtatPuzzle(elementBandeauPuzzle, puzzleEnCours, etat, verdict, etiquetteReglagesPzl());
+      // « Vérifier sans limite » tant que le solveur n'a pas tranche ; « Arrêter » pendant qu'il cherche sans limite.
+      const enCoursSansLimite = verdict?.verdict === 'en cours' && verdict.sansLimite;
+      boutonVerifierSansLimite.hidden = !(verdict?.verdict === 'indetermine' || enCoursSansLimite) || !verificationPuzzle.verifierSansLimite;
+      boutonVerifierSansLimite.textContent = enCoursSansLimite ? 'Arrêter la vérification' : 'Vérifier sans limite';
+      boutonVerifierSansLimite.classList.toggle('bouton-danger', Boolean(enCoursSansLimite));
+      boutonVerifierSansLimite.classList.toggle('bouton-a-faire', !enCoursSansLimite);
+      boutonVerifierSansLimite.onclick = () => {
+        if (enCoursSansLimite) verificationPuzzle.arreterSansLimite();
+        else verificationPuzzle.verifierSansLimite(coupsAffiches(arbre), coupsJoues(arbre));
+        actualiserBandeauPuzzle(arbre);
+      };
       // Le cadre de fin du plateau ("Gagné Options") prend la couleur du verdict
       // (styles.css) : rouge si ce n'est pas la solution, orange si pas tranche.
       const ton = tonDuPuzzle(etat, verdict);

@@ -19,7 +19,7 @@
 // Sous le titre, le debut du nom de la partie tel que ces champs l'ecrivent deja (saab : « sinon on risque d'écrire
 // en doublon ») ; dans le titre vide, le nom pris par defaut, comme Joueur_1 dans un nom vide.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition
+// Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition, positionNormalisee
 // (moteur/notation.js), detecterNotation, construirePartieDepuisSequence
 // (moteur/creation-partie.js), nomJoueurAutorise (moteur/nom-partie.js), NOMS_PAR_DEFAUT
 // (moteur/revanche.js), demarrerTypeDePartie (interface/type-de-partie.js), formaterDateKAAWA
@@ -54,11 +54,11 @@ function demarrerCreationPartie(elements, rappels) {
     return { noir: nomDe(elements.nomNoir, 'noir'), blanc: nomDe(elements.nomBlanc, 'blanc') };
   }
 
-  const titreDesChamps = () => elements.titre.value.trim() || rappels.titreParDefaut(elements.position.value.trim());
+  const titreDesChamps = () => elements.titre.value.trim() || rappels.titreParDefaut(positionNormalisee(elements.position.value.trim()));
 
   // Le debut du nom (moteur/nom-partie.js, nomDeFichierKAAWA) : la suite — score, tours, vainqueur — vient des coups.
   function afficherLeNomDeLaPartie() {
-    elements.titre.placeholder = rappels.titreParDefaut(elements.position.value.trim());
+    elements.titre.placeholder = rappels.titreParDefaut(positionNormalisee(elements.position.value.trim()));
     const joueurs = joueursDesChamps();
     const evenement = evenementDeLaPartie(elements.type.champ.value);
     elements.apercuNom.textContent = `Nom : ${formaterDateKAAWA(new Date())}, ${evenement}, ${titreDesChamps()}, ${joueurs.noir}-${joueurs.blanc}, …`;

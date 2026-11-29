@@ -12,7 +12,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.g6g4",
+      "sol_starts": "1.g6g4/g3h4 | 1.g6g4/f2e2 | 1.g6g4/i8i9 | 1.g6g4/i8h8 | 1.g6g4/i8h7 | 1.g6g4/i8i7 | 1.g6g4/f2h4 | 1.g6g4/e1h4 | 1.g6g4/g8g9 | 1.g6g4/g8f8 | 1.g6g4/g8f7 | 1.g6g4/g8g7 | 1.g6g4/g8h8 | 1.g6g4/g8h9 | 1.g6g4/e1d1 | 1.g6g4/e5e6 | 1.g6g4/e5d5 | 1.g6g4/e5d4 | 1.g6g4/e5f5 | 1.g6g4/e5f6 | 1.g6g4/d7d8 | 1.g6g4/d7c7 | 1.g6g4/d7d6 | 1.g6g4/d7e7 | 1.g6g4/d7e8 | 1.g6g4/d7b5 | 1.g6g4/c6e8 | 1.g6g4/c6c7 | 1.g6g4/c6b5 | 1.g6g4/c6c5 | 1.g6g4/c6d6 | 1.g6g4/b6d6 | 1.g6g4/b4b5 | 1.g6g4/b4a4 | 1.g6g4/b4c4 | 1.g6g4/b4c5 | 1.g6g4/a3c5 | 1.g6g4/b6a5 | 1.g6g4/b6b5 | 1.g6g4/b6c7 | 1.g6g4/a3a4 | 1.g6g4/a3a2 | 1.g6g4/f2d1 | 1.g6g4/c6d8 | 1.g6g4/d7c5 | 1.g6g4/c6e7 | 1.g6g4/c6a5 | 1.g6g4/b6c5 | 1.g6g4/a3b5",
       "admin": false
     },
     {
@@ -25,7 +25,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.d4d1",
+      "sol_starts": "1.d4d1/e3e5",
       "admin": false
     },
     {
@@ -38,7 +38,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.d5b3",
+      "sol_starts": "1.d5b3/f8f6 | 1.d5b3/a2a3 | 1.d5b3/a2a1 | 1.d5b3/a2b2 | 1.d5b3/h7g7 | 1.d5b3/h7g6 | 1.d5b3/h7h6 | 1.d5b3/h7i7 | 1.d5b3/h7i8 | 1.d5b3/h8h6 | 1.d5b3/h9h6 | 1.d5b3/h8g8 | 1.d5b3/h8g7 | 1.d5b3/h8i8 | 1.d5b3/h8i9 | 1.d5b3/h9g9 | 1.d5b3/h9g8 | 1.d5b3/h9i9 | 1.d5b3/f4f5 | 1.d5b3/f4e4 | 1.d5b3/f4f3 | 1.d5b3/f4g4 | 1.d5b3/f4g5 | 1.d5b3/f7e6 | 1.d5b3/f7g7 | 1.d5b3/f7g8 | 1.d5b3/f7f9 | 1.d5b3/f7d7 | 1.d5b3/e7g7 | 1.d5b3/f8f9 | 1.d5b3/f8e8 | 1.d5b3/f8g8 | 1.d5b3/f8g9 | 1.d5b3/e7g9 | 1.d5b3/e7e8 | 1.d5b3/e7d7 | 1.d5b3/e7e6 | 1.d5b3/d4d5 | 1.d5b3/d4d3 | 1.d5b3/d4e4 | 1.d5b3/b4a4 | 1.d5b3/b4a3 | 1.d5b3/h7g8 | 1.d5b3/h8g6 | 1.d5b3/h8i7 | 1.d5b3/h7i9 | 1.d5b3/h7g9 | 1.d5b3/h9g6 | 1.d5b3/h9i7 | 1.d5b3/h8g9 | 1.d5b3/h9g7 | 1.d5b3/h9i8 | 1.d5b3/f8g7 | 1.d5b3/f7g9 | 1.d5b3/e7f9 | 1.d5b3/f8d7",
       "admin": false
     },
     {
@@ -51,7 +51,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.e4b4",
+      "sol_starts": "1.e4b4/a4a5 | 1.e4b4/a4a3 | 1.e4b4/a4d7 | 1.e4b4/a4c7 | 1.e4b4/a4b6",
       "admin": false
     },
     {
@@ -64,7 +64,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.b6d6",
+      "sol_starts": "1.b6d6/g8f7 | 1.b6d6/g8g7 | 1.b6d6/g8h9 | 1.b6d6/g9g7 | 1.b6d6/g9h9 | 1.b6d6/f9h9 | 1.b6d6/f5e5 | 1.b6d6/f5e4 | 1.b6d6/f5f4 | 1.b6d6/f5g5 | 1.b6d6/f5g6 | 1.b6d6/e6e5 | 1.b6d6/e6f7 | 1.b6d6/e8e5 | 1.b6d6/e7f7 | 1.b6d6/d7f7 | 1.b6d6/b5b4",
       "admin": false
     },
     {
@@ -77,7 +77,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.e5g5",
+      "sol_starts": "1.e5g5/d3f3 | 1.e5g5/c3f3",
       "admin": false
     },
     {
@@ -90,7 +90,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.e4c2",
+      "sol_starts": "1.e4c2/b1c1",
       "admin": false
     },
     {
@@ -103,7 +103,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.g3d3",
+      "sol_starts": "1.g3d3/e1f2 | 1.g3d3/g5f5 | 1.g3d3/g5g8 | 1.g3d3/g6f6 | 1.g3d3/g6f5 | 1.g3d3/g6h7 | 1.g3d3/g6g8 | 1.g3d3/g7g8 | 1.g3d3/g7f7 | 1.g3d3/g7f6 | 1.g3d3/g7h7 | 1.g3d3/g7h8 | 1.g3d3/e6e7 | 1.g3d3/e6d6 | 1.g3d3/e6d5 | 1.g3d3/e6e5 | 1.g3d3/e6f6 | 1.g3d3/e6f7 | 1.g3d3/d4d5 | 1.g3d3/d4c4 | 1.g3d3/d4e4 | 1.g3d3/d4e5 | 1.g3d3/d4b2 | 1.g3d3/c3e5 | 1.g3d3/c3c4 | 1.g3d3/c3b2 | 1.g3d3/c3a3 | 1.g3d3/c5c6 | 1.g3d3/c5b5 | 1.g3d3/c5b4 | 1.g3d3/c5c4 | 1.g3d3/c5d5 | 1.g3d3/c5d6 | 1.g3d3/b3b4 | 1.g3d3/b3a3 | 1.g3d3/b3a2 | 1.g3d3/b3b2 | 1.g3d3/b3c4 | 1.g3d3/g5f6 | 1.g3d3/g5f7 | 1.g3d3/g6f7 | 1.g3d3/g7f5 | 1.g3d3/g6h8 | 1.g3d3/c3d5 | 1.g3d3/c3b4",
       "admin": false
     },
     {
@@ -116,7 +116,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.c3c1",
+      "sol_starts": "1.c3c1/d4d6 | 1.c3c1/f7f8 | 1.c3c1/f7e7 | 1.c3c1/f7e6 | 1.c3c1/f7f6 | 1.c3c1/f7g8 | 1.c3c1/d1e1 | 1.c3c1/d4c4 | 1.c3c1/d4c3 | 1.c3c1/d4e5 | 1.c3c1/d5c5 | 1.c3c1/d5c4 | 1.c3c1/d5e5 | 1.c3c1/d5e6 | 1.c3c1/b1b4 | 1.c3c1/b2a2 | 1.c3c1/b2c3 | 1.c3c1/b2b4 | 1.c3c1/b3b4 | 1.c3c1/b3a3 | 1.c3c1/b3c3 | 1.c3c1/b3c4 | 1.c3c1/d4c5 | 1.c3c1/d5c3 | 1.c3c1/d4e6 | 1.c3c1/b2a3 | 1.c3c1/b2c4",
       "admin": false
     },
     {
@@ -129,7 +129,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.d3f3",
+      "sol_starts": "1.d3f3/g3f2 | 1.d3f3/g4i6 | 1.d3f3/g4h4",
       "admin": false
     },
     {
@@ -142,7 +142,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.e6e8",
+      "sol_starts": "1.e6e8/c5e7 | 1.e6e8/e9f9",
       "admin": false
     },
     {
@@ -155,7 +155,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.g7e7",
+      "sol_starts": "1.g7e7/e8d8 | 1.g7e7/d7a4",
       "admin": false
     },
     {
@@ -181,7 +181,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.f6h8",
+      "sol_starts": "1.f6h8/i9i8 | 1.f6h8/f9g9",
       "admin": false
     },
     {
@@ -194,7 +194,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.e5e2",
+      "sol_starts": "1.e5e2/e1g3",
       "admin": false
     },
     {
@@ -220,7 +220,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.d5d3",
+      "sol_starts": "1.d5d3/d2f4",
       "admin": false
     },
     {
@@ -233,7 +233,7 @@ const KAA_PZL_MACHINE = {
       "nb tour": "5",
       "move1 sol ": "1",
       "sol": "",
-      "sol_starts": "1.d4d5",
+      "sol_starts": "1.d4d5/g8i9",
       "admin": false
     },
     {

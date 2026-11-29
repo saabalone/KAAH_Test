@@ -27,6 +27,8 @@ const LIMITE_PAR_COUP_S = 60;
 const LIMITE_DU_SOLVEUR_EN_CEINTURE_S = 30;
 // L'ajout So (moteur/solveur-en-fin.js) : de meme en fin de partie, au-dela KAI++ cherche.
 const LIMITE_DU_SOLVEUR_EN_FIN_S = 30;
+// « Vérifier sans limite » d'un PZL reste indecis (interface/verification-puzzle.js) : 0, pour le solveur, veut dire sans limite.
+const SANS_LIMITE_DU_SOLVEUR_S = 0;
 
 const CODE_DU_WORKER_SOLVEUR = `
   const solveur = (${codeDuSolveurKaa.toString()})();
