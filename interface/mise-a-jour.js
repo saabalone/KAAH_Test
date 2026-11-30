@@ -20,6 +20,54 @@ function demanderAuServiceWorker(travailleur, message) {
   });
 }
 
+// Le CHARGEMENT FORCE (saab, 2026-11-30 : son telephone, ouvert depuis l'icone, restait en v47 alors que le site
+// avait la v48 — « ajoute qd même le chargement forcé ») : quand le bouton Nouvelle version ne trouve rien, la
+// version du SITE, lue a la source (un parametre en plus : le service worker ne l'a pas en cache, il va la chercher),
+// en executant son version.js plutot qu'en recopiant ici la forme du nom. null sans internet.
+async function versionDuSite() {
+  try {
+    const reponse = await fetch(`./version.js?site=${Date.now()}`, { cache: 'no-store' });
+    if (!reponse.ok) return null;
+    return new Function(`${await reponse.text()}\nreturn NOM_VERSION_KAAH_TEST;`)();
+  } catch {
+    return null;
+  }
+}
+
+// Le service worker qui chargera : une nouvelle version qui s'installe ou attend, une fois installee ; a defaut,
+// celui en place.
+function travailleurPourCharger(enregistrement) {
+  return new Promise((resoudre, rejeter) => {
+    const nouveau = enregistrement.installing ?? enregistrement.waiting;
+    if (!nouveau) return enregistrement.active ? resoudre(enregistrement.active) : rejeter(new Error('aucun service worker'));
+    const pret = () => nouveau.state === 'installed' || nouveau.state === 'activated';
+    if (pret()) return resoudre(nouveau);
+    nouveau.addEventListener('statechange', () => {
+      if (nouveau.state === 'redundant') rejeter(new Error('installation refusée'));
+      else if (pret()) resoudre(nouveau);
+    });
+  });
+}
+
+// Relance la recherche ; une nouvelle version trouvee se charge comme d'habitude (message 'charger',
+// service-worker.js). Sinon, le service worker en place recharge TOUS ses fichiers depuis le site (le meme
+// 'charger' : il les redemande au serveur, jamais a un cache) — l'appareil a alors les fichiers de la version du
+// site. Seuls les fichiers de l'application changent : les parties, profils et reglages (stockage du navigateur)
+// ne sont pas touches ; rien n'est desinscrit, KAAH reste installe meme si le chargement echoue.
+async function forcerLeChargement({ signaler, recharger }) {
+  signaler('Chargement forcé de la nouvelle version…');
+  try {
+    const enregistrement = await navigator.serviceWorker.getRegistration();
+    if (!enregistrement) throw new Error('KAAH n\'est pas installé');
+    await enregistrement.update().catch(() => {});
+    const reponse = await demanderAuServiceWorker(await travailleurPourCharger(enregistrement), 'charger');
+    if (reponse.erreur) return signaler(`Chargement impossible (${reponse.erreur}) : réessayez avec internet.`);
+    recharger();
+  } catch (erreur) {
+    signaler(`Chargement impossible (${erreur?.message ?? erreur}) : réessayez avec internet.`);
+  }
+}
+
 // `enregistrement` : celui de service-worker.js ; `proposer(version, tailleMo,
 // charger)` (tailleMo : son poids, null s'il n'est pas connu) : demande l'accord (index.html, boite de confirmation) et appelle charger()
 // s'il est donne ; `signaler(texte)` : un message pendant le chargement ;

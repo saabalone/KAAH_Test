@@ -5399,10 +5399,25 @@
       // Une version qui s'installe encore : la boite s'ouvrira une fois installee (proposer, plus bas).
       if (miseAJourEnAttente || enregistrement.installing) return;
       rechercheDemandee = false;
+      // Le site a peut-etre une autre version que l'appareil n'arrive pas a voir : elle se force (interface/mise-a-jour.js).
+      const duSite = await versionDuSite();
       bandeauDeMiseAJour(null);
+      if (duSite && duSite !== NOM_VERSION_KAAH_TEST) return demander(() => proposerLeChargementForce(duSite));
       montrerLEtatDeLaVersion('aJour');
       window.alert(`Vous avez la dernière version : ${NOM_VERSION_KAAH_TEST}.`);
     });
+    function proposerLeChargementForce(versionSurLeSite) {
+      confirmation.demander(
+        `Le site a ${versionSurLeSite}, cet appareil a ${NOM_VERSION_KAAH_TEST} et n'arrive pas à charger la nouvelle version tout seul. Forcer le chargement ? Il faut internet, ${texteTaille}. Vos parties, profils et réglages restent.`,
+        () => {
+          marquerLaVersionEnCours(true);
+          forcerLeChargement({ signaler: bandeauDeMiseAJour, recharger: () => demarrerRechargement() });
+        },
+        'Forcer',
+        undefined,
+        { confirmerVert: true }
+      );
+    }
     // Apres la boite de chargement : l'alerte des ceintures (interface/alerte-ceintures.js),
     // une fois la question d'installation repondue.
     // Le passage de Lune a Terre (plus haut, passerDeLAncienReglageDeDepart), dit une fois, avec le retour a Lune
