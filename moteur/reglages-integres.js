@@ -41,12 +41,27 @@ const REGLAGES_INTEGRES = Object.freeze({
       occ_bg_color: [0.9607843137254902, 0.4823529411764706, 0, 1],
     },
   },
+  // Mars (saab, 2026-11-30 : « mettre un autre profile de plateau pour GA, j'ai mis Mars ») : son export settings_kaah_2611301320.
+  Mars: {
+    board: {
+      bg_color: [0.43529411764705883, 0.3058823529411765, 0.08627450980392157, 1],
+      hole_color: [0.4588235294117647, 0.3215686274509804, 0.1607843137254902, 1],
+      app_bg_color: [0, 0, 0, 1],
+    },
+    kaah: {
+      eject_bg_color: [0.6, 0.44313725490196076, 0.2627450980392157, 1],
+      occ_bg_color: [0.6, 0.44313725490196076, 0.2627450980392157, 1],
+    },
+  },
 });
 
 // Les reglages actifs sur un appareil neuf : Terre depuis le 2026-10-28 (saab : « On peut mettre aussi ce setting
 // par défaut, ça simplifiera pour ceux qui ne veulent pas faire de recherche » — son export
 // settings_kaah_2610280436, exactement Terre) ; Lune avant. Un appareil qui a deja choisi Lune la garde.
 const NOM_REGLAGES_DE_DEPART = 'Terre';
+// Ceux du Grand Abalone tant qu'on n'en a pas choisi d'autres pour lui (interface/reglages-profils.js : chaque plateau
+// garde son reglage actif).
+const NOM_REGLAGES_DU_GRAND_ABALONE = 'Mars';
 
 // Les reglages complets de `nom` (fusionnes sur Défaut), ou null s'il n'est pas integre.
 function reglagesIntegres(nom) {

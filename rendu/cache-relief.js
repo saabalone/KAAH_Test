@@ -125,7 +125,9 @@ function figerLeDecor(svg) {
   let enCours = false;
 
   function redessiner() {
-    const { width, height } = svg.getBoundingClientRect();
+    // Sa taille dans la page, jamais celle qu'il a a l'ecran : pendant l'arrivee du plateau (interface/arrivee-plateau.js),
+    // une transformation le rapetisse, et le decor fige alors en tout petit restait flou une fois le plateau a sa taille.
+    const { clientWidth: width, clientHeight: height } = svg;
     if (width === 0 || enCours) return;
     // Le dessin occupe la plus grande zone de PROPORTION DU viewBox qui tient dans
     // l'element (`preserveAspectRatio` par defaut, "meet") : c'est ELLE, et non la

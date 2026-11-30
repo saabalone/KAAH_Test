@@ -12,8 +12,9 @@
 // PROGRAMME, jamais l'un a la place de l'autre (saab, "attention, on ne
 // revient pas au fichier par defaut").
 //
-// Les reglages INTEGRES Lune, Terre et Soleil (saab, 2026-10-23 ; moteur/reglages-integres.js) sont
-// comme Défaut : toujours la, jamais modifies ; Terre est actif sur un appareil neuf (NOM_REGLAGES_DE_DEPART).
+// Les reglages INTEGRES Lune, Terre, Soleil et Mars (saab, 2026-10-23 et 2026-11-30 ; moteur/reglages-integres.js) sont
+// comme Défaut : toujours la, jamais modifies ; Terre est actif sur un appareil neuf (NOM_REGLAGES_DE_DEPART), Mars au
+// Grand Abalone (NOM_REGLAGES_DU_GRAND_ABALONE).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : REGLAGES_PAR_DEFAUT,
 // fusionnerReglages (moteur/reglages.js), REGLAGES_INTEGRES, NOM_REGLAGES_DE_DEPART,
@@ -29,13 +30,20 @@ const ANCIEN_NOM_PROFIL_DEFAUT = 'Défaut';
 const NOMS_REGLAGES_INTEGRES = [NOM_PROFIL_DEFAUT, ...Object.keys(REGLAGES_INTEGRES)];
 const estReglageIntegre = (nom) => NOMS_REGLAGES_INTEGRES.includes(nom);
 
+// CHAQUE PLATEAU SON REGLAGE ACTIF (saab, 2026-11-30 : « il faudra pouvoir choisir le profil différent pour Abalone et
+// GA ») : `actif` pour Abalone, `actifGrandAbalone` pour le Grand Abalone (Mars au depart, moteur/reglages-integres.js).
+// Les profils eux-memes sont communs : choisir, creer ou retoucher un reglage vaut pour le plateau de la partie affichee
+// (auGrandAbalone, moteur/creation-partie.js).
+const cleDuProfilActif = () => (auGrandAbalone() ? 'actifGrandAbalone' : 'actif');
+const reglageDeDepartDuPlateau = () => (auGrandAbalone() ? NOM_REGLAGES_DU_GRAND_ABALONE : NOM_REGLAGES_DE_DEPART);
+
 function lireStockageProfils() {
   try {
     const brut = JSON.parse(window.localStorage.getItem(CLE_PROFILS_REGLAGES) ?? '{}');
     const actif = brut.actif === ANCIEN_NOM_PROFIL_DEFAUT ? NOM_PROFIL_DEFAUT : brut.actif;
-    return { actif: actif ?? NOM_REGLAGES_DE_DEPART, profils: brut.profils ?? {} };
+    return { actif: actif ?? NOM_REGLAGES_DE_DEPART, actifGrandAbalone: brut.actifGrandAbalone ?? NOM_REGLAGES_DU_GRAND_ABALONE, profils: brut.profils ?? {} };
   } catch {
-    return { actif: NOM_REGLAGES_DE_DEPART, profils: {} };
+    return { actif: NOM_REGLAGES_DE_DEPART, actifGrandAbalone: NOM_REGLAGES_DU_GRAND_ABALONE, profils: {} };
   }
 }
 
@@ -54,10 +62,11 @@ function listerNomsProfils() {
 }
 
 function lireNomProfilActif() {
-  const { actif, profils } = lireStockageProfils();
+  const stockage = lireStockageProfils();
+  const actif = stockage[cleDuProfilActif()];
   // Un profil peut avoir ete supprime ailleurs (autre onglet) : retombe sur
   // celui du depart plutot que de pointer vers rien.
-  return estReglageIntegre(actif) || actif in profils ? actif : NOM_REGLAGES_DE_DEPART;
+  return estReglageIntegre(actif) || actif in stockage.profils ? actif : reglageDeDepartDuPlateau();
 }
 
 // Les reglages REELLEMENT actifs en ce moment : ceux du profil actif,
@@ -105,14 +114,14 @@ function nomProfilParDefaut() {
 function creerProfil(nom, reglages) {
   const stockage = lireStockageProfils();
   stockage.profils[nom] = reglages;
-  stockage.actif = nom;
+  stockage[cleDuProfilActif()] = nom;
   ecrireStockageProfils(stockage);
   return nom;
 }
 
 function definirProfilActif(nom) {
   const stockage = lireStockageProfils();
-  stockage.actif = estReglageIntegre(nom) || nom in stockage.profils ? nom : NOM_REGLAGES_DE_DEPART;
+  stockage[cleDuProfilActif()] = estReglageIntegre(nom) || nom in stockage.profils ? nom : reglageDeDepartDuPlateau();
   ecrireStockageProfils(stockage);
 }
 
@@ -135,6 +144,30 @@ function passerDeLAncienReglageDeDepart() {
   return true;
 }
 
+// Terre a Abalone et Mars au Grand Abalone, une seule fois, a l'arrivee des reglages par plateau (saab, 2026-11-30 :
+// « Il faut aussi qu'au chargement de la version ils soient actifs, ceux qui veulent revenir à leur profil le feront »).
+// Renvoie le reglage d'Abalone qu'on quitte (la page le dit, et propose d'y revenir : remettreLeReglageDAbalone), ou
+// null s'il n'y avait rien a changer.
+const CLE_PASSAGE_AUX_REGLAGES_DES_PLATEAUX = 'kaah-reglages-passage-plateaux';
+function passerAuxReglagesDesPlateaux() {
+  try {
+    if (window.localStorage.getItem(CLE_PASSAGE_AUX_REGLAGES_DES_PLATEAUX)) return null;
+    window.localStorage.setItem(CLE_PASSAGE_AUX_REGLAGES_DES_PLATEAUX, '1');
+  } catch {
+    return null; // sans stockage, rien a faire passer
+  }
+  const stockage = lireStockageProfils();
+  const ancien = stockage.actif;
+  ecrireStockageProfils({ ...stockage, actif: NOM_REGLAGES_DE_DEPART, actifGrandAbalone: NOM_REGLAGES_DU_GRAND_ABALONE });
+  return ancien !== NOM_REGLAGES_DE_DEPART ? ancien : null;
+}
+
+// Le reglage d'Abalone, quel que soit le plateau affiche (le retour propose apres passerAuxReglagesDesPlateaux).
+function remettreLeReglageDAbalone(nom) {
+  const stockage = lireStockageProfils();
+  if (estReglageIntegre(nom) || nom in stockage.profils) ecrireStockageProfils({ ...stockage, actif: nom });
+}
+
 // Remet le profil `nom` a `reglages` sans changer le profil actif (Sauver... sous un autre nom :
 // interface/reglages.js).
 function remettreProfil(nom, reglages) {
@@ -145,11 +178,12 @@ function remettreProfil(nom, reglages) {
 }
 
 // Jamais un integre (rien a supprimer, voir l'en-tete). Si c'etait le profil
-// actif, on retombe sur celui du depart.
+// actif d'un plateau, celui-ci retombe sur son reglage de depart.
 function supprimerProfil(nom) {
   if (estReglageIntegre(nom)) return;
   const stockage = lireStockageProfils();
   delete stockage.profils[nom];
   if (stockage.actif === nom) stockage.actif = NOM_REGLAGES_DE_DEPART;
+  if (stockage.actifGrandAbalone === nom) stockage.actifGrandAbalone = NOM_REGLAGES_DU_GRAND_ABALONE;
   ecrireStockageProfils(stockage);
 }

@@ -85,6 +85,8 @@ const CHAMPS_REGLAGES = [
   ['curseur-taille-ronds-verts', 'taille', 'kaah', 'green_marker_scale'],
   ['nombre-taille-billes-perdantes', 'taille', 'kaah', 'loser_ball_scale'],
   ['case-livre-ia', 'case', 'kaah', 'ia_book'],
+  ['case-fond-orion', 'case', 'kaah', 'orion_background'],
+  ['nombre-duree-arrivee', 'taille', 'kaah', 'arrival_sec'],
 ];
 
 function chaqueChampReglage(dialogue, action) {

@@ -62,14 +62,19 @@ function signalerRechargementVolontaire() {
   }
 }
 
+// Lu une fois par chargement, puis retenu : l'Aide et l'arrivee du plateau (interface/arrivee-plateau.js) le demandent
+// toutes deux, et la marque s'efface a la premiere lecture.
+let lancementParLUtilisateurRetenu = null;
 function lancementParLUtilisateur() {
+  if (lancementParLUtilisateurRetenu !== null) return lancementParLUtilisateurRetenu;
   try {
     const volontaire = window.sessionStorage.getItem(CLE_RECHARGEMENT_VOLONTAIRE) === 'oui';
     window.sessionStorage.removeItem(CLE_RECHARGEMENT_VOLONTAIRE);
-    return !volontaire;
+    lancementParLUtilisateurRetenu = !volontaire;
   } catch {
-    return true;
+    lancementParLUtilisateurRetenu = true;
   }
+  return lancementParLUtilisateurRetenu;
 }
 
 // Les chapitres numerotes (« 1. Jouer un coup »), et chacun, a l'ouverture,

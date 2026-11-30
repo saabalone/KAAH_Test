@@ -110,6 +110,11 @@ const REGLAGES_PAR_DEFAUT = {
     // Pendules couchees en haut et en bas a droite, Occ sous le titre (saab,
     // 2026-10-01, rendu/pendule-horizontale.js) ; debout par defaut.
     horizontal_clocks: false,
+    // L'ARRIVEE DU PLATEAU (saab, 2026-11-30 : « le plateau arrive de l'espace avec en fond la constellation d'Orion
+    // [...] en 4 ou 5 s (à régler si on veut + ou -) ») : sa duree en secondes, 0 sans arrivee
+    // (interface/arrivee-plateau.js) ; et le fond d'Orion derriere toute la page (rendu/orion.js), qui reste.
+    arrival_sec: 4.5,
+    orion_background: true,
     // La machine joue l'ouverture dans la base de coups (son livre) : le choix
     // propose par defaut a chaque machine (saab, 2026-10-01, interface/choix-joueurs.js).
     ia_book: true,
@@ -154,6 +159,7 @@ const BORNES_REGLAGES_KAAH = {
   loser_ball_scale: { min: 0.66, max: 0.95, pas: 0.01 },
   hint_opacity: { min: 0.1, max: 1, pas: 0.05 },
   threat_opacity: { min: 0.1, max: 1, pas: 0.05 },
+  arrival_sec: { min: 0, max: 10, pas: 0.5 },
 };
 
 // Ramene chaque reglage borne dans ses bornes, et remplace un non-nombre par

@@ -7184,3 +7184,64 @@ body.apercu-kaah-test .note-apercu-test { display: block; }
 .marque-export { flex: 0 0 auto; width: 22px; text-align: center; color: #6a6a6a; font: bold 15px sans-serif; }
 .marque-export.export-a-jour { color: #3fcf7a; }
 .marque-export.export-modifiee { color: #e0832a; }
+
+/* LE FOND D'ORION ET L'ARRIVEE DU PLATEAU (saab, 2026-11-30 ; rendu/orion.js, interface/arrivee-plateau.js).
+   Le fond se pose derriere toute la page, avec la couleur du fond de la fenetre ; <body> devient alors transparent,
+   sinon il le couvrirait (le fond de <body> se peint au-dessus d'un z-index negatif). Jamais touchable lui-meme : un
+   toucher sur lui arrive a <body>, que interface/arrivee-plateau.js reconnait. */
+#fond-orion {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--couleur-fond-fenetre, #595959);
+}
+#fond-orion[hidden] {
+  display: none;
+}
+#fond-orion svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body.avec-orion {
+  background: transparent;
+}
+
+/* Au loin : un point, comme une etoile de plus ; puis il grossit, lentement d'abord, de plus en plus vite, comme un
+   objet qui approche (l'acceleration de cubic-bezier). Seule sa transformation change : jamais reconstruit. */
+#plateau.plateau-au-loin,
+#plateau.plateau-arrive {
+  transform-origin: 50% 50%;
+}
+#plateau.plateau-au-loin {
+  transform: scale(0.03);
+}
+#plateau.plateau-arrive {
+  animation: arrivee-plateau var(--duree-arrivee, 4.5s) cubic-bezier(0.55, 0, 0.85, 0.25) both;
+}
+@keyframes arrivee-plateau {
+  from {
+    transform: scale(0.03);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Le bandeau « Touchez une pendule... » dit d'abord seulement « Touchez Orion pour faire venir le plateau », tant que le
+   plateau attend au loin, meme si les pendules tournent deja (interface/arrivee-plateau.js, .attente-orion) ; puis ses
+   lignes habituelles (saab, 2026-11-30). */
+.message-demarrage .ligne-orion {
+  display: none;
+}
+.message-demarrage.attente-orion {
+  display: block !important;
+}
+.message-demarrage.attente-orion .ligne-rappel {
+  display: none;
+}
+.message-demarrage.attente-orion .ligne-orion {
+  display: block;
+}

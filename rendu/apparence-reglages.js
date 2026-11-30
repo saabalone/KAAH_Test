@@ -70,6 +70,13 @@ function appliquerApparenceReglages(svg, reglagesLus) {
   ];
   for (const [propriete, valeur] of proprietes) svg.style.setProperty(propriete, valeur);
   document.body.style.setProperty('--couleur-fond-fenetre', couleurVersHex(reglages.board.app_bg_color));
+  // Le fond d'Orion (rendu/orion.js), dessine la premiere fois qu'il sert, derriere toute la page (styles.css).
+  const fondOrion = document.getElementById('fond-orion');
+  if (fondOrion) {
+    if (kaah.orion_background && !fondOrion.firstChild) dessinerFondOrion(fondOrion);
+    fondOrion.hidden = !kaah.orion_background;
+    document.body.classList.toggle('avec-orion', kaah.orion_background);
+  }
   for (const [propriete, cle] of COULEURS_CONSEILS_EN_CSS) document.body.style.setProperty(propriete, couleurVersHex(kaah[cle]));
 
   // Masques en CSS, jamais retires : un clic sur la case a cocher les fait

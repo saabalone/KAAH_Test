@@ -21,6 +21,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body>
+  <!-- Le fond d'Orion, derriere toute la page (rendu/orion.js, rendu/apparence-reglages.js ; saab, 2026-11-30). -->
+  <div id="fond-orion" hidden></div>
   <!-- Colonne de gauche : sur ordinateur, reservee pour de futurs boutons
        (la barre d'outils a 18 boutons de KAAWA doit bien aller quelque
        part un jour — question ouverte de CLAUDE.md), en texte complet.
@@ -1125,13 +1127,16 @@
     <h2 id="poignee-reglages" title="Glisser pour déplacer cette fenêtre">Réglages</h2>
     <!-- Profil TOUJOURS visible, hors des rubriques (saab, 2026-09-27). -->
     <div class="ligne-profil ligne-profil-fixe">
+      <!-- Le plateau dont c'est le reglage (saab, 2026-11-30 : « pouvoir choisir le profil différent pour Abalone et GA »),
+           rempli par interface/reglages.js. -->
+      <span class="plateau-du-profil-reglages"></span>
       <select id="select-profil-reglages" aria-label="Profil de réglages"></select>
       <button id="bouton-supprimer-profil-reglages" class="bouton-dialogue" type="button" title="Supprime le profil de réglages choisi">Supprimer</button>
       <button id="bouton-comparer-profils-reglages" class="bouton-dialogue" type="button" title="Tous les profils de réglages côte à côte (en orange : ce qui diffère de KAAWA)">Comparer</button>
     </div>
     <!-- Saab, 2026-10-23 : « expliquer qu'il faut se positionner sur le fichier Défaut pour créer un
          nouveau réglage » (interface/reglages.js, Sauver...). -->
-    <p class="note-reglages">KAAWA, Lune, Terre et Soleil ne changent jamais : une retouche crée votre profil (set_kaah_&lt;date&gt;), que « Sauver... » renomme. Sur un de vos profils, une retouche l'enregistre ; « Sauver... » sous un autre nom en fait un nouveau profil et rend au premier ce qu'il était quand vous l'avez choisi.</p>
+    <p class="note-reglages">KAAWA, Lune, Terre, Soleil et Mars ne changent jamais : une retouche crée votre profil (set_kaah_&lt;date&gt;), que « Sauver... » renomme. Sur un de vos profils, une retouche l'enregistre ; « Sauver... » sous un autre nom en fait un nouveau profil et rend au premier ce qu'il était quand vous l'avez choisi.</p>
     <!-- Rubriques repliables (saab, 2026-09-27 : trop de reglages pour une seule
          liste) — interface/reglages-rubriques.js retient celles qui sont
          ouvertes. Chaque couleur, case ou curseur est liee a son reglage par
@@ -1221,6 +1226,12 @@
         <label class="ligne-couleur">Taille coord arrivée <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="curseur-taille-coord-arrivee" class="nombre-reglage" type="number" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
         <label class="ligne-couleur">Taille des ronds verts <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="curseur-taille-ronds-verts" class="nombre-reglage" type="number" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
         <label class="ligne-couleur" title="Fin de partie : de la taille d'un trou (0,66) à presque une bille">Taille des billes du perdant <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="nombre-taille-billes-perdantes" class="nombre-reglage" type="number" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
+        <!-- Saab, 2026-11-30 : le plateau qui arrive de l'espace devant Orion (rendu/orion.js, interface/arrivee-plateau.js). -->
+        <label class="ligne-reglage">
+          <input id="case-fond-orion" type="checkbox" />
+          Fond d'Orion
+        </label>
+        <label class="ligne-couleur" title="À l'ouverture de KAAH et à chaque changement de plateau (Abalone, Grand Abalone) : touchez Orion, le plateau arrive en ce temps-là ; un autre toucher l'amène tout de suite. 0 : pas d'arrivée">Arrivée du plateau (s) <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="nombre-duree-arrivee" class="nombre-reglage" type="number" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
       </details>
 
       <!-- Ordre des groupes d'icones (interface/ordre-colonne.js) : a part des
@@ -2191,7 +2202,9 @@
     <!-- Pendant le chargement d'une nouvelle version (interface/mise-a-jour.js). -->
     <p id="bandeau-mise-a-jour" class="bandeau-mise-a-jour" hidden></p>
     <p id="message-demarrage-pendules" class="message-demarrage" hidden>
-      <!-- Une indication par ligne (saab, 2026-10-01 : « sinon on melange tout »). -->
+      <!-- Une indication par ligne (saab, 2026-10-01 : « sinon on melange tout »). Tant que le plateau attend au loin,
+           seulement la premiere, puis les autres (saab, 2026-11-30 ; interface/arrivee-plateau.js, .attente-orion). -->
+      <span class="ligne-rappel ligne-orion">Touchez Orion pour faire venir le plateau.</span>
       <span class="ligne-rappel">Touchez une pendule pour démarrer ou mettre en pause la partie.</span>
       <span class="ligne-rappel">À deux autour d'une table : passez en Face-à-face.</span>
       <span class="ligne-rappel">Pendules debout ou couchées : Réglages &gt; Affichage.</span>
@@ -2555,6 +2568,7 @@
   <script src="./rendu/coordonnees-bord.js"></script>
   <script src="./rendu/coordonnees-jeu.js"></script>
   <script src="./rendu/trous-simples.js"></script>
+  <script src="./rendu/orion.js"></script>
   <script src="./rendu/apparence-reglages.js"></script>
   <script src="./rendu/fleche-dernier-coup.js"></script>
   <script src="./rendu/ejections.js"></script>
@@ -2705,6 +2719,7 @@
   <script src="./interface/position-copiable.js"></script>
   <script src="./interface/jauge-mes-parties.js"></script>
   <script src="./interface/reglages-profils.js"></script>
+  <script src="./interface/arrivee-plateau.js"></script>
   <script src="./interface/deplacable.js"></script>
   <script src="./interface/bases-coups-stockage.js"></script>
   <script src="./interface/bases-coups.js"></script>
@@ -3014,6 +3029,8 @@
     // Un appareil reste sur Lune passe a Terre, le nouveau reglage de depart, avant tout dessin ; la page le dit
     // plus bas, une fois prete (interface/reglages-profils.js).
     const passeATerre = passerDeLAncienReglageDeDepart();
+    // Puis, une fois, Terre a Abalone et Mars au Grand Abalone (chaque plateau son reglage) : la page le dit plus bas.
+    const ancienReglageDAbalone = passerAuxReglagesDesPlateaux();
     const reglages = lireReglagesActifs();
     const hexBilleNoire = couleurVersHex(reglages.colors.black);
     const hexBilleBlanche = couleurVersHex(reglages.colors.white);
@@ -3057,6 +3074,8 @@
     // fois les bandes d'ejection ET le compteur d'occurrences loges dans
     // le viewBox (voir rendu/plateau-svg.js, fixerProportionsPlateau).
     fixerProportionsPlateau(svg);
+    // L'arrivee du plateau devant Orion (interface/arrivee-plateau.js), a l'ouverture et a chaque changement de plateau.
+    preparerLArriveeDuPlateau(svg, bornerReglages(reglages).kaah.arrival_sec, document.getElementById('message-demarrage-pendules'));
     // La corde autour du plateau et de ses groupes (rendu/corde.js) : mesuree
     // sur ce qui est dessine, donc une fois tout pose et le viewBox definitif.
     // PUREMENT decorative : un `try` autour (saab a signale un plateau sans
@@ -5467,9 +5486,26 @@
         { confirmerVert: true }
       );
     }
+    // Le passage aux reglages par plateau (plus haut, passerAuxReglagesDesPlateaux), dit une fois, avec le retour a
+    // l'ancien reglage d'Abalone (saab, 2026-11-30 : « ceux qui veulent revenir à leur profil le feront »).
+    function direLePassageAuxPlateaux(ensuite) {
+      confirmation.demander(
+        `Chaque plateau a désormais son réglage : ${NOM_REGLAGES_DE_DEPART} pour Abalone, ${NOM_REGLAGES_DU_GRAND_ABALONE} pour le Grand Abalone. Votre réglage ${ancienReglageDAbalone} reste dans Réglages, dans la liste des profils (en haut de la boîte) : choisi pendant une partie, il vaut pour le plateau de cette partie.`,
+        ensuite,
+        'Garder',
+        {
+          texte: `Revenir à ${ancienReglageDAbalone} pour Abalone`,
+          surRefus: () => {
+            remettreLeReglageDAbalone(ancienReglageDAbalone);
+            demarrerRechargement();
+          },
+        },
+        { confirmerVert: true }
+      );
+    }
     const alerterApresLeChargement = () => {
       const ceintures = () => alerterDesCeintures(confirmation, () => document.getElementById('bouton-entrainement').click());
-      const alerter = () => (passeATerre ? direLePassageATerre(ceintures) : ceintures());
+      const alerter = () => (passeATerre ? direLePassageATerre(ceintures) : ancienReglageDAbalone ? direLePassageAuxPlateaux(ceintures) : ceintures());
       const boite = document.getElementById('dialogue-confirmation');
       if (boite.open) boite.addEventListener('close', () => setTimeout(alerter), { once: true });
       else alerter();

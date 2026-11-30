@@ -41,6 +41,7 @@ const ROLE_HUMAIN = 'humain';
 // règlent rien et qui ne savent pas jouer, ils ne gagneront jamais si c'est plus »).
 const MOTEUR_PROPOSE_IA = 'kai++';
 const NIVEAU_PROPOSE_IA = 1;
+const NIVEAU_PROPOSE_KAIGA = 3;
 
 const CHOIX_JOUEUR_PAR_DEFAUT = {
   role: ROLE_HUMAIN,
@@ -205,7 +206,14 @@ function brancherChoixMachine(element, surChangement) {
     afficher();
     surChangement?.();
   };
-  for (const bouton of element.querySelectorAll('[data-role]')) bouton.addEventListener('click', () => changer({ role: bouton.dataset.role }));
+  // KAIGA choisie : son niveau propose, 3 tours (saab, 2026-11-30 : « mettre KAIGA3 par défaut car sinon c'est long vu que
+  // c'est des tours ») — celui de KAI++ ne lui va pas.
+  for (const bouton of element.querySelectorAll('[data-role]')) {
+    bouton.addEventListener('click', () => {
+      const versKaiga = bouton.dataset.role === MOTEUR_DU_GRAND_ABALONE && choix.role !== MOTEUR_DU_GRAND_ABALONE;
+      changer({ role: bouton.dataset.role, ...(versKaiga ? { niveau: NIVEAU_PROPOSE_KAIGA, reflexionMax: null } : {}) });
+    });
+  }
   for (const bouton of element.querySelectorAll('[data-niveau]')) {
     // La reflexion revient a celle proposee pour le niveau (saab, 2026-11-10 : « si on est niveau 10 il ne faut pas qu'il
     // reste à 2s ») ; de meme d'un profil ou d'un elagage a l'autre, plus bas.

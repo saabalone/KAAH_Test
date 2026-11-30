@@ -155,14 +155,17 @@ function demarrerReglages(elements, svg, decorFige, demarrerRechargement, baseCo
         option.selected = nom === actif;
         // Le reglage du depart (Terre), en marron comme toute valeur par defaut (saab, 2026-10-23) —
         // et en mots : un telephone ne colore pas les options.
-        const deDepart = nom === NOM_REGLAGES_DE_DEPART;
+        const deDepart = nom === reglageDeDepartDuPlateau();
         if (deDepart) option.textContent = `${nom} (défaut)`;
         option.classList.toggle('profil-ia-par-defaut', deDepart);
         option.classList.toggle('reglage-modifie', !deDepart && reglagesDifferentsDuDefaut(nom === actif ? actuel : lireReglagesDuProfil(nom), AUTRES_REGLAGES));
         return option;
       })
     );
-    elements.selectProfil.classList.toggle('profil-ia-par-defaut', actif === NOM_REGLAGES_DE_DEPART);
+    elements.selectProfil.classList.toggle('profil-ia-par-defaut', actif === reglageDeDepartDuPlateau());
+    // Chaque plateau a le sien (interface/reglages-profils.js) : la boite dit lequel on choisit.
+    const plateau = elements.selectProfil.parentElement.querySelector('.plateau-du-profil-reglages');
+    if (plateau) plateau.textContent = `${formeDuPlateau().nom} :`;
   }
 
   // Recolore le plateau DEJA CONSTRUIT, sans jamais reconstruire ni
@@ -278,9 +281,9 @@ function demarrerReglages(elements, svg, decorFige, demarrerRechargement, baseCo
 
   // Défaut choisit Terre, le reglage de depart (saab, 2026-11-16 : « Fais le 1 et 2 ») — comme le menu deroulant, sans rien ecrire.
   // Avant, il ecrivait les reglages de KAAWA dans le profil affiche : un profil a soi perdait les siens, un integre en donnait une
-  // copie set_kaah_<date> de plus.
+  // copie set_kaah_<date> de plus. Au Grand Abalone, le sien : Mars (interface/reglages-profils.js).
   elements.defaut.addEventListener('click', () => {
-    definirProfilActif(NOM_REGLAGES_DE_DEPART);
+    definirProfilActif(reglageDeDepartDuPlateau());
     chargerReglages(lireReglagesActifs());
   });
 
