@@ -26,16 +26,15 @@ function demarrerNouvellePartie(elements, choixModePendules, choixDesJoueurs, ty
     });
   }
 
-  // `sansMachines` : une position du Grand Abalone (phase 37) — des humains seulement, les machines ne connaissant
-  // que le plateau d'Abalone.
-  async function ouvrir(reglages, { variante, choixDeLaPosition = false, evenement = EVENEMENT_AMICAL, sansMachines = false }) {
+  // `grandAbalone` : une position du Grand Abalone (phase 37) — Humain ou KAIGA, sa machine (interface/choix-joueurs.js).
+  async function ouvrir(reglages, { variante, choixDeLaPosition = false, evenement = EVENEMENT_AMICAL, grandAbalone = false }) {
     ailleurs = null;
     elements.titre.textContent = TITRE_DE_LA_NOUVELLE_PARTIE;
     elements.variante.textContent = variante;
     elements.boutonsPosition.hidden = !choixDeLaPosition;
     elements.section.hidden = false;
     typeDePartie.proposerPourUneNouvellePartie(evenement);
-    const choisis = await choixModePendules.ouvrir(reglages, { avecAdversaire: true, sansMachines });
+    const choisis = await choixModePendules.ouvrir(reglages, { avecAdversaire: true, grandAbalone });
     elements.titre.textContent = TITRE_DE_LA_BOITE_DES_PENDULES;
     elements.section.hidden = true;
     const choisi = typeDePartie.lire();

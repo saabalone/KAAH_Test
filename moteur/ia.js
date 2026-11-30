@@ -132,8 +132,10 @@ const NOMS_STYLES_IA = { agressif: 'Agressif', normal: 'Normal', defensif: 'Déf
 const ABREVIATIONS_STYLES_IA = { agressif: 'Agr', normal: 'Nor', defensif: 'Def' };
 // `moteur` (saab, 2026-09-30) : 'kai', la recherche en JavaScript de ce fichier,
 // ou 'kai++', la meme en C++ (solveur/kai-plus.cpp), pour les comparer.
-const MOTEURS_IA = ['kai', 'kai++'];
-const PREFIXES_MOTEURS_IA = { kai: 'KAI', 'kai++': 'KAI++' };
+// 'kaiga' (phase 37, solveur/kaiga.cpp) : la machine du Grand Abalone — seulement son niveau et son temps.
+const MOTEURS_IA = ['kai', 'kai++', 'kaiga'];
+const PREFIXES_MOTEURS_IA = { kai: 'KAI', 'kai++': 'KAI++', kaiga: 'KAIGA' };
+const MOTEUR_DU_GRAND_ABALONE = 'kaiga';
 const MACHINE_PAR_DEFAUT = { moteur: 'kai', version: VERSION_IA, niveau: 2, style: 'normal', profil: NOMS_STYLES_IA.normal, poids: STYLES_IA.normal, reflexionMax: 5, livre: true, elagage: 0 };
 // Jusqu'a 5 minutes (saab, 2026-10-22 : « il manque des paliers et infini » — sans elagage,
 // le niveau 7 demande jusqu'a 70 s par coup) ; 0 : sans limite, comme au banc d'essais.
@@ -276,6 +278,11 @@ function suffixeDeLaVersionDuProfil({ versionHistorique, versionProfil }) {
 // l'elagage, les ajouts, le jeu de poids, l'historique), et les « _ » entre eux : l'affichage
 // colore chacun (saab, 2026-10-22 : sa valeur par defaut en marron).
 function morceauxDuNomDeLaMachine(machine) {
+  // KAIGA : son niveau et son temps, rien du profil de KAI++ qu'elle n'a pas (« KAIGA3_5s »).
+  if (machine.moteur === MOTEUR_DU_GRAND_ABALONE) {
+    const temps = machine.reflexionMax === REFLEXION_SANS_LIMITE_S ? [] : [{ cle: 'separateur', texte: '_' }, { cle: 'temps', texte: formaterTempsReflexion(machine.reflexionMax) }];
+    return [{ cle: 'moteur', texte: PREFIXES_MOTEURS_IA[machine.moteur] }, { cle: 'niveau', texte: String(machine.niveau) }, ...temps];
+  }
   const ajouts = codeDesAjouts(machine.poids) && machine.numeroDesAjouts ? `P${machine.numeroDesAjouts}${seuilDesPhasesDansLeNom(machine.poids)}` : codeDesAjoutsDansLeNom(machine.poids);
   const livre = machine.livre === false ? SUFFIXE_SANS_LIVRE_NOM_IA : SUFFIXE_AVEC_LIVRE_NOM_IA;
   const tete = `v${machine.version}${machine.elagage ? `${SUFFIXE_ELAGAGE_NOM_IA}${machine.elagage}` : ''}${livre}${ajouts}`;

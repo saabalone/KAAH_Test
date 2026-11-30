@@ -82,7 +82,9 @@ function positionNormalisee(texte) {
   return ancienne ? `${ancienne[1]}${SEPARATEUR_DES_CAMPS}${ancienne[2]}` : String(texte);
 }
 
-function lirePosition(texte) {
+// `coupsAuPremierTour` (Grand Abalone, phase 37) : les coups de Noir a son premier tour — 1 depuis le depart d'une
+// variante, 2 depuis toute autre position (moteur/variantes-grand-abalone.js, coupsAuPremierTourDeLaPosition).
+function lirePosition(texte, coupsAuPremierTour = formeDuPlateau().coupsAuPremierTour) {
   const moities = positionNormalisee(texte).split(SEPARATEUR_DES_CAMPS);
   if (moities.length !== 2 || !/^\d/.test(moities[0]) || !/^\d/.test(moities[1])) {
     throw new Error(`Position illisible : ${texte}`);
@@ -99,7 +101,7 @@ function lirePosition(texte) {
   return {
     plateau,
     joueurAuTrait: 'noir',
-    ...(forme.coupsParTour > 1 ? { coupsRestantsAuTrait: forme.coupsAuPremierTour } : {}),
+    ...(forme.coupsParTour > 1 ? { coupsRestantsAuTrait: coupsAuPremierTour } : {}),
     billesEjecteesNoires,
     billesEjecteesBlanches,
     vainqueur: null,

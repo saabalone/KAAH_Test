@@ -198,15 +198,22 @@ button,
   flex: 1;
   min-height: var(--hauteur-commande);
 }
-/* Grand Abalone (phase 37) : les machines ne connaissent que le plateau
-   d'Abalone — pas de choix de machine en Nouvelle partie (interface/
-   choix-joueurs.js, .sans-machines), ni IA, Suggestion, Next Move (Conseils)
-   et conseil de KAI++ pendant la partie (index.html, body.grand-abalone). */
-.sans-machines [data-role]:not([data-role="humain"]),
+/* Grand Abalone (phase 37) : sa machine est KAIGA, cachee en Abalone ; dans un
+   choix de Grand Abalone (interface/choix-joueurs.js, .choix-ga), KAI++ et ses
+   reglages propres (profil, elagage, livre) se cachent — reste le niveau et le
+   temps. Pendant la partie (index.html, body.grand-abalone) : ni IA ni
+   Suggestion de la boite du nom, ni Next Move (Conseils), ni conseil de KAI++. */
+[data-role="kaiga"],
+.choix-ga [data-role="kai++"],
+.choix-ga [data-role="kai"],
+.choix-ga .reglage-kai,
 body.grand-abalone #machine-nom-joueur,
 body.grand-abalone #bouton-conseils,
 body.grand-abalone #bouton-conseil-ia {
   display: none !important;
+}
+.choix-ga [data-role="kaiga"] {
+  display: inline-block !important;
 }
 
 .choix-plateau-listes button.bouton-actif {

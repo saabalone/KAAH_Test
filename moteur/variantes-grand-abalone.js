@@ -83,3 +83,13 @@ function variantesEnGrandAbalone(donnees) {
   }
   return { content };
 }
+
+// Les coups de Noir a son premier tour depuis `texte` (saab, 2026-11-30 : « ok pour 1 ») : 1 depuis le depart d'une
+// variante (`departs`, leurs positions), ou il compense l'avantage de commencer ; 2 depuis toute autre position (une
+// position creee, un PZL : « pour les PZL Noir jouera 2 coups dès le départ »). La position est relue puis reecrite :
+// l'ordre des cases dans le texte ne compte pas.
+const COUPS_DU_PREMIER_TOUR_HORS_VARIANTE = FORME_GRAND_ABALONE.coupsParTour;
+function coupsAuPremierTourDeLaPosition(texte, departs) {
+  const voulue = ecrirePosition(lirePosition(texte));
+  return departs.some((depart) => ecrirePosition(lirePosition(depart)) === voulue) ? FORME_GRAND_ABALONE.coupsAuPremierTour : COUPS_DU_PREMIER_TOUR_HORS_VARIANTE;
+}

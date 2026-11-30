@@ -210,7 +210,7 @@ function arbreVersDonnees(arbre, metadonnees) {
     PlateauRetourne: metadonnees.plateauRetourne ?? false,
     // Grand Abalone (phase 37) : champ propre a KAAH, ecrit seulement pour une
     // autre forme qu'Abalone — un fichier d'Abalone reste celui d'avant.
-    ...(formeDuPlateau() !== FORME_ABALONE ? { Plateau: formeDuPlateau().nom } : {}),
+    ...(formeDuPlateau() !== FORME_ABALONE ? { Plateau: formeDuPlateau().nom, CoupsAuPremierTour: arbre.racine.etat.coupsRestantsAuTrait } : {}),
     // Partie de correspondance (phase 24, moteur/correspondance.js) : les trois
     // champs que KAAWA ajoute lui-meme a ses fichiers (save_game_sequence_to_file),
     // pour qu'une telle partie se reconnaisse dans les deux applications.
@@ -368,9 +368,10 @@ function rejouerEnfants(arbre, chemin, enfantsDonnees) {
   return arbre;
 }
 
-// La forme du plateau d'un fichier (champ Plateau, phase 37) : Abalone sans lui.
+// La forme du plateau d'un fichier (champ Plateau, phase 37) : Abalone sans lui ; au Grand Abalone, avec les coups de Noir
+// a son premier tour (champ CoupsAuPremierTour ; 1 sans lui).
 function formeDuFichier(donnees) {
-  return formeNommee(donnees?.Plateau);
+  return formeAvecLePremierTour(formeNommee(donnees?.Plateau), donnees?.CoupsAuPremierTour);
 }
 
 // Reconstruit un arbre KAAH complet a partir de `donnees` (l'objet lu

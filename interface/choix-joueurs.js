@@ -278,12 +278,14 @@ function demarrerChoixJoueurs(section) {
     CAMPS_JOUEURS.map((camp) => [camp, brancherChoixMachine(section.querySelector(`.choix-joueur[data-camp="${camp}"]`))])
   );
 
-  // `sansMachines` (Grand Abalone, phase 37) : des humains seulement — les boutons de role caches (styles.css,
-  // .sans-machines), chaque camp mis en humain, et ce choix-la jamais retenu pour la partie suivante.
-  let sansMachines = false;
-  function preparer(visible, humainsSeulement = false) {
-    sansMachines = humainsSeulement;
-    section.classList.toggle('sans-machines', sansMachines);
+  // `grandAbalone` (phase 37) : Humain ou KAIGA, sa machine (styles.css, .choix-ga : KAI++ cache, et du reglage de KAIGA
+  // seulement le niveau et le temps) ; en Abalone, KAIGA est cachee. Un role qui n'existe pas sur ce plateau redevient
+  // Humain ; le choix du Grand Abalone n'est jamais retenu pour la partie suivante (celle d'Abalone garde le sien).
+  let grandAbalone = false;
+  const roleDuPlateau = (role) => (grandAbalone ? (role === MOTEUR_DU_GRAND_ABALONE ? role : ROLE_HUMAIN) : role === MOTEUR_DU_GRAND_ABALONE ? ROLE_HUMAIN : role);
+  function preparer(visible, auGrandAbalone = false) {
+    grandAbalone = auGrandAbalone;
+    section.classList.toggle('choix-ga', grandAbalone);
     section.hidden = !visible;
     for (const champ of section.querySelectorAll('.choix-nom-joueur')) champ.value = '';
     // La liste des noms deja donnes sous chaque nom (saab, 2026-10-31 : « Dans Nouvelle Partie il faut aussi la liste
@@ -296,17 +298,16 @@ function demarrerChoixJoueurs(section) {
     }
     const choix = lireDerniersJoueurs();
     for (const camp of CAMPS_JOUEURS) {
-      blocs[camp].definir({ ...choix[camp], ...(sansMachines ? { role: ROLE_HUMAIN } : {}), livre: livreDuProfil(choix[camp].profil) });
+      blocs[camp].definir({ ...choix[camp], role: roleDuPlateau(choix[camp].role), livre: livreDuProfil(choix[camp].profil) });
     }
   }
 
   function lire() {
-    if (sansMachines) return null;
     const choix = Object.fromEntries(CAMPS_JOUEURS.map((camp) => [camp, blocs[camp].lire()]));
     const machines = { noir: machineDuChoix(choix.noir), blanc: machineDuChoix(choix.blanc) };
     // Le temps de reflexion choisi ramene dans ses bornes (lireMachine) ; celui propose le reste.
     for (const camp of CAMPS_JOUEURS) if (machines[camp] && choix[camp].reflexionMax !== null) choix[camp].reflexionMax = machines[camp].reflexionMax;
-    retenirDerniersJoueurs(choix);
+    if (!grandAbalone) retenirDerniersJoueurs(choix);
     return machines.noir || machines.blanc ? machines : null;
   }
 

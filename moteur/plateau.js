@@ -35,6 +35,13 @@ function formeDuPlateau() {
   return formeEnCours;
 }
 
+// La forme d'une partie dont Noir joue coups coups a son premier tour (saab, 2026-11-30 : « ok pour 1 » — 1 depuis le
+// depart d'une variante GA, 2 depuis toute autre position) : la meme forme si c'est son nombre habituel (ou s'il n'est pas
+// donne), sinon une copie. Les tours, les camps et la sequence (moteur/arbre.js, copie-sequence.js) suivent d'eux-memes.
+function formeAvecLePremierTour(forme, coups) {
+  return Number.isInteger(coups) && coups !== forme.coupsAuPremierTour ? { ...forme, coupsAuPremierTour: coups } : forme;
+}
+
 // La forme qui porte ce nom ; Abalone pour tout autre nom, ou aucun.
 function formeNommee(nom) {
   return [FORME_ABALONE, FORME_GRAND_ABALONE].find((forme) => forme.nom === nom) ?? FORME_ABALONE;

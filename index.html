@@ -1874,6 +1874,8 @@
           <span>Noir</span>
           <button class="bouton-filtre" type="button" data-role="humain" title="Ce joueur est un humain">Humain</button>
           <button class="bouton-filtre" type="button" data-role="kai++" title="La machine (en C++, dans le navigateur)">KAI++</button>
+          <!-- KAIGA (phase 37) : la machine du Grand Abalone, visible seulement pour lui (styles.css, .choix-ga). -->
+          <button class="bouton-filtre" type="button" data-role="kaiga" title="La machine du Grand Abalone (en C++, dans le navigateur)">KAIGA</button>
           <!-- Saab, 2026-10-27 : son nom, si on veut (sinon Joueur_1 / Joueur_2, demande a la fin) ; une machine a le sien. -->
           <input class="choix-nom-joueur" type="text" maxlength="30" autocomplete="off" placeholder="Nom (facultatif)" title="Le nom de ce joueur, si vous voulez : vide, il s'appelle Joueur_1 ou Joueur_2, et KAAH proposera de le nommer à la fin" />
         </div>
@@ -1882,18 +1884,18 @@
         <div class="reglages-machine" hidden>
           <!-- Les boutons 1 a NIVEAU_MAX_IA : interface/choix-joueurs.js. -->
           <div class="ligne-choix-machine ligne-niveaux"><span>Niveau</span></div>
-          <label class="ligne-choix-machine">Profil IA <select class="choix-style-ia" title="N'afficher que les profils de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-ia"></select> <button class="bouton-filtre choix-profil-ia-defaut" type="button" title="L'IA par défaut">Défaut</button></label>
-          <p class="note-reglages description-choix-profil"></p>
+          <label class="ligne-choix-machine reglage-kai">Profil IA <select class="choix-style-ia" title="N'afficher que les profils de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-ia"></select> <button class="bouton-filtre choix-profil-ia-defaut" type="button" title="L'IA par défaut">Défaut</button></label>
+          <p class="note-reglages description-choix-profil reglage-kai"></p>
           <label class="ligne-nombre-pendule">
             Réflexion max (s)
             <input class="choix-reflexion-max" type="number" min="0" max="300" step="0.1" />
           </label>
-          <label class="ligne-nombre-pendule" title="Le nombre de coups que la machine garde à chaque position (ses meilleurs juste après le coup). Vide : celui de son profil ; un nombre le remplace, quel que soit le profil ; 0 : sans élagage, beaucoup plus lent">
+          <label class="ligne-nombre-pendule reglage-kai" title="Le nombre de coups que la machine garde à chaque position (ses meilleurs juste après le coup). Vide : celui de son profil ; un nombre le remplace, quel que soit le profil ; 0 : sans élagage, beaucoup plus lent">
             Élagage (El)
             <input class="choix-elagage" type="number" min="0" max="99" step="1" />
           </label>
-          <label class="ligne-choix-machine" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
-          <label class="ligne-choix-machine" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
+          <label class="ligne-choix-machine reglage-kai" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
+          <label class="ligne-choix-machine reglage-kai" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
         </div>
       </div>
       <div class="choix-joueur" data-camp="blanc">
@@ -1901,6 +1903,8 @@
           <span>Blanc</span>
           <button class="bouton-filtre" type="button" data-role="humain" title="Ce joueur est un humain">Humain</button>
           <button class="bouton-filtre" type="button" data-role="kai++" title="La machine (en C++, dans le navigateur)">KAI++</button>
+          <!-- KAIGA (phase 37) : la machine du Grand Abalone, visible seulement pour lui (styles.css, .choix-ga). -->
+          <button class="bouton-filtre" type="button" data-role="kaiga" title="La machine du Grand Abalone (en C++, dans le navigateur)">KAIGA</button>
           <!-- Saab, 2026-10-27 : son nom, si on veut (sinon Joueur_1 / Joueur_2, demande a la fin) ; une machine a le sien. -->
           <input class="choix-nom-joueur" type="text" maxlength="30" autocomplete="off" placeholder="Nom (facultatif)" title="Le nom de ce joueur, si vous voulez : vide, il s'appelle Joueur_1 ou Joueur_2, et KAAH proposera de le nommer à la fin" />
         </div>
@@ -1909,18 +1913,18 @@
         <div class="reglages-machine" hidden>
           <!-- Les boutons 1 a NIVEAU_MAX_IA : interface/choix-joueurs.js. -->
           <div class="ligne-choix-machine ligne-niveaux"><span>Niveau</span></div>
-          <label class="ligne-choix-machine">Profil IA <select class="choix-style-ia" title="N'afficher que les profils de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-ia"></select> <button class="bouton-filtre choix-profil-ia-defaut" type="button" title="L'IA par défaut">Défaut</button></label>
-          <p class="note-reglages description-choix-profil"></p>
+          <label class="ligne-choix-machine reglage-kai">Profil IA <select class="choix-style-ia" title="N'afficher que les profils de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-ia"></select> <button class="bouton-filtre choix-profil-ia-defaut" type="button" title="L'IA par défaut">Défaut</button></label>
+          <p class="note-reglages description-choix-profil reglage-kai"></p>
           <label class="ligne-nombre-pendule">
             Réflexion max (s)
             <input class="choix-reflexion-max" type="number" min="0" max="300" step="0.1" />
           </label>
-          <label class="ligne-nombre-pendule" title="Le nombre de coups que la machine garde à chaque position (ses meilleurs juste après le coup). Vide : celui de son profil ; un nombre le remplace, quel que soit le profil ; 0 : sans élagage, beaucoup plus lent">
+          <label class="ligne-nombre-pendule reglage-kai" title="Le nombre de coups que la machine garde à chaque position (ses meilleurs juste après le coup). Vide : celui de son profil ; un nombre le remplace, quel que soit le profil ; 0 : sans élagage, beaucoup plus lent">
             Élagage (El)
             <input class="choix-elagage" type="number" min="0" max="99" step="1" />
           </label>
-          <label class="ligne-choix-machine" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
-          <label class="ligne-choix-machine" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
+          <label class="ligne-choix-machine reglage-kai" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
+          <label class="ligne-choix-machine reglage-kai" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
         </div>
       </div>
     </div>
@@ -2019,21 +2023,23 @@
           <span>Joueur</span>
           <button class="bouton-filtre" type="button" data-role="humain" title="Ce joueur est un humain">Humain</button>
           <button class="bouton-filtre" type="button" data-role="kai++" title="La machine (en C++, dans le navigateur)">KAI++</button>
+          <!-- KAIGA (phase 37) : la machine du Grand Abalone, visible seulement pour lui (styles.css, .choix-ga). -->
+          <button class="bouton-filtre" type="button" data-role="kaiga" title="La machine du Grand Abalone (en C++, dans le navigateur)">KAIGA</button>
         </div>
         <div class="reglages-machine">
           <div class="ligne-choix-machine ligne-niveaux"><span>Niveau</span></div>
-          <label class="ligne-choix-machine">Profil IA <select class="choix-style-ia" title="N'afficher que les profils de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-ia"></select> <button class="bouton-filtre choix-profil-ia-defaut" type="button" title="L'IA par défaut">Défaut</button></label>
-          <p class="note-reglages description-choix-profil"></p>
+          <label class="ligne-choix-machine reglage-kai">Profil IA <select class="choix-style-ia" title="N'afficher que les profils de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-ia"></select> <button class="bouton-filtre choix-profil-ia-defaut" type="button" title="L'IA par défaut">Défaut</button></label>
+          <p class="note-reglages description-choix-profil reglage-kai"></p>
           <label class="ligne-nombre-pendule">
             Réflexion max (s)
             <input class="choix-reflexion-max" type="number" min="0" max="300" step="0.1" />
           </label>
-          <label class="ligne-nombre-pendule" title="Le nombre de coups que la machine garde à chaque position (ses meilleurs juste après le coup). Vide : celui de son profil ; un nombre le remplace, quel que soit le profil ; 0 : sans élagage, beaucoup plus lent">
+          <label class="ligne-nombre-pendule reglage-kai" title="Le nombre de coups que la machine garde à chaque position (ses meilleurs juste après le coup). Vide : celui de son profil ; un nombre le remplace, quel que soit le profil ; 0 : sans élagage, beaucoup plus lent">
             Élagage (El)
             <input class="choix-elagage" type="number" min="0" max="99" step="1" />
           </label>
-          <label class="ligne-choix-machine" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
-          <label class="ligne-choix-machine" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
+          <label class="ligne-choix-machine reglage-kai" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
+          <label class="ligne-choix-machine reglage-kai" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
           <p id="description-machine-nom" class="note-reglages"></p>
           <table id="poids-machine-nom" class="poids-machine-nom"></table>
         </div>
@@ -2467,6 +2473,7 @@
   <script src="./moteur/parties-exportees.js"></script>
   <script src="./moteur/creation-partie.js"></script>
   <script src="./moteur/copie-sequence.js"></script>
+  <script src="./moteur/kaiga.js"></script>
   <script src="./moteur/correspondance.js"></script>
   <script src="./moteur/variantes.js"></script>
   <script src="./moteur/variantes-grand-abalone.js"></script>
@@ -2635,7 +2642,9 @@
   <script src="./solveur/kaa-solveur.js"></script>
   <script src="./interface/solveur.js"></script>
   <script src="./solveur/kai-plus.js"></script>
+  <script src="./solveur/kaiga.js"></script>
   <script src="./interface/kai-plus.js"></script>
+  <script src="./interface/kaiga.js"></script>
   <script src="./moteur/banc-essais.js"></script>
   <script src="./moteur/banc-noms.js"></script>
   <script src="./moteur/banc-fichiers.js"></script>
@@ -2778,6 +2787,16 @@
     // SCRIPT avant que le moindre bouton ait pu recevoir son
     // ecouteur — d'ou des icones visibles mais inertes, et un rechargement
     // qui retombait indefiniment sur la MEME entree corrompue.
+    // La forme d'une partie neuve : celle de sa position ; au Grand Abalone, avec les coups de Noir a son premier tour —
+    // ceux demandes (`coupsAuPremierTour`, un PZL par exemple), sinon 1 depuis le depart d'une variante GA et 2 depuis toute
+    // autre position (saab, 2026-11-30 : « ok pour 1 » ; moteur/variantes-grand-abalone.js).
+    function formeDeLaPositionChoisie(positionChoisie) {
+      const forme = formeNommee(positionChoisie?.plateau);
+      if (forme === FORME_ABALONE || !positionChoisie?.texteBrut) return forme;
+      const departs = variantesEnGrandAbalone(KAA_VARIANTS_KAA).content.map((variante) => variante.pos);
+      return formeAvecLePremierTour(forme, positionChoisie.coupsAuPremierTour ?? avecLaForme(forme, () => coupsAuPremierTourDeLaPosition(positionChoisie.texteBrut, departs)));
+    }
+
     function construireDonneesDepart(donneesReprises) {
       // Une variante choisie (phase 13, dialogue Variantes) ne compte que
       // pour une partie neuve : une partie reprise a deja sa propre
@@ -2787,7 +2806,7 @@
       const positionChoisie = donneesReprises ? null : prendrePositionDepartSuivante();
       // La forme du plateau de toute la partie (phase 37, moteur/plateau.js) : celle du fichier repris, ou de la
       // variante choisie ; Abalone sinon. Avant tout le reste : la position de depart se lit deja sur elle.
-      choisirFormeDuPlateau(donneesReprises ? formeDuFichier(donneesReprises) : formeNommee(positionChoisie?.plateau));
+      choisirFormeDuPlateau(donneesReprises ? formeDuFichier(donneesReprises) : formeDeLaPositionChoisie(positionChoisie));
       const dateDebut = donneesReprises?.Date ?? formaterDateKAAWA(new Date());
       // Le type choisi dans la boite Nouvelle partie (interface/nouvelle-partie.js), sinon Amical.
       const evenement = donneesReprises?.Event ?? evenementDeLaPartie(positionChoisie?.evenement);
@@ -2824,9 +2843,10 @@
       // fichier (ou l'ancien Adversaire), ou celles choisies au debut de la
       // partie ; null entre humains. Une partie neuve donne a chaque camp tenu
       // par une machine son nom (KAI2_Nor_5s : niveau, style, temps).
-      // Jamais au Grand Abalone (phase 37) : les machines ne connaissent que le plateau d'Abalone.
+      // Au Grand Abalone (phase 37), seulement KAIGA, sa machine ; en Abalone, jamais elle.
       const machinesLues = donneesReprises ? lireMachines(donneesReprises.Machines, donneesReprises.Adversaire) : lireMachines(positionChoisie?.machines);
-      const machines = formeDuPlateau() === FORME_ABALONE ? machinesLues : null;
+      const machineDuPlateau = (machine) => (machine && (machine.moteur === MOTEUR_DU_GRAND_ABALONE) === (formeDuPlateau() !== FORME_ABALONE) ? machine : null);
+      const machines = machinesLues && (machineDuPlateau(machinesLues.noir) || machineDuPlateau(machinesLues.blanc)) ? { noir: machineDuPlateau(machinesLues.noir), blanc: machineDuPlateau(machinesLues.blanc) } : null;
       for (const camp of ['noir', 'blanc']) {
         if (machines?.[camp] && !donneesReprises) joueurs[camp] = nomDeLaMachine(machines[camp]);
       }
@@ -4204,7 +4224,7 @@
       // puzzle ou un jeu d'Entrainement (la Marguerite belge).
       // Au Grand Abalone, la position garde son plateau (phase 37) ; pas de machine (elles ne jouent qu'a Abalone).
       const position = puzzleEnCours || entrainementEnCours ? { texte: MARGUERITE_BELGE, nom: 'Marguerite Belge' } : { texte: ecrirePosition(partie.obtenirArbre().racine.etat), nom: variantName, plateau: formeDuPlateau().nom };
-      const { machines: machinesChoisies, noms, evenement: evenementChoisi, ailleurs, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: position.nom, choixDeLaPosition: true, evenement, sansMachines: formeNommee(position.plateau) !== FORME_ABALONE });
+      const { machines: machinesChoisies, noms, evenement: evenementChoisi, ailleurs, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: position.nom, choixDeLaPosition: true, evenement, grandAbalone: formeNommee(position.plateau) !== FORME_ABALONE });
       if (ailleurs) return document.getElementById(BOUTONS_D_UNE_AUTRE_POSITION[ailleurs]).click();
       const demarrer = () => {
         // Meme mecanique que Revanche/Same (interface/sauvegarde.js,
@@ -4843,7 +4863,7 @@
           // `reglagesChoisis`, jamais `reglagesPendules` : ce nom-la, ceux de la partie en cours, est l'argument
           // (le reprendre ici le masquait, et la boite ne s'ouvrait plus — saab, 2026-10-28 : « Après un PZL,
           // j'ai voulu charger une variante mais elle ne s'affiche pas »).
-          const { machines: machinesChoisies, noms, evenement: evenementChoisi, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: variante.nom, evenement, sansMachines: formeNommee(variante.plateau) !== FORME_ABALONE });
+          const { machines: machinesChoisies, noms, evenement: evenementChoisi, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: variante.nom, evenement, grandAbalone: formeNommee(variante.plateau) !== FORME_ABALONE });
           oublierPartieActive();
           definirPositionDepartSuivante(variante.texteBrut, variante.nom, { reglagesPendules: reglagesChoisis, machines: machinesChoisies, joueurs: joueursTapes(noms), evenement: evenementChoisi, plateau: variante.plateau });
           demarrerRechargement();

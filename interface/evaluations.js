@@ -60,8 +60,11 @@ function demarrerEvaluations(svg) {
     return trouvee;
   }
 
+  // Au Grand Abalone (phase 37), pas d'evaluation pour un humain : celle de KAI ne connait que le plateau d'Abalone.
+  const SANS_EVALUATION = '—';
   function valeurPourUnHumain(etat, camp) {
     if (etat.vainqueur) return etat.vainqueur === camp ? 'Gagné' : 'Perdu';
+    if (formeDuPlateau() !== FORME_ABALONE) return SANS_EVALUATION;
     return libelleEvaluation(evaluerPosition(etat, camp, STYLES_IA.normal));
   }
 

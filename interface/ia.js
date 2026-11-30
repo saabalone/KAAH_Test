@@ -100,6 +100,7 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
   // { etat, camp, coupsJoues, suivi, debut, hypothese, arreterTout?, abandonner? }, ou null
   let reflexionEnCours = null;
   let kaiPlus = null; // le worker de KAI++, cree a sa premiere reflexion
+  let kaiga = null; // celui de KAIGA (phase 37, le Grand Abalone), de meme
   let arbreAffiche = null;
   // Ce qu'elle aurait joue sur des positions deja jouees (voir l'en-tete),
   // et celle de ces reponses que le tableau montre.
@@ -317,6 +318,10 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       return jouer({ texte: connue.coup, source: 'solution', profondeur: connue.sequence.length, evaluation: connue.evaluation, noeuds: 0, sequence: connue.sequence });
     }
 
+    // KAIGA (phase 37) : la machine du Grand Abalone, a part — ni livre, ni phases, ni solveur en fin. Ses 2 coups du tour :
+    // la surveillance plus bas la relance tant que son camp a le trait.
+    if (machine.moteur === MOTEUR_DU_GRAND_ABALONE) return chercherAvecKaiga();
+
     // Un PZL : la reponse gardee dans sa solution (saab, 2026-10-10), sinon une
     // recherche qui ne va pas plus loin que le dernier coup de l'attaquant.
     const aide = genre === 'jeu' ? aideDuPuzzle(arbre, camp) : null;
@@ -344,6 +349,34 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       return;
     }
     chercherAvecLaMachine();
+
+    // Sa reponse (une position, interface/kaiga.js) devient un coup de KAAH (moteur/kaiga.js, lireReponseKaiga) ; interrompue
+    // (Arret, une autre position) : rien n'est joue.
+    function chercherAvecKaiga() {
+      kaiga ??= creerKaiga();
+      const travailleur = kaiga;
+      reflexionEnCours.abandonner = () => travailleur.interrompre();
+      reflexionEnCours.arreterTout = () => travailleur.interrompre();
+      // Son 2e coup du tour : la position d'avant le tour (le coup precedent etait le sien), qu'il ne redonnera pas.
+      const parent = arbre.chemin.length > 0 ? noeudA(arbre, arbre.chemin.slice(0, -1)) : null;
+      const avantLeTour = parent && parent.etat.joueurAuTrait === camp ? ecrirePosition(parent.etat) : '';
+      travailleur
+        .chercher({
+          position: ecrirePosition(etat),
+          joueurNoir: camp === 'noir',
+          coupsRestants: etat.coupsRestantsAuTrait ?? FORME_GRAND_ABALONE.coupsParTour,
+          profondeur: profondeurDeKaiga(machine.niveau),
+          dureeMs: reflexionPourChercher(machine.reflexionMax) * MILLISECONDES_PAR_SECONDE,
+          historique: historique.join('\n'),
+          avantLeTour,
+        })
+        .then((texte) => {
+          const lu = lireReponseKaiga(etat, texte);
+          if (!lu || !positionInchangee(etat, genre)) return finir();
+          Object.assign(suivi, { profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds });
+          jouer({ texte: lu.texte, source: 'kaiga', profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds, sequence: [lu.texte] });
+        });
+    }
 
     function chercherAvecLaMachine() {
       // Hors PZL, une position calme (personne ne peut pousser) : quelques secondes suffisent

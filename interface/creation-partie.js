@@ -55,7 +55,19 @@ function demarrerCreationPartie(elements, rappels) {
     afficherErreur(null);
     afficherLeNomDeLaPartie();
   });
-  const surLePlateau = (faire) => avecLaForme(formeNommee(plateau.nom()), faire);
+  // Au Grand Abalone, Noir joue 1 coup a son premier tour depuis le depart d'une variante, 2 depuis toute autre position
+  // (moteur/variantes-grand-abalone.js) : la position du champ le dit.
+  function formeDeLaCreation() {
+    const forme = formeNommee(plateau.nom());
+    if (forme === FORME_ABALONE) return forme;
+    const departs = variantesEnGrandAbalone(KAA_VARIANTS_KAA).content.map((variante) => variante.pos);
+    try {
+      return formeAvecLePremierTour(forme, avecLaForme(forme, () => coupsAuPremierTourDeLaPosition(positionNormalisee(elements.position.value.trim()), departs)));
+    } catch {
+      return forme; // une position illisible : la validation le dira
+    }
+  }
+  const surLePlateau = (faire) => avecLaForme(formeDeLaCreation(), faire);
 
   // Un espace devient « _ », comme dans la boite du nom (interface/noms-joueurs.js) ; vide : le nom par defaut.
   function joueursDesChamps() {
