@@ -58,12 +58,14 @@ const CHOIX_JOUEUR_PAR_DEFAUT = {
 // L'elagage d'un choix : le force, sinon celui de son profil.
 const elagageDuChoix = (choix) => choix.elagage ?? profilDuChoix(choix.profil)?.elagage ?? 0;
 // Sa reflexion : la choisie, sinon celle proposee pour son niveau (interface/reflexion-machine.js).
-const reflexionProposeeDuChoix = (choix) => reflexionProposee(choix.niveau, elagageDuChoix(choix) > 0);
+// KAIGA a la sienne (interface/reflexion-machine.js) : celle de KAI++ (sans limite, son profil elague) ne finissait jamais.
+const reflexionProposeeDuChoix = (choix) => (choix.role === MOTEUR_DU_GRAND_ABALONE ? REFLEXION_PROPOSEE_KAIGA_S : reflexionProposee(choix.niveau, elagageDuChoix(choix) > 0));
 const reflexionDuChoix = (choix) => choix.reflexionMax ?? reflexionProposeeDuChoix(choix);
 // Une reflexion egale a celle proposee redevient « proposee » (null) : elle suivra le niveau.
 const reflexionChoisie = (choix, secondes) => (secondes === reflexionProposeeDuChoix(choix) ? null : secondes);
-// Le seul moteur qui se choisit encore (un choix retenu avec KAI, ou d'avant KAI++).
-const roleChoisi = (role) => (role === ROLE_HUMAIN || role === undefined ? ROLE_HUMAIN : MOTEUR_PROPOSE_IA);
+// Le seul moteur d'Abalone qui se choisit encore (un choix retenu avec KAI, ou d'avant KAI++) ; KAIGA, celle du Grand
+// Abalone, reste elle-meme (saab, 2026-11-30 : la boite du nom la changeait en KAI++).
+const roleChoisi = (role) => (role === ROLE_HUMAIN || role === undefined ? ROLE_HUMAIN : role === MOTEUR_DU_GRAND_ABALONE ? role : MOTEUR_PROPOSE_IA);
 
 // Le livre d'ouvertures propose par defaut : celui de Reglages (rubrique
 // Machine).

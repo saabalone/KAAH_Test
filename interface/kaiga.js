@@ -9,24 +9,27 @@ const CODE_DU_WORKER_KAIGA = `
   const kaiga = (${codeDeKaiga.toString()})();
   self.onmessage = ({ data: d }) => {
     let texte;
+    // Chaque profondeur finie, en cours de route : le cadre de reflexion la montre.
+    kaiga.surProgres((progres) => self.postMessage({ numero: d.numero, type: 'progres', texte: progres }));
     try {
       kaiga.historique(d.historique ?? '');
       texte = kaiga.chercher(d.position, d.joueurNoir ? 1 : 0, d.coupsRestants, d.profondeur, d.dureeMs, d.avantLeTour ?? '');
     } catch (erreur) {
       texte = 'ERREUR ' + erreur;
     }
-    self.postMessage({ numero: d.numero, texte });
+    self.postMessage({ numero: d.numero, type: 'fin', texte });
   };
 `;
 
-// Renvoie { chercher(demande) -> Promise<texte>, interrompre() }. `demande` : { position, joueurNoir, coupsRestants (ses
+// Renvoie { chercher(demande, surProgres) -> Promise<texte>, interrompre() } ; surProgres(texte) a chaque profondeur finie (meme
+// texte que la reponse). `demande` : { position, joueurNoir, coupsRestants (ses
 // coups dans son demi-tour), profondeur (moteur/kaiga.js, profondeurDeKaiga), dureeMs, historique (les positions de la
 // partie jusqu'ici, une par ligne : la nulle par repetition), avantLeTour (a son 2e coup du tour, la position d'avant le
 // tour, qu'il ne redonne jamais ; vide sinon) }. La reponse se lit avec
 // lireReponseKaiga (moteur/kaiga.js) ; « ERREUR ... » si le worker ne peut pas demarrer ou a ete interrompu.
 function creerKaiga() {
   let worker = null;
-  let enCours = null; // { numero, resoudre }
+  let enCours = null; // { numero, resoudre, surProgres }
   let prochainNumero = 1;
 
   function finir(texte) {
@@ -41,7 +44,9 @@ function creerKaiga() {
     worker = new Worker(url);
     URL.revokeObjectURL(url);
     worker.onmessage = ({ data }) => {
-      if (enCours && data.numero === enCours.numero) finir(data.texte);
+      if (!enCours || data.numero !== enCours.numero) return;
+      if (data.type === 'progres') enCours.surProgres?.(data.texte);
+      else finir(data.texte);
     };
     worker.onerror = (evenement) => {
       evenement.preventDefault();
@@ -50,9 +55,9 @@ function creerKaiga() {
     return worker;
   }
 
-  function chercher(demande) {
+  function chercher(demande, surProgres) {
     return new Promise((resoudre) => {
-      enCours = { numero: prochainNumero++, resoudre };
+      enCours = { numero: prochainNumero++, resoudre, surProgres };
       try {
         obtenirWorker().postMessage({ ...demande, numero: enCours.numero });
       } catch {

@@ -2,7 +2,10 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- minimum-scale=1 (saab, 2026-11-30, Android/Chrome, capture « Portrait après paysage ») : apres un passage du paysage
+       au portrait au Grand Abalone, Chrome gardait la page dezoomee (environ 0,75), toute la page tassee en haut a gauche
+       avec du gris autour. Jamais en dessous de l'echelle 1 : le zoom a deux doigts, vers le plus grand, reste permis. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
   <title>KAAH</title>
   <link rel="stylesheet" href="./styles.css" />
 
@@ -5414,7 +5417,9 @@
       if (miseAJourEnAttente) return demander(() => proposerLaMiseAJour(miseAJourEnAttente));
       rechercheDemandee = true;
       bandeauDeMiseAJour("Recherche d'une nouvelle version…");
-      await enregistrement.update().catch(() => {});
+      // Une recherche qui echoue (sans internet, le plus souvent) ne dit pas « dernière version » (saab, 2026-11-30 : son
+      // telephone en v47 se disait « À jour » alors que le site avait la v50).
+      const verifiee = await enregistrement.update().then(() => true, () => false);
       await surveillanceDesMisesAJour?.verifier();
       // Une version qui s'installe encore : la boite s'ouvrira une fois installee (proposer, plus bas).
       if (miseAJourEnAttente || enregistrement.installing) return;
@@ -5423,6 +5428,10 @@
       const duSite = await versionDuSite();
       bandeauDeMiseAJour(null);
       if (duSite && duSite !== NOM_VERSION_KAAH_TEST) return demander(() => proposerLeChargementForce(duSite));
+      if (!verifiee || !duSite) {
+        marquerLaVersionEnCours(false);
+        return window.alert(`Vérification impossible : pas d'internet ? Vous avez ${NOM_VERSION_KAAH_TEST} ; réessayez avec internet.`);
+      }
       montrerLEtatDeLaVersion('aJour');
       window.alert(`Vous avez la dernière version : ${NOM_VERSION_KAAH_TEST}.`);
     });

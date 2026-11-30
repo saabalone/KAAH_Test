@@ -26,6 +26,10 @@ function palierVoisin(valeur, sens) {
 // au plus le dernier palier avant ∞ (la machine joue des que son niveau est fini : une
 // reflexion large ne la ralentit pas).
 const MARGE_DE_LA_REFLEXION_PROPOSEE = 4;
+// KAIGA (phase 37) : sans limite, a tous les niveaux (saab, 2026-11-30 : « sinon tu mets ∞ et qd c'est trop long on peut
+// tjs arrêter la machine ») — Arret, dans la boite du nom, lui fait jouer le meilleur coup de la derniere profondeur finie
+// (interface/ia.js, chercherAvecKaiga). Un temps se choisit toujours avec − et +.
+const REFLEXION_PROPOSEE_KAIGA_S = REFLEXION_SANS_LIMITE_S;
 const RANG_DU_TEMPS_LE_PLUS_SOUVENT = 1; // [mediane, 80 %]
 function reflexionProposee(niveau, elague) {
   if (elague) return REFLEXION_SANS_LIMITE_S;

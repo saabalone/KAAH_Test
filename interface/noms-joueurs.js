@@ -143,6 +143,12 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
       elements.poidsMachine.replaceChildren();
       return;
     }
+    // KAIGA (phase 37) : ni profil, ni livre, ni poids de KAI++ ; son niveau et son temps seulement.
+    if (machine.moteur === MOTEUR_DU_GRAND_ABALONE) {
+      elements.descriptionMachine.replaceChildren(...nomColoreDeLaMachine(machine), ' : KAIGA, la machine du Grand Abalone.');
+      elements.poidsMachine.replaceChildren();
+      return;
+    }
     const profil = retrouverProfilDeLaMachine(machine);
     // Reglages s'ouvrira sur ce profil (saab, 2026-10-07 : « faire le focus sur
     // le profil IA du joueur qui demande » ; interface/reglages-ia.js).
@@ -195,6 +201,8 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
       bouton.title = machinePermise() ? bouton.title.replace(` — ${MESSAGE_MACHINE_PUZZLE}`, '') : `${bouton.title.replace(` — ${MESSAGE_MACHINE_PUZZLE}`, '')} — ${MESSAGE_MACHINE_PUZZLE}`;
     }
     elements.choixIA.hidden = !machine;
+    // Au Grand Abalone, le choix de KAIGA, comme dans la Nouvelle partie (styles.css, .choix-ga).
+    elements.choixIA.classList.toggle('choix-ga', formeDuPlateau() !== FORME_ABALONE);
     // Son elagage s'affiche force s'il n'est pas celui de son profil.
     const profilDuJeu = machine ? retrouverProfilDeLaMachine(machine) : null;
     const elagageDuProfil = profilDuJeu?.elagage ?? 0;

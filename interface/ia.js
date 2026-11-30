@@ -355,8 +355,18 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
     function chercherAvecKaiga() {
       kaiga ??= creerKaiga();
       const travailleur = kaiga;
-      reflexionEnCours.abandonner = () => travailleur.interrompre();
-      reflexionEnCours.arreterTout = () => travailleur.interrompre();
+      // Arret (boite du nom) : le meilleur coup de la derniere profondeur finie, comme KAI++ (interface/ia-reflexion.js) —
+      // sans limite de temps, c'est ainsi qu'on la fait jouer (saab, 2026-11-30 : « qd c'est trop long on peut tjs arrêter la
+      // machine ») ; rien encore de fini : a la premiere profondeur annoncee.
+      let derniere = null;
+      let abandonnee = false;
+      reflexionEnCours.abandonner = () => {
+        abandonnee = true;
+        travailleur.interrompre();
+      };
+      reflexionEnCours.arreterTout = () => {
+        if (derniere) travailleur.interrompre();
+      };
       // Son 2e coup du tour : la position d'avant le tour (le coup precedent etait le sien), qu'il ne redonnera pas.
       const parent = arbre.chemin.length > 0 ? noeudA(arbre, arbre.chemin.slice(0, -1)) : null;
       const avantLeTour = parent && parent.etat.joueurAuTrait === camp ? ecrirePosition(parent.etat) : '';
@@ -364,15 +374,22 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
         .chercher({
           position: ecrirePosition(etat),
           joueurNoir: camp === 'noir',
-          coupsRestants: etat.coupsRestantsAuTrait ?? FORME_GRAND_ABALONE.coupsParTour,
-          profondeur: profondeurDeKaiga(machine.niveau),
+          coupsRestants: etat.coupsRestantsAuTrait ?? COUPS_PAR_TOUR_KAIGA,
+          profondeur: profondeurDeKaiga(machine.niveau, etat.coupsRestantsAuTrait ?? COUPS_PAR_TOUR_KAIGA),
           dureeMs: reflexionPourChercher(machine.reflexionMax) * MILLISECONDES_PAR_SECONDE,
           historique: historique.join('\n'),
           avantLeTour,
+        }, (progres) => {
+          // Chaque profondeur finie : le cadre de reflexion la montre pendant qu'elle cherche (montrerReflexion).
+          const lu = lireReponseKaiga(etat, progres);
+          if (!lu) return;
+          derniere = lu;
+          Object.assign(suivi, { profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds, sequence: [lu.coup] });
+          if (suivi.arreter) travailleur.interrompre();
         })
         .then((texte) => {
-          const lu = lireReponseKaiga(etat, texte);
-          if (!lu || !positionInchangee(etat, genre)) return finir();
+          const lu = lireReponseKaiga(etat, texte) ?? derniere;
+          if (abandonnee || !lu || !positionInchangee(etat, genre)) return finir();
           Object.assign(suivi, { profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds });
           jouer({ texte: lu.texte, source: 'kaiga', profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds, sequence: [lu.texte] });
         });
