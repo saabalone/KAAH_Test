@@ -196,6 +196,8 @@ function lireMachine(brut) {
     ...(('centreTenu' in poids || 'phasesAuScore' in poids) && brut.milieu && typeof brut.milieu === 'object' ? { milieu: lireProfilDuMilieu(brut.milieu) } : {}),
     ...('phasesAuScore' in poids && brut.fin && typeof brut.fin === 'object' ? { fin: lireProfilDuMilieu(brut.fin) } : {}),
     ...('phasesAuScore' in poids && brut.finEnAvance && typeof brut.finEnAvance === 'object' ? { finEnAvance: lireProfilDuMilieu(brut.finEnAvance) } : {}),
+    // KAIGA : ses poids, partis avec la partie (moteur/kaiga.js ; saab, 2026-12-01 : « sinon on ne va pas savoir »).
+    ...(brut.moteur === MOTEUR_DU_GRAND_ABALONE && brut.poidsKaiga && typeof brut.poidsKaiga === 'object' ? { poidsKaiga: poidsKaigaComplets(brut.poidsKaiga) } : {}),
     // L'indice de son profil (moteur/profils-ia.js), s'il en a un.
     ...(Number.isInteger(brut.indiceProfil) && brut.indiceProfil > 0 ? { indiceProfil: brut.indiceProfil } : {}),
     // La version de son profil (moteur/historique-profil-ia.js), au-dela de la 1re.
@@ -278,10 +280,13 @@ function suffixeDeLaVersionDuProfil({ versionHistorique, versionProfil }) {
 // l'elagage, les ajouts, le jeu de poids, l'historique), et les « _ » entre eux : l'affichage
 // colore chacun (saab, 2026-10-22 : sa valeur par defaut en marron).
 function morceauxDuNomDeLaMachine(machine) {
-  // KAIGA : son niveau et son temps, rien du profil de KAI++ qu'elle n'a pas (« KAIGA3_5s »).
+  // KAIGA : son niveau, son temps et ses poids changes, rien du profil de KAI++ qu'elle n'a pas (« KAIGA3_5s »).
   if (machine.moteur === MOTEUR_DU_GRAND_ABALONE) {
     const temps = machine.reflexionMax === REFLEXION_SANS_LIMITE_S ? [] : [{ cle: 'separateur', texte: '_' }, { cle: 'temps', texte: formaterTempsReflexion(machine.reflexionMax) }];
-    return [{ cle: 'moteur', texte: PREFIXES_MOTEURS_IA[machine.moteur] }, { cle: 'niveau', texte: String(machine.niveau) }, ...temps];
+    // Ses poids qui different de ceux par defaut (moteur/kaiga.js, codeDesPoidsKaiga) : « KAIGA3_20s_Ou4OCe50OCo500 ».
+    const code = machine.poidsKaiga ? codeDesPoidsKaiga(machine.poidsKaiga) : '';
+    const poids = code ? [{ cle: 'separateur', texte: '_' }, { cle: 'profil', texte: code }] : [];
+    return [{ cle: 'moteur', texte: PREFIXES_MOTEURS_IA[machine.moteur] }, { cle: 'niveau', texte: String(machine.niveau) }, ...temps, ...poids];
   }
   const ajouts = codeDesAjouts(machine.poids) && machine.numeroDesAjouts ? `P${machine.numeroDesAjouts}${seuilDesPhasesDansLeNom(machine.poids)}` : codeDesAjoutsDansLeNom(machine.poids);
   const livre = machine.livre === false ? SUFFIXE_SANS_LIVRE_NOM_IA : SUFFIXE_AVEC_LIVRE_NOM_IA;

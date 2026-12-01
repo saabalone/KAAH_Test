@@ -333,6 +333,19 @@ const TRADUCTION_ANGLAIS = {
   'Nouvelle version': 'New version',
   Forcer: 'Force',
   "Fond d'Orion": 'Orion background',
+  ' : KAIGA, la machine du Grand Abalone. Ses poids se règlent dans Réglages > Machine > KAIGA.':
+    ': KAIGA, the Grand Abalone machine. Its weights are set in Settings > Machine > KAIGA.',
+  'Billes voisines': 'Neighbouring balls',
+  'Lignes de poussée': 'Push lines',
+  'Billes isolées': 'Isolated balls',
+  'Calme après une éjection (coups)': 'Quiescence after an ejection (moves)',
+  'Calme ailleurs (coups)': 'Quiescence elsewhere (moves)',
+  'Bord adverse': 'Opponent edge',
+  'Gain au score': 'Score gain',
+  'Perte au score': 'Score loss',
+  'Largeur du calme': 'Quiescence width',
+  'Ses poids, sur cet appareil. Une KAIGA les emporte quand on la choisit (Nouvelle partie, ou Valider dans la boîte de son nom) : ils partent avec la partie, et son nom dit ceux qui sont changés (KAIGA3_20s_Ou4…). En orange : changé ; Défaut les remet tous.':
+    'Its weights, on this device. A KAIGA takes them when chosen (New game, or Confirm in its name box): they go with the game, and its name says which ones are changed (KAIGA3_20s_Ou4…). Orange: changed; Default resets them all.',
   'Arrivée du plateau (s)': 'Board arrival (s)',
   'Touchez Orion pour faire venir le plateau.': 'Touch Orion to bring the board in.',
   "À l'ouverture de KAAH et à chaque changement de plateau (Abalone, Grand Abalone) : touchez Orion, le plateau arrive en ce temps-là ; un autre toucher l'amène tout de suite. 0 : pas d'arrivée":
@@ -938,6 +951,22 @@ const TRADUCTION_ANGLAIS_MOTIFS = [
     "Each board now has its own settings: $1 for Abalone, $2 for Grand Abalone. Your settings $3 stay in Settings, in the profile list (at the top of the box): chosen during a game, they apply to that game's board.",
   ],
   [/^Revenir à (.+) pour Abalone$/, 'Back to $1 for Abalone'],
+  [
+    /^Supprimer le profil « (.+) » \? Il disparaît pour les deux plateaux ; un plateau qui l'utilise reprend son réglage de départ \(Abalone : (.+), Grand Abalone : (.+)\)\.$/,
+    'Delete the profile « $1 »? It disappears for both boards; a board using it goes back to its starting settings (Abalone: $2, Grand Abalone: $3).',
+  ],
+  [
+    /^Supprime le profil « (.+) » \(celui choisi sur cette ligne, (.+)\) ; il disparaît pour les deux plateaux$/,
+    'Deletes the profile « $1 » (the one chosen on this line, $2); it disappears for both boards',
+  ],
+  [
+    /^Garder (.+) pour Abalone et (.+) pour le Grand Abalone\. Pour en changer : Réglages, pendant une partie du plateau voulu, puis un profil dans la liste du haut\.$/,
+    'Keep $1 for Abalone and $2 for Grand Abalone. To change: Settings, during a game on the board you want, then a profile in the list at the top.',
+  ],
+  [
+    /^Chaque plateau a désormais son réglage : (.+) pour Abalone, (.+) pour le Grand Abalone\. Un réglage choisi dans Réglages pendant une partie vaut pour le plateau de cette partie\.$/,
+    'Each board now has its own settings: $1 for Abalone, $2 for Grand Abalone. Settings chosen in Settings during a game apply to that game\'s board.',
+  ],
   [/^Hors ligne : (.+)$/, (tout, etat) => `Offline: ${ETATS_HORS_LIGNE_EN_ANGLAIS[etat] ?? etat}`],
   [/^Version : recherche\.\.\.$/, 'Version: looking up...'],
   [/^Version : (.+) \(autre version en cache : (.+)\)$/, 'Version: $1 (other version in cache: $2)'],

@@ -202,14 +202,14 @@ button,
    choix de Grand Abalone (interface/choix-joueurs.js, .choix-ga), KAI++ et ses
    reglages propres (profil, elagage, livre) se cachent — reste le niveau et le
    temps. Pendant la partie (index.html, body.grand-abalone) : ni IA ni
-   Suggestion de la boite du nom, ni Next Move (Conseils), ni conseil de KAI++ ;
+   Suggestion de la boite du nom, ni Next Move (Conseils), ni conseil de KAI++ ; le bouton IA d'un humain, lui, reste (il
+   ouvre le choix de KAIGA : saab, 2026-11-30) ;
    le choix de KAIGA, lui, reste dans la boite du nom d'une machine (saab,
    2026-11-30 : « je ne peux pas choisir un autre KAIGA dans le nom »). */
 [data-role="kaiga"],
 .choix-ga [data-role="kai++"],
 .choix-ga [data-role="kai"],
 .choix-ga .reglage-kai,
-body.grand-abalone #bouton-ia-nom-joueur,
 body.grand-abalone #bouton-suggestion-nom-joueur,
 body.grand-abalone #bouton-conseils,
 body.grand-abalone #bouton-conseil-ia {
@@ -751,6 +751,7 @@ body.grand-abalone #bouton-conseil-ia {
 }
 
 #select-profil-reglages,
+#select-profil-autre-plateau,
 .select-base-coups {
   flex: 1 1 auto;
   min-width: 0;
@@ -7244,4 +7245,33 @@ body.avec-orion {
 }
 .message-demarrage.attente-orion .ligne-orion {
   display: block;
+}
+
+/* Reglages > Machine : KAI++ et KAIGA, chacune repliable (saab, 2026-11-30 : « qu'on puisse replier KAI aussi car tous
+   les poids sont longs ») ; un titre un peu moins grand que celui de la rubrique, meme triangle. */
+.machine-reglages {
+  margin: 4px 0;
+  border-top: 1px solid #333;
+}
+.machine-reglages > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--hauteur-commande);
+  font-size: 1.05em;
+  font-weight: bold;
+  color: #8fd19e;
+  cursor: pointer;
+  list-style: none;
+}
+.machine-reglages > summary::-webkit-details-marker {
+  display: none;
+}
+.machine-reglages > summary::before {
+  content: '▸';
+  width: 1em;
+  color: #9a9a9a;
+}
+.machine-reglages[open] > summary::before {
+  content: '▾';
 }

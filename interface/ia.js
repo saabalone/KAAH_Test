@@ -379,6 +379,8 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
           dureeMs: reflexionPourChercher(machine.reflexionMax) * MILLISECONDES_PAR_SECONDE,
           historique: historique.join('\n'),
           avantLeTour,
+          // Ses poids, partis avec la partie (sinon, pour une partie d'avant, ceux de Reglages > Machine > KAIGA).
+          poids: texteDesPoidsKaiga(machine.poidsKaiga ?? lirePoidsKaiga()),
         }, (progres) => {
           // Chaque profondeur finie : le cadre de reflexion la montre pendant qu'elle cherche (montrerReflexion).
           const lu = lireReponseKaiga(etat, progres);

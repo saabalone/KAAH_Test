@@ -60,7 +60,7 @@ const CHOIX_JOUEUR_PAR_DEFAUT = {
 const elagageDuChoix = (choix) => choix.elagage ?? profilDuChoix(choix.profil)?.elagage ?? 0;
 // Sa reflexion : la choisie, sinon celle proposee pour son niveau (interface/reflexion-machine.js).
 // KAIGA a la sienne (interface/reflexion-machine.js) : celle de KAI++ (sans limite, son profil elague) ne finissait jamais.
-const reflexionProposeeDuChoix = (choix) => (choix.role === MOTEUR_DU_GRAND_ABALONE ? REFLEXION_PROPOSEE_KAIGA_S : reflexionProposee(choix.niveau, elagageDuChoix(choix) > 0));
+const reflexionProposeeDuChoix = (choix) => (choix.role === MOTEUR_DU_GRAND_ABALONE ? reflexionProposeeKaiga(choix.niveau) : reflexionProposee(choix.niveau, elagageDuChoix(choix) > 0));
 const reflexionDuChoix = (choix) => choix.reflexionMax ?? reflexionProposeeDuChoix(choix);
 // Une reflexion egale a celle proposee redevient « proposee » (null) : elle suivra le niveau.
 const reflexionChoisie = (choix, secondes) => (secondes === reflexionProposeeDuChoix(choix) ? null : secondes);
@@ -271,6 +271,8 @@ function machineDuChoix(choix) {
   if (choix.role === ROLE_HUMAIN) return null;
   const profil = profilDuChoix(choix.profil) ?? trouverProfilIA(nomDuProfilIAParDefaut());
   const machine = machineDuProfil(profil, { niveau: choix.niveau, reflexionMax: reflexionDuChoix(choix), moteur: choix.role, livre: choix.livre, premiersCoupsVaries: choix.premiersCoupsVaries });
+  // KAIGA emporte ses poids du moment (Reglages > Machine > KAIGA) : ils partent avec la partie, et son nom les dit.
+  if (choix.role === MOTEUR_DU_GRAND_ABALONE) return lireMachine({ ...machine, poidsKaiga: lirePoidsKaiga() });
   return choix.elagage === null || choix.elagage === undefined ? machine : avecLElagageForce(machine, choix.elagage);
 }
 

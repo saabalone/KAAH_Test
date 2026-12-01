@@ -12,6 +12,7 @@ const CODE_DU_WORKER_KAIGA = `
     // Chaque profondeur finie, en cours de route : le cadre de reflexion la montre.
     kaiga.surProgres((progres) => self.postMessage({ numero: d.numero, type: 'progres', texte: progres }));
     try {
+      kaiga.poids(d.poids ?? '');
       kaiga.historique(d.historique ?? '');
       texte = kaiga.chercher(d.position, d.joueurNoir ? 1 : 0, d.coupsRestants, d.profondeur, d.dureeMs, d.avantLeTour ?? '');
     } catch (erreur) {
@@ -21,6 +22,7 @@ const CODE_DU_WORKER_KAIGA = `
   };
 `;
 
+// demande.poids : ses poids (moteur/kaiga.js, texteDesPoidsKaiga ; vide : ceux par defaut).
 // Renvoie { chercher(demande, surProgres) -> Promise<texte>, interrompre() } ; surProgres(texte) a chaque profondeur finie (meme
 // texte que la reponse). `demande` : { position, joueurNoir, coupsRestants (ses
 // coups dans son demi-tour), profondeur (moteur/kaiga.js, profondeurDeKaiga), dureeMs, historique (les positions de la

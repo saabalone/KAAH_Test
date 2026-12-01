@@ -108,6 +108,8 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
     const choix = choixIA.lire();
     const enJeu = machineEnJeu();
     if (choix.role === ROLE_HUMAIN) return null;
+    // KAIGA : toujours ses poids du moment (Reglages > Machine > KAIGA) — valider la boite les lui donne, et son nom les dit.
+    if (choix.role === MOTEUR_DU_GRAND_ABALONE) return machineDuChoix(choix);
     if (enJeu && choix.profil === valeurDuProfilDeLaMachine(enJeu)) {
       const elagage = choix.elagage ?? retrouverProfilDeLaMachine(enJeu)?.elagage ?? enJeu.elagage;
       const machine = lireMachine({ ...enJeu, moteur: choix.role, niveau: choix.niveau, reflexionMax: reflexionDuChoix(choix), livre: choix.livre, premiersCoupsVaries: choix.premiersCoupsVaries, elagage });
@@ -144,9 +146,20 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
       return;
     }
     // KAIGA (phase 37) : ni profil, ni livre, ni poids de KAI++ ; son niveau et son temps seulement.
+    // Ses poids, comme ceux de KAI++ (saab, 2026-12-01 : « Avant qd j'ouvrais le nom de l'IA il y avait les réglages qui
+    // s'affichaient ») : ceux qu'elle a emportes, en orange quand ils different de ceux par defaut.
     if (machine.moteur === MOTEUR_DU_GRAND_ABALONE) {
-      elements.descriptionMachine.replaceChildren(...nomColoreDeLaMachine(machine), ' : KAIGA, la machine du Grand Abalone.');
-      elements.poidsMachine.replaceChildren();
+      elements.descriptionMachine.replaceChildren(...nomColoreDeLaMachine(machine), ' : KAIGA, la machine du Grand Abalone. Ses poids se règlent dans Réglages > Machine > KAIGA.');
+      const poids = machine.poidsKaiga ?? lirePoidsKaiga();
+      elements.poidsMachine.replaceChildren(
+        ...CLES_DES_POIDS_KAIGA.map((cle) => {
+          const tr = document.createElement('tr');
+          const libelle = Object.assign(document.createElement('td'), { textContent: LIBELLES_DES_POIDS_KAIGA[cle][0], title: LIBELLES_DES_POIDS_KAIGA[cle][1] });
+          tr.append(libelle, Object.assign(document.createElement('td'), { textContent: poids[cle] }));
+          tr.classList.toggle('reglage-modifie', Number(poids[cle]) !== POIDS_KAIGA_PAR_DEFAUT[cle]);
+          return tr;
+        })
+      );
       return;
     }
     const profil = retrouverProfilDeLaMachine(machine);
@@ -237,7 +250,29 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
     if (!machinePermise()) return window.alert(MESSAGE_MACHINE_PUZZLE);
     elements.boutonIA.hidden = true;
     elements.choixIA.hidden = false;
-    elements.choixIA.querySelector(`[data-role="${choixIA.lire().moteur}"]`).click();
+    // Au Grand Abalone, KAIGA, sa seule machine (saab, 2026-11-30 : « il faudrait montrer tous les KAIGA ») ; ailleurs, le
+    // dernier moteur choisi.
+    const moteur = formeDuPlateau() !== FORME_ABALONE ? MOTEUR_DU_GRAND_ABALONE : choixIA.lire().moteur;
+    elements.choixIA.querySelector(`[data-role="${moteur}"]`).click();
+  });
+
+  // Réglages (saab, 2026-12-01 : « un btn Réglage dans la boite Nom au lieu d'aller rechercher dans l'icone ») : Reglages >
+  // Machine, sur KAIGA ou KAI++ selon la machine choisie, par-dessus cette boite ; a son retour, la boite montre ses
+  // reglages du moment (Valider les donne a la machine).
+  elements.reglagesMachine?.addEventListener('click', () => {
+    const kaiga = choixIA.lire().role === MOTEUR_DU_GRAND_ABALONE;
+    document.getElementById('bouton-reglages').click();
+    const rubrique = document.querySelector('details[data-rubrique="machine"]');
+    if (!rubrique) return;
+    rubrique.open = true;
+    const partie = rubrique.querySelector(`details[data-machine="${kaiga ? 'kaiga' : 'kai'}"]`);
+    const autre = rubrique.querySelector(`details[data-machine="${kaiga ? 'kai' : 'kaiga'}"]`);
+    if (autre) autre.open = false;
+    if (partie) {
+      partie.open = true;
+      partie.scrollIntoView({ block: 'start' });
+    }
+    document.getElementById('dialogue-reglages')?.addEventListener('close', () => elements.dialogue.open && afficherMachineChoisie(), { once: true });
   });
 
   // La boite fermee (Valider, Fermer, Echap, Arret) : la machine et le temps

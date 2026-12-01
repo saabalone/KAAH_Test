@@ -66,12 +66,13 @@ function basculerVarianteFavorite(nom) {
 // partie neuve sur cette position). `surPrevisualisation(variante ou null)` :
 // a chaque changement de la ligne choisie — « Modifier » (phase 23bis) agit sur
 // elle.
-function demarrerSelectionVariantes(elements, variantes, surChargement, surPrevisualisation) {
+// `nomDeLaPartieAffichee()` : le nom de la variante de la partie affichee (null : un puzzle, un entrainement...).
+function demarrerSelectionVariantes(elements, variantes, surChargement, surPrevisualisation, nomDeLaPartieAffichee = () => null) {
   let previsualisee = null;
   // Abalone ou Grand Abalone (phase 37, interface/plateau-des-listes.js).
   const plateau = creerChoixDuPlateau(elements.plateau, () => {
     construireFiltres();
-    previsualiser(null);
+    previsualiser(varianteProposee());
     rafraichir();
   });
   // Rangee de classement (phase 20ter) : seulement les categories non vides, comptees sur le plateau affiche.
@@ -91,10 +92,19 @@ function demarrerSelectionVariantes(elements, variantes, surChargement, surPrevi
   }
   construireFiltres();
 
+  // L'apercu n'est jamais vide a l'ouverture (saab, 2026-11-30 : « mettre par défaut la marguerite Belge [...] sinon garder la
+  // dernière variante si on vient de jouer ») : la variante de la partie affichee, sinon la Marguerite Belge de ce plateau.
+  function varianteProposee() {
+    const duPlateauAffiche = duPlateau(variantes, plateau.nom());
+    const margueriteBelge = plateau.nom() === FORME_ABALONE.nom ? NOM_MARGUERITE_BELGE : NOM_MARGUERITE_BELGE + SUFFIXE_GRAND_ABALONE;
+    const nom = nomDeLaPartieAffichee();
+    return duPlateauAffiche.find((variante) => variante.nom === nom) ?? duPlateauAffiche.find((variante) => variante.nom === margueriteBelge) ?? null;
+  }
+
   elements.bouton.addEventListener('click', () => {
     plateau.auPlateauDeLaPartie();
     construireFiltres();
-    previsualiser(null);
+    previsualiser(varianteProposee());
     rafraichir();
     elements.dialogue.showModal();
   });

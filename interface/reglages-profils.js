@@ -34,8 +34,10 @@ const estReglageIntegre = (nom) => NOMS_REGLAGES_INTEGRES.includes(nom);
 // GA ») : `actif` pour Abalone, `actifGrandAbalone` pour le Grand Abalone (Mars au depart, moteur/reglages-integres.js).
 // Les profils eux-memes sont communs : choisir, creer ou retoucher un reglage vaut pour le plateau de la partie affichee
 // (auGrandAbalone, moteur/creation-partie.js).
-const cleDuProfilActif = () => (auGrandAbalone() ? 'actifGrandAbalone' : 'actif');
-const reglageDeDepartDuPlateau = () => (auGrandAbalone() ? NOM_REGLAGES_DU_GRAND_ABALONE : NOM_REGLAGES_DE_DEPART);
+// `grandAbalone` : le plateau voulu, celui de la partie affichee par defaut (Reglages montre aussi l'autre : saab, 2026-11-30 :
+// « mettre 2 lignes pour le réglage des profile Abalone et GA »).
+const cleDuProfilActif = (grandAbalone = auGrandAbalone()) => (grandAbalone ? 'actifGrandAbalone' : 'actif');
+const reglageDeDepartDuPlateau = (grandAbalone = auGrandAbalone()) => (grandAbalone ? NOM_REGLAGES_DU_GRAND_ABALONE : NOM_REGLAGES_DE_DEPART);
 
 function lireStockageProfils() {
   try {
@@ -61,12 +63,12 @@ function listerNomsProfils() {
   return [...NOMS_REGLAGES_INTEGRES, ...Object.keys(lireStockageProfils().profils).filter((nom) => !estReglageIntegre(nom))];
 }
 
-function lireNomProfilActif() {
+function lireNomProfilActif(grandAbalone = auGrandAbalone()) {
   const stockage = lireStockageProfils();
-  const actif = stockage[cleDuProfilActif()];
+  const actif = stockage[cleDuProfilActif(grandAbalone)];
   // Un profil peut avoir ete supprime ailleurs (autre onglet) : retombe sur
   // celui du depart plutot que de pointer vers rien.
-  return estReglageIntegre(actif) || actif in stockage.profils ? actif : reglageDeDepartDuPlateau();
+  return estReglageIntegre(actif) || actif in stockage.profils ? actif : reglageDeDepartDuPlateau(grandAbalone);
 }
 
 // Les reglages REELLEMENT actifs en ce moment : ceux du profil actif,
@@ -119,9 +121,9 @@ function creerProfil(nom, reglages) {
   return nom;
 }
 
-function definirProfilActif(nom) {
+function definirProfilActif(nom, grandAbalone = auGrandAbalone()) {
   const stockage = lireStockageProfils();
-  stockage[cleDuProfilActif()] = estReglageIntegre(nom) || nom in stockage.profils ? nom : reglageDeDepartDuPlateau();
+  stockage[cleDuProfilActif(grandAbalone)] = estReglageIntegre(nom) || nom in stockage.profils ? nom : reglageDeDepartDuPlateau(grandAbalone);
   ecrireStockageProfils(stockage);
 }
 

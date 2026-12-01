@@ -166,7 +166,36 @@ function demarrerReglages(elements, svg, decorFige, demarrerRechargement, baseCo
     // Chaque plateau a le sien (interface/reglages-profils.js) : la boite dit lequel on choisit.
     const plateau = elements.selectProfil.parentElement.querySelector('.plateau-du-profil-reglages');
     if (plateau) plateau.textContent = `${formeDuPlateau().nom} :`;
+    // Supprimer vise le profil de cette ligne, celui du plateau affiche ; un profil est commun aux deux plateaux.
+    elements.supprimerProfil.title = `Supprime le profil « ${actif} » (celui choisi sur cette ligne, ${formeDuPlateau().nom}) ; il disparaît pour les deux plateaux`;
+    remplirLAutrePlateau();
   }
+
+  // La ligne de l'autre plateau (saab, 2026-11-30 : « 2 lignes pour le réglage des profile Abalone et GA ») : toujours Abalone
+  // en haut, Grand Abalone en bas ; elle ne fait que choisir son reglage, pour ses prochaines parties.
+  const selectAutrePlateau = elements.dialogue.querySelector('#select-profil-autre-plateau');
+  function remplirLAutrePlateau() {
+    if (!selectAutrePlateau) return;
+    const autreEstLeGrandAbalone = !auGrandAbalone();
+    const actif = lireNomProfilActif(autreEstLeGrandAbalone);
+    selectAutrePlateau.replaceChildren(
+      ...listerNomsProfils().map((nom) => {
+        const deDepart = nom === reglageDeDepartDuPlateau(autreEstLeGrandAbalone);
+        const option = Object.assign(document.createElement('option'), { value: nom, textContent: deDepart ? `${nom} (défaut)` : nom, selected: nom === actif });
+        option.classList.toggle('profil-ia-par-defaut', deDepart);
+        return option;
+      })
+    );
+    const ligne = selectAutrePlateau.parentElement;
+    ligne.querySelector('.plateau-du-profil-reglages').textContent = `${(autreEstLeGrandAbalone ? FORME_GRAND_ABALONE : FORME_ABALONE).nom} :`;
+    const lignePrincipale = elements.selectProfil.parentElement;
+    if (autreEstLeGrandAbalone) lignePrincipale.after(ligne);
+    else lignePrincipale.before(ligne);
+  }
+  selectAutrePlateau?.addEventListener('change', () => {
+    definirProfilActif(selectAutrePlateau.value, !auGrandAbalone());
+    remplirLAutrePlateau();
+  });
 
   // Recolore le plateau DEJA CONSTRUIT, sans jamais reconstruire ni
   // recharger — voir l'en-tete du fichier. Les degrades (billes, relief) se
@@ -329,7 +358,8 @@ function demarrerReglages(elements, svg, decorFige, demarrerRechargement, baseCo
       window.alert(`« ${nom} » est un réglage intégré : il n'est pas supprimable.`);
       return;
     }
-    if (!window.confirm(`Supprimer le profil « ${nom} » ?`)) return;
+    // Un profil est commun aux deux plateaux (saab, 2026-11-30 : « Comment savoir si on supprime Abalone ou GA ? ») : le dire.
+    if (!window.confirm(`Supprimer le profil « ${nom} » ? Il disparaît pour les deux plateaux ; un plateau qui l'utilise reprend son réglage de départ (Abalone : ${reglageDeDepartDuPlateau(false)}, Grand Abalone : ${reglageDeDepartDuPlateau(true)}).`)) return;
     supprimerProfil(nom);
     chargerReglages(lireReglagesActifs());
   });

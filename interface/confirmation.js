@@ -72,7 +72,7 @@ function demarrerConfirmation(elements) {
   // defaut) : le mot du bouton de confirmation change selon l'action —
   // "Nouvelle partie" n'est pas une suppression (index.html,
   // #bouton-nouvelle-partie), garder "Supprimer" partout aurait ete faux.
-  // `refus` (facultatif, phase 23bis) : { texte, surRefus } — pour une vraie
+  // `refus` (facultatif, phase 23bis) : { texte, surRefus, cache } — pour une vraie
   // question a deux reponses (« Mini PZL » / « Garder PZL »), ou le refus fait
   // lui aussi quelque chose. Par defaut, "Refuser" ne fait que fermer.
   // Les couleurs (saab, 2026-10-19 : « toujours mettre en vert les boutons qui demandent une
@@ -82,10 +82,16 @@ function demarrerConfirmation(elements) {
   // (vert), le refus reste neutre ; `refus.danger` : le refus en rouge ; `neutre` : deux
   // choix egaux, sans couleur. `enRouge` : un morceau du message a voir (saab, 2026-10-23 :
   // « (quelques Mo) » en rouge dans la boite Installer, ce que coute le chargement).
-  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null } = {}) {
+  // `titreConfirmer` : l'infobulle du bouton de confirmation (saab, 2026-11-30 : « Mets une infobulle sur Garder pour
+  // expliquer ») — un complement, le message dit deja l'essentiel (rien d'important au survol seul).
+  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null, titreConfirmer = '' } = {}) {
     ecrireLeMessage(message, enRouge);
     elements.confirmer.textContent = texteConfirmer ?? 'Supprimer';
+    elements.confirmer.title = titreConfirmer;
     elements.refuser.textContent = refus.texte ?? 'Refuser';
+    // `refus.cache` : une seule reponse possible (saab, 2026-11-30 : le passage aux reglages par plateau, quand
+    // l'ancien reglage d'Abalone etait deja Mars, ne propose que « Garder »).
+    elements.refuser.hidden = Boolean(refus.cache);
     elements.confirmer.classList.toggle('confirmation-verte', confirmerVert && !neutre);
     elements.confirmer.classList.toggle('confirmation-neutre', neutre);
     elements.refuser.classList.toggle('bouton-danger', Boolean(refus.danger) && !neutre);

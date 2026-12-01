@@ -236,6 +236,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/banc-essais-suivi.js',
   './interface/banc-essais-puzzles.js',
   './interface/appui-prolonge.js',
+  './interface/reglages-kaiga.js',
   './interface/infobulle-tactile.js',
   './interface/clic-majuscule.js',
   './interface/banc-essais-champs.js',

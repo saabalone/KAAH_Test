@@ -1134,6 +1134,13 @@
       <button id="bouton-supprimer-profil-reglages" class="bouton-dialogue" type="button" title="Supprime le profil de réglages choisi">Supprimer</button>
       <button id="bouton-comparer-profils-reglages" class="bouton-dialogue" type="button" title="Tous les profils de réglages côte à côte (en orange : ce qui diffère de KAAWA)">Comparer</button>
     </div>
+    <!-- Le reglage de l'AUTRE plateau (saab, 2026-11-30 : « mettre 2 lignes pour le réglage des profile Abalone et GA sinon on
+         doit aller changer le plateau ») : seulement le choisir ; on le retouche pendant une partie de ce plateau
+         (interface/reglages.js, remplirProfils). -->
+    <div class="ligne-profil ligne-profil-fixe ligne-profil-autre-plateau">
+      <span class="plateau-du-profil-reglages"></span>
+      <select id="select-profil-autre-plateau" aria-label="Profil de réglages de l'autre plateau" title="Le réglage de l'autre plateau, pour ses prochaines parties ; pour le retoucher, ouvrez Réglages pendant une partie de ce plateau"></select>
+    </div>
     <!-- Saab, 2026-10-23 : « expliquer qu'il faut se positionner sur le fichier Défaut pour créer un
          nouveau réglage » (interface/reglages.js, Sauver...). -->
     <p class="note-reglages">KAAWA, Lune, Terre, Soleil et Mars ne changent jamais : une retouche crée votre profil (set_kaah_&lt;date&gt;), que « Sauver... » renomme. Sur un de vos profils, une retouche l'enregistre ; « Sauver... » sous un autre nom en fait un nouveau profil et rend au premier ce qu'il était quand vous l'avez choisi.</p>
@@ -1272,6 +1279,9 @@
            jamais (les retoucher cree un profil IA_<date>). -->
       <details class="rubrique-reglages" data-rubrique="machine">
         <summary>Machine (profils IA)</summary>
+        <!-- KAI++ repliable (saab, 2026-11-30 : « qu'on puisse replier KAI aussi car tous les poids sont longs »). -->
+        <details class="machine-reglages" data-machine="kai" open>
+        <summary>KAI++ (Abalone)</summary>
         <!-- Saab, 2026-10-01 : le livre d'ouvertures propose par defaut a chaque
              machine (boite du mode de pendule, boite du nom). -->
         <label class="ligne-reglage" title="Tant que la position est dans la base de coups, la machine y prend un coup gagnant au hasard, sans réfléchir">
@@ -1493,6 +1503,17 @@
           <!-- Saab, 2026-10-01 : une copie de la partie « Es_ » pour tester ces
                poids depuis le debut, avec le coup touche (orange). -->
           <button id="bouton-creer-essai-ia" class="bouton-dialogue" type="button" disabled title="Touchez d'abord un coup de la liste (il passe en orange)">Créer Es_</button>
+        </details>
+        </details>
+        <!-- KAIGA, la machine du Grand Abalone (saab, 2026-11-30 : « il n'y a pas les réglages de KAIGA dans
+             Réglages/Machine ? ») : ses poids, remplis par interface/reglages-kaiga.js. -->
+        <details class="machine-reglages" data-machine="kaiga">
+          <summary>KAIGA (Grand Abalone)</summary>
+          <p class="note-reglages">Ses poids, sur cet appareil. Une KAIGA les emporte quand on la choisit (Nouvelle partie, ou Valider dans la boîte de son nom) : ils partent avec la partie, et son nom dit ceux qui sont changés (KAIGA3_20s_Ou4…). En orange : changé ; Défaut les remet tous.</p>
+          <div id="poids-kaiga" class="poids-kaiga"></div>
+          <div class="boutons-dialogue-cote-a-cote">
+            <button id="bouton-defaut-poids-kaiga" class="bouton-dialogue" type="button" title="Les poids de KAIGA par défaut">Défaut</button>
+          </div>
         </details>
       </details>
 
@@ -2055,6 +2076,9 @@
           <label class="ligne-choix-machine reglage-kai" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
           <label class="ligne-choix-machine reglage-kai" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
           <p id="description-machine-nom" class="note-reglages"></p>
+          <!-- Saab, 2026-12-01 : « un btn Réglage dans la boite Nom au lieu d'aller rechercher dans l'icone » : Reglages > Machine,
+               sur la partie de cette machine (KAI++ ou KAIGA). -->
+          <button id="bouton-reglages-machine-nom" class="bouton-dialogue" type="button" title="Ouvre Réglages > Machine, sur les réglages de cette machine ; Valider ensuite la boîte du nom lui donne ceux du moment">Réglages</button>
           <table id="poids-machine-nom" class="poids-machine-nom"></table>
         </div>
       </div>
@@ -2673,6 +2697,7 @@
   <script src="./interface/banc-essais-suivi.js"></script>
   <script src="./interface/banc-essais-puzzles.js"></script>
   <script src="./interface/appui-prolonge.js"></script>
+  <script src="./interface/reglages-kaiga.js"></script>
   <script src="./interface/infobulle-tactile.js"></script>
   <script src="./interface/banc-essais-champs.js"></script>
   <script src="./interface/banc-essais-jeux.js"></script>
@@ -3218,6 +3243,8 @@
     // L'essai des poids (interface/essai-ia.js) regarde la position du plateau :
     // la partie n'existe pas encore ici, elle se branche plus bas.
     let positionDuPlateau = () => null;
+    // Les poids de KAIGA, a cote de KAI++ dans la meme rubrique (interface/reglages-kaiga.js).
+    demarrerReglagesKaiga(document.getElementById('poids-kaiga'), document.getElementById('bouton-defaut-poids-kaiga'));
     const reglagesIA = demarrerReglagesIA({
       essai: demarrerEssaiIA(
         {
@@ -4533,6 +4560,7 @@
         choixIA: document.getElementById('choix-ia-nom-joueur'),
         descriptionMachine: document.getElementById('description-machine-nom'),
         poidsMachine: document.getElementById('poids-machine-nom'),
+      reglagesMachine: document.getElementById('bouton-reglages-machine-nom'),
       },
       joueurs,
       NOMS_PAR_DEFAUT,
@@ -4912,7 +4940,9 @@
         // Supprimer n'agit jamais sur une variante officielle (donnees/,
         // jamais modifiee) : seulement sur une variante My previsualisee.
         boutonSupprimerVariante.disabled = !variante?.my;
-      }
+      },
+      // L'apercu propose la variante de la partie affichee (pas apres un puzzle ou un entrainement).
+      () => (puzzleEnCours || entrainementEnCours ? null : variantName)
     );
 
     // Memes boutons dans la boite Puzzles.
@@ -5489,6 +5519,17 @@
     // Le passage aux reglages par plateau (plus haut, passerAuxReglagesDesPlateaux), dit une fois, avec le retour a
     // l'ancien reglage d'Abalone (saab, 2026-11-30 : « ceux qui veulent revenir à leur profil le feront »).
     function direLePassageAuxPlateaux(ensuite) {
+      // Son ancien reglage etait deja Mars, celui du Grand Abalone : « Revenir à Mars pour Abalone » pretait a confusion
+      // (saab, 2026-11-30 : « Abalone est en Mars comme GA ?? ») — le message seul, et Garder.
+      if (ancienReglageDAbalone === NOM_REGLAGES_DU_GRAND_ABALONE) {
+        return confirmation.demander(
+          `Chaque plateau a désormais son réglage : ${NOM_REGLAGES_DE_DEPART} pour Abalone, ${NOM_REGLAGES_DU_GRAND_ABALONE} pour le Grand Abalone. Un réglage choisi dans Réglages pendant une partie vaut pour le plateau de cette partie.`,
+          ensuite,
+          'Garder',
+          { cache: true },
+          { confirmerVert: true, titreConfirmer: `Garder ${NOM_REGLAGES_DE_DEPART} pour Abalone et ${NOM_REGLAGES_DU_GRAND_ABALONE} pour le Grand Abalone. Pour en changer : Réglages, pendant une partie du plateau voulu, puis un profil dans la liste du haut.` }
+        );
+      }
       confirmation.demander(
         `Chaque plateau a désormais son réglage : ${NOM_REGLAGES_DE_DEPART} pour Abalone, ${NOM_REGLAGES_DU_GRAND_ABALONE} pour le Grand Abalone. Votre réglage ${ancienReglageDAbalone} reste dans Réglages, dans la liste des profils (en haut de la boîte) : choisi pendant une partie, il vaut pour le plateau de cette partie.`,
         ensuite,
@@ -5500,7 +5541,7 @@
             demarrerRechargement();
           },
         },
-        { confirmerVert: true }
+        { confirmerVert: true, titreConfirmer: `Garder ${NOM_REGLAGES_DE_DEPART} pour Abalone et ${NOM_REGLAGES_DU_GRAND_ABALONE} pour le Grand Abalone. Pour en changer : Réglages, pendant une partie du plateau voulu, puis un profil dans la liste du haut.` }
       );
     }
     const alerterApresLeChargement = () => {
