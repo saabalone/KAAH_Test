@@ -71,8 +71,14 @@ function variantesDuBanc(profils, variations) {
       const texte = (valeur) => String(valeur).replace('.', ','); // la virgule decimale francaise
       const libelleDuGroupe = (cle) => GROUPES_DE_L_EVALUATION_IA.find((groupe) => `${PREFIXE_GROUPE_BANC}${groupe.cle}` === cle)?.libelle;
       // Chaque reglage abrege (moteur/noms-ia.js : ScGain 80, E5 +30, Sv sans).
+      // Un profil de KAIGA (moteur/banc-kaiga.js) : le code de son poids, celui de son nom (moteur/kaiga.js, CODES_DES_POIDS_KAIGA).
+      // Son niveau : le rang, et le nom qu'il a dans l'echelle (moteur/niveaux-kaiga.js).
       const libelle = (cle, valeur) =>
-        libelleDuGroupe(cle) && valeur !== null ? `${libelleDuGroupe(cle)} ×${texte(valeur)}` : cle === CLE_CASES_BANC ? `${cle} ${valeur === null ? 'sans' : `×${texte(valeur)}`}` : `${abreviationDuReglageIA(cle)} ${valeur === null ? 'sans' : valeurAbregeeDuReglageIA(cle, valeur)}`;
+        profil.kaiga && cle === 'niveau' && valeur !== null
+          ? `${abreviationDuReglageIA(cle)} ${valeur} (${niveauKaigaDuRang(valeur).nom})`
+          : profil.kaiga && CODES_DES_POIDS_KAIGA[cle]
+          ? `${CODES_DES_POIDS_KAIGA[cle]} ${valeur === null ? 'sans' : texte(valeur)}`
+          : libelleDuGroupe(cle) && valeur !== null ? `${libelleDuGroupe(cle)} ×${texte(valeur)}` : cle === CLE_CASES_BANC ? `${cle} ${valeur === null ? 'sans' : `×${texte(valeur)}`}` : `${abreviationDuReglageIA(cle)} ${valeur === null ? 'sans' : valeurAbregeeDuReglageIA(cle, valeur)}`;
       const nom = `${profil.nom} · ${combinaison.map(([cle, valeur]) => libelle(cle, valeur)).join(' · ')}`;
       return { ...profil, ...recherche, nom, elagage, poids };
     })

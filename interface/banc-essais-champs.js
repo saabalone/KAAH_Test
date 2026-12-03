@@ -85,12 +85,17 @@ const tempsVoisin = (temps, sens) => Math.max(TEMPS_SANS_LIMITE_BANC, Math.round
 // groupes avant le Gain, les 9 cases ensemble avant e5 — dans chacun des `selects`.
 const LIBELLE_CASES_BANC = 'Cases (e5 à a1) ×';
 const LIBELLES_RECHERCHE_CHOIX_BANC = { niveau: 'Niveau', temps: 'Réflexion max (s)' };
-function remplirLesChoixDesVariations(selects) {
+// `grandAbalone` : les poids de KAIGA (moteur/kaiga.js), groupe apres groupe, apres le niveau (son rang, 1 a 10) et la reflexion.
+function remplirLesChoixDesVariations(selects, grandAbalone = false) {
   // Les ajouts (sv, ec...) seulement dans une version de travail (saab,
   // 2026-10-08 : le banc se publie, les suffixes pas encore).
   const avecLesAjouts = document.body.classList.contains('version-de-travail');
   const poids = CLES_REGLAGES_IA.filter((cle) => !['version', 'livre', 'style'].includes(cle) && (avecLesAjouts || !CLES_OPTIONS_IA.includes(cle)));
-  const options = () => [
+  const optionsKaiga = () => [
+    ...REGLAGES_DE_RECHERCHE_BANC.map((cle) => new Option(LIBELLES_RECHERCHE_CHOIX_BANC[cle], cle)),
+    ...CLES_DES_POIDS_KAIGA_PAR_GROUPE.map((cle) => new Option(`${LIBELLES_DES_POIDS_KAIGA[cle][0]} (${CODES_DES_POIDS_KAIGA[cle]})`, cle)),
+  ];
+  const options = () => (grandAbalone ? optionsKaiga() : [
     ...REGLAGES_DE_RECHERCHE_BANC.map((cle) => new Option(LIBELLES_RECHERCHE_CHOIX_BANC[cle], cle)),
     ...poids.flatMap((cle) => [
       ...(cle === CLES_CASES_IA_V3[0] ? [new Option(LIBELLE_CASES_BANC, CLE_CASES_BANC)] : []),
@@ -98,7 +103,7 @@ function remplirLesChoixDesVariations(selects) {
       ...(cle === 'gain' ? GROUPES_DE_L_EVALUATION_IA.map((groupe) => new Option(`${groupe.libelle} × (groupe)`, `${PREFIXE_GROUPE_BANC}${groupe.cle}`)) : []),
       new Option(LIBELLES_REGLAGES_IA[cle] ?? cle, cle),
     ]),
-  ];
+  ]);
   for (const select of selects) {
     const choisie = select.value; // garder le choix quand on rouvre la boite
     select.replaceChildren(new Option('—', ''), ...options());

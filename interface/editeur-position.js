@@ -12,7 +12,7 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : dessinerPlateau, poserBille,
 // dessinerNoirEnBas (rendu/plateau-svg.js), dessinerEjectionsApercu (rendu/ejections-apercu.js),
 // depuisNotation (moteur/plateau.js), saisieDepuisPosition, positionDeLaSaisie,
-// basculerCase, EJECTIONS_MAX_AU_DEPART (moteur/positions-my.js) viennent de
+// basculerCase, ejectionsMaxAuDepart (moteur/positions-my.js) viennent de
 // fichiers charges avant celui-ci.
 
 // `elements` : { plateau (<svg>), position (champ texte), ejectionsNoires,
@@ -25,7 +25,6 @@ function demarrerEditeurPosition(elements, surChangement) {
 
   for (const curseur of [elements.ejectionsNoires, elements.ejectionsBlanches]) {
     curseur.min = '0';
-    curseur.max = String(EJECTIONS_MAX_AU_DEPART);
     curseur.step = '1';
   }
 
@@ -45,6 +44,8 @@ function demarrerEditeurPosition(elements, surChangement) {
 
     if (!depuisLeTexte) elements.position.value = positionDeLaSaisie(saisie);
     elements.position.classList.toggle('champ-invalide', !texteLisible);
+    // Le maximum suit le plateau (Abalone ou Grand Abalone), qui peut changer entre deux ouvertures de la boite.
+    for (const curseur of [elements.ejectionsNoires, elements.ejectionsBlanches]) curseur.max = String(ejectionsMaxAuDepart());
     elements.ejectionsNoires.value = String(saisie.ejectionsNoires);
     elements.ejectionsBlanches.value = String(saisie.ejectionsBlanches);
     elements.valeurEjectionsNoires.textContent = String(saisie.ejectionsNoires);
@@ -67,7 +68,7 @@ function demarrerEditeurPosition(elements, surChangement) {
   // pions sont trop petits pour etre surs au doigt.
   function ejectionsApresClic(actuelles, rang) {
     const voulues = rang === actuelles ? rang - 1 : rang;
-    return Math.min(voulues, EJECTIONS_MAX_AU_DEPART);
+    return Math.min(voulues, ejectionsMaxAuDepart());
   }
 
   // Les cases ET les billes portent leur case (data-notation, rendu/plateau-svg.js).

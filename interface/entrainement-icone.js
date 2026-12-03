@@ -3,10 +3,10 @@
 // « la ceinture de l'icône prend la couleur du plus bas grade Variante/PZL » — et 4
 // ronds disent ses ceintures : en haut a gauche Variantes, a droite PZL ; en bas,
 // celles d'avant (moteur/entrainement-serie.js, precedente). Verte, sans ronds, sans
-// proprietaire.
+// proprietaire. En haut au milieu, A ou GA : le plateau de ces ceintures (chacun a les siennes).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES, ceintureDuGrade (moteur/entrainement.js),
-// proprietaireDeLAppareil (interface/noms-connus.js), parcoursDuJoueur
+// proprietaireDeLAppareil (interface/noms-connus.js), entrainementAuGrandAbalone (interface/profils-entrainement.js), parcoursDuJoueur
 // (interface/entrainement-partie.js) viennent de fichiers charges avant celui-ci.
 
 const RONDS_DE_L_ICONE = [
@@ -18,6 +18,7 @@ const RONDS_DE_L_ICONE = [
 
 function colorerIconeEntrainement(bouton) {
   const nom = proprietaireDeLAppareil();
+  bouton.querySelector('.plateau-de-l-icone').textContent = entrainementAuGrandAbalone() ? 'GA' : 'A';
   for (const [propriete, , , rond] of RONDS_DE_L_ICONE) {
     bouton.style.removeProperty(propriete);
     bouton.querySelector(rond)?.classList.remove('rond-visible');
@@ -39,5 +40,5 @@ function colorerIconeEntrainement(bouton) {
     return ceinture.dan ? ceinture.nom : `ceinture ${ceinture.nom.toLowerCase()}`;
   };
   bouton.style.setProperty('--couleur-ceinture', ceintureDuGrade(Math.min(parcours.variantes.ceinture, parcours.pzl.ceinture)).couleur);
-  bouton.title = `Entraînement / Ceinture — ${nom} : ${libelle('variantes')} en Variantes, ${libelle('pzl')} en PZL`;
+  bouton.title = `Entraînement / Ceinture${entrainementAuGrandAbalone() ? ' (Grand Abalone)' : ''} — ${nom} : ${libelle('variantes')} en Variantes, ${libelle('pzl')} en PZL`;
 }

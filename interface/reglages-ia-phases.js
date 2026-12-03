@@ -47,8 +47,8 @@ function creerLesCopiesDesPhases({ cases, ligneDe, clesDesPoids, rubrique, retou
       ),
     ])
   );
-  // Le titre des colonnes, sur le titre de chaque groupe.
-  const titres = [...rubrique.querySelectorAll('.titre-groupe-ia')].map((titreDuGroupe) => {
+  // Le titre des colonnes, sur le titre de chaque groupe — de KAI++ seulement : KAIGA, rangee aux memes groupes, n'a pas de phases.
+  const titres = [...rubrique.querySelectorAll('.titre-groupe-ia')].filter((titreDuGroupe) => !titreDuGroupe.closest('#poids-kaiga')).map((titreDuGroupe) => {
     const titre = document.createElement('span');
     titre.className = 'titres-des-phases';
     titre.append(

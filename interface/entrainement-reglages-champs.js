@@ -18,7 +18,7 @@ function lireLesChampsDesReglages(conteneur) {
     if (caseACocher && !caseACocher.checked) continue;
     const champValeur = element.querySelector('[data-valeur]');
     if (!champValeur) regles[cle] = true;
-    else if (regle.sorte === 'mode' || regle.sorte === 'liste') regles[cle] = champValeur.value;
+    else if (regle.sorte === 'mode' || regle.sorte === 'liste' || regle.sorte === 'camp') regles[cle] = champValeur.value;
     else regles[cle] = Number(champValeur.value) * (regle.sorte === 'minutes' ? SECONDES_PAR_MINUTE_AFFICHEE : 1);
   }
   return valeursProfilEntrainement({ regles });

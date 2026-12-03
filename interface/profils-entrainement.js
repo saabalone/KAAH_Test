@@ -7,12 +7,18 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : NOM_PROFIL_ENTRAINEMENT_INTEGRE,
 // REGLES_ENTRAINEMENT_PAR_DEFAUT, valeursProfilEntrainement,
 // reglagesDuProfilEntrainement, DESCRIPTION_PROFIL_ENTRAINEMENT
-// (moteur/entrainement-profil.js), KAA_ENTRAINEMENT_SAAB (donnees/kaa-entrainement.js),
+// (moteur/entrainement-profil.js), KAA_ENTRAINEMENT_SAAB, KAA_ENTRAINEMENT_GA_SAAB (donnees/kaa-entrainement.js),
 // lireHistorique (moteur/historique-reglages.js), compacterVersionsEntrainement,
 // deployerVersionsEntrainement (moteur/entrainement-versions.js), nomDisponible
 // (moteur/corbeille.js), envoyerALaCorbeille (interface/corbeille.js, a l'usage),
-// nomDeLaVersionIA (moteur/historique-profil-ia.js : le nom d'une version, _v2)
-// viennent de fichiers charges avant celui-ci.
+// nomDeLaVersionIA (moteur/historique-profil-ia.js : le nom d'une version, _v2), FORME_ABALONE, FORME_GRAND_ABALONE
+// (moteur/plateau.js) viennent de fichiers charges avant celui-ci.
+//
+// LE GRAND ABALONE (saab, 2026-12-02 : « Fais le tableau des ceintures comme Abalone, avec toutes les variantes qu'on a
+// déjà, je remplirai ensuite les niveaux ») : ses ceintures ont leurs propres profils, ranges a part (`…-ga`), et leur
+// profil integre « Entraînement GA de saab », exporte par saab lui aussi. Tout ce fichier sert le plateau de
+// l'Entrainement (choisirPlateauDeLEntrainement : celui de la boite Entrainement) ; la boite fermee, celui « au repos » : le
+// plateau du jeu d'Entrainement en cours, sinon celui de la partie affichee (index.html).
 
 const CLE_PROFILS_ENTRAINEMENT = 'kaah-profils-entrainement';
 const CLE_PROFIL_ENTRAINEMENT_ACTIF = 'kaah-profil-entrainement-actif';
@@ -22,6 +28,41 @@ const PROFIL_ENTRAINEMENT_INTEGRE = Object.freeze({
   nom: NOM_PROFIL_ENTRAINEMENT_INTEGRE,
   regles: KAA_ENTRAINEMENT_SAAB ? valeursProfilEntrainement(KAA_ENTRAINEMENT_SAAB).regles : REGLES_ENTRAINEMENT_PAR_DEFAUT,
 });
+const NOM_PROFIL_ENTRAINEMENT_GA_INTEGRE = 'Entraînement GA de saab';
+// Sans l'elagage des machines (saab, 2026-12-03 : « comme les niveaux seront déjà fonction de Elag il faut tout décocher ») :
+// au Grand Abalone, chaque niveau de KAIGA porte deja son elagage.
+const PROFIL_ENTRAINEMENT_GA_INTEGRE = Object.freeze({
+  nom: NOM_PROFIL_ENTRAINEMENT_GA_INTEGRE,
+  regles: Object.fromEntries(
+    Object.entries(KAA_ENTRAINEMENT_GA_SAAB ? valeursProfilEntrainement(KAA_ENTRAINEMENT_GA_SAAB).regles : REGLES_ENTRAINEMENT_PAR_DEFAUT).filter(([cle]) => !/^c\d+iaElagage$/.test(cle))
+  ),
+});
+const SUFFIXE_DES_CLES_ENTRAINEMENT_GA = '-ga';
+
+let nomDuPlateauAuRepos = FORME_ABALONE.nom;
+let nomDuPlateauDeLEntrainement = nomDuPlateauAuRepos;
+const plateauDeLEntrainement = () => nomDuPlateauDeLEntrainement;
+const entrainementAuGrandAbalone = () => nomDuPlateauDeLEntrainement === FORME_GRAND_ABALONE.nom;
+function choisirPlateauDeLEntrainement(nom) {
+  nomDuPlateauDeLEntrainement = nom;
+}
+function definirPlateauDeLEntrainementAuRepos(nom = FORME_ABALONE.nom) {
+  nomDuPlateauAuRepos = nom;
+  remettreLePlateauDeLEntrainement();
+}
+const remettreLePlateauDeLEntrainement = () => choisirPlateauDeLEntrainement(nomDuPlateauAuRepos);
+// Le resultat de `faire()`, sur le plateau `nom` le temps de l'appel.
+function avecLePlateauDeLEntrainement(nom, faire) {
+  const avant = nomDuPlateauDeLEntrainement;
+  choisirPlateauDeLEntrainement(nom);
+  try {
+    return faire();
+  } finally {
+    choisirPlateauDeLEntrainement(avant);
+  }
+}
+const profilEntrainementIntegre = () => (entrainementAuGrandAbalone() ? PROFIL_ENTRAINEMENT_GA_INTEGRE : PROFIL_ENTRAINEMENT_INTEGRE);
+const cleEntrainementDuPlateau = (cle) => (entrainementAuGrandAbalone() ? cle + SUFFIXE_DES_CLES_ENTRAINEMENT_GA : cle);
 
 // Un profil relu, ou null sans nom ; un historique abime est oublie.
 function lireProfilEntrainement(brut) {
@@ -31,7 +72,7 @@ function lireProfilEntrainement(brut) {
 
 function lireProfilsEntrainementPerso() {
   try {
-    const bruts = JSON.parse(window.localStorage.getItem(CLE_PROFILS_ENTRAINEMENT) ?? '[]');
+    const bruts = JSON.parse(window.localStorage.getItem(cleEntrainementDuPlateau(CLE_PROFILS_ENTRAINEMENT)) ?? '[]');
     if (!Array.isArray(bruts)) return [];
     // Les versions sont rangees au plus court (moteur/entrainement-versions.js).
     return bruts.map((brut) => lireProfilEntrainement(Array.isArray(brut?.historique) ? { ...brut, historique: deployerVersionsEntrainement(brut.historique) } : brut)).filter(Boolean);
@@ -46,7 +87,7 @@ function lireProfilsEntrainementPerso() {
 function ecrireProfilsEntrainementPerso(profils) {
   const ranges = profils.map((profil) => (profil.historique ? { ...profil, historique: compacterVersionsEntrainement(profil.historique) } : profil));
   try {
-    window.localStorage.setItem(CLE_PROFILS_ENTRAINEMENT, JSON.stringify(ranges));
+    window.localStorage.setItem(cleEntrainementDuPlateau(CLE_PROFILS_ENTRAINEMENT), JSON.stringify(ranges));
     return true;
   } catch {
     return false;
@@ -54,23 +95,23 @@ function ecrireProfilsEntrainementPerso(profils) {
 }
 
 function listerProfilsEntrainement() {
-  return [PROFIL_ENTRAINEMENT_INTEGRE, ...lireProfilsEntrainementPerso()];
+  return [profilEntrainementIntegre(), ...lireProfilsEntrainementPerso()];
 }
 
 const trouverProfilEntrainement = (nom) => listerProfilsEntrainement().find((profil) => profil.nom === nom) ?? null;
-const estProfilEntrainementIntegre = (nom) => nom === NOM_PROFIL_ENTRAINEMENT_INTEGRE;
+const estProfilEntrainementIntegre = (nom) => nom === profilEntrainementIntegre().nom;
 
 function profilEntrainementActif() {
   try {
-    return trouverProfilEntrainement(window.localStorage.getItem(CLE_PROFIL_ENTRAINEMENT_ACTIF)) ?? PROFIL_ENTRAINEMENT_INTEGRE;
+    return trouverProfilEntrainement(window.localStorage.getItem(cleEntrainementDuPlateau(CLE_PROFIL_ENTRAINEMENT_ACTIF))) ?? profilEntrainementIntegre();
   } catch {
-    return PROFIL_ENTRAINEMENT_INTEGRE;
+    return profilEntrainementIntegre();
   }
 }
 
 function choisirProfilEntrainementActif(nom) {
   try {
-    window.localStorage.setItem(CLE_PROFIL_ENTRAINEMENT_ACTIF, nom);
+    window.localStorage.setItem(cleEntrainementDuPlateau(CLE_PROFIL_ENTRAINEMENT_ACTIF), nom);
   } catch {
     // le choix ne survivra pas au rechargement
   }
@@ -86,7 +127,7 @@ function reglagesDeLEntrainement() {
 // navigateur a refuse de l'ecrire (rien n'a change).
 function enregistrerProfilEntrainement(ancienNom, profil) {
   const autres = lireProfilsEntrainementPerso().filter((existant) => existant.nom !== ancienNom);
-  const pris = [NOM_PROFIL_ENTRAINEMENT_INTEGRE, ...autres.map((existant) => existant.nom)];
+  const pris = [profilEntrainementIntegre().nom, ...autres.map((existant) => existant.nom)];
   const voulu = nomDeLaVersionIA(profil.nom, profil.courante ?? 1);
   let nom = voulu;
   for (let rang = 2; pris.includes(nom); rang++) nom = `${voulu} (${rang})`;
@@ -109,12 +150,16 @@ function supprimerProfilEntrainement(nom) {
   const profils = lireProfilsEntrainementPerso();
   const supprime = profils.find((profil) => profil.nom === nom);
   // La corbeille d'abord : si elle ne peut pas le garder, il reste ou il est.
-  if (supprime && !envoyerALaCorbeille(GENRE_CORBEILLE_PROFILS_ENTRAINEMENT, { ...supprime, historique: supprime.historique ? compacterVersionsEntrainement(supprime.historique) : undefined })) return false;
+  if (supprime && !envoyerALaCorbeille(GENRE_CORBEILLE_PROFILS_ENTRAINEMENT, { ...supprime, plateau: plateauDeLEntrainement(), historique: supprime.historique ? compacterVersionsEntrainement(supprime.historique) : undefined })) return false;
   return ecrireProfilsEntrainementPerso(profils.filter((profil) => profil.nom !== nom));
 }
 
-// Un profil qui revient de la corbeille : sous son nom, ou « nom (2) » s'il est repris.
+// Un profil qui revient de la corbeille : sous son nom, ou « nom (2) » s'il est repris — parmi ceux de son plateau
+// (sans plateau : Abalone, d'avant le Grand Abalone).
 function restaurerProfilEntrainement(brut) {
+  return avecLePlateauDeLEntrainement(brut?.plateau ?? FORME_ABALONE.nom, () => restaurerProfilEntrainementDuPlateau(brut));
+}
+function restaurerProfilEntrainementDuPlateau(brut) {
   const profil = lireProfilEntrainement(Array.isArray(brut?.historique) ? { ...brut, historique: deployerVersionsEntrainement(brut.historique) } : brut);
   if (!profil) return false;
   const pris = listerProfilsEntrainement().map((existant) => existant.nom);

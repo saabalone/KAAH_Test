@@ -13,10 +13,11 @@
 // texteRegleEntrainement (moteur/entrainement-profil.js), memesReglages,
 // demarrerHistorique, validerVersion, choisirVersion, lignesHistorique,
 // couleursDesReglages, couleurLaPlusForte (moteur/historique-reglages.js),
-// listerProfilsEntrainement, estProfilEntrainementIntegre, profilEntrainementActif,
+// listerProfilsEntrainement, estProfilEntrainementIntegre, profilEntrainementActif, profilEntrainementIntegre,
 // choisirProfilEntrainementActif, enregistrerProfilEntrainement,
-// supprimerProfilEntrainement (interface/profils-entrainement.js), htmlDuTableauDesReglages
-// (interface/entrainement-tableau.js),
+// supprimerProfilEntrainement (interface/profils-entrainement.js), htmlDuTableauDesReglages,
+// optionsDesProfilsEntrainement, htmlDeLAlerteDuProfil (interface/entrainement-alerte-profil.js),
+// direLesNiveauxDeKaiga (interface/entrainement-tableau.js), entrainementAuGrandAbalone (interface/profils-entrainement.js),
 // exporterProfilPourKAAHTest, sauverLesRetouchesEnFichier, messageDuStockagePlein,
 // importerUnProfilEntrainement (interface/entrainement-reglages-fichiers.js),
 // poserCouleurIA (interface/couleurs-ia.js), afficherHistorique
@@ -39,19 +40,22 @@ function demarrerReglagesEntrainement(conteneur, surChangement, { lectureSeule =
   // Le texte d'une liste connait les types des jeux : le vrai nombre de jeux imposes.
   const texteDeRegle = (cle, valeur) => texteRegleEntrainement(cle, valeur, typesDUnJeu);
   const descriptionDuProfil = { ...DESCRIPTION_PROFIL_ENTRAINEMENT, texte: texteDeRegle };
-  const echapper = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
   let enColonnes = lireLesGradesEnColonnes();
 
   function afficher() {
     const profil = profilEntrainementActif();
     const valeurs = brouillon ?? profil;
-    const options = listerProfilsEntrainement().map((p) => `<option value="${echapper(p.nom)}" ${p.nom === profil.nom ? 'selected' : ''}>${echapper(p.nom)}</option>`);
+    const integre = estProfilEntrainementIntegre(profil.nom);
+    const options = optionsDesProfilsEntrainement(listerProfilsEntrainement(), profil.nom);
     conteneur.innerHTML = `${lectureSeule ? '<p class="note-reglages">Les réglages tels que saab les a fixés : on les lit, on ne les change pas ici.</p>' : ''}
-${htmlDeLaBarreDesReglages({ options, brouillon, exporte, lectureSeule })}
-${estProfilEntrainementIntegre(profil.nom) ? '<p class="note-reglages">Profil intégré : valider une retouche crée un nouveau profil.</p>' : '<button class="bouton-dialogue" type="button" data-supprimer title="Envoie ce profil et toutes ses versions à la corbeille (bouton Corbeille, en bas), d’où il se restaure">Supprimer ce profil</button>'}
+${htmlDeLaBarreDesReglages({ options, integre, brouillon, exporte, lectureSeule })}
+${lectureSeule ? '' : htmlDeLAlerteDuProfil()}
+${integre ? '<p class="note-reglages">Profil intégré : valider une retouche crée un nouveau profil.</p>' : '<button class="bouton-dialogue" type="button" data-supprimer title="Envoie ce profil et toutes ses versions à la corbeille (bouton Corbeille, en bas), d’où il se restaure">Supprimer ce profil</button>'}
 ${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
 <details class="groupe-regles historique-entrainement-regles"><summary>Historique</summary><div class="historique-regles"></div></details>`;
+    conteneur.classList.toggle('reglages-grand-abalone', entrainementAuGrandAbalone());
+    if (entrainementAuGrandAbalone()) direLesNiveauxDeKaiga(conteneur);
     // Les couleurs de chaque regle, remontees au nom du grade (comme les profils IA).
     const couleurs = couleursDesReglages(descriptionDuProfil, profil, brouillon);
     for (const [cle, couleur] of Object.entries(couleurs)) poserCouleurIA(conteneur.querySelector(`[data-ligne="${cle}"]`), couleur);
@@ -114,6 +118,11 @@ ${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
     return true;
   }
 
+  function changerDeProfil(nom) {
+    if (brouillon && !window.confirm('Abandonner les retouches pas encore validées (en orange) ?')) afficher();
+    else devenirActif(nom);
+  }
+
   function revenirALaVersion(numero) {
     const profil = profilEntrainementActif();
     if (lectureSeule || estProfilEntrainementIntegre(profil.nom) || (brouillon && !window.confirm('Abandonner les retouches pas encore validées (en orange) ?'))) return;
@@ -157,27 +166,25 @@ ${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
   brancherClicMajusculeDesReglages(conteneur, retoucher);
 
   conteneur.addEventListener('change', (evenement) => {
-    if (evenement.target.matches('[data-profil]')) {
-      if (brouillon && !window.confirm('Abandonner les retouches pas encore validées (en orange) ?')) return afficher();
-      [brouillon, exporte] = [null, false];
-      historiqueDesRetouches.oublier();
-      choisirProfilEntrainementActif(evenement.target.value);
-      afficher();
-      surChangement();
-      return;
-    }
-    retoucher();
+    if (evenement.target.matches('[data-profil]')) changerDeProfil(evenement.target.value);
+    else retoucher();
   });
   conteneur.addEventListener('click', (evenement) => {
     const liste = evenement.target.closest('[data-liste]');
     const mode = evenement.target.closest('[data-basculer-mode]');
+    const camp = evenement.target.closest('[data-basculer-camp]');
     if (mode) {
       mode.value = mode.value === 'bonus' ? 'delai' : 'bonus';
+      retoucher();
+    } else if (camp) {
+      camp.value = camp.value === 'noir' ? 'blanc' : 'noir';
       retoucher();
     } else if (liste) {
       editerListe(liste);
     } else if (evenement.target.closest('[data-ceintures-jeux]')) {
       editerLesJeuxDesCeintures(evenement.target.closest('[data-ceintures-jeux]').dataset.ceinturesJeux);
+    } else if (evenement.target.closest('[data-profil-integre]')) {
+      changerDeProfil(profilEntrainementIntegre().nom);
     } else if (evenement.target.closest('[data-transposer]')) {
       // Une retouche en cours est gardee : le brouillon se relit avant de retourner le tableau.
       if (!lectureSeule) retoucher();
@@ -200,7 +207,7 @@ ${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
       const nom = profilEntrainementActif().nom;
       if (!window.confirm(`Supprimer le profil « ${nom} » ? Il ira dans la corbeille (bouton Corbeille, en bas), d'où il se restaure.`)) return;
       if (!supprimerProfilEntrainement(nom)) return window.alert(messageDuStockagePlein().replace(/\n\nRien n’est perdu[^\n]*/, ''));
-      devenirActif(NOM_PROFIL_ENTRAINEMENT_INTEGRE);
+      devenirActif(profilEntrainementIntegre().nom);
     }
   });
   return { afficher, peutFermer };

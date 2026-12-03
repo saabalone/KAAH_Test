@@ -9,7 +9,8 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : GROUPES_REGLES_ENTRAINEMENT,
 // REGLE_ENTRAINEMENT, texteRegleEntrainement (moteur/entrainement-profil.js), CEINTURES
 // (moteur/entrainement.js), lireListeDeJeux (moteur/entrainement-lecture.js), nomDeLaCeinture, classesDeLaCeinture
-// (interface/entrainement-ceintures.js), brancherClicMajuscule (interface/clic-majuscule.js)
+// (interface/entrainement-ceintures.js), brancherClicMajuscule (interface/clic-majuscule.js), NIVEAUX_KAIGA
+// (moteur/niveaux-kaiga.js), creerNomDuRangKaiga (interface/niveaux-kaiga.js)
 // viennent de fichiers charges avant celui-ci.
 
 const SECONDES_PAR_MINUTE_AFFICHEE = 60;
@@ -20,15 +21,17 @@ const SECONDES_PAR_MINUTE_AFFICHEE = 60;
 const COLONNES_DES_GRADES = {
   niveau: 'IA<br>Niv.', iaSansLimite: 'IA<br>∞', ia: 'IA<br>Tps mn', iaElagage: 'IA<br>Élag.', iaReflexion: 'IA<br>Réfl. s',
   victoires: 'Vict.', jeux: 'Jeux',
-  variantes: 'Variantes', handicap: 'Var.<br>Handi.', variantesProposees: 'Var.<br>tirées', mode: 'Var.<br>Pendule', temps: 'Var.<br>mn',
+  variantes: 'Variantes', camp: 'Var.<br>Camp', handicap: 'Var.<br>Handi.', variantesProposees: 'Var.<br>tirées', mode: 'Var.<br>Pendule', temps: 'Var.<br>mn',
   bonus: 'Var.<br>+ coup', bonusEjection: 'Var.<br>+ éj.', delai: 'Var.<br>Délai',
-  pzl: 'PZL', pzlProposes: 'PZL<br>tirés', pzlMode: 'PZL<br>pendule', pzlTemps: 'PZL<br>min', pzlBonus: 'PZL<br>+ coup', pzlBonusEjection: 'PZL<br>+ éj.', pzlDelai: 'PZL<br>délai',
+  pzl: 'PZL', pzlAttaqueSeule: 'PZL<br>Attaque<br>seule', pzlProposes: 'PZL<br>tirés', pzlMode: 'PZL<br>pendule', pzlTemps: 'PZL<br>min', pzlBonus: 'PZL<br>+ coup', pzlBonusEjection: 'PZL<br>+ éj.', pzlDelai: 'PZL<br>délai',
   reinitialiserTout: 'Tout<br>à zéro', annuler: 'Annuler',
 };
 // Un groupe sur deux sur fond gris, pour les reperer : la machine, les variantes et leur
 // pendule, le reste — la serie (Vict., Jeux) et les PZL gardent le fond du tableau.
-const REGLAGES_SUR_FOND_GRIS = ['niveau', 'iaSansLimite', 'ia', 'iaElagage', 'iaReflexion', 'variantes', 'handicap', 'variantesProposees', 'mode', 'temps', 'bonus', 'bonusEjection', 'delai', 'reinitialiserTout', 'annuler'];
-const classeDeFond = (suffixe) => (REGLAGES_SUR_FOND_GRIS.includes(suffixe) ? 'fond-gris' : '');
+const REGLAGES_SUR_FOND_GRIS = ['niveau', 'iaSansLimite', 'ia', 'iaElagage', 'iaReflexion', 'variantes', 'camp', 'handicap', 'variantesProposees', 'mode', 'temps', 'bonus', 'bonusEjection', 'delai', 'reinitialiserTout', 'annuler'];
+// Caches au Grand Abalone (saab, 2026-12-03 : « ok cache ») : un niveau de KAIGA porte deja son elagage.
+const REGLAGES_D_ABALONE_SEUL = ['iaElagage'];
+const classeDeFond = (suffixe) => `${REGLAGES_SUR_FOND_GRIS.includes(suffixe) ? 'fond-gris' : ''}${REGLAGES_D_ABALONE_SEUL.includes(suffixe) ? ' reglage-abalone-seul' : ''}`;
 // Les nombres de jeux (et de victoires, de billes de handicap) tiennent sur « 99 ».
 const REGLAGES_SUR_DEUX_CHIFFRES = ['victoires', 'jeux', 'handicap', 'variantesProposees', 'pzlProposes'];
 // Les reglages qui ne valent que dans un mode de pendule (saab : « ligne Délai inactive
@@ -62,6 +65,11 @@ function champDeRegle(regle, valeur, texte, horsMode = false) {
   if (regle.sorte === 'case') return '';
   // Bonus / Délai : un clic passe a l'autre (saab, 2026-10-17 : « un clic suffirait pour basculer »).
   if (regle.sorte === 'mode') return `<button class="bouton-mode-reglage" type="button" data-valeur="${regle.cle}" data-basculer-mode value="${valeur}" title="Un clic passe à l'autre mode">${valeur === 'bonus' ? 'Bonus' : 'Délai'}</button>`;
+  // Noir / Blanc : un clic passe a l'autre, comme le mode ; decochee, les deux camps (moteur/entrainement-serie.js, sensSeul).
+  if (regle.sorte === 'camp') {
+    const camp = valeur ?? regle.proposee;
+    return `<button class="bouton-mode-reglage" type="button" data-valeur="${regle.cle}" data-basculer-camp value="${camp}" title="Un clic passe à l'autre camp" ${actif ? '' : 'disabled'}>${camp === 'noir' ? 'Noir' : 'Blanc'}</button>`;
+  }
   if (regle.sorte === 'liste') {
     return `<input type="hidden" data-valeur="${regle.cle}" value="${echapperTableau(valeur ?? '')}" /><button class="bouton-liste-reglage" type="button" data-liste="${regle.cle}">${actif ? texte(regle.cle, valeur) : 'Tous'}</button>`;
   }
@@ -141,6 +149,16 @@ function htmlDuTableauDesReglages(valeurs, enColonnes, texte) {
 <div class="defilement-horizontal">${enColonnes ? gradesEnColonnes(grades, valeurs, texte) : gradesEnLignes(grades, valeurs, texte)}</div>`;
 }
 
+// Au Grand Abalone, « IA Niv. » est le numero du bouton de KAIGA, 1 a 10 : son nom a cote, « 5 (3−) », comme dans LabAlone (saab,
+// 2026-12-03 : « les niveaux 1 à 10 correspondent bien à 1- à 5 dans tableau ceintures? »).
+function direLesNiveauxDeKaiga(conteneur) {
+  for (const champ of conteneur.querySelectorAll('.tableau-regles-grades input[data-valeur$="niveau"]')) {
+    champ.min = 1;
+    champ.max = NIVEAUX_KAIGA.length;
+    champ.after(creerNomDuRangKaiga(champ));
+  }
+}
+
 // Maj + clic sur une coche (interface/clic-majuscule.js ; saab, 2026-10-15) : les grades
 // d'un meme reglage, ou les reglages d'un meme grade ; `retoucher()` relit le tableau.
 function brancherClicMajusculeDesReglages(conteneur, retoucher) {
@@ -151,7 +169,8 @@ function brancherClicMajusculeDesReglages(conteneur, retoucher) {
     (coche) => {
       const cle = coche.dataset.coche;
       if (!cle || gradeDe(cle) === undefined) return [];
-      const toutes = [...conteneur.querySelectorAll('.tableau-regles-grades [data-coche]')];
+      // Sans les caches du Grand Abalone : ils se cocheraient sans qu'on le voie.
+      const toutes = [...conteneur.querySelectorAll('.tableau-regles-grades [data-coche]')].filter((autre) => autre.offsetParent !== null);
       const ligne = toutes.filter((autre) => suffixeDe(autre.dataset.coche) === suffixeDe(cle)).sort((a, b) => gradeDe(a.dataset.coche) - gradeDe(b.dataset.coche));
       return [ligne, toutes.filter((autre) => gradeDe(autre.dataset.coche) === gradeDe(cle))];
     },
@@ -165,7 +184,8 @@ function brancherClicMajusculeDesReglages(conteneur, retoucher) {
 
 // La barre du tableau, figee en haut (saab, 2026-10-11 : « figer les btn Valider/Abandonner »)
 // : le profil, Valider (vert : une retouche attend), Abandonner, Transposer, les tableaux
-// Ceintures ×, Importer et Exporter (pas dans KAAH_Test). `options` : les <option> des profils.
-function htmlDeLaBarreDesReglages({ options, brouillon, exporte, lectureSeule }) {
-  return `<div class="barre-reglages-entrainement"><label title="Le profil que jouent l’Entraînement et les Ceintures">Profil <select data-profil>${options.join('')}</select></label>${lectureSeule ? '' : `<button class="bouton-dialogue${brouillon ? ' bouton-a-faire' : ''}" type="button" data-valider ${brouillon ? '' : 'disabled'} title="Enregistre les retouches en orange comme une nouvelle version du profil (sur le profil intégré : un nouveau profil)">Valider</button><button class="bouton-dialogue" type="button" data-abandonner ${brouillon ? '' : 'disabled'} title="Oublie les retouches en orange : le tableau revient au profil validé">Abandonner</button>`}<button class="bouton-dialogue" type="button" data-transposer title="Les grades en lignes et les réglages en colonnes, ou l’inverse">Transposer</button><button class="bouton-dialogue" type="button" data-ceintures-jeux="variantes" title="Toutes les variantes et toutes les ceintures en un tableau : cocher une variante proposée, 📌 l’imposer, sans ouvrir la liste de chaque ceinture">Ceintures × Variantes</button><button class="bouton-dialogue" type="button" data-ceintures-jeux="pzl" title="Tous les PZL et Mini-PZL et toutes les ceintures en un tableau : cocher un PZL proposé, 📌 l’imposer, sans ouvrir la liste de chaque ceinture">Ceintures × PZL</button>${lectureSeule ? '' : `<button class="bouton-dialogue" type="button" data-importer title="Ajoute un profil depuis son fichier : une copie de secours (KAA_entrainement_secours_…json) ou un export pour KAAH_Test">Importer un profil</button><button class="bouton-dialogue${exporte ? ' deja-exporte' : ''}" type="button" data-exporter title="Enregistre ce profil validé dans le fichier KAA_entrainement_saab.json : il deviendra le profil de KAAH_Test à la prochaine publication (node publier-kaah.js). Orange : déjà exporté.">Exporter pour KAAH_Test</button>`}</div>`;
+// Ceintures ×, Importer et Exporter (pas dans KAAH_Test). `options` : les <option> des profils
+// (interface/entrainement-alerte-profil.js) ; `integre` : le profil integre est choisi, en marron.
+function htmlDeLaBarreDesReglages({ options, integre, brouillon, exporte, lectureSeule }) {
+  return `<div class="barre-reglages-entrainement"><label title="Le profil que jouent l’Entraînement et les Ceintures">Profil <select data-profil${integre ? ' class="profil-ia-par-defaut"' : ''}>${options}</select></label>${lectureSeule ? '' : `<button class="bouton-dialogue${brouillon ? ' bouton-a-faire' : ''}" type="button" data-valider ${brouillon ? '' : 'disabled'} title="Enregistre les retouches en orange comme une nouvelle version du profil (sur le profil intégré : un nouveau profil)">Valider</button><button class="bouton-dialogue" type="button" data-abandonner ${brouillon ? '' : 'disabled'} title="Oublie les retouches en orange : le tableau revient au profil validé">Abandonner</button>`}<button class="bouton-dialogue" type="button" data-transposer title="Les grades en lignes et les réglages en colonnes, ou l’inverse">Transposer</button><button class="bouton-dialogue" type="button" data-ceintures-jeux="variantes" title="Toutes les variantes et toutes les ceintures en un tableau : cocher une variante proposée, 📌 l’imposer, sans ouvrir la liste de chaque ceinture">Ceintures × Variantes</button><button class="bouton-dialogue" type="button" data-ceintures-jeux="pzl" title="Tous les PZL et Mini-PZL et toutes les ceintures en un tableau : cocher un PZL proposé, 📌 l’imposer, sans ouvrir la liste de chaque ceinture">Ceintures × PZL</button>${lectureSeule ? '' : `<button class="bouton-dialogue" type="button" data-importer title="Ajoute un profil depuis son fichier : une copie de secours (KAA_entrainement_secours_…json) ou un export pour KAAH_Test">Importer un profil</button><button class="bouton-dialogue${exporte ? ' deja-exporte' : ''}" type="button" data-exporter title="Enregistre ce profil validé dans le fichier KAA_entrainement_saab.json : il deviendra le profil de KAAH_Test à la prochaine publication (node publier-kaah.js). Orange : déjà exporté.">Exporter pour KAAH_Test</button>`}</div>`;
 }

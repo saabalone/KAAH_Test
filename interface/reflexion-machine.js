@@ -31,8 +31,10 @@ const MARGE_DE_LA_REFLEXION_PROPOSEE = 4;
 // coup de 2611302203, ses 3 tours prenant d'ordinaire 1 a 7 s) ; un 4e tour depasse souvent 90 s ; au-dela, sans limite (il ne
 // les finirait pas) : Arret, dans la boite du nom, lui fait jouer le meilleur coup de la derniere profondeur finie
 // (interface/ia.js, chercherAvecKaiga). Un temps se choisit toujours avec − et +.
-const REFLEXION_PROPOSEE_KAIGA_PAR_NIVEAU_S = { 1: 20, 2: 20, 3: 20, 4: 120 };
-const reflexionProposeeKaiga = (niveau) => REFLEXION_PROPOSEE_KAIGA_PAR_NIVEAU_S[niveau] ?? REFLEXION_SANS_LIMITE_S;
+// Par niveau de l'echelle (moteur/niveaux-kaiga.js ; `rang` : celui du bouton) : 4− cherche 10 s par coup, 4 une vingtaine, le 5
+// des minutes (sur un ordinateur).
+const REFLEXION_PROPOSEE_KAIGA_PAR_NIVEAU_S = { '1−': 20, 1: 20, '2−': 20, 2: 20, '3−': 20, 3: 20, '3+': 20, '4−': 60, 4: 120 };
+const reflexionProposeeKaiga = (rang) => REFLEXION_PROPOSEE_KAIGA_PAR_NIVEAU_S[niveauKaigaDuRang(rang).nom] ?? REFLEXION_SANS_LIMITE_S;
 const RANG_DU_TEMPS_LE_PLUS_SOUVENT = 1; // [mediane, 80 %]
 function reflexionProposee(niveau, elague) {
   if (elague) return REFLEXION_SANS_LIMITE_S;

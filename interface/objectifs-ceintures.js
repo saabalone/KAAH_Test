@@ -7,7 +7,9 @@
 //
 // Un texte par grade, dans l'ordre de CEINTURES (moteur/entrainement.js) ; '' : rien a dire.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js).
+// Ces textes parlent des variantes et des PZL d'Abalone : rien au Grand Abalone.
+//
+// Pas d'import ni d'export (voir moteur/plateau.js) : entrainementAuGrandAbalone (interface/profils-entrainement.js) ne sert qu'a l'usage.
 
 const OBJECTIFS_DES_CEINTURES = [
   {
@@ -78,6 +80,6 @@ const OBJECTIFS_DES_CEINTURES = [
 
 // Le paragraphe sous la ceinture ouverte ('' s'il n'y a rien a dire).
 function objectifDeLaCeinture(grade, sorte) {
-  const texte = OBJECTIFS_DES_CEINTURES[grade]?.[sorte] ?? '';
+  const texte = entrainementAuGrandAbalone() ? '' : OBJECTIFS_DES_CEINTURES[grade]?.[sorte] ?? '';
   return texte ? `<p class="objectif-ceinture"><strong>Objectif :</strong> ${texte}</p>` : '';
 }

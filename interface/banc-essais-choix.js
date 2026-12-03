@@ -34,14 +34,22 @@ const VARIANTE_PAR_DEFAUT_BANC = 'Marguerite Belge';
 // `obtenirJeux()` : { variantes, puzzles } (les variantes des parties).
 function creerChoixDuBanc(elements, obtenirJeux) {
   const coches = new Set();
+  // Le plateau des parties (saab, 2026-12-01 : « Dans LabaAlone il faut ajouter GA ») : au Grand Abalone, les profils de KAIGA
+  // (interface/banc-essais-kaiga.js), ses variantes et ses poids ; ni livre, ni puzzles, ni ceintures (styles.css, .banc-ga).
+  let grandAbalone = false;
+  let referenceVoulue = null; // en changeant de plateau : la reference qu'on y avait
+  const profilsDuPlateau = () => (grandAbalone ? listerProfilsKaiga() : listerProfilsIA());
   const recherches = new Map(); // nom du profil -> { niveau, temps } (textes tapes)
   const rechercheDeLaReference = {}; // { niveau, temps } (textes tapes)
 
   // Les deux reglages d'un profil (`tapes` : ce qu'on y a mis), chacun avec − et +.
   const reglagesDuProfil = (tapes, retenir, nom) => {
     const { niveau, temps } = parDefaut();
+    const champNiveau = reglageDeRecherche(niveauDuBanc(tapes.niveau ?? '', niveau), niveauVoisin, retenir('niveau'), `Niveau de ${nom}${grandAbalone ? ' (1 à 10, comme les boutons du choix des joueurs)' : ''}`);
+    // Au Grand Abalone, un rang de l'echelle de KAIGA : son nom a cote (saab, 2026-12-03 : « Oui mets dans LabAl et Réfléchir »).
+    if (grandAbalone) champNiveau.append(creerNomDuRangKaiga(champNiveau.querySelector('input')));
     return [
-      reglageDeRecherche(niveauDuBanc(tapes.niveau ?? '', niveau), niveauVoisin, retenir('niveau'), `Niveau de ${nom}`),
+      champNiveau,
       reglageDeRecherche(tempsDuBanc(tapes.temps ?? '', temps), tempsVoisin, retenir('temps'), `Réflexion max de ${nom}, en secondes (0 : sans limite, le niveau est toujours atteint)`),
     ];
   };
@@ -51,7 +59,8 @@ function creerChoixDuBanc(elements, obtenirJeux) {
     temps: tempsDuBanc(elements.temps.value, TEMPS_PAR_DEFAUT_BANC),
   });
 
-  const profilDuBanc = (profil, tapes = {}) => ({
+  const profilDuBanc = (profil, tapes = {}) => (grandAbalone ? profilKaigaDuBanc(profil, niveauDuBanc(tapes.niveau ?? '', parDefaut().niveau), tempsDuBanc(String(tapes.temps ?? '').replace(',', '.'), parDefaut().temps)) : profilDeKaiDuBanc(profil, tapes));
+  const profilDeKaiDuBanc = (profil, tapes = {}) => ({
     nom: libelleProfilIA(profil),
     profil: profil.nom, // son nom d'origine (Valider le profil, interface/banc-essais-reglage.js)
     style: profil.style,
@@ -74,28 +83,35 @@ function creerChoixDuBanc(elements, obtenirJeux) {
   const mode = () => elements.modes.find((bouton) => bouton.checked)?.value ?? 'parties';
   // Regler l'essai (interface/banc-essais-reglage.js) : le premier profil coche.
   const reglage = creerReglageDeLEssai(elements.reglageEssai, () => afficherTotal());
-  const premierCoche = () => listerProfilsIA().find((profil) => coches.has(profil.nom));
+  const premierCoche = () => profilsDuPlateau().find((profil) => coches.has(profil.nom));
   function afficherLeReglage() {
-    if (!elements.reglageEssaiRepli.open) return;
+    if (!elements.reglageEssaiRepli.open || grandAbalone) return;
     const essai = premierCoche();
     reglage.afficher(profilDuBanc(listerProfilsIA().find((existant) => existant.nom === elements.reference.value), rechercheDeLaReference), essai ? profilDuBanc(essai, recherches.get(essai.nom)) : null);
   }
   // Les variantes des parties et les PZL des puzzles (interface/banc-essais-jeux.js).
-  const choixVariantes = creerChoixDesJeuxDuBanc(elements.choixVariantes, 'Variantes', (nom) => nom === VARIANTE_PAR_DEFAUT_BANC, () => afficherTotal());
+  const choixVariantes = creerChoixDesJeuxDuBanc(elements.choixVariantes, 'Variantes', (nom) => nom === (grandAbalone ? VARIANTE_PAR_DEFAUT_BANC_KAIGA : VARIANTE_PAR_DEFAUT_BANC), () => afficherTotal());
   const choixPuzzles = creerChoixDesJeuxDuBanc(elements.choixPuzzles, 'PZL', () => true, () => afficherTotal());
   let nomsDesPuzzles = '';
+  // Les variantes du plateau choisi (moteur/variantes-grand-abalone.js : celles du Grand Abalone ont leur champ plateau).
+  const variantesDuPlateau = () => obtenirJeux().variantes.filter((variante) => (variante.plateau === FORME_GRAND_ABALONE.nom) === grandAbalone);
   const variantesChoisies = () => {
     const choisies = choixVariantes.choisis();
-    return obtenirJeux().variantes.filter((variante) => choisies.includes(variante.nom)).map((variante) => ({ nom: variante.nom, position: variante.texteBrut }));
+    return variantesDuPlateau().filter((variante) => choisies.includes(variante.nom)).map((variante) => ({ nom: variante.nom, position: variante.texteBrut }));
   };
 
   const parametres = () => ({
-    mode: mode(),
+    grandAbalone,
+    coupsAuHasard: entierEntre(elements.hasardGrandAbalone.value, 0, COUPS_AU_HASARD_MAX_BANC_KAIGA, COUPS_AU_HASARD_PAR_DEFAUT_BANC_KAIGA),
+    // Au Grand Abalone : les parties ou les puzzles, pas les ceintures.
+    mode: grandAbalone && mode() === 'ceintures' ? 'parties' : mode(),
     ouvertures: Math.max(1, Number(elements.ouvertures.value) || 1),
     revanche: elements.revanche.checked,
     livre: elements.livre.checked,
     livreEssai: elements.livreEssai.checked,
     hasard: Math.max(0, Number(elements.hasard.value) || 0),
+    // Le hasard des machines (moteur/hasard.js), en % d'une bille : 0, sans.
+    margeHasard: entierEntre(elements.margeHasard.value, 0, BORNES_REGLAGES_KAAH.random_margin_pct.max, 0),
     recolte: {
       active: elements.recolte.checked,
       toursMini: entierEntre(elements.recolteToursMin.value, 1, TOURS_MAXI_RECOLTE_LIMITE, 2),
@@ -112,7 +128,9 @@ function creerChoixDuBanc(elements, obtenirJeux) {
   // mini et maxi (`filtre`) ; puis ceux qu'on a coches.
   const puzzlesDuFiltre = () => {
     const { toursMin, toursMax } = parametres();
-    return puzzlesDuBanc(lirePuzzlesDuBanc({ kaawa: elements.puzzlesKaawa.checked, my: elements.puzzlesMy.checked }), { toursMin, toursMax });
+    // Ceux du plateau choisi (moteur/variantes.js, duPlateau) : au Grand Abalone, les PZL recoltes par KAIGA.
+    const duPlateauChoisi = duPlateau(lirePuzzlesDuBanc({ kaawa: elements.puzzlesKaawa.checked, my: elements.puzzlesMy.checked }), grandAbalone ? FORME_GRAND_ABALONE.nom : FORME_ABALONE.nom);
+    return puzzlesDuBanc(duPlateauChoisi, { toursMin, toursMax });
   };
   const puzzles = () => {
     const choisis = choixPuzzles.choisis();
@@ -123,16 +141,19 @@ function creerChoixDuBanc(elements, obtenirJeux) {
   // profil coche (saab, 2026-10-08 : « mets aussi la valeur d'origine qd on
   // choisit un parametre d'un fichier »).
   const afficherOrigines = () =>
-    afficherLesOriginesDuBanc(elements, listerProfilsIA().filter((profil) => coches.has(profil.nom)).map((profil) => profilDuBanc(profil, recherches.get(profil.nom))));
+    afficherLesOriginesDuBanc(elements, profilsDuPlateau().filter((profil) => coches.has(profil.nom)).map((profil) => profilDuBanc(profil, recherches.get(profil.nom))));
 
   function afficherTotal() {
     afficherOrigines();
     const { ouvertures, revanche } = parametres();
     const essais = coches.size * variations().reduce((nombre, { valeurs }) => nombre * valeurs.length, 1);
     const pluriel = (nombre, mot) => `${nombre} ${mot}${nombre > 1 ? 's' : ''}`;
+    elements.dialogue.classList.toggle('banc-ga', grandAbalone);
+    elements.detailNiveauKaiga.textContent = detailDuNiveauKaiga(niveauKaigaDuRang(parDefaut().niveau));
+    for (const bouton of elements.plateaux) bouton.classList.toggle('bouton-actif', (bouton.dataset.plateauBanc === 'ga') === grandAbalone);
     elements.dialogue.classList.toggle('banc-en-puzzles', mode() === 'puzzles');
-    elements.dialogue.classList.toggle('banc-en-ceintures', mode() === 'ceintures');
-    if (mode() === 'ceintures') return void (elements.total.textContent = `${pluriel(coches.size, 'profil')} : le passage des ceintures (Ceintures des IA)`);
+    elements.dialogue.classList.toggle('banc-en-ceintures', mode() === 'ceintures' && !grandAbalone);
+    if (mode() === 'ceintures' && !grandAbalone) return void (elements.total.textContent = `${pluriel(coches.size, 'profil')} : le passage des ceintures (Ceintures des IA)`);
     if (mode() === 'puzzles') {
       // La liste suit le filtre (sans boucler : seulement quand ses noms changent).
       const noms = puzzlesDuFiltre().map((puzzle) => puzzle.nom);
@@ -149,31 +170,36 @@ function creerChoixDuBanc(elements, obtenirJeux) {
   }
 
   const remplirProfils = () =>
-    dessinerLesProfilsDuBanc(elements, coches, recherches, reglagesDuProfil, () => {
+    dessinerLesProfilsDuBanc(elements, coches, recherches, reglagesDuProfil, grandAbalone, () => {
       afficherLeReglage();
       afficherTotal();
     });
 
   function remplir() {
     // Les choix de « Faire varier » (interface/banc-essais-champs.js).
-    remplirLesChoixDesVariations([elements.cle1, elements.cle2]);
-    const actuelle = elements.reference.value || REFERENCE_PROPOSEE_BANC;
-    elements.reference.replaceChildren(
-      ...listerProfilsIADansLOrdre().map((profil) => {
-        const option = new Option(libelleProfilIA(profil), profil.nom);
-        option.title = infobulleDuProfilIA(profil);
-        marquerSiProfilParDefaut(option, profil.nom);
-        return option;
-      })
-    );
-    elements.reference.value = listerProfilsIA().some((profil) => profil.nom === actuelle) ? actuelle : listerProfilsIA()[0]?.nom;
-    suivreLeProfilParDefaut(elements.reference);
-    colorerListeProfilsIA(elements.reference); // leurs couleurs, comme dans Reglages
+    remplirLesChoixDesVariations([elements.cle1, elements.cle2], grandAbalone);
+    const voulue = referenceVoulue;
+    referenceVoulue = null;
+    if (grandAbalone) remplirLaReferenceKaigaDuBanc(elements.reference, voulue);
+    else {
+      const actuelle = voulue ?? (elements.reference.value || REFERENCE_PROPOSEE_BANC);
+      elements.reference.replaceChildren(
+        ...listerProfilsIADansLOrdre().map((profil) => {
+          const option = new Option(libelleProfilIA(profil), profil.nom);
+          option.title = infobulleDuProfilIA(profil);
+          marquerSiProfilParDefaut(option, profil.nom);
+          return option;
+        })
+      );
+      elements.reference.value = listerProfilsIA().some((profil) => profil.nom === actuelle) ? actuelle : listerProfilsIA()[0]?.nom;
+      suivreLeProfilParDefaut(elements.reference);
+      colorerListeProfilsIA(elements.reference); // leurs couleurs, comme dans Reglages
+    }
     if (!elements.paralleles.value) elements.paralleles.value = Math.max(1, (navigator.hardwareConcurrency || 2) - COEURS_LAISSES_AU_RESTE);
     const retenir = (cle) => (valeur) => (rechercheDeLaReference[cle] = valeur);
     elements.rechercheReference.replaceChildren(...reglagesDuProfil(rechercheDeLaReference, retenir, 'la référence'));
     remplirProfils();
-    if (choixVariantes.choisis().length === 0 && obtenirJeux) choixVariantes.remplir(obtenirJeux().variantes.map((variante) => variante.nom));
+    if (choixVariantes.choisis().length === 0 && obtenirJeux) choixVariantes.remplir(variantesDuPlateau().map((variante) => variante.nom));
     afficherTotal();
   }
 
@@ -184,18 +210,37 @@ function creerChoixDuBanc(elements, obtenirJeux) {
   elements.dialogue.addEventListener('input', afficherTotal);
   elements.dialogue.addEventListener('change', afficherTotal);
   for (const champ of [elements.niveau, elements.temps]) champ.addEventListener('input', () => remplir());
+  // Abalone ou Grand Abalone : d'autres profils (leurs coches et leurs reglages repartent de zero), d'autres variantes (la
+  // Marguerite Belge du plateau cochee), le niveau propose (au Grand Abalone, celui de la Nouvelle partie).
+  const referencesDesPlateaux = new Map(); // grandAbalone -> nom de la reference
+  for (const bouton of elements.plateaux) {
+    bouton.addEventListener('click', () => {
+      const versGrandAbalone = bouton.dataset.plateauBanc === 'ga';
+      if (versGrandAbalone === grandAbalone) return;
+      // La reference de chaque plateau se retrouve en y revenant.
+      referencesDesPlateaux.set(grandAbalone, elements.reference.value);
+      grandAbalone = versGrandAbalone;
+      referenceVoulue = referencesDesPlateaux.get(grandAbalone) ?? null;
+      coches.clear();
+      recherches.clear();
+      for (const cle of Object.keys(rechercheDeLaReference)) delete rechercheDeLaReference[cle];
+      elements.niveau.value = grandAbalone ? NIVEAU_PROPOSE_BANC_KAIGA : NIVEAU_PAR_DEFAUT_BANC;
+      choixVariantes.remplir(variantesDuPlateau().map((variante) => variante.nom));
+      remplir();
+    });
+  }
 
   return {
     remplir,
     parametres,
     puzzles,
     // Les essais : chaque profil coche, avec son niveau et sa reflexion, et ses variantes.
-    essais: () => variantesDuBanc(listerProfilsIA().filter((profil) => coches.has(profil.nom)).map((profil) => reglage.retoucher(profilDuBanc(profil, recherches.get(profil.nom)))), variations()),
+    essais: () => variantesDuBanc(profilsDuPlateau().filter((profil) => coches.has(profil.nom)).map((profil) => (grandAbalone ? profilDuBanc(profil, recherches.get(profil.nom)) : reglage.retoucher(profilDuBanc(profil, recherches.get(profil.nom))))), variations()),
     reglage,
     // La reference, avec son niveau et sa reflexion ; « sans livre » dans son nom si besoin.
     reference: () => {
-      const profil = profilDuBanc(listerProfilsIA().find((existant) => existant.nom === elements.reference.value), rechercheDeLaReference);
-      return elements.livre.checked ? profil : { ...profil, nom: `${profil.nom} sans livre` };
+      const profil = profilDuBanc(profilsDuPlateau().find((existant) => existant.nom === elements.reference.value), rechercheDeLaReference);
+      return grandAbalone || elements.livre.checked ? profil : { ...profil, nom: `${profil.nom} sans livre` };
     },
   };
 }

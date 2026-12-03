@@ -54,6 +54,7 @@ function reglagesDuProfilEntrainement(profil) {
       joursAvantRegression: r.joursSansJouer ?? Infinity,
       rattrapageSurNulle: Boolean(r.rattrapageSurNulle),
       nulleReussie: Boolean(r.nulleReussie),
+      hasardDesEssais: r.hasardDesEssais ?? 0,
     },
     pausesMax: r.pauses ?? Infinity,
     supplementIAApresTemps: r.supplementIA ?? 0,
@@ -74,6 +75,7 @@ function reglagesDuProfilEntrainement(profil) {
       joueur: { mode: r[`c${i}mode`], tempsInitial: r[`c${i}temps`], bonusParCoup: r[`c${i}bonus`] ?? 0, bonusParEjection: r[`c${i}bonusEjection`] ?? 0, delai: r[`c${i}delai`] ?? 0 },
       jeuxParSerie: r[`c${i}jeux`] ?? null,
       victoiresParJeu: r[`c${i}victoires`] ?? null,
+      camp: r[`c${i}camp`] ?? null,
       handicap: r[`c${i}handicap`] ?? 0,
       pzlTemps: r[`c${i}pzlTemps`] ?? null,
       pzlPendule: { mode: r[`c${i}pzlMode`], bonusParCoup: r[`c${i}pzlBonus`] ?? 0, bonusParEjection: r[`c${i}pzlBonusEjection`] ?? 0, delai: r[`c${i}pzlDelai`] ?? 0 },
@@ -82,9 +84,17 @@ function reglagesDuProfilEntrainement(profil) {
       variantes: r[`c${i}variantes`] === undefined ? null : lireListeDeJeux(r[`c${i}variantes`]),
       variantesProposees: r[`c${i}variantesProposees`],
       pzl: r[`c${i}pzl`] === undefined ? null : lireListeDeJeux(r[`c${i}pzl`]),
+      pzlAttaqueSeule: Boolean(r[`c${i}pzlAttaqueSeule`]),
       pzlProposes: r[`c${i}pzlProposes`],
     })),
   };
+}
+
+// Le seul sens d'un grade qui ne demande pas la revanche (moteur/entrainement-serie.js), ou null : en Variantes, celui de son
+// camp ; en PZL, l'attaque (l'aller), quelle que soit la couleur du puzzle.
+function sensSeulDuGrade(siens, sorte) {
+  if (sorte === 'pzl') return siens?.pzlAttaqueSeule ? 'aller' : null;
+  return siens?.camp ? sensDuCamp(siens.camp) : null;
 }
 
 // La regle de la serie pour viser `grade` dans `sorte` ('variantes' ou 'pzl') : celle
@@ -108,11 +118,14 @@ function reglesDeSerieDuGrade(reglages, grade, sorte = 'variantes', typesDe = ()
     jeuxParSerie: Math.max(siens.jeuxParSerie || reglages.serie.jeuxParSerie, placesImposees({ imposes, quotas }, typesDe)),
     ...(siens.victoiresParJeu ? { victoiresParJeu: siens.victoiresParJeu } : {}),
     reinitialiserTousLesJeux: siens.reinitialiserTout,
+    sensSeul: sensSeulDuGrade(siens, sorte),
     imposes,
     quotas,
     typesDe,
     // Les imposes d'une autre ceinture (une ceinture sautee, moteur/entrainement-serie.js).
     imposesDe: (autre) => proposables(autre, reglages.ceintures[autre]?.[sorte]?.imposes ?? []),
+    // Celui d'une autre ceinture (a confirmer).
+    sensSeulDe: (autre) => sensSeulDuGrade(reglages.ceintures[autre], sorte),
   };
 }
 

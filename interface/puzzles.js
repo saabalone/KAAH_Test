@@ -78,14 +78,15 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     previsualiser(null);
     rafraichir();
   });
-  // Rangee de classement (phase 20ter) : seulement les categories non vides, comptees sur le plateau affiche.
+  // Rangee de classement (phase 20ter) : toutes les categories, comptees sur le plateau affiche, meme a 0 (saab, 2026-12-02 : « mets
+  // tous les btn de chaque catégories »).
   let filtre;
   function construireFiltres() {
     elements.filtres.replaceChildren();
     const duPlateauAffiche = duPlateau(puzzles, plateau.nom());
     filtre = creerBarreFiltres(
       elements.filtres,
-      categoriesNonVides(CATEGORIES_PUZZLES, (cle) => filtrerPuzzles(duPlateauAffiche, cle)),
+      categoriesComptees(CATEGORIES_PUZZLES, (cle) => filtrerPuzzles(duPlateauAffiche, cle)),
       'kaah-filtre-puzzles',
       () => {
         previsualiser(null);
@@ -111,8 +112,10 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
   // celle du fichier si l'interrupteur est desactive) : celle que l'apercu
   // dessine, et celle que le chargement doit reellement utiliser — jamais
   // deux choix differents pour le meme puzzle (interface/puzzles-permutations.js).
+  // Un PZL du Grand Abalone (son champ `plateau`) : sa permutation et son apercu dans sa forme (moteur/plateau.js, avecLaForme).
+  const dansSaForme = (puzzle, faire) => avecLaForme(formeNommee(puzzle.plateau), faire);
   function puzzleAJouer(puzzle) {
-    return { ...puzzle, texteBrut: choisirPermutationPourPuzzle(puzzle).texteBrut };
+    return { ...puzzle, texteBrut: dansSaForme(puzzle, () => choisirPermutationPourPuzzle(puzzle).texteBrut) };
   }
 
   function previsualiser(puzzle) {
@@ -217,10 +220,10 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
   // prefixes pour ne jamais entrer en collision avec ceux des vraies billes
   // en jeu.
   function afficherApercu(puzzle) {
-    const position = lirePosition(choisirPermutationPourPuzzle(puzzle).texteBrut);
+    const position = dansSaForme(puzzle, () => lirePosition(choisirPermutationPourPuzzle(puzzle).texteBrut));
     elements.apercu.innerHTML = '';
     // Noir en bas, comme la partie que le puzzle ouvrira (rendu/plateau-svg.js, dessinerNoirEnBas).
-    dessinerNoirEnBas(() => {
+    dessinerNoirEnBas(() => dansSaForme(puzzle, () => {
       dessinerPlateau(elements.apercu);
       for (const [notation, bille] of Object.entries(position.plateau)) {
         const { q, r } = depuisNotation(notation);
@@ -230,7 +233,7 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
       // avec un compteur a 3, 4 ou 5 — sans ces colonnes, l'apercu d'un tel
       // puzzle semblait commencer a zero.
       dessinerEjectionsApercu(elements.apercu, position.billesEjecteesNoires, position.billesEjecteesBlanches);
-    });
+    }));
   }
 }
 

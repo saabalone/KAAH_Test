@@ -126,7 +126,9 @@ function elementsDuTitre(donnees) {
     joueurNoir,
     joueurBlanc,
     score: `-${donnees.Eject.P1}-${donnees.Eject.P2}`,
-    tours: Math.max(1, Math.floor((profondeurOrigine + 1) / 2)),
+    // Le tour dans la forme du fichier (saab, 2026-12-02 : au Grand Abalone, les 2 coups d'un camp font 1 coup complet, et un tour 2
+    // coups complets) : moteur/arbre.js, numeroDeTour ; moteur/sauvegarde.js, formeDuFichier.
+    tours: avecLaForme(formeDuFichier(donnees), () => numeroDeTour(profondeurOrigine)),
     vainqueur: codeDuVainqueur(donnees, profondeurOrigine),
     // Pour le filtre de Mes parties : chercher aussi par le nom.
     nomDuVainqueur: donnees.Winner && donnees.Winner !== PAS_DE_VAINQUEUR ? String(donnees.Winner) : '',

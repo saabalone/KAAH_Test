@@ -120,6 +120,8 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
     if (parametres.mode === 'ceintures') return outils.serieDesCeintures(essais);
     if (parametres.mode === 'parties' && parametres.variantes.length === 0) return window.alert('Cochez au moins une variante (Les parties).') ?? null;
     const banc = { base: obtenirBase, controle: () => enCours, viderLaRecolte };
+    // Au Grand Abalone (interface/banc-essais-kaiga.js) : des parties de KAIGA, seulement.
+    if (parametres.grandAbalone) return parametres.mode === 'puzzles' ? serieDePuzzlesKaigaDuBanc(essais, choix.reference(), parametres, banc, choix.puzzles()) : serieDePartiesKaigaDuBanc(essais, choix.reference(), parametres, banc);
     return parametres.mode === 'puzzles' ? serieDePuzzlesDuBanc(essais, choix.reference(), parametres, banc, choix.puzzles()) : serieDePartiesDuBanc(essais, choix.reference(), parametres, banc);
   }
 
@@ -137,7 +139,7 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
     // Une serie longue (les ceintures des IA) redessine son tableau apres chaque jeu.
     serie.surProgres = () => afficher(rendu(), fait(), taches.length, unite);
     const nombre = machines ?? Math.max(1, Number(elements.paralleles.value) || 1);
-    enCours = { arret: false, pause: false, reprendre: null, machines: Array.from({ length: nombre }, () => creerKaiPlus()) };
+    enCours = { arret: false, pause: false, reprendre: null, machines: Array.from({ length: nombre }, () => (serie.creerMachine ?? creerKaiPlus)()) };
     boutonsPendant(true);
     cacherLesResultats(false);
     afficher(rendu(), 0, taches.length, unite);
@@ -163,7 +165,7 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
       const renfort = renfortDe(rang);
       while (prochaine < taches.length && !enCours.arret) {
         const tache = taches[prochaine++];
-        suivi.commencer(rang, libelle(tache, prochaine), serie.partieARegarder && tache.numero !== undefined ? { numero: tache.numero, position: tache.position ?? POSITION_DEPART_BANC, essaiNoir: !tache.referenceNoir, nomDuProfil: serie.nomDeLEssai?.(tache), nomAdverse: serie.nomDeLAdversaire?.(tache) } : {});
+        suivi.commencer(rang, libelle(tache, prochaine), serie.partieARegarder && tache.numero !== undefined ? { numero: tache.numero, position: tache.position ?? POSITION_DEPART_BANC, essaiNoir: !tache.referenceNoir, nomDuProfil: serie.nomDeLEssai?.(tache), nomAdverse: serie.nomDeLAdversaire?.(tache), ...(serie.forme ? { forme: serie.forme } : {}) } : {});
         await jouer(tache, kai, suivi.suivi(rang), renfort);
         suivi.finir(rang);
         afficher(rendu(), fait(), taches.length, unite);

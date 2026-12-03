@@ -118,6 +118,10 @@ const REGLAGES_PAR_DEFAUT = {
     // La machine joue l'ouverture dans la base de coups (son livre) : le choix
     // propose par defaut a chaque machine (saab, 2026-10-01, interface/choix-joueurs.js).
     ia_book: true,
+    // LA MARGE DU HASARD (saab, 2026-12-02 ; moteur/hasard.js) : quand le bouton Hasard est actif, la machine peut jouer un coup
+    // qui vaut jusqu'a ce pourcentage d'une bille de moins que le meilleur. Un dixieme de bille : assez pour varier, trop peu
+    // pour jouer un coup qui perd une bille.
+    random_margin_pct: 10,
     // Fleches de Conseils (rendu/conseils.js) : une couleur par resultat, une
     // opacite pour toutes (1 = opaque).
     hint_win_color: [0x2e / 255, 0xcc / 255, 0x55 / 255, 1],
@@ -160,6 +164,7 @@ const BORNES_REGLAGES_KAAH = {
   hint_opacity: { min: 0.1, max: 1, pas: 0.05 },
   threat_opacity: { min: 0.1, max: 1, pas: 0.05 },
   arrival_sec: { min: 0, max: 10, pas: 0.5 },
+  random_margin_pct: { min: 1, max: 50, pas: 1 },
 };
 
 // Ramene chaque reglage borne dans ses bornes, et remplace un non-nombre par

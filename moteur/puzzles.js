@@ -143,8 +143,8 @@ function verifierSolutionPuzzle(branches, coupsDuGagnant) {
 // tour N, le compteur de tours n'a pas encore avance. Les 756 combinaisons
 // possibles sont comparees a KAAWA dans tests/puzzles.test.js.
 function puzzlePerduApresCoup({ toursMaximum, campGagnant, joueurAuTrait, tourCourant, ejectionsDuGagnant }) {
-  // Objectif atteint : il n'y a plus rien a perdre.
-  if (ejectionsDuGagnant >= EJECTIONS_POUR_GAGNER) return false;
+  // Objectif atteint : il n'y a plus rien a perdre (6 billes en Abalone, 10 au Grand Abalone : celles de la forme en cours).
+  if (ejectionsDuGagnant >= formeDuPlateau().ejectionsPourGagner) return false;
   if (campGagnant === 'noir') return joueurAuTrait === 'blanc' && tourCourant >= toursMaximum;
   return joueurAuTrait === 'noir' && tourCourant >= toursMaximum + 1;
 }
@@ -161,12 +161,16 @@ function lirePuzzles(donnees, estMy = false) {
     const objectif = lireNomPuzzle(entree.PZL_name);
     if (!objectif) continue;
 
-    const erreur = erreurDePosition(entree.pos);
+    // Un PZL du Grand Abalone (champ `plateau`, propre a KAAH ; moteur/banc-kaiga.js) se lit dans sa forme, quel que soit le
+    // plateau en cours, et se range dans le sien (moteur/variantes.js, duPlateau).
+    const forme = formeNommee(entree.plateau);
+    const erreur = avecLaForme(forme, () => erreurDePosition(entree.pos));
     if (erreur) throw new Error(`Puzzle "${entree.PZL_name}" invalide : ${erreur}`);
 
     puzzles.push({
+      ...(entree.plateau ? { plateau: entree.plateau } : {}),
       nom: entree.PZL_name,
-      position: lirePosition(entree.pos),
+      position: avecLaForme(forme, () => lirePosition(entree.pos)),
       texteBrut: entree.pos,
       createur: entree.creator ?? '',
       categorie: entree.type ?? '', // PZL_E, Mini_PZL_M... (moteur/classement.js)
@@ -196,9 +200,12 @@ function lirePuzzles(donnees, estMy = false) {
 // le dernier coup du camp qui doit gagner, camp au trait deja passe a
 // l'adversaire. C'est ce decalage d'un cran qui fait toute la difficulte
 // de cette regle, et il ne doit exister qu'a un seul endroit.
+// Au Grand Abalone (saab, 2026-12-02 : « Il faut faire tout GA comme Abalone »), chaque camp joue 2 coups par tour : les coups du
+// gagnant sont ceux de son camp (moteur/arbre.js, campDuCoup), et la regle se juge son tour FINI (ses 2 coups). En Abalone, les
+// camps alternent : le meme calcul que KAAWA.
 function etatDuPuzzle(puzzle, { coupsJoues, ejectionsDuGagnant, vainqueur }) {
-  const decalageDuGagnant = puzzle.campGagnant === 'blanc' ? 1 : 0;
-  const coupsDuGagnant = coupsJoues.filter((_, rang) => rang % 2 === decalageDuGagnant);
+  const rangsDuGagnant = coupsJoues.map((_, rang) => rang + 1).filter((rang) => campDuCoup(rang) === puzzle.campGagnant);
+  const coupsDuGagnant = rangsDuGagnant.map((rang) => coupsJoues[rang - 1]);
   const verification = verifierSolutionPuzzle(puzzle.branchesSolution, coupsDuGagnant);
   const tour = numeroDeTour(coupsJoues.length);
 
@@ -208,10 +215,11 @@ function etatDuPuzzle(puzzle, { coupsJoues, ejectionsDuGagnant, vainqueur }) {
   if (vainqueur) return { resultat: 'perdu', tour, tropTot: false, verification };
 
   // Nombre de coups joues au moment ou le gagnant venait de finir son
-  // dernier tour : c'est LA que la regle se juge.
-  const coupsAuDernierTourDuGagnant = coupsDuGagnant.length * 2 - (decalageDuGagnant === 0 ? 1 : 0);
+  // dernier tour : c'est LA que la regle se juge — pas avant (au Grand Abalone, apres son 1er coup seulement).
+  const coupsAuDernierTourDuGagnant = rangsDuGagnant.at(-1) ?? 0;
+  const tourDuGagnantFini = coupsAuDernierTourDuGagnant > 0 && campDuCoup(coupsAuDernierTourDuGagnant + 1) !== puzzle.campGagnant;
   const perdu =
-    coupsDuGagnant.length > 0 &&
+    tourDuGagnantFini &&
     puzzlePerduApresCoup({
       toursMaximum: puzzle.toursMaximum,
       campGagnant: puzzle.campGagnant,
@@ -221,6 +229,13 @@ function etatDuPuzzle(puzzle, { coupsJoues, ejectionsDuGagnant, vainqueur }) {
     });
 
   return { resultat: perdu ? 'perdu' : 'en cours', tour, tropTot: false, verification };
+}
+
+// Les tours que `campGagnant` a finis apres `nombreDeCoups` coups d'un PZL (moteur/entrainement.js, plisUtilesDuPuzzle) : au Grand
+// Abalone, un tour est fait de 2 coups ; celui qu'il n'a joue qu'a moitie n'est pas fini.
+function toursFinisDuGagnant(nombreDeCoups, campGagnant) {
+  const siens = Array.from({ length: nombreDeCoups }, (_, i) => i + 1).filter((rang) => campDuCoup(rang) === campGagnant).length;
+  return Math.floor(siens / formeDuPlateau().coupsParTour);
 }
 
 // Phase 16bis (KAA_aide.txt, chapitre 12, « PERMUTATIONS ALEATOIRES DES PZL » ;

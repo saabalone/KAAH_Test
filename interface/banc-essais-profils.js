@@ -10,9 +10,10 @@
 // charges avant celui-ci.
 
 // `coches` : les noms coches (Set) ; `recherches` : nom -> { niveau, temps } tapes ;
-// `reglagesDuProfil(tapes, retenir, nom)` : ses deux champs ; `surCoche()`.
-function dessinerLesProfilsDuBanc(elements, coches, recherches, reglagesDuProfil, surCoche) {
+// `reglagesDuProfil(tapes, retenir, nom)` : ses deux champs ; `grandAbalone` : les profils de KAIGA ; `surCoche()`.
+function dessinerLesProfilsDuBanc(elements, coches, recherches, reglagesDuProfil, grandAbalone, surCoche) {
   const style = elements.style.value;
+  if (grandAbalone) return dessinerLesProfilsKaigaDuBanc(elements, coches, recherches, reglagesDuProfil, surCoche);
   elements.profils.replaceChildren(
     ...listerProfilsIADansLOrdre() // l'ordre de Profils IA compares
       .filter((profil) => !style || profil.style === style)
@@ -46,6 +47,9 @@ function dessinerLesProfilsDuBanc(elements, coches, recherches, reglagesDuProfil
 function afficherLesOriginesDuBanc(elements, profils) {
   const valeurDe = (profil, cle) => {
     if (cle === CLE_CASES_BANC) return '×1';
+    // KAIGA : le nom de son niveau, et l'elagage que ce niveau lui donne (moteur/niveaux-kaiga.js).
+    if (profil.kaiga && cle === 'niveau') return nomDuRangKaiga(profil.niveau);
+    if (profil.kaiga && cle === 'elagage') return String(rechercheKaigaDuBanc(profil).elagage);
     const valeur = cle in profil && cle !== 'poids' ? profil[cle] : profil.poids[cle];
     return valeur === undefined ? 'sans' : String(valeur).replace('.', ',');
   };

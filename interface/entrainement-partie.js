@@ -10,9 +10,8 @@
 // le resultat se note une seule fois, puis il s'efface. Rien n'est ajoute au
 // fichier de la partie : il reste celui de KAAWA.
 //
-// Les machines : l'IA par defaut (machineDesCeintures) ; en Variantes au niveau de la
-// ceinture ; en PZL SANS elagage (la meilleure defense, ou la meilleure attaque quand
-// le joueur defend), assez profond pour voir la fin du puzzle.
+// Chaque plateau a ses parcours et ses propositions (cleEntrainementDuPlateau : « …-ga » au Grand Abalone, saab,
+// 2026-12-02 : « Il faut bien faire 2 tableaux distincts Abalone / GA »).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : parcoursNeuf, parcoursAJour,
 // apresUnResultat, tirerPropositions, regressionApresUnePause (moteur/entrainement-serie.js),
@@ -21,11 +20,10 @@
 // campDuSens, campDansLePuzzle, attaqueDansLePuzzle (moteur/entrainement.js),
 // reglesDeSerieDuGrade (moteur/entrainement-lecture.js), reglagesDeLEntrainement
 // (interface/profils-entrainement.js),
+// cleEntrainementDuPlateau, choisirPlateauDeLEntrainement (interface/profils-entrainement.js),
+// machineDUnGrade, machineDUnPuzzle (interface/entrainement-machines.js), formeNommee, avecLaForme, FORME_ABALONE (moteur/plateau.js),
 // toutesLesPermutations (moteur/permutations.js), definirPositionDepartSuivante,
-// oublierPartieActive (interface/sauvegarde.js), machineDuProfil (moteur/profils-ia.js), avecLElagageForce
-// (interface/choix-joueurs.js),
-// nomDuProfilIAParDefaut (interface/profils-ia.js), profilDuChoix
-// (interface/liste-profils-choix.js), NOMS_PAR_DEFAUT (moteur/revanche.js) viennent de fichiers charges avant celui-ci.
+// oublierPartieActive (interface/sauvegarde.js), NOMS_PAR_DEFAUT (moteur/revanche.js) viennent de fichiers charges avant celui-ci.
 
 const CLE_PARCOURS_ENTRAINEMENT = 'kaah-entrainement';
 const CLE_ENTRAINEMENT_EN_COURS = 'kaah-entrainement-en-cours';
@@ -33,17 +31,6 @@ const CLE_ENTRAINEMENT_EN_COURS = 'kaah-entrainement-en-cours';
 // changer les propositions) : { joueur: { 'sorte|ceinture': [noms] } }.
 const CLE_PROPOSITIONS_CEINTURE = 'kaah-entrainement-propositions';
 const PARCOURS_ENTRAINEMENT = ['variantes', 'pzl'];
-// La machine des ceintures : l'IA par defaut (saab, 2026-10-18 : « l'IA par défaut sera
-// toujours celle utilisée pour les ceintures ») — son style, sa version et ses poids ; le
-// niveau, l'elagage et la reflexion viennent de la ceinture (ou des options des PZL). Le
-// livre : en Variantes, pas en PZL. L'elagage du grade vaut a toutes ses phases (avecLElagageForce,
-// interface/choix-joueurs.js) : la copie du milieu ou de la fin gardait celui du profil (10), si bien
-// qu'une machine des Dans, sans elagage, elaguait des la 2e bille sortie (constate le 2026-11-05).
-function machineDesCeintures({ niveau, reflexionMax, elagage, livre }) {
-  return avecLElagageForce(machineDuProfil(profilDuChoix(nomDuProfilIAParDefaut()), { niveau, reflexionMax, moteur: 'kai++', livre }), elagage);
-}
-const NIVEAU_MAX_DES_PUZZLES = 8; // NIVEAU_MAX_IA (moteur/ia-recherche.js)
-const ELAGAGE_DES_PUZZLES_AVEC_ELAGAGE = 10; // la case « sans elagage » decochee
 
 function lireStockageEntrainement(cle, defaut) {
   try {
@@ -65,18 +52,18 @@ function ecrireStockageEntrainement(cle, valeur) {
 // perd au tps, ajouter 1mn sur sa partie suivante de même couleur ») : pris une
 // fois, par la partie suivante de cette couleur.
 function prendreSupplementDeLaMachine(joueur, camp) {
-  const tous = lireStockageEntrainement(CLE_PARCOURS_ENTRAINEMENT, {});
+  const tous = lireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), {});
   const supplement = tous[joueur]?.supplementsIA?.[camp] ?? 0;
   if (supplement) {
     tous[joueur] = { ...tous[joueur], supplementsIA: { ...tous[joueur].supplementsIA, [camp]: 0 } };
-    ecrireStockageEntrainement(CLE_PARCOURS_ENTRAINEMENT, tous);
+    ecrireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), tous);
   }
   return supplement;
 }
 function ajouterSupplementDeLaMachine(joueur, camp, secondes) {
-  const tous = lireStockageEntrainement(CLE_PARCOURS_ENTRAINEMENT, {});
+  const tous = lireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), {});
   tous[joueur] = { ...tous[joueur], supplementsIA: { ...tous[joueur]?.supplementsIA, [camp]: secondes } };
-  ecrireStockageEntrainement(CLE_PARCOURS_ENTRAINEMENT, tous);
+  ecrireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), tous);
 }
 
 // Le parcours de `joueur` dans `sorte` ('variantes' ou 'pzl').
@@ -84,7 +71,7 @@ function ajouterSupplementDeLaMachine(joueur, camp, secondes) {
 // la boite ne s'ouvrait plus avec ses parcours d'essai).
 function parcoursDuJoueur(joueur, sorte) {
   // Un parcours d'avant le 2026-10-22 encore a la blanche donnee repart sans ceinture (parcoursAJour).
-  const lu = parcoursAJour({ ...parcoursNeuf(), ...lireStockageEntrainement(CLE_PARCOURS_ENTRAINEMENT, {})[joueur]?.[sorte] });
+  const lu = parcoursAJour({ ...parcoursNeuf(), ...lireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), {})[joueur]?.[sorte] });
   // Trop de jours sans jouer a son grade ou plus haut : il redescend d'une ceinture, une seule fois pour cette pause
   // (moteur/entrainement-serie.js, regressionApresUnePause), et c'est retenu des qu'on le lit.
   const apresLaPause = regressionApresUnePause(lu, derniereDateAuGrade(joueur, sorte, lu.ceinture), Date.now(), reglagesDeLEntrainement().serie.joursAvantRegression);
@@ -94,9 +81,9 @@ function parcoursDuJoueur(joueur, sorte) {
 // Le dernier jeu de `joueur` dans `sorte` a `ceinture` ou plus haut, les deux modes (interface/entrainement-historique.js) : sa date (ms), ou null.
 const derniereDateAuGrade = (joueur, sorte, ceinture) => historiqueDEntrainement(joueur).find((ligne) => ligne.sorte === sorte && ligne.ceinture >= ceinture)?.date ?? null;
 function enregistrerParcours(joueur, sorte, parcours) {
-  const tous = lireStockageEntrainement(CLE_PARCOURS_ENTRAINEMENT, {});
+  const tous = lireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), {});
   tous[joueur] = { ...tous[joueur], [sorte]: parcours };
-  ecrireStockageEntrainement(CLE_PARCOURS_ENTRAINEMENT, tous);
+  ecrireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), tous);
 }
 
 // Les jeux proposes a `joueur` pour `ceinture` en mode Ceinture : ceux deja tires
@@ -104,14 +91,14 @@ function enregistrerParcours(joueur, sorte, parcours) {
 // nouveau tirage ; `obligations` : { imposes, quotas, typesDe } (moteur/entrainement-serie.js, tirerPropositions).
 function propositionsDeLaCeinture(joueur, sorte, ceinture, candidats, obligations, nombre) {
   const imposes = obligations.imposes ?? [];
-  const tous = lireStockageEntrainement(CLE_PROPOSITIONS_CEINTURE, {});
+  const tous = lireStockageEntrainement(cleEntrainementDuPlateau(CLE_PROPOSITIONS_CEINTURE), {});
   const cle = `${sorte}|${ceinture}`;
   const deja = tous[joueur]?.[cle];
   const valables = deja && deja.every((nom) => candidats.includes(nom)) && imposes.every((nom) => !candidats.includes(nom) || deja.includes(nom));
   if (valables) return deja;
   const tires = tirerPropositions(candidats, obligations, nombre);
   tous[joueur] = { ...tous[joueur], [cle]: tires };
-  ecrireStockageEntrainement(CLE_PROPOSITIONS_CEINTURE, tous);
+  ecrireStockageEntrainement(cleEntrainementDuPlateau(CLE_PROPOSITIONS_CEINTURE), tous);
   return tires;
 }
 
@@ -122,7 +109,12 @@ const campOppose = (camp) => (camp === 'noir' ? 'blanc' : 'noir');
 // une des 12 permutations (« chaque fois une permut différente »), jamais
 // celle de son dernier passage. `recharger` : demarrerRechargement (index.html).
 function lancerJeuDEntrainement({ joueur, sorte, ceinture, sens, mode = 'ceinture' }, position, recharger) {
+  // Le Grand Abalone : ses cases et ses coups dans sa forme (moteur/plateau.js), pas celle de la partie affichee ; ses reglages
+  // et ses ceintures aussi, meme si la boite Entrainement s'est fermee avant une confirmation (la page se recharge ensuite).
+  const forme = formeNommee(position.plateau);
+  choisirPlateauDeLEntrainement(forme.nom);
   const reglages = reglagesDeLEntrainement();
+  const permutationsDuPuzzle = () => avecLaForme(forme, () => toutesLesPermutations(position.texteBrut));
   let texteBrut = position.texteBrut;
   let campDuJoueur;
   let machine;
@@ -132,14 +124,18 @@ function lancerJeuDEntrainement({ joueur, sorte, ceinture, sens, mode = 'ceintur
   campDuJoueur = sorte === 'pzl' ? campDansLePuzzle(sens, position.campGagnant) : campDuSens(sens);
   if (sorte === 'variantes') {
     const grade = reglages.ceintures[ceinture];
-    machine = machineDesCeintures({ niveau: grade.niveau, reflexionMax: grade.ia.reflexion, elagage: grade.ia.elagage, livre: true });
+    machine = machineDUnGrade(grade);
+    // Le hasard de la machine, fixe par la serie et non par le bouton Hasard (interface/hasard.js) : aucun a la 1re partie
+    // d'une variante, puis a partir du 2e essai (moteur/entrainement-serie.js, hasardDeLEssai).
+    const hasard = mode === 'ceinture' ? hasardDeLEssai(parcoursDuJoueur(joueur, sorte), position.nom, reglages.serie) : 0;
+    machine = { ...machine, hasard };
     reglagesPendules = pendulesDeLaCeinture(reglages, ceinture, campDuJoueur, prendreSupplementDeLaMachine(joueur, campOppose(campDuJoueur)));
     // Les ceintures rouges : le joueur part avec des billes deja ejectees.
-    texteBrut = positionAvecHandicap(texteBrut, campDuJoueur, grade.handicap);
+    texteBrut = avecLaForme(forme, () => positionAvecHandicap(texteBrut, campDuJoueur, grade.handicap));
   } else {
     // Une autre orientation a chaque fois (case « pzlPermutation »), sinon celle du fichier.
     if (reglages.options.pzlPermutation) {
-      const permutations = toutesLesPermutations(position.texteBrut);
+      const permutations = permutationsDuPuzzle();
       const derniere = lireStockageEntrainement(CLE_ENTRAINEMENT_EN_COURS, null)?.permutation;
       const possibles = permutations.filter((permutation) => permutation.index !== derniere);
       texteBrut = possibles[Math.floor(Math.random() * possibles.length)].normale;
@@ -148,17 +144,7 @@ function lancerJeuDEntrainement({ joueur, sorte, ceinture, sens, mode = 'ceintur
     const attaque = attaqueDansLePuzzle(sens, position.campGagnant);
     // A partir du 4e Dan : un temps pour tout le puzzle (null : les pendules ordinaires).
     reglagesPendules = pendulesDuPuzzle(reglages, ceinture, campDuJoueur) ?? undefined;
-    // Assez profond pour son premier coup (moteur/entrainement.js) ; ensuite, chaque
-    // coup ne cherche que les tours qui restent (index.html, aideDuPuzzle). Noir joue
-    // toujours le premier : en defense d'un PZL ou Noir gagne, elle repond a son coup.
-    const attaquantDejaJoue = attaque && position.campGagnant === 'noir' ? 1 : 0;
-    const plis = plisUtilesDuPuzzle(position.toursMaximum, attaquantDejaJoue, !attaque);
-    machine = machineDesCeintures({
-      niveau: Math.max(1, Math.min(NIVEAU_MAX_DES_PUZZLES, plis)),
-      reflexionMax: reglages.options.reflexionPzl,
-      elagage: reglages.options.pzlSansElagage ? 0 : ELAGAGE_DES_PUZZLES_AVEC_ELAGAGE,
-      livre: false,
-    });
+    machine = machineDUnPuzzle(position, attaque, reglages.options);
   }
   ecrireStockageEntrainement(CLE_ENTRAINEMENT_EN_COURS, {
     joueur,
@@ -167,9 +153,10 @@ function lancerJeuDEntrainement({ joueur, sorte, ceinture, sens, mode = 'ceintur
     ceinture,
     sens,
     nom: position.nom,
+    plateau: forme.nom,
     campDuJoueur,
     annuler: reglages.ceintures[ceinture].annuler,
-    permutation: sorte === 'pzl' ? toutesLesPermutations(position.texteBrut).find((p) => p.normale === texteBrut)?.index : null,
+    permutation: sorte === 'pzl' ? permutationsDuPuzzle().find((p) => p.normale === texteBrut)?.index : null,
     date: null, // la date de debut, posee au chargement (marquerDebutDEntrainement)
   });
   oublierPartieActive();
@@ -181,6 +168,9 @@ function lancerJeuDEntrainement({ joueur, sorte, ceinture, sens, mode = 'ceintur
     // le plateau se retourne, comme a une Revanche (moteur/revanche.js).
     plateauRetourne: campDuJoueur === 'blanc',
     ...(reglagesPendules ? { reglagesPendules } : {}),
+    plateau: forme.nom,
+    // Une variante du Grand Abalone : 1 coup de Noir au premier tour, meme avec un handicap, que son depart ne reconnaitrait pas.
+    ...(sorte === 'variantes' && forme !== FORME_ABALONE ? { coupsAuPremierTour: forme.coupsAuPremierTour } : {}),
   });
   recharger();
 }

@@ -16,7 +16,7 @@
 // Troisieme travail (saab, 2026-11-01 : « je ne vois pas l'explication de Mn de PnMn pour mes versions de poids ») :
 // les jeux d'ajouts a soi (P5M1...) n'existent que sur cet appareil — l'Aide les dit en clair a chaque ouverture.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : aererLeTexte, colorerLesCouleurs
+// Pas d'import ni d'export (voir moteur/plateau.js) : colorerLesCouleurs
 // (interface/aide-texte.js), dessinDeLIcone (interface/choix-icones.js) viennent de fichiers charges avant
 // celui-ci ; jeuxDAjoutsASoi (moteur/noms-ia.js), lireRegistreDesAjouts (interface/noms-profils-ia.js) ne servent
 // qu'a l'ouverture.
@@ -82,8 +82,9 @@ function lancementParLUtilisateur() {
 // lui (saab, 2026-10-01 : le dernier s'ouvrait hors de vue, tout en bas).
 const LIGNES_AU_DESSUS_DU_CHAPITRE = 2;
 
+// Le glossaire, avant eux, n'en est pas un : pas de numero.
 function preparerChapitres(corps) {
-  const chapitres = [...corps.querySelectorAll(':scope > details')];
+  const chapitres = [...corps.querySelectorAll(':scope > details:not(.aide-glossaire)')];
   chapitres.forEach((chapitre, rang) => {
     const titre = chapitre.querySelector('summary');
     titre.prepend(`${rang + 1}. `);
@@ -151,7 +152,6 @@ function illustrerLesIcones(corps) {
 
 function demarrerAide(elements) {
   illustrerLesIcones(elements.corps);
-  aererLeTexte(elements.corps);
   colorerLesCouleurs(elements.corps);
   preparerChapitres(elements.corps);
   const deplierLEntete = preparerLEnteteQuiSeReplie(elements.dialogue, [elements.version, elements.horsLigne], elements.replier);

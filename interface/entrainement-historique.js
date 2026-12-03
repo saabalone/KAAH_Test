@@ -6,11 +6,13 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES (moteur/entrainement.js),
 // minutesSecondes (moteur/entrainement-reglages.js), lireStockageEntrainement,
-// ecrireStockageEntrainement (interface/entrainement-partie.js), LIBELLES_DES_SENS
+// ecrireStockageEntrainement (interface/entrainement-partie.js), cleEntrainementDuPlateau (interface/profils-entrainement.js), LIBELLES_DES_SENS
 // (interface/entrainement-ceintures.js), nomsConnus
 // (interface/noms-connus.js) viennent de fichiers charges avant celui-ci.
 
 const CLE_HISTORIQUE_ENTRAINEMENT = 'kaah-entrainement-historique';
+// Celui du plateau de l'Entrainement (« …-ga » au Grand Abalone).
+const cleDeLHistorique = () => cleEntrainementDuPlateau(CLE_HISTORIQUE_ENTRAINEMENT);
 const JEUX_GARDES_PAR_JOUEUR = 1000; // au-dela, les plus anciens s'effacent
 const LIBELLES_DES_MODES = { entrainement: 'Entraînement', ceinture: 'Ceinture' };
 const FORMAT_DATE_HISTORIQUE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
@@ -18,24 +20,24 @@ const FORMAT_DATE_HISTORIQUE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'sh
 // `jeu` : le jeu fini (interface/entrainement-partie.js) ; `titre` : le nom de la
 // partie (moteur/nom-partie.js) ; `duree` : le temps pris par le joueur (secondes).
 function noterDansLHistoriqueDEntrainement(jeu, reussi, titre, duree) {
-  const tous = lireStockageEntrainement(CLE_HISTORIQUE_ENTRAINEMENT, {});
+  const tous = lireStockageEntrainement(cleDeLHistorique(), {});
   // `version` : celle de KAAH (version.js), pour savoir contre quel KAI une ceinture a ete jouee (saab, 2026-11-08 : « est ce
   // possible d'avoir une trace de cette ceinture qq part ») ; le titre donne deja la machine.
   const version = typeof NOM_VERSION_KAAH_TEST === 'string' ? NOM_VERSION_KAAH_TEST : null;
   const ligne = { date: Date.now(), mode: jeu.mode ?? 'ceinture', sorte: jeu.sorte, ceinture: jeu.ceinture, nom: jeu.nom, sens: jeu.sens, titre, duree: Math.round(duree), reussi, version };
   tous[jeu.joueur] = [ligne, ...(tous[jeu.joueur] ?? [])].slice(0, JEUX_GARDES_PAR_JOUEUR);
-  ecrireStockageEntrainement(CLE_HISTORIQUE_ENTRAINEMENT, tous);
+  ecrireStockageEntrainement(cleDeLHistorique(), tous);
 }
 
 function historiqueDEntrainement(joueur) {
-  return lireStockageEntrainement(CLE_HISTORIQUE_ENTRAINEMENT, {})[joueur] ?? [];
+  return lireStockageEntrainement(cleDeLHistorique(), {})[joueur] ?? [];
 }
 
 // L'OBTENTION d'une ceinture (saab, 2026-11-11 : « obtenue le ... en v... contre ... ») : son dernier jeu reussi en mode
 // Ceinture a son grade, celui qui a complete la serie (l'historique est le plus recent en haut) — { date, version (null
 // avant qu'elle soit notee, v39.19), machine (lue dans le titre de la partie) }, ou null sans jeu connu (une ceinture
 // sautee, ou d'avant l'historique).
-const MACHINE_DU_TITRE = /KAI\+{0,2}\d+_[^,\s-]+/;
+const MACHINE_DU_TITRE = /KAI(?:GA|\+{0,2})\d+(?:El\d+)?_[^,\s-]+/;
 const FORMAT_DATE_OBTENTION = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short' });
 function obtentionDeLaCeinture(joueur, sorte, grade) {
   const jeu = historiqueDEntrainement(joueur).find((ligne) => ligne.mode === 'ceinture' && ligne.sorte === sorte && ligne.ceinture === grade && ligne.reussi === true);
@@ -80,7 +82,7 @@ function demarrerHistoriqueDEntrainement(elements) {
   }
 
   function ouvrir(nom) {
-    const avecUnHistorique = Object.keys(lireStockageEntrainement(CLE_HISTORIQUE_ENTRAINEMENT, {}));
+    const avecUnHistorique = Object.keys(lireStockageEntrainement(cleDeLHistorique(), {}));
     const noms = [...new Set([nom, ...nomsConnus().noms, ...avecUnHistorique].filter(Boolean))];
     elements.joueur.innerHTML = noms.map((autre) => `<option value="${echapper(autre)}">${echapper(autre)}</option>`).join('');
     elements.joueur.value = nom || noms[0] || '';

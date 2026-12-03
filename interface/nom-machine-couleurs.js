@@ -9,7 +9,8 @@
 // couleurDeLaMachineIA (moteur/couleurs-profil-ia.js), memesReglagesIA
 // (moteur/historique-profil-ia.js), trouverProfilIA, nomDuProfilIAParDefaut
 // (interface/profils-ia.js), poserCouleurIA (interface/couleurs-ia.js), MOTEUR_PROPOSE_IA,
-// NIVEAU_PROPOSE_IA, reflexionProposee (interface/choix-joueurs.js) viennent de fichiers
+// NIVEAU_PROPOSE_IA, RANG_PROPOSE_KAIGA (interface/choix-joueurs.js), reflexionProposee, reflexionProposeeKaiga
+// (interface/reflexion-machine.js), rangDuNiveauKaiga (moteur/niveaux-kaiga.js) viennent de fichiers
 // charges avant celui-ci.
 
 const COULEUR_PAR_DEFAUT_IA = 'defaut';
@@ -18,10 +19,11 @@ const COULEUR_PAR_DEFAUT_IA = 'defaut';
 function morceauxColoresDuNom(machine) {
   const profil = trouverProfilIA(machine.profil);
   const profilParDefaut = machine.profil === nomDuProfilIAParDefaut() && profil !== null && memesReglagesIA(profil, machine);
+  const rangKaiga = machine.moteur === MOTEUR_DU_GRAND_ABALONE ? rangDuNiveauKaiga(machine.niveau, machine.elagage) : null;
   const parDefaut = {
     moteur: machine.moteur === MOTEUR_PROPOSE_IA,
-    niveau: machine.niveau === NIVEAU_PROPOSE_IA,
-    temps: machine.reflexionMax === reflexionProposee(machine.niveau, machine.elagage > 0),
+    niveau: rangKaiga ? rangKaiga === RANG_PROPOSE_KAIGA : machine.niveau === NIVEAU_PROPOSE_IA,
+    temps: machine.reflexionMax === (rangKaiga ? reflexionProposeeKaiga(rangKaiga) : reflexionProposee(machine.niveau, machine.elagage > 0)),
     style: profilParDefaut,
     profil: profilParDefaut,
   };

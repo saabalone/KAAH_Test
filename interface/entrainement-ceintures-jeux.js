@@ -25,12 +25,13 @@
 const TITRES_DES_CEINTURES_JEUX = { variantes: 'Ceintures × Variantes', pzl: 'Ceintures × PZL' };
 
 // `elements` : { dialogue, titre, recherche, corps, prereglage, valider, fermer, image
-// ({ cadre, svg, nom }) } ; `variantes`, `puzzles` : ce qui existe. Renvoie ouvrir(sorte,
+// ({ cadre, svg, nom }) } ; `jeuxDuPlateau()` : { variantes, puzzles } du plateau de
+// l'Entrainement (interface/profils-entrainement.js, plateauDeLEntrainement), ce qui existe. Renvoie ouvrir(sorte,
 // listes, jeuxParSerie, lectureSeule) — `listes` : par grade, sa liste (« nom|!impose|
 // #type=n », ou undefined : ce que le grade propose de lui-meme) ; `jeuxParSerie` : par
 // grade — : une promesse des listes changees (par grade, la nouvelle liste, ou undefined
 // si elle n'a pas bouge), ou null si on ferme.
-function demarrerCeinturesJeux(elements, variantes, puzzles) {
+function demarrerCeinturesJeux(elements, jeuxDuPlateau) {
   let terminer = null;
   let sorte = 'variantes';
   let jeux = []; // { nom, types, detail, douteux, proposable, position, grades (qui le proposent d'eux-memes) }
@@ -46,6 +47,7 @@ function demarrerCeinturesJeux(elements, variantes, puzzles) {
   // Les jeux de `sorte` ; les PZL dans l'ordre de leur ceinture (les cases « de leur
   // grade » dessinent une diagonale), avec les grades ou ils sont proposes d'eux-memes.
   function jeuxDe(nouvelleSorte) {
+    const { variantes, puzzles } = jeuxDuPlateau();
     if (nouvelleSorte === 'variantes') return variantes.map((variante) => ({ nom: variante.nom, types: typesDuJeu('variantes', variante), detail: '', proposable: true, position: variante.position, grades }));
     const parGrade = grades.map((grade) => puzzlesDuGrade(puzzles, grade).map((puzzle) => puzzle.nom));
     const proposables = puzzlesProposables(puzzles, pzlUniquesSeulement(), KAA_PZL_SOLUTIONS);
@@ -154,6 +156,7 @@ function demarrerCeinturesJeux(elements, variantes, puzzles) {
   // copier et coller une colonne (interface/entrainement-ceintures-jeux-colonnes.js).
   const colonnes = creerColonnesDesCeintures({ corps: elements.corps, grades, listeDe, poserLaListe, verifier, boutonPrereglage: elements.prereglage });
   function preregler() {
+    const { puzzles } = jeuxDuPlateau();
     const proposables = jeux.filter((jeu) => jeu.proposable).map((jeu) => puzzles.find((puzzle) => puzzle.nom === jeu.nom));
     colonnes.preregler((grade) => prereglageDesPuzzles(proposables, grade));
   }

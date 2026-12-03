@@ -17,6 +17,9 @@
 // dernier coup) ; `montrerLaReflexion(texte)` : la ligne de ce que fait la machine qui cherche
 // (saab, 2026-10-22 : « il n'y a pas la boite Reflexion pour voir ce qu'il fait »). Renvoie
 // { marquer() (apres chaque tableau), oublierTout() (une nouvelle serie) }.
+// Une partie au Grand Abalone (interface/banc-essais-kaiga.js) porte sa `forme` : le petit plateau la dessine dans la sienne.
+const saForme = (partie) => (partie.forme ? { forme: partie.forme } : {});
+
 function brancherLeRegardDesParties(elements, parties, montrerUnePartie, montrerLaReflexion = () => {}) {
   let regardee = null; // le numero de la partie sur le petit plateau
   let suivie = null; // { machine, coups } : la partie regardee pendant qu'elle se joue
@@ -32,7 +35,7 @@ function brancherLeRegardDesParties(elements, parties, montrerUnePartie, montrer
     if (partie !== enCours) suivie = null; // finie : ses derniers coups, puis plus rien a suivre
     else if (partie.coups.length === suivie.coups) return;
     else suivie.coups = partie.coups.length;
-    montrerUnePartie(partie.position, partie.coups, partie.titre, { enDirect: true });
+    montrerUnePartie(partie.position, partie.coups, partie.titre, { enDirect: true, ...saForme(partie) });
   }
 
   // Orange : celle qu'on regarde ; violet : celles deja regardees (styles.css).
@@ -54,7 +57,7 @@ function brancherLeRegardDesParties(elements, parties, montrerUnePartie, montrer
     marquer();
     elements.dialogue.close();
     // En cours : sur son dernier coup, pour la suivre.
-    montrerUnePartie(partie.position, partie.coups, partie.titre, { aLaFin: machine !== null, joueurs: partie.joueurs ?? null });
+    montrerUnePartie(partie.position, partie.coups, partie.titre, { aLaFin: machine !== null, joueurs: partie.joueurs ?? null, ...saForme(partie) });
     if (machine !== null) montrerLaReflexion(partie.reflexion);
   }
 

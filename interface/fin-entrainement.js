@@ -19,13 +19,15 @@ const autreSens = (sens) => (sens === 'aller' ? 'revanche' : 'aller');
 // Le jeu a jouer ensuite, ou null (au joueur de choisir) : la revanche qui reste, le
 // meme jeu s'il lui faut encore des victoires, ou le meme sens apres un essai rate
 // (`rejouer`). `enCours` : le jeu fini (interface/entrainement-partie.js) ;
-// `parcours` : apres son resultat (null en mode Entrainement).
-function jeuSuivantDEntrainement(enCours, evenement, parcours) {
+// `parcours` : apres son resultat, `regles` : celles de sa serie (null en mode Entrainement).
+function jeuSuivantDEntrainement(enCours, evenement, parcours, regles) {
+  // Une ceinture a un seul sens (moteur/entrainement-serie.js, sensSeul) : lui, sinon l'aller d'abord.
+  const premierSens = regles?.sensSeul ?? 'aller';
   switch (evenement) {
     case 'reste la revanche':
       return { ...enCours, sens: autreSens(enCours.sens) };
     case 'victoire':
-      return { ...enCours, sens: 'aller' };
+      return { ...enCours, sens: premierSens };
     case 'essai rate':
     case 'rattrapage':
     case 'rate':
@@ -33,8 +35,8 @@ function jeuSuivantDEntrainement(enCours, evenement, parcours) {
     case 'reussi':
       return enCours.sens === 'aller' ? { ...enCours, sens: 'revanche' } : null;
     case 'jeu reinitialise':
-      // Le meme jeu, repris a zero (l'aller d'abord) ; une confirmation : au choix.
-      return parcours.aConfirmer ? null : { ...enCours, sens: 'aller' };
+      // Le meme jeu, repris a zero (son premier sens d'abord) ; une confirmation : au choix.
+      return parcours.aConfirmer ? null : { ...enCours, sens: premierSens };
     default:
       return null;
   }
@@ -62,7 +64,7 @@ function messageDEntrainement({ evenement, parcours, avant, regles }, jeu) {
     case 'jeu reussi':
       return `${jeu.nom} réussi, il reste acquis ! Série : ${parcours.valides.length} jeu(x) sur ${regles.jeuxParSerie} pour la ceinture ${nomDeCeinture(parcours.cible)}. Choisissez le suivant dans « Autre jeu ».`;
     case 'confirmation':
-      return `Série complète ! Pour obtenir la ceinture ${nomDeCeinture(parcours.cible)}, confirmez : un jeu gagné${regles.revancheDeConfirmation ? ' (aller et revanche)' : ''} sur la ceinture ${ceinturesAConfirmer(parcours).map(nomDeCeinture).join(', ')}. Choisissez dans « Autre jeu ».`;
+      return `Série complète ! Pour obtenir la ceinture ${nomDeCeinture(parcours.cible)}, confirmez : un jeu gagné${regles.revancheDeConfirmation && ceinturesAConfirmer(parcours).some((ceinture) => !regles.sensSeulDe?.(ceinture)) ? ' (aller et revanche)' : ''} sur la ceinture ${ceinturesAConfirmer(parcours).map(nomDeCeinture).join(', ')}. Choisissez dans « Autre jeu ».`;
     case 'ceinture confirmee':
       return `Ceinture ${nomDeCeinture(jeu.ceinture)} confirmée. Reste à confirmer : ${ceinturesAConfirmer(parcours).map(nomDeCeinture).join(', ')}.`;
     case 'ceinture':

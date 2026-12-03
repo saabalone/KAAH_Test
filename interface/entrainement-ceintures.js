@@ -7,6 +7,7 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES (moteur/entrainement.js),
 // victoiresDeLaSerie, victoiresAttendues, jeuxChoisissables (moteur/entrainement-serie.js),
 // libelleDesPendules, libelleDesPendulesDuPuzzle (moteur/entrainement-reglages.js),
+// entrainementAuGrandAbalone (interface/profils-entrainement.js), nomDuRangKaiga (interface/niveaux-kaiga.js),
 // objectifDeLaCeinture (interface/objectifs-ceintures.js) viennent de fichiers charges avant.
 
 const LIBELLES_DES_SENS = {
@@ -14,6 +15,12 @@ const LIBELLES_DES_SENS = {
   // En PZL, la couleur depend du puzzle : l'aller attaque avec le camp gagnant, la revanche defend (moteur/entrainement.js, campDansLePuzzle).
   pzl: { aller: 'Attaque', revanche: 'Défense' },
 };
+// Une ceinture a un seul sens (moteur/entrainement-serie.js, sensSeul).
+const SENS_SEULS = {
+  variantes: { aller: 'en Noir seulement', revanche: 'en Blanc seulement' },
+  pzl: { aller: 'en attaque seulement' },
+};
+const LES_DEUX_SENS = { variantes: 'Noir puis Blanc', pzl: 'Attaque puis Défense' };
 const echapperCeinture = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
 // La pastille d'un grade (styles.css) : la ceinture noire et ses barrettes de Dan,
@@ -34,9 +41,10 @@ function descriptionDuGrade(reglages, grade, sorte, nombreDeJeux) {
   const siens = reglages.ceintures[grade];
   if (sorte === 'variantes') {
     const details = [siens.handicap ? `handicap ${siens.handicap}` : '', siens.jeuxParSerie ? `série sur ${siens.jeuxParSerie} variantes` : ''].filter(Boolean).join(', ');
-    return `KAI++ niveau ${siens.niveau}${siens.ia.elagage ? `, élagage ${siens.ia.elagage}` : ''}${details ? ` · ${details}` : ''}<br><span class="note-reglages">${libelleDesPendules(reglages, grade)}</span>`;
+    const machine = entrainementAuGrandAbalone() ? `KAIGA niveau ${nomDuRangKaiga(siens.niveau)}` : `KAI++ niveau ${siens.niveau}${siens.ia.elagage ? `, élagage ${siens.ia.elagage}` : ''}`;
+    return `${machine}${details ? ` · ${details}` : ''}<br><span class="note-reglages">${libelleDesPendules(reglages, grade)}</span>`;
   }
-  const pzl = [libelleDesPendulesDuPuzzle(reglages, grade), siens.annuler ? '' : 'sans Annuler'].filter(Boolean).join(' · ');
+  const pzl = [libelleDesPendulesDuPuzzle(reglages, grade), siens.pzlAttaqueSeule ? 'attaque seulement' : '', siens.annuler ? '' : 'sans Annuler'].filter(Boolean).join(' · ');
   return `${nombreDeJeux} PZL${pzl ? `<br><span class="note-reglages">${pzl}</span>` : ''}`;
 }
 
@@ -85,15 +93,19 @@ function etatsDesJeux(vue, grade, parcours, regles, proposes, imposes) {
 // Les deux sens du jeu choisi (`etat` : le sien ; un jeu reussi se regarde, il ne se
 // rejoue plus) : [{ sens, fait, interdit, titre, aJouer }] — `aJouer` : le seul sens qu'on peut jouer
 // (saab, 2026-10-22 : « en PZL ... c'est imposé d'être Noir, pour la revanche idem » : en vert, et
-// l'image du jeu le lance aussi).
-function sensDuJeuChoisi(vue, grade, parcours, choisi, etat) {
+// l'image du jeu le lance aussi). `sensSeul` : le seul sens de la ceinture (moteur/entrainement-serie.js ; saab,
+// 2026-12-02 : « pour Blanche ne gagner qu'avec Noir par ex. ») — l'autre ne se joue pas en serie ; en confirmation, celui de la
+// ceinture a confirmer (« si dans cette ceinture il n'y a qu'un camp à faire c'est donc validé »).
+function sensDuJeuChoisi(vue, grade, parcours, choisi, etat, sensSeul = null) {
   const siens = vue.mode === 'entrainement' ? {} : parcours.aConfirmer ? parcours.enConfirmation[`${grade}|${choisi}`] ?? {} : parcours.enCours[choisi] ?? {};
   const sens = ['aller', 'revanche'].map((sens) => {
     // PZL : Noir d'abord (saab, 2026-10-17 : « le 1er jeu se fait toujours en Noir » — il
     // joue le premier : on cherche soi-meme le 1er bon coup, la machine ne l'a pas montre).
-    const noirDAbord = vue.mode === 'ceinture' && vue.sorte === 'pzl' && sens === 'revanche' && !siens.aller;
-    const titre = etat === 'reussi' ? 'Ce jeu est réussi : il reste acquis' : noirDAbord ? 'D’abord en Noir : Blanc vient ensuite' : '';
-    return { sens, fait: Boolean(siens[sens]), interdit: noirDAbord || etat !== 'libre', titre };
+    const attaqueDAbord = vue.mode === 'ceinture' && vue.sorte === 'pzl' && sens === 'revanche' && !siens.aller;
+    const autreSensQueLeSien = vue.mode === 'ceinture' && sensSeul !== null && sens !== sensSeul;
+    const titre = etat === 'reussi' ? 'Ce jeu est réussi : il reste acquis' : autreSensQueLeSien ? `Cette ceinture se joue ${SENS_SEULS[vue.sorte][sensSeul]}` : attaqueDAbord ? 'D’abord l’attaque : la défense vient ensuite' : '';
+    // Un seul sens : chaque victoire est une partie neuve, le sens deja gagne se rejoue.
+    return { sens, fait: sensSeul === null && Boolean(siens[sens]), interdit: attaqueDAbord || autreSensQueLeSien || etat !== 'libre', titre };
   });
   const jouables = sens.filter((un) => !un.fait && !un.interdit);
   return sens.map((un) => ({ ...un, aJouer: jouables.length === 1 && jouables[0] === un }));
@@ -102,13 +114,17 @@ function sensDuJeuChoisi(vue, grade, parcours, choisi, etat) {
 // Ce qu'il faut faire sous une ceinture ouverte.
 function consigneDeLaCeinture(vue, grade, parcours, regles) {
   const nom = CEINTURES[grade].nom.toLowerCase();
-  const revanche = 'Noir puis Blanc';
+  const revanche = LES_DEUX_SENS[vue.sorte];
   if (vue.mode === 'entrainement') return `Ceinture ${nom} : touchez un jeu pour le voir, puis lancez Noir ou Blanc${vue.sorte === 'pzl' ? ' (on attaque avec le camp qui doit gagner, sinon on défend)' : ''}.`;
   const aFaire = parcours.aFaireEnConfirmation?.[grade];
-  if (parcours.aConfirmer && aFaire) return `Confirmation de la ceinture ${nom} : ses jeux imposés que vous n'avez pas gagnés à la ceinture visée, tous (${(parcours.jeuxConfirmes?.[grade] ?? []).length}/${aFaire.length})${regles.revancheDeConfirmation ? `, chacun ${revanche}` : ''}.`;
-  if (parcours.aConfirmer) return `Confirmation de la ceinture ${nom} : un jeu gagné${regles.revancheDeConfirmation ? ` (${revanche})` : ''}.`;
+  // En confirmation : le seul sens de la ceinture a confirmer, sinon la revanche de confirmation.
+  const sensConfirme = regles.sensSeulDe?.(grade) ?? null;
+  const commentConfirmer = sensConfirme ? SENS_SEULS[vue.sorte][sensConfirme] : regles.revancheDeConfirmation ? revanche : '';
+  if (parcours.aConfirmer && aFaire) return `Confirmation de la ceinture ${nom} : ses jeux imposés que vous n'avez pas gagnés à la ceinture visée, tous (${(parcours.jeuxConfirmes?.[grade] ?? []).length}/${aFaire.length})${commentConfirmer ? `, chacun ${commentConfirmer}` : ''}.`;
+  if (parcours.aConfirmer) return `Confirmation de la ceinture ${nom} : un jeu gagné${commentConfirmer ? ` (${commentConfirmer})` : ''}.`;
   const plusieurs = regles.victoiresParJeu > 1;
-  const victoires = `${plusieurs ? `${regles.victoiresParJeu} victoires` : 'une victoire'}${regles.revanche ? ` (${plusieurs ? 'chacune ' : ''}${revanche})` : ''}`;
+  const leSens = regles.sensSeul ? SENS_SEULS[vue.sorte][regles.sensSeul] : regles.revanche ? revanche : '';
+  const victoires = `${plusieurs ? `${regles.victoiresParJeu} victoires` : 'une victoire'}${leSens ? ` (${plusieurs ? 'chacune ' : ''}${leSens})` : ''}`;
   const jeux = regles.jeuxParSerie > 1 ? `${regles.jeuxParSerie} jeux à réussir, ${victoires} sur chacun` : `un jeu à réussir, ${victoires}`;
   return `Pour la ceinture ${nom} : ${jeux}. Touchez un jeu pour le voir, puis lancez-le.`;
 }

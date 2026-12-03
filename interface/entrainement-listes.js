@@ -28,10 +28,10 @@ function detailDuPuzzleDeListe(puzzle) {
 }
 
 // `elements` : { dialogue, titre, recherche, autres (case : les PZL des autres grades),
-// ligneAutres, corps, toutCocher, toutDecocher, valider, annuler } ; `variantes`,
-// `puzzles` : ce qui existe. Renvoie ouvrirListe(cle, valeur, lectureSeule) : une
+// ligneAutres, corps, toutCocher, toutDecocher, valider, annuler } ; `jeuxDuPlateau()` : { variantes, puzzles } du plateau de
+// l'Entrainement (interface/profils-entrainement.js, plateauDeLEntrainement), ce qui existe. Renvoie ouvrirListe(cle, valeur, lectureSeule) : une
 // promesse de la nouvelle liste (« nom|!impose|#type=n... »), ou null si on annule.
-function demarrerListesEntrainement(elements, variantes, puzzles) {
+function demarrerListesEntrainement(elements, jeuxDuPlateau) {
   let terminer = null;
   let ordre = []; // les noms, dans l'ordre de la liste entiere
   const echapper = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -97,6 +97,7 @@ function demarrerListesEntrainement(elements, variantes, puzzles) {
   function ouvrirListe(cle, valeur, lectureSeule) {
     const grade = Number(/^c(\d+)/.exec(cle)[1]);
     const sorte = cle.endsWith('pzl') ? 'pzl' : 'variantes';
+    const { variantes, puzzles } = jeuxDuPlateau();
     const duGrade = (sorte === 'variantes' ? variantes : puzzlesDuGrade(puzzles, grade)).map((jeu) => jeu.nom);
     const sources = sorte === 'variantes' ? variantes : [...puzzlesDuGrade(puzzles, grade), ...puzzles.filter((puzzle) => !duGrade.includes(puzzle.nom))];
     const jeux = sources.map((jeu) => ({ nom: jeu.nom, types: typesDuJeu(sorte, jeu), detail: sorte === 'pzl' ? detailDuPuzzleDeListe(jeu) : '' }));

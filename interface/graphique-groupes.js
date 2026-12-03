@@ -21,6 +21,10 @@
 // remplirListeProfils, profilDuChoix (interface/liste-profils-choix.js), svgDesCourbes, coupSousLaFraction,
 // htmlDesBarres (interface/graphique-groupes-dessin.js), brancherLaBoiteDesBarres
 // (interface/graphique-groupes-barres.js) viennent de fichiers charges avant celui-ci.
+// Au Grand Abalone : formeDuPlateau, FORME_ABALONE (moteur/plateau.js), texteDesPoidsKaiga, lireTermesKaiga, partsDesGroupesKaiga,
+// barresDesGroupesKaiga (moteur/kaiga.js), NOM_PROFIL_KAIGA_PAR_DEFAUT (moteur/profils-kaiga.js), trouverProfilKaiga
+// (interface/profils-kaiga.js), profilKaigaDuChoix, remplirListeProfilsKaiga (interface/choix-kaiga.js), creerKaiga
+// (interface/kaiga.js).
 
 // L'ecart du zoom, retenu sur l'appareil (« on pourra régler ce nb »).
 const CLE_ECART_GRAPHIQUE = 'kaah-graphique-groupes-ecart';
@@ -68,20 +72,38 @@ function demarrerGraphiqueDesGroupes(elements, partie) {
   // Le rang de la premiere position proposee (avant : celles de la partie), ou null.
   const debutDeLaSequence = () => (sequence ? (sequence.horsPartie ? 1 : ligne.length + 1) : null);
 
+  // Au GRAND ABALONE (saab, 2026-12-02 : « fais tout comme KAI++ ») : les profils de KAIGA, et les termes de SON evaluation,
+  // calcules par son worker (interface/kaiga.js, termes ; moteur/kaiga.js) — ceux de KAI++ sont ceux d'Abalone.
+  const auGrandAbalone = () => formeDuPlateau() !== FORME_ABALONE;
+  let kaigaDuGraphique = null;
+  let calculEnCours = 0; // le dernier calcul demande : une reponse plus ancienne ne dessine rien
+
   // Le detail de chaque position montree, pour le profil et le camp choisis : la ligne de
-  // la partie, puis la sequence proposee.
-  function calculer() {
-    const machine = machineChoisie();
+  // la partie, puis la sequence proposee. Au Grand Abalone, il arrive un peu apres (`apres` : redessiner).
+  function calculer(apres = () => {}) {
     const etatsDeLaLigne = sequence?.horsPartie ? [sequence.depart] : Array.from({ length: ligne.length + 1 }, (_, rang) => partie.etatDuChemin(ligne.slice(0, rang)));
     const etats = [...etatsDeLaLigne, ...(sequence?.etats ?? [])];
-    details = etats.map((etat) => detailDeLEvaluation(etat, elements.camp.value, machine.poids, machine.version));
     ejections = ejectionsDeLaLigne(etats);
-    elements.coup.max = String(details.length - 1);
+    elements.coup.max = String(etats.length - 1);
+    if (!auGrandAbalone()) {
+      const machine = machineChoisie();
+      details = etats.map((etat) => detailDeLEvaluation(etat, elements.camp.value, machine.poids, machine.version));
+      return;
+    }
+    const profil = profilKaigaDuChoix(elements.profil.value) ?? trouverProfilKaiga(NOM_PROFIL_KAIGA_PAR_DEFAUT);
+    details = etats.map(() => ({}));
+    const numero = ++calculEnCours;
+    kaigaDuGraphique ??= creerKaiga();
+    kaigaDuGraphique.termes({ positions: etats.map(ecrirePosition).join('\n'), joueurNoir: elements.camp.value === 'noir', poids: texteDesPoidsKaiga(profil.poids) }).then((texte) => {
+      if (numero !== calculEnCours) return;
+      details = lireTermesKaiga(texte).map((detail) => detail ?? {});
+      apres();
+    });
   }
 
   function dessiner() {
     const rang = Math.min(Number(elements.coup.value) || 0, details.length - 1);
-    const courbes = details.map(partsDesGroupes);
+    const courbes = details.map(auGrandAbalone() ? partsDesGroupesKaiga : partsDesGroupes);
     const montrees = enPourcentage ? courbes.map(pourcentagesDesGroupes) : courbes;
     const toutes = montrees.flatMap((parts) => Object.values(parts));
     const axe = enPourcentage ? { bas: 0, haut: 100, enPourcentage } : { bas: Math.min(0, ...toutes), haut: Math.max(0, ...toutes), enPourcentage };
@@ -94,7 +116,7 @@ function demarrerGraphiqueDesGroupes(elements, partie) {
     const titre = sequence ? `<button class="bouton-dialogue bouton-danger" type="button" data-quitter-sequence title="Revient aux courbes de la partie">✕</button> <b>${sequence.titre}</b> (en pointillé) — ` : '';
     elements.valeurs.innerHTML = `${titre}Coup ${rang} : ${GROUPES_DE_L_EVALUATION_IA.map(({ cle, libelle, couleur }) => `<span style="color:${couleur}">${libelle} ${Math.round(parts[cle] ?? 0)} (${Math.round(pourcentages[cle] ?? 0)} %)</span>`).join(' · ')}`;
     elements.tableauBarres.hidden = !avecBarres;
-    if (avecBarres) elements.tableauBarres.querySelector('.contenu-barres-groupes').innerHTML = htmlDesBarres(barresDesGroupes(details[rang] ?? {}));
+    if (avecBarres) elements.tableauBarres.querySelector('.contenu-barres-groupes').innerHTML = htmlDesBarres((auGrandAbalone() ? barresDesGroupesKaiga : barresDesGroupes)(details[rang] ?? {}));
   }
 
   // A chaque coup ou navigation : la ligne suivie (la meme tant qu'on y navigue, sequence
@@ -106,7 +128,7 @@ function demarrerGraphiqueDesGroupes(elements, partie) {
     if (suivie !== ligne) {
       ligne = [...suivie];
       sequence = null;
-      calculer();
+      calculer(dessiner);
     }
     elements.coup.value = String(regarde.length);
     dessiner();
@@ -124,13 +146,19 @@ function demarrerGraphiqueDesGroupes(elements, partie) {
   }
 
   function recalculer() {
-    calculer();
+    calculer(dessiner);
     dessiner();
   }
 
+  // `voulu` : le profil a garder (null : celui par defaut).
+  function remplirLesProfilsDuGraphique(voulu) {
+    if (auGrandAbalone()) remplirListeProfilsKaiga(elements.profil, { voulue: voulu ?? NOM_PROFIL_KAIGA_PAR_DEFAUT, filtreStyle: '' });
+    else remplirListeProfils(elements.profil, { voulue: voulu || (voulu === null ? nomDuProfilIAParDefaut() : PROFIL_GRAPHIQUE_PAR_DEFAUT), filtreStyle: '' });
+  }
+
   function ouvrir() {
-    // La liste des profils du choix d'un joueur, anciennes versions comprises.
-    remplirListeProfils(elements.profil, { voulue: elements.profil.value || PROFIL_GRAPHIQUE_PAR_DEFAUT, filtreStyle: '' });
+    // La liste des profils du choix d'un joueur, anciennes versions comprises ; au Grand Abalone, ceux de KAIGA.
+    remplirLesProfilsDuGraphique(elements.profil.value);
     elements.reglages.close();
     elements.panneau.hidden = false;
     elements.icone.classList.add('bouton-actif');
@@ -149,7 +177,7 @@ function demarrerGraphiqueDesGroupes(elements, partie) {
     while (rang >= 0 && clefDeLaPosition(partie.etatDuChemin(regarde.slice(0, rang))) !== clefDeLaPosition(etat)) rang--;
     ligne = rang >= 0 ? regarde.slice(0, rang) : [];
     sequence = { depart: etat, textes, etats: etatsDeLaSequence(etat, textes).slice(1), titre, horsPartie: rang < 0 };
-    calculer();
+    calculer(dessiner);
     elements.coup.value = String(debutDeLaSequence() - 1);
     dessiner();
   }
@@ -172,7 +200,7 @@ function demarrerGraphiqueDesGroupes(elements, partie) {
   elements.profil.addEventListener('change', recalculer);
   // Défaut : l'IA par defaut (interface/profils-ia.js).
   elements.defaut.addEventListener('click', () => {
-    remplirListeProfils(elements.profil, { voulue: nomDuProfilIAParDefaut(), filtreStyle: '' });
+    remplirLesProfilsDuGraphique(null);
     recalculer();
   });
   elements.camp.addEventListener('click', () => {

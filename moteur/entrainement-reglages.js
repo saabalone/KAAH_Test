@@ -55,6 +55,7 @@ function gradeDeDepart([mode, minutes, niveau, jeuxParSerie = null, handicap = 0
     jeuxParSerie,
     // Saab : « 1 aller/retour suffit », puis « on met tout à 1 par défaut » (Dans compris).
     victoiresParJeu: REGLES_DE_SERIE_PAR_DEFAUT.victoiresParJeu,
+    camp: null, // les deux camps (moteur/entrainement-serie.js, sensSeul)
     handicap,
     pzlTemps: minutesPzl === null ? null : minutesPzl * SECONDES_PAR_MINUTE,
     pzlPendule: { mode: 'bonus', bonusParCoup: 0, bonusParEjection: 0, delai: 0 },
@@ -63,6 +64,7 @@ function gradeDeDepart([mode, minutes, niveau, jeuxParSerie = null, handicap = 0
     variantes: null,
     variantesProposees: JEUX_PROPOSES,
     pzl: null,
+    pzlAttaqueSeule: false, // l'attaque puis la defense (moteur/entrainement-serie.js, sensSeul)
     pzlProposes: JEUX_PROPOSES,
   };
 }

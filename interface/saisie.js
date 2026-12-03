@@ -774,10 +774,18 @@ function demarrerPartie(
     // sur le début des Br, et aussi en fin de partie »).
     if (reflexionIA?.machine) {
       const noeud = noeudCourant(arbre);
-      const brancheOuverte = arbre.chemin.slice(-2).some((indice) => indice !== 0);
-      const precedente = arbre.chemin.length >= 2 && !brancheOuverte ? (noeudA(arbre, arbre.chemin.slice(0, -2)).reflexionIA?.machine ?? null) : null;
+      // Son coup precedent du meme camp (moteur/arbre.js) : 2 coups avant en Abalone, 1 ou 3 au Grand Abalone ; une branche ouverte
+      // apres lui (un coup suivant qui n'est pas le 1er enfant) remet son nom.
+      const cheminPrecedent = cheminDuCoupPrecedentDuMemeCamp(arbre, arbre.chemin);
+      const brancheOuverte = cheminPrecedent !== null && arbre.chemin.slice(cheminPrecedent.length).some((indice) => indice !== 0);
+      const precedente = cheminPrecedent && !brancheOuverte ? (noeudA(arbre, cheminPrecedent).reflexionIA?.machine ?? null) : null;
       const texte = commentaireDuProfil(noeud.commentaire ?? '', reflexionIA.machine, precedente, noeud.reflexionIA?.machine ?? null);
       if (texte !== null) arbre = marquerCommentaire(arbre, arbre.chemin, texte);
+      // Le hasard, seulement sur un coup qu'il a change (moteur/hasard.js, ligneDuHasard ; saab, 2026-12-02 : « indiquer Hasard
+      // dans le commentaire seulement qd il a choisi un coup différent du meilleur sans hasard ») : avec le coup qu'elle aurait joue.
+      const ligneHasard = ligneDuHasard(reflexionIA);
+      const avecHasard = ligneHasard ? commentaireDuProfil(noeudCourant(arbre).commentaire ?? '', ligneHasard, null, null) : null;
+      if (avecHasard !== null) arbre = marquerCommentaire(arbre, arbre.chemin, avecHasard);
     }
     // En fin de partie, la machine de cette branche (celle de ce coup, ou du coup d'avant si c'est l'humain qui finit) — dans
     // toute partie ou une machine a joue ; une partie entre humains reste sans commentaire.

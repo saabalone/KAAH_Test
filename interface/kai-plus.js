@@ -22,7 +22,7 @@ const CODE_DU_WORKER_KAI_PLUS = `
     try {
       texte = d.type === 'piege'
         ? kai.piege(d.position, d.joueurNoir ? 1 : 0, d.notation, d.coupsMax, d.limite)
-        : kai.chercher(d.position, d.joueurNoir ? 1 : 0, d.profondeur, d.poids, d.version, d.graine, d.dureeMs, d.historique, d.elagage ?? 0);
+        : kai.chercher(d.position, d.joueurNoir ? 1 : 0, d.profondeur, d.poids, d.version, d.graine, d.dureeMs, d.historique, d.elagage ?? 0, d.margeHasard ?? 0);
     } catch (erreur) {
       texte = 'ERREUR ' + erreur;
     }

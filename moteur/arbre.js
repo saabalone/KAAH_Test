@@ -446,6 +446,18 @@ function marquerCommentaire(arbre, chemin, texte) {
 // est joué par plusieurs profils »). `commentaire` : celui du coup ; `machine` : le nom de celle qui le joue ; `precedente` : celle
 // qui a joue le coup precedent du meme camp sur la ligne (null : un humain, ou aucun) ; `dejaLa` : celle dont le coup garde la
 // reflexion (le coup existait deja : celle qui l'a joue la premiere). Renvoie le commentaire a poser, ou null s'il ne change pas.
+// Le chemin du coup precedent du MEME CAMP sur la ligne de `chemin`, ou null s'il n'en a pas joue avant. En Abalone, 2 coups
+// avant ; au Grand Abalone, ou chaque camp joue 2 coups par tour, celui juste avant (son 2e coup) ou 3 coups avant (son 1er) —
+// saab, 2026-12-02 : le nom de KAIGA revenait a chaque coup dans les Commentaires. Le camp d'un coup : celui au trait avant lui.
+function cheminDuCoupPrecedentDuMemeCamp(arbre, chemin) {
+  const campDuCoup = (longueur) => noeudA(arbre, chemin.slice(0, longueur - 1)).etat.joueurAuTrait;
+  const camp = campDuCoup(chemin.length);
+  for (let longueur = chemin.length - 1; longueur >= 1; longueur--) {
+    if (campDuCoup(longueur) === camp) return chemin.slice(0, longueur);
+  }
+  return null;
+}
+
 function commentaireDuProfil(commentaire, machine, precedente, dejaLa) {
   if (commentaire.split('\n').includes(machine)) return null;
   if (precedente === machine && dejaLa === machine) return null;

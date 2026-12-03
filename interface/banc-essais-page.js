@@ -127,6 +127,9 @@ function partiesHtmlDuBanc(essais, parties) {
   return `<table class="banc-tableau"><tr><th>N°</th><th>Essai</th>${titres.map((titre) => enteteBanc(titre, largeur)).join('')}<th>Séquence</th></tr>${lignes.join('')}</table>`;
 }
 
+// Le hasard des machines (moteur/hasard.js), quand il y en a : une phrase de plus dans la note.
+const noteDuHasardDuBanc = ({ margeHasard }) => (margeHasard > 0 ? ` Hasard : chaque profil essayé peut jouer un coup jusqu'à ${margeHasard} % d'une bille de moins que son meilleur ; la référence, jamais (le repère).` : '');
+
 // Le contenu : { reference, essais, parties, resume, parametres, recoltes ({
 // entrees } ; null : pas de recolte ; interface/banc-essais-page-puzzles.js,
 // recolteHtml) }.
@@ -136,7 +139,7 @@ function contenuDuBanc({ reference, essais, parties, resume, parametres, recolte
     ? `La référence se sert du livre (ses ${hasard} premiers coups au hasard parmi ceux du livre)`
     : `La référence <b>sans le livre</b> (seulement ses ${hasard} premiers coups au hasard parmi ceux du livre, pour varier les ouvertures)`;
   const variantes = parametres.variantes?.length ? parametres.variantes.map((variante) => variante.nom).join(', ') : 'Marguerite belge';
-  return `<p class="note-reglages">KAI++ (niveau et réflexion de chacun dans les réglages complets), ${echapperBanc(variantes)}, ${ouvertures} ouvertures${revanche ? ' × revanche' : ''}. ${livreDeLaReference}, ${parametres.livreEssai ? "l'essai aussi (ses coups du livre)" : "l'essai jamais"}.</p>
+  return `<p class="note-reglages">KAI++ (niveau et réflexion de chacun dans les réglages complets), ${echapperBanc(variantes)}, ${ouvertures} ouvertures${revanche ? ' × revanche' : ''}. ${livreDeLaReference}, ${parametres.livreEssai ? "l'essai aussi (ses coups du livre)" : "l'essai jamais"}.${noteDuHasardDuBanc(parametres)}</p>
 <h3>Les réglages complets (en orange : ce qui diffère de la référence)</h3>${reglagesCompletsDuBanc(reference, essais)}
 <h3>Résumé</h3>${resumeHtmlDuBanc(essais, resume, parametres)}
 <h3>Les parties</h3><p class="note-reglages">L'essai en Blanc : la ligne en blanc ; en Noir : en gris. Dans KAAH, toucher une partie la montre sur le petit plateau et dans le Graphique (orange : regardée ; violet : déjà vue). Un coup du livre en <span class="banc-livre-actif">orange</span> quand la référence le joue, en <span class="banc-livre">vert</span> quand l'essai le joue sans le livre ; en <span class="banc-occ">bleu</span> un coup qui redonne une position déjà vue, avec son Occ (le nombre de fois qu'elle est venue ; ${SEUIL_NULLE_PAR_DEFAUT} : nulle).</p>${partiesHtmlDuBanc(essais, parties)}${recoltes ? recolteHtml(recoltes.entrees, parametres.recolte) : ''}`;
@@ -151,7 +154,7 @@ th { color: #9a9a9a; font-weight: normal; vertical-align: bottom; } th.banc-refe
 .banc-mieux td:first-child { color: #3fcf7a; } .banc-moins td:first-child { color: #e0832a; } .banc-essai { color: #3fcf7a; } .banc-perdue { color: #e05a5a; } .banc-nulle { color: #4aa8ff; }
 .banc-coups { font-family: monospace; font-size: 12px; max-width: 900px; } .banc-tour { color: #7a7a7a; margin-left: 4px; }
 .banc-essai-noir td { color: #8c8c8c; } .banc-essai-blanc td { color: #ffffff; }
-.banc-livre { color: #3fcf7a; } .banc-livre-actif { color: #e0832a; } .banc-occ { color: #5aa0ff; } .banc-occ sup { font-size: 9px; } .banc-rate { color: #e05a5a; } .banc-moins-sur { color: #d9b62b; }
+.banc-ouverture { color: #7a7a7a; } .banc-livre { color: #3fcf7a; } .banc-livre-actif { color: #e0832a; } .banc-occ { color: #5aa0ff; } .banc-occ sup { font-size: 9px; } .banc-rate { color: #e05a5a; } .banc-moins-sur { color: #d9b62b; }
 .resultat-reussi { color: #3fbf5a; font-weight: bold; } .resultat-rate { color: #e04848; font-weight: bold; } .resultat-nul { color: #4aa8ff; font-weight: bold; }
 .suite-reussie { color: #3fbf5a; } .suite-ratee { color: #e0832a; } .suite-reinitialisee { color: #e04848; font-weight: bold; }
 .suite-ceinture, .suite-regression { font-weight: bold; padding: 0 4px; border-radius: 3px; } .suite-ceinture { background: #d9b62b; color: #1e1e1e; } .suite-regression { background: #c62828; color: #fff; }

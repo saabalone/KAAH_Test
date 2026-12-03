@@ -99,8 +99,13 @@ function demarrerLaLangue() {
 // L'Aide en anglais : son texte entier copie, pour un traducteur.
 function brancherLaCopieDeLAide(bouton, corps) {
   bouton.addEventListener('click', async () => {
+    // innerText ne dit que ce qui se voit : tout ouvrir le temps de lire.
+    const fermes = [...corps.querySelectorAll('details:not([open])')];
+    for (const details of fermes) details.open = true;
+    const texte = corps.innerText;
+    for (const details of fermes) details.open = false;
     try {
-      await navigator.clipboard.writeText(corps.innerText);
+      await navigator.clipboard.writeText(texte);
       bouton.textContent = 'Copied ✓ — now paste it into a translator';
     } catch {
       bouton.textContent = 'Copy failed: select the text and copy it by hand';

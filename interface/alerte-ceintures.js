@@ -4,23 +4,25 @@
 // chaque parcours (Variantes, PZL) qui a une ceinture a garder, les jours qui restent
 // avant de redescendre (moteur/entrainement-serie.js, joursAvantLaRegression) — ou, la pause
 // passee, la ceinture perdue a repasser (regressionApresUnePause, appliquee en lisant le parcours).
+// Les deux plateaux : Abalone, et le Grand Abalone, qui a ses propres ceintures.
 // Une fois par ouverture : un rechargement (chaque nouvelle partie en est un) ne la redit
 // pas. Fermer passe au rouge quand il reste moins d'un quart du delai a l'une d'elles.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : joursAvantLaRegression
 // (moteur/entrainement-serie.js), CEINTURES (moteur/entrainement.js), lireStockageEntrainement,
 // CLE_PARCOURS_ENTRAINEMENT, PARCOURS_ENTRAINEMENT, parcoursDuJoueur, derniereDateAuGrade
-// (interface/entrainement-partie.js), reglagesDeLEntrainement (interface/profils-entrainement.js)
+// (interface/entrainement-partie.js), reglagesDeLEntrainement, avecLePlateauDeLEntrainement, cleEntrainementDuPlateau,
+// entrainementAuGrandAbalone (interface/profils-entrainement.js), FORME_ABALONE, FORME_GRAND_ABALONE (moteur/plateau.js)
 // viennent de fichiers charges avant celui-ci.
 
 const CLE_ALERTE_CEINTURES_DITE = 'kaah-alerte-ceintures-dite';
 const PART_DU_DELAI_URGENTE = 0.25;
 const NOMS_DES_PARCOURS = { variantes: 'Variantes', pzl: 'PZL' };
 
-// Les ceintures a garder : [{ joueur, sorte, ceinture, jours, perdue (la ceinture perdue a la pause, ou null) }], et le delai de la regle.
+// Les ceintures a garder, sur le plateau de l'Entrainement : [{ joueur, sorte, ceinture, jours, perdue (la ceinture perdue a la pause, ou null) }], et le delai de la regle.
 function ceinturesAGarder(maintenant = Date.now()) {
   const delai = reglagesDeLEntrainement().serie.joursAvantRegression;
-  const tous = lireStockageEntrainement(CLE_PARCOURS_ENTRAINEMENT, {});
+  const tous = lireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), {});
   const lignes = Object.entries(tous).flatMap(([joueur, siens]) =>
     PARCOURS_ENTRAINEMENT.map((sorte) => {
       if (!siens?.[sorte]) return null;
@@ -43,16 +45,21 @@ function alerterDesCeintures(confirmation, ouvrirEntrainement) {
   } catch {
     // sans stockage : elle se redira au prochain rechargement
   }
-  const { lignes, delai } = ceinturesAGarder();
-  if (lignes.length === 0) return;
-  const texte = lignes.map(({ joueur, sorte, ceinture, jours, perdue }) =>
-    perdue === null
-      ? `${joueur} — ${NOMS_DES_PARCOURS[sorte]}, ceinture ${CEINTURES[ceinture].nom.toLowerCase()} : encore ${jours} jour${jours > 1 ? 's' : ''}`
-      : `${joueur} — ${NOMS_DES_PARCOURS[sorte]} : plus de ${delai} jours sans jouer, redescendu à la ${CEINTURES[ceinture].nom.toLowerCase()} ; la ${CEINTURES[perdue].nom.toLowerCase()} est à repasser`
+  const lignes = [FORME_ABALONE, FORME_GRAND_ABALONE].flatMap((forme) =>
+    avecLePlateauDeLEntrainement(forme.nom, () => {
+      const { lignes: siennes, delai } = ceinturesAGarder();
+      return siennes.map((ligne) => ({ ...ligne, delai, duPlateau: entrainementAuGrandAbalone() ? ' (Grand Abalone)' : '' }));
+    })
   );
-  const urgent = lignes.some(({ jours, perdue }) => perdue !== null || jours < delai * PART_DU_DELAI_URGENTE);
+  if (lignes.length === 0) return;
+  const texte = lignes.map(({ joueur, sorte, ceinture, jours, perdue, delai, duPlateau }) =>
+    perdue === null
+      ? `${joueur} — ${NOMS_DES_PARCOURS[sorte]}${duPlateau}, ceinture ${CEINTURES[ceinture].nom.toLowerCase()} : encore ${jours} jour${jours > 1 ? 's' : ''}`
+      : `${joueur} — ${NOMS_DES_PARCOURS[sorte]}${duPlateau} : plus de ${delai} jours sans jouer, redescendu à la ${CEINTURES[ceinture].nom.toLowerCase()} ; la ${CEINTURES[perdue].nom.toLowerCase()} est à repasser`
+  );
+  const urgent = lignes.some(({ jours, perdue, delai }) => perdue !== null || jours < delai * PART_DU_DELAI_URGENTE);
   confirmation.demander(
-    `Le temps qui reste pour jouer à sa ceinture (ou plus haut) avant de redescendre d'une ceinture (${delai} jours sans jouer) :\n${texte.join('\n')}`,
+    `Le temps qui reste pour jouer à sa ceinture (ou plus haut) avant de redescendre d'une ceinture (${lignes[0].delai} jours sans jouer) :\n${texte.join('\n')}`,
     ouvrirEntrainement,
     'Entraînement',
     { texte: 'Fermer', danger: urgent },

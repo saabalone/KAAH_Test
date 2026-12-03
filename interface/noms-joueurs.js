@@ -27,7 +27,7 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : afficherNomJoueur
 // (rendu/ligne-joueur.js), NOM_CAMP (rendu/ejections.js), nomJoueurAutorise
-// (moteur/nom-partie.js), PREFIXES_MOTEURS_IA, nomDeLaMachine, lireMachine, ELAGAGE_PAR_DEFAUT_IA
+// (moteur/nom-partie.js), niveauKaigaDuRang, rangDuNiveauKaiga, poidsDeRechercheKaiga (moteur/niveaux-kaiga.js), PREFIXES_MOTEURS_IA, nomDeLaMachine, lireMachine, ELAGAGE_PAR_DEFAUT_IA
 // (moteur/ia.js), memesReglagesIA, CLES_REGLAGES_IA, LIBELLES_REGLAGES_IA
 // (moteur/historique-profil-ia.js), couleursDeLaMachineIA
 // (moteur/couleurs-profil-ia.js), colonnesDesPhases (moteur/ia-phase.js), trouverProfilIA, retenirProfilIAMontre (interface/profils-ia.js),
@@ -108,8 +108,15 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
     const choix = choixIA.lire();
     const enJeu = machineEnJeu();
     if (choix.role === ROLE_HUMAIN) return null;
-    // KAIGA : toujours ses poids du moment (Reglages > Machine > KAIGA) — valider la boite les lui donne, et son nom les dit.
-    if (choix.role === MOTEUR_DU_GRAND_ABALONE) return machineDuChoix(choix);
+    // KAIGA, comme KAI++ : celle en jeu (ses poids du debut de partie) tant qu'on garde son profil, sinon le profil choisi.
+    if (choix.role === MOTEUR_DU_GRAND_ABALONE) {
+      if (enJeu?.moteur === MOTEUR_DU_GRAND_ABALONE && choix.profilKaiga === valeurDuProfilKaigaDeLaMachine(enJeu)) {
+        // Le meme bouton : son reglage en jeu, tel quel (une partie d'avant l'echelle : KAIGA 4 sans elagage).
+        const { tours, elagage } = choix.niveau === rangDuNiveauKaiga(enJeu.niveau, enJeu.elagage) ? { tours: enJeu.niveau, elagage: enJeu.elagage } : niveauKaigaDuRang(choix.niveau);
+        return lireMachine({ ...enJeu, niveau: tours, elagage, reflexionMax: reflexionDuChoix(choix) });
+      }
+      return machineDuChoix(choix);
+    }
     if (enJeu && choix.profil === valeurDuProfilDeLaMachine(enJeu)) {
       const elagage = choix.elagage ?? retrouverProfilDeLaMachine(enJeu)?.elagage ?? enJeu.elagage;
       const machine = lireMachine({ ...enJeu, moteur: choix.role, niveau: choix.niveau, reflexionMax: reflexionDuChoix(choix), livre: choix.livre, premiersCoupsVaries: choix.premiersCoupsVaries, elagage });
@@ -149,15 +156,26 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
     // Ses poids, comme ceux de KAI++ (saab, 2026-12-01 : « Avant qd j'ouvrais le nom de l'IA il y avait les réglages qui
     // s'affichaient ») : ceux qu'elle a emportes, en orange quand ils different de ceux par defaut.
     if (machine.moteur === MOTEUR_DU_GRAND_ABALONE) {
-      elements.descriptionMachine.replaceChildren(...nomColoreDeLaMachine(machine), ' : KAIGA, la machine du Grand Abalone. Ses poids se règlent dans Réglages > Machine > KAIGA.');
-      const poids = machine.poidsKaiga ?? lirePoidsKaiga();
+      // Reglages s'ouvrira sur son profil (interface/reglages-kaiga.js), comme pour KAI++.
+      if (machine.numeroDePoids && trouverProfilKaiga(machine.profil)) retenirProfilKaigaMontre(machine.profil);
+      // En morceaux fixes, que la traduction anglaise reconnait (donnees/traduction-anglais.js) ; le nom du profil a part.
+      const sonProfil = machine.numeroDePoids ? [' Son profil :', ` ${machine.profil}${machine.versionHistorique ? ` h${machine.versionHistorique}` : ''}.`] : [];
+      elements.descriptionMachine.replaceChildren(...nomColoreDeLaMachine(machine), ' : KAIGA, la machine du Grand Abalone.', ...sonProfil, ' Ses profils se règlent dans Réglages > Machine > KAIGA.');
+      const poids = machine.poidsKaiga ?? POIDS_KAIGA_PAR_DEFAUT;
+      const poidsJoues = poidsDeRechercheKaiga(machine); // l'elagage : celui de son niveau, sans etre une retouche du profil
+      // Les couleurs de son profil (orange : ses poids ne sont plus ceux du profil, retouche depuis ; vert, jaune : ses
+      // validations) ; une partie d'avant les profils : orange ce qui differe des poids par defaut.
+      const profilKaiga = machine.numeroDePoids ? profilKaigaDuChoix(valeurDuProfilKaigaDeLaMachine(machine)) : null;
+      const couleursKaiga = profilKaiga ? couleursDesReglagesKaiga(profilKaiga, { style: machine.style, poids }) : null;
+      // Groupe apres groupe, chacun sous son titre et de sa couleur, comme KAI++ (saab, 2026-12-01).
+      const debutsKaiga = groupesQuiCommencent(CLES_DES_POIDS_KAIGA_PAR_GROUPE, groupeDuPoidsKaiga);
       elements.poidsMachine.replaceChildren(
-        ...CLES_DES_POIDS_KAIGA.map((cle) => {
+        ...CLES_DES_POIDS_KAIGA_PAR_GROUPE.flatMap((cle, rang) => {
           const tr = document.createElement('tr');
-          const libelle = Object.assign(document.createElement('td'), { textContent: LIBELLES_DES_POIDS_KAIGA[cle][0], title: LIBELLES_DES_POIDS_KAIGA[cle][1] });
-          tr.append(libelle, Object.assign(document.createElement('td'), { textContent: poids[cle] }));
-          tr.classList.toggle('reglage-modifie', Number(poids[cle]) !== POIDS_KAIGA_PAR_DEFAUT[cle]);
-          return tr;
+          const libelle = colorerSelonLeGroupe(Object.assign(document.createElement('td'), { textContent: LIBELLES_DES_POIDS_KAIGA[cle][0], title: LIBELLES_DES_POIDS_KAIGA[cle][1] }), groupeDuPoidsKaiga(cle));
+          tr.append(libelle, Object.assign(document.createElement('td'), { textContent: poidsJoues[cle] }));
+          poserCouleurIA(tr, couleursKaiga ? couleursKaiga[cle] : Number(poids[cle]) !== POIDS_KAIGA_PAR_DEFAUT[cle] ? 'modifie' : null);
+          return debutsKaiga[rang] ? [ligneDeTitreDeGroupe(debutsKaiga[rang], 2), tr] : [tr];
         })
       );
       return;
@@ -219,11 +237,16 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
     // Son elagage s'affiche force s'il n'est pas celui de son profil.
     const profilDuJeu = machine ? retrouverProfilDeLaMachine(machine) : null;
     const elagageDuProfil = profilDuJeu?.elagage ?? 0;
+    // KAIGA : son profil dans la liste ; une KAIGA d'avant les profils, ou dont le profil n'existe plus, y reste en tete.
+    const kaiga = machine?.moteur === MOTEUR_DU_GRAND_ABALONE;
+    const valeurKaiga = kaiga ? valeurDuProfilKaigaDeLaMachine(machine) : undefined;
+    const kaigaGarde = kaiga ? { valeur: valeurKaiga, texte: machine.numeroDePoids ? `${machine.profil} (en jeu)` : 'ses poids du début de partie' } : null;
     choixIA.definir(
       machine
-        ? { role: machine.moteur, niveau: machine.niveau, profil: valeurDuProfilDeLaMachine(machine), reflexionMax: machine.reflexionMax, livre: machine.livre, premiersCoupsVaries: machine.premiersCoupsVaries === true, elagage: machine.elagage === elagageDuProfil ? null : machine.elagage }
+        ? { role: machine.moteur, niveau: kaiga ? rangDuNiveauKaiga(machine.niveau, machine.elagage) : machine.niveau, profil: valeurDuProfilDeLaMachine(machine), reflexionMax: machine.reflexionMax, livre: machine.livre, premiersCoupsVaries: machine.premiersCoupsVaries === true, elagage: machine.elagage === elagageDuProfil ? null : machine.elagage, ...(kaiga ? { profilKaiga: valeurKaiga } : {}) }
         : { ...choixProposeDansLaBoite(campEnCours), role: ROLE_HUMAIN },
-      profilDuJeu ? profilDuJeu.nom : machine?.profil
+      profilDuJeu ? profilDuJeu.nom : machine?.profil,
+      kaigaGarde
     );
     afficherMachineChoisie();
     if (!machine) return;
@@ -240,7 +263,12 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
   elements.suggestion.addEventListener('click', () => {
     if (!machinePermise()) return window.alert(MESSAGE_MACHINE_PUZZLE);
     const choix = elements.choixIA.hidden ? choixProposeDansLaBoite(campEnCours) : choixIA.lire();
-    commandeMachines.suggerer(machineDuChoix({ ...choix, role: choix.role === ROLE_HUMAIN ? choix.moteur : choix.role }));
+    const role = choix.role === ROLE_HUMAIN ? choix.moteur : choix.role;
+    // Au Grand Abalone, KAIGA, sa seule machine (saab, 2026-12-02 : « Il faut faire tout GA comme Abalone ») : le dernier
+    // moteur choisi peut etre KAI++, qui ne joue pas sur ce plateau ; son niveau d'Abalone (en coups) chercherait trop
+    // longtemps en tours, d'ou celui des Conseils (interface/conseil-ia.js).
+    const auGrandAbalone = formeDuPlateau() !== FORME_ABALONE && role !== MOTEUR_DU_GRAND_ABALONE;
+    commandeMachines.suggerer(machineDuChoix(auGrandAbalone ? { ...choix, role: MOTEUR_DU_GRAND_ABALONE, niveau: RANG_CONSEIL_KAIGA_PAR_DEFAUT } : { ...choix, role }));
     elements.dialogue.close();
   });
 

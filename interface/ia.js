@@ -74,6 +74,10 @@ const VERIFICATION_MS = 250;
 // reponse, meme quand elle a ete trouvee en 3 ms.
 const DELAI_MINIMUM_REPONSE_MS = 600;
 
+// Les poids des colonnes de la Recherche par 1er coup (interface/recherche-ia-lignes.js) : ceux de KAI++. KAIGA n'en a pas : ses
+// termes ne sont pas ceux de KAI++, et ceux d'Abalone ne valent rien au Grand Abalone — son tableau garde les autres colonnes.
+const poidsDesColonnesDeLaRecherche = (machine) => (machine.moteur === MOTEUR_DU_GRAND_ABALONE ? null : machine.poids);
+
 // `partie` : ce que renvoie demarrerPartie (interface/saisie.js).
 // `machines` : { noir, blanc }, chacune un reglage (moteur/ia.js, lireMachine)
 // ou null — le MEME objet que celui que la sauvegarde ecrit (changerProfil le
@@ -228,7 +232,7 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       evaluation: suivi.evaluation,
       sequence: suivi.sequence ? textesDeLaSequence(etat, suivi.sequence) : [],
       details: suivi.details, // KAI++ : sa recherche par premier coup, et les poids de ses colonnes
-      poids: machine.poids,
+      poids: poidsDesColonnesDeLaRecherche(machine),
       version: machine.version,
       reflexionMax: machine.reflexionMax,
       hypothese: genre !== 'jeu',
@@ -267,9 +271,10 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
     // tout de suite ; sinon, jamais avant la fin de l'animation du coup
     // precedent), ou retenu comme ce qu'elle aurait joue. Jamais pendant que la
     // boite du nom est ouverte.
-    function jouer({ texte, source, profondeur, evaluation, noeuds, sequence }) {
+    // `meilleurSansHasard` : le coup qu'elle aurait joue sans le hasard, quand le hasard en a tire un autre (moteur/hasard.js).
+    function jouer({ texte, source, profondeur, evaluation, noeuds, sequence, meilleurSansHasard = null }) {
       // La recherche de KAI++ par premier coup, gardee a part (interface/recherche-ia.js).
-      if (suivi.details) reflexion.garderRecherche({ etat, machine: nomDeLaMachine(machine), coupsJoues, camp, genre, details: suivi.details, poids: machine.poids, version: machine.version, reflexionMax: machine.reflexionMax });
+      if (suivi.details) reflexion.garderRecherche({ etat, machine: nomDeLaMachine(machine), coupsJoues, camp, genre, details: suivi.details, poids: poidsDesColonnesDeLaRecherche(machine), version: machine.version, reflexionMax: machine.reflexionMax });
       const duree = (maintenant() - debut) / MILLISECONDES_PAR_SECONDE;
       const attente = suivi.arreter || hypothese ? 0 : Math.max(0, debut + DELAI_MINIMUM_REPONSE_MS - maintenant());
       function conclure() {
@@ -279,7 +284,9 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
         if (!encoreValable || !texte) return;
         if (genre !== 'suggestion' && machines[camp] !== machine) return; // la boite du nom l'a remplacee entre-temps
         // `machine` : son nom, pour savoir qui a joue (moteur/arbre.js, commentaireDuProfil ; et l'analyse des parties de saab).
-        const reflexionIA = { source, profondeur, evaluation, noeuds, duree, sequence, phase, niveau: machine.niveau, machine: nomDeLaMachine(machine), ...(bascule ? { bascule } : {}) };
+        // `hasard` (son pourcentage) et `meilleurSansHasard` : seulement quand le hasard a change son coup — gardes dans le fichier de
+        // la partie, et dits dans les Commentaires (interface/saisie.js).
+        const reflexionIA = { source, profondeur, evaluation, noeuds, duree, sequence, phase, niveau: machine.niveau, machine: nomDeLaMachine(machine), ...(bascule ? { bascule } : {}), ...(meilleurSansHasard ? { hasard: pourcentHasard, meilleurSansHasard } : {}) };
         if (genre === 'suggestion') {
           const ligne = `Suggestion ${commentaireDeReflexion(`${nomDeLaMachine(machine)} (profil ${machine.profil})`, reflexionIA)}`;
           suggestions.set(etat, { ...reflexionIA, etat, camp, coupsJoues, coup: texte, hypothese: true, suggestion: true, ligne, jouer: () => partie.jouerCoupTexte(texte) });
@@ -312,6 +319,15 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       setTimeout(conclure, attente);
     }
 
+    // Un PZL : la reponse gardee dans sa solution (saab, 2026-10-10), sinon une
+    // recherche qui ne va pas plus loin que le dernier coup de l'attaquant.
+    const aide = genre === 'jeu' ? aideDuPuzzle(arbre, camp) : null;
+    // Le bouton Hasard (interface/hasard.js) : en partie seulement, jamais dans un PZL ni pour une suggestion. Avant tout `jouer`,
+    // qui le garde dans le coup, et avant KAIGA.
+    // Une machine d'Entrainement porte son propre hasard (interface/entrainement-partie.js) : le bouton n'y change rien.
+    const pourcentHasard = genre === 'jeu' && !aide ? machine.hasard ?? pourcentDuHasardEnJeu() : 0;
+    const margeHasard = margeDuHasard(machine, pourcentHasard);
+
     // La suite d'une fin de partie deja vue : jouee sans chercher.
     const connue = genre === 'jeu' ? solutions.get(cleDeSolution(etat)) : null;
     if (connue?.machine === machine) {
@@ -322,9 +338,6 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
     // la surveillance plus bas la relance tant que son camp a le trait.
     if (machine.moteur === MOTEUR_DU_GRAND_ABALONE) return chercherAvecKaiga();
 
-    // Un PZL : la reponse gardee dans sa solution (saab, 2026-10-10), sinon une
-    // recherche qui ne va pas plus loin que le dernier coup de l'attaquant.
-    const aide = genre === 'jeu' ? aideDuPuzzle(arbre, camp) : null;
     if (aide?.coup) return jouer({ texte: aide.coup, source: 'solution', profondeur: 0, evaluation: 0, noeuds: 0, sequence: [] });
     // En ceinture, le SOLVEUR joue la machine d'un PZL (saab, 2026-11-10 : « en ceinture il faut que se soit tjs le solver qui
     // joue ») : sa defense la plus resistante, ou son gain le plus court (index.html, aideDuPuzzle). Rien de lui (plus de gain
@@ -375,25 +388,30 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
           position: ecrirePosition(etat),
           joueurNoir: camp === 'noir',
           coupsRestants: etat.coupsRestantsAuTrait ?? COUPS_PAR_TOUR_KAIGA,
-          profondeur: profondeurDeKaiga(machine.niveau, etat.coupsRestantsAuTrait ?? COUPS_PAR_TOUR_KAIGA),
+          // Un PZL : pas plus loin que le dernier tour de l'attaquant, comme KAI++ (chercherAvecLaMachine).
+          profondeur: profondeurDeKaiga(aide?.plis ? Math.min(machine.niveau, aide.plis) : machine.niveau, etat.coupsRestantsAuTrait ?? COUPS_PAR_TOUR_KAIGA),
           dureeMs: reflexionPourChercher(machine.reflexionMax) * MILLISECONDES_PAR_SECONDE,
           historique: historique.join('\n'),
           avantLeTour,
           // Ses poids, partis avec la partie (sinon, pour une partie d'avant, ceux de Reglages > Machine > KAIGA).
-          poids: texteDesPoidsKaiga(machine.poidsKaiga ?? lirePoidsKaiga()),
+          poids: texteDesPoidsKaiga(poidsDeRechercheKaiga(machine)),
+          margeHasard,
+          graine: Math.floor(Math.random() * GRAINE_MAXIMUM),
         }, (progres) => {
           // Chaque profondeur finie : le cadre de reflexion la montre pendant qu'elle cherche (montrerReflexion).
           const lu = lireReponseKaiga(etat, progres);
           if (!lu) return;
           derniere = lu;
-          Object.assign(suivi, { profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds, sequence: [lu.coup] });
+          // Sa suite prevue et sa recherche par premier coup (saab, 2026-12-02), comme KAI++ (interface/ia-reflexion.js).
+          Object.assign(suivi, { profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds, sequence: lu.sequence });
+          if (lu.detail) suivi.details = [...(suivi.details ?? []), detailEnTextes(etat, lu)];
           if (suivi.arreter) travailleur.interrompre();
         })
         .then((texte) => {
           const lu = lireReponseKaiga(etat, texte) ?? derniere;
           if (abandonnee || !lu || !positionInchangee(etat, genre)) return finir();
           Object.assign(suivi, { profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds });
-          jouer({ texte: lu.texte, source: 'kaiga', profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds, sequence: [lu.texte] });
+          jouer({ texte: lu.texte, source: 'kaiga', profondeur: lu.profondeur, evaluation: lu.evaluation, noeuds: lu.noeuds, sequence: textesDeLaSequence(etat, lu.sequence), meilleurSansHasard: margeHasard > 0 ? coupSansLeHasard(etat, lu) : null });
         });
     }
 
@@ -412,7 +430,7 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       const pourChercher = aide?.plis ? { ...sansLimite, niveau: Math.min(machine.niveau, aide.plis) } : aide ? sansLimite : { ...sansLimite, reflexionMax: reflexionDeLaPosition(etat, sansLimite.reflexionMax) };
 
       // L'ajout Pc (moteur/ia-phase.js) : les poids des phases, jamais dans un PZL.
-      const recherche = { etat, machine: pourChercher, phases: aide ? '' : phasesPourKaiPlus(machine, etat, demiCoupsJoues), suivi, historique, livre, jouer, finir };
+      const recherche = { etat, machine: pourChercher, phases: aide ? '' : phasesPourKaiPlus(machine, etat, demiCoupsJoues), margeHasard, suivi, historique, livre, jouer, finir };
       if (machine.moteur === 'kai++') {
         kaiPlus ??= creerKaiPlus();
         // Ses premiers coups tires parmi les meilleurs du livre (moteur/coups-varies.js) : en partie seulement, jamais dans un PZL ;

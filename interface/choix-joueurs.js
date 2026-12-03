@@ -13,7 +13,8 @@
 // NIVEAU_MAX_IA : le niveau n regarde n coups d'avance (moteur/ia-recherche.js).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : MACHINE_PAR_DEFAUT (moteur/ia.js),
-// NIVEAU_MAX_IA (moteur/ia-recherche.js),
+// NIVEAU_MAX_IA (moteur/ia-recherche.js), niveauKaigaDuRang, rangDuNiveauKaiga (moteur/niveaux-kaiga.js), ecrireBoutonDeNiveau,
+// detailDuNiveauKaiga (interface/niveaux-kaiga.js),
 // REFLEXION_SANS_LIMITE_S (moteur/ia.js), brancherConseilDeTemps (interface/conseil-temps-ia.js),
 // palierVoisin, reflexionProposee (interface/reflexion-machine.js),
 // machineDuProfil (moteur/profils-ia.js), listerProfilsIA, trouverProfilIA
@@ -41,7 +42,7 @@ const ROLE_HUMAIN = 'humain';
 // règlent rien et qui ne savent pas jouer, ils ne gagneront jamais si c'est plus »).
 const MOTEUR_PROPOSE_IA = 'kai++';
 const NIVEAU_PROPOSE_IA = 1;
-const NIVEAU_PROPOSE_KAIGA = 3;
+const RANG_PROPOSE_KAIGA = rangDuNiveauKaiga(3, 0); // le bouton « 7 (3+) » : pour KAIGA, `niveau` d'un choix est un rang
 
 const CHOIX_JOUEUR_PAR_DEFAUT = {
   role: ROLE_HUMAIN,
@@ -108,7 +109,8 @@ function lireDerniersJoueurs() {
 function retenirDerniersJoueurs(choix) {
   try {
     // Avec l'IA par defaut du moment (profilQuiSuitLeDefaut).
-    const retenus = Object.fromEntries(Object.entries(choix).map(([camp, siens]) => [camp, { ...siens, profilParDefaut: nomDuProfilIAParDefaut() }]));
+    // Sans le profil de KAIGA : la prochaine partie au Grand Abalone prend celui que montre Reglages.
+    const retenus = Object.fromEntries(Object.entries(choix).map(([camp, { profilKaiga, filtreStyleKaiga, ...siens }]) => [camp, { ...siens, profilParDefaut: nomDuProfilIAParDefaut() }]));
     window.localStorage.setItem(CLE_DERNIERS_JOUEURS, JSON.stringify(retenus));
   } catch {
     // Tant pis : la boite reviendra simplement sur deux humains.
@@ -129,19 +131,26 @@ function brancherChoixMachine(element, surChangement) {
     bouton.type = 'button';
     bouton.className = 'bouton-filtre';
     bouton.dataset.niveau = niveau;
-    bouton.textContent = niveau;
-    bouton.title = `Regarde ${niveau} coup${niveau > 1 ? 's' : ''} d'avance (les siens et ceux de l'adversaire), si son temps de réflexion le permet`;
     ligneNiveaux.appendChild(bouton);
   }
+  const detailNiveau = Object.assign(document.createElement('p'), { className: 'note-reglages reglage-ga detail-niveau-kaiga' });
+  ligneNiveaux.after(detailNiveau);
 
   // La liste des profils, filtree par style, avec les anciennes versions
   // (interface/liste-profils-choix.js) ; un profil supprime ou cache par le
   // filtre : le premier de la liste.
   const listeStyles = element.querySelector('.choix-style-ia');
   let profilGardeEnJeu = null;
+  // KAIGA, ses profils a elle (interface/choix-kaiga.js) : `profilKaiga`, `filtreStyleKaiga` dans le choix.
+  const listeStylesKaiga = element.querySelector('.choix-style-kaiga');
+  const listeProfilsKaiga = element.querySelector('.choix-profil-kaiga');
+  let profilKaigaGarde = null; // { valeur, texte } : la machine en jeu, si son profil n'est plus dans la liste
   function remplirProfils() {
     listeStyles.value = choix.filtreStyle;
     choix.profil = remplirListeProfils(element.querySelector('.choix-profil-ia'), { voulue: choix.profil, filtreStyle: choix.filtreStyle, profilGarde: profilGardeEnJeu });
+    if (!listeProfilsKaiga) return;
+    listeStylesKaiga.value = choix.filtreStyleKaiga;
+    choix.profilKaiga = remplirListeProfilsKaiga(listeProfilsKaiga, { voulue: choix.profilKaiga, filtreStyle: choix.filtreStyleKaiga, profilGarde: profilKaigaGarde?.valeur, texteGarde: profilKaigaGarde?.texte });
   }
 
   function afficher() {
@@ -156,7 +165,9 @@ function brancherChoixMachine(element, surChangement) {
     if (nomsConnusDuCamp) nomsConnusDuCamp.hidden = role !== ROLE_HUMAIN || nomsConnusDuCamp.childElementCount === 0;
     for (const bouton of element.querySelectorAll('[data-niveau]')) {
       bouton.classList.toggle('bouton-actif', Number(bouton.dataset.niveau) === niveau);
+      ecrireBoutonDeNiveau(bouton, Number(bouton.dataset.niveau), role === MOTEUR_DU_GRAND_ABALONE);
     }
+    detailNiveau.textContent = role === MOTEUR_DU_GRAND_ABALONE ? detailDuNiveauKaiga(niveauKaigaDuRang(niveau)) : '';
     // Sans limite : le champ vide, « ∞ ». A leur valeur par defaut, en marron (saab,
     // 2026-10-22 : « (b) en marron ») : la reflexion proposee pour son niveau (elle le
     // suit), l'elagage de son profil.
@@ -173,6 +184,8 @@ function brancherChoixMachine(element, surChangement) {
     champElagage.classList.toggle('valeur-par-defaut', choix.elagage === null);
     // Ce que cherche le profil choisi (saab, 2026-10-03, moteur/profils-ia.js).
     element.querySelector('.description-choix-profil').textContent = profilDuChoix(choix.profil)?.description ?? '';
+    const descriptionKaiga = element.querySelector('.description-choix-kaiga');
+    if (descriptionKaiga) descriptionKaiga.textContent = profilKaigaDuChoix(choix.profilKaiga)?.description ?? '';
     afficherConseil(reflexion);
   }
   // − et + autour du temps de reflexion (saab, 2026-10-07 : sur telephone, le
@@ -211,7 +224,7 @@ function brancherChoixMachine(element, surChangement) {
   for (const bouton of element.querySelectorAll('[data-role]')) {
     bouton.addEventListener('click', () => {
       const versKaiga = bouton.dataset.role === MOTEUR_DU_GRAND_ABALONE && choix.role !== MOTEUR_DU_GRAND_ABALONE;
-      changer({ role: bouton.dataset.role, ...(versKaiga ? { niveau: NIVEAU_PROPOSE_KAIGA, reflexionMax: null } : {}) });
+      changer({ role: bouton.dataset.role, ...(versKaiga ? { niveau: RANG_PROPOSE_KAIGA, reflexionMax: null } : {}) });
     });
   }
   for (const bouton of element.querySelectorAll('[data-niveau]')) {
@@ -246,12 +259,36 @@ function brancherChoixMachine(element, surChangement) {
     remplirProfils();
     changer(choix.profil === avant ? {} : { livre: livreDuProfil(choix.profil), reflexionMax: null });
   });
+  // Les profils de KAIGA : la liste, son style (son homologue dans le nouveau style, moteur/profils-kaiga.js) et Défaut.
+  listeProfilsKaiga?.addEventListener('change', () => {
+    poserCouleurIA(listeProfilsKaiga, couleurDuProfilKaiga(profilKaigaDuChoix(listeProfilsKaiga.value)));
+    changer({ profilKaiga: listeProfilsKaiga.value });
+  });
+  listeStylesKaiga?.addEventListener('change', () => {
+    choix.filtreStyleKaiga = listeStylesKaiga.value;
+    const avant = String(choix.profilKaiga).split(SEPARATEUR_VERSION_PROFIL)[0];
+    if (choix.filtreStyleKaiga !== TOUS_LES_STYLES_IA) choix.profilKaiga = profilHomologueKaiga(avant, choix.filtreStyleKaiga, listerProfilsKaiga());
+    remplirProfils();
+    changer({});
+  });
+  element.querySelector('.choix-profil-kaiga-defaut')?.addEventListener('click', () => {
+    choix.filtreStyleKaiga = TOUS_LES_STYLES_IA;
+    choix.profilKaiga = NOM_PROFIL_KAIGA_PAR_DEFAUT;
+    remplirProfils();
+    changer({});
+  });
 
   return {
-    definir: (nouveau, profilGarde) => {
+    // `kaigaGarde` : { valeur, texte }, le profil d'une KAIGA en jeu qui n'est plus dans la liste.
+    definir: (nouveau, profilGarde, kaigaGarde) => {
       choix = { ...CHOIX_JOUEUR_PAR_DEFAUT, ...nouveau };
       choix.role = roleChoisi(choix.role);
       choix.filtreStyle ??= styleDuChoix(choix.profil);
+      // Sans profil de KAIGA choisi : le profil par defaut, comme KAI++ (saab, 2026-12-02 : « il doit être sur Nor qui est le
+      // profil par défaut »).
+      choix.profilKaiga ??= NOM_PROFIL_KAIGA_PAR_DEFAUT;
+      choix.filtreStyleKaiga ??= TOUS_LES_STYLES_IA;
+      profilKaigaGarde = kaigaGarde ?? null;
       profilGardeEnJeu = profilGarde ?? null;
       remplirProfils();
       choix.reflexionMax = choix.reflexionMax === null ? null : reflexionChoisie(choix, choix.reflexionMax);
@@ -269,10 +306,14 @@ function brancherChoixMachine(element, surChangement) {
 // partie, meme s'il est modifie ou supprime ensuite —, ou null pour un humain.
 function machineDuChoix(choix) {
   if (choix.role === ROLE_HUMAIN) return null;
+  // KAIGA joue son profil (moteur/profils-kaiga.js) : ses poids partent avec la partie, son nom les dit (KAIGA3_Nor_20s_v1).
+  if (choix.role === MOTEUR_DU_GRAND_ABALONE) {
+    const profilKaiga = profilKaigaDuChoix(choix.profilKaiga) ?? trouverProfilKaiga(NOM_PROFIL_KAIGA_PAR_DEFAUT);
+    const { tours, elagage } = niveauKaigaDuRang(choix.niveau);
+    return machineDuProfilKaiga(profilKaiga, { niveau: tours, elagage, reflexionMax: reflexionDuChoix(choix) });
+  }
   const profil = profilDuChoix(choix.profil) ?? trouverProfilIA(nomDuProfilIAParDefaut());
   const machine = machineDuProfil(profil, { niveau: choix.niveau, reflexionMax: reflexionDuChoix(choix), moteur: choix.role, livre: choix.livre, premiersCoupsVaries: choix.premiersCoupsVaries });
-  // KAIGA emporte ses poids du moment (Reglages > Machine > KAIGA) : ils partent avec la partie, et son nom les dit.
-  if (choix.role === MOTEUR_DU_GRAND_ABALONE) return lireMachine({ ...machine, poidsKaiga: lirePoidsKaiga() });
   return choix.elagage === null || choix.elagage === undefined ? machine : avecLElagageForce(machine, choix.elagage);
 }
 

@@ -113,12 +113,13 @@ function infobulleDuProfilIA(profil) {
 // L'IA par defaut en couleur, partout ou un profil se montre (saab, 2026-10-18 : « mettre en
 // orange l'IA par défaut, partout » ; en marron depuis le 2026-10-22, l'orange disant deja
 // « retouche » ; styles.css, .profil-ia-par-defaut) : `nom`, le nom
-// du profil de l'element (une valeur de liste « nom#v3 » : son profil).
+// du profil de l'element (une valeur de liste « nom#v3 » : son profil) ; `nomParDefaut` : celui de KAIGA pour ses listes
+// (saab, 2026-12-02 : « il doit être sur Nor qui est le profil par défaut et le mettre en marron comme dans KAI »).
 // Sur telephone, une liste deroulante n'a pas de couleurs (saab, 2026-10-22 : « sur tél le choix
 // n'a pas de couleur donc impossible de savoir laquelle c'est ») : l'option le dit aussi en mots.
 const MARQUE_DU_PROFIL_PAR_DEFAUT = ' (défaut)';
-function marquerSiProfilParDefaut(element, nom) {
-  const parDefaut = String(nom).split('#v')[0] === nomDuProfilIAParDefaut();
+function marquerSiProfilParDefaut(element, nom, nomParDefaut = nomDuProfilIAParDefaut()) {
+  const parDefaut = String(nom).split('#v')[0] === nomParDefaut;
   element.classList.toggle('profil-ia-par-defaut', parDefaut);
   if (element.tagName !== 'OPTION') return;
   const texte = element.textContent.replace(MARQUE_DU_PROFIL_PAR_DEFAUT, '');
@@ -126,11 +127,12 @@ function marquerSiProfilParDefaut(element, nom) {
 }
 
 // Une liste de profils : fermee, elle est marron quand l'IA par defaut y est choisie.
-function suivreLeProfilParDefaut(select) {
-  marquerSiProfilParDefaut(select, select.value);
+function suivreLeProfilParDefaut(select, nomParDefaut = null) {
+  const leDefaut = () => nomParDefaut ?? nomDuProfilIAParDefaut();
+  marquerSiProfilParDefaut(select, select.value, leDefaut());
   if (select.dataset.suitLeProfilParDefaut) return;
   select.dataset.suitLeProfilParDefaut = 'oui';
-  select.addEventListener('change', () => marquerSiProfilParDefaut(select, select.value));
+  select.addEventListener('change', () => marquerSiProfilParDefaut(select, select.value, leDefaut()));
 }
 
 // Le profil a jouer en machine : avec son Pn (et, pour une ancienne version, son numero

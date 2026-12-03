@@ -6,9 +6,9 @@
 // du navigateur (environ 5 Mo pour tout KAAH) refuse d'ecrire quand il est plein : rien
 // ne doit alors se perdre.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : NOM_PROFIL_ENTRAINEMENT_INTEGRE,
-// valeursProfilEntrainement (moteur/entrainement-profil.js), ajouterProfilEntrainement
-// (interface/profils-entrainement.js), telechargerTexte, choisirFichiersTexte
+// Pas d'import ni d'export (voir moteur/plateau.js) :
+// valeursProfilEntrainement (moteur/entrainement-profil.js), ajouterProfilEntrainement, profilEntrainementIntegre,
+// entrainementAuGrandAbalone (interface/profils-entrainement.js), telechargerTexte, choisirFichiersTexte
 // (interface/fichiers.js), formaterDateKAAWA (interface/sauvegarde.js),
 // occupationDuStockage (interface/sauvegarde-complete.js) viennent de fichiers charges
 // avant celui-ci.
@@ -20,8 +20,10 @@ const texteDuProfilEntrainement = (nom, depuis, regles) => `${JSON.stringify({ n
 
 // Saab, 2026-10-10 : ses prereglages vivent dans son navigateur ; ce fichier les porte
 // dans KAAH_Test (generer-profil-entrainement.js, publier-kaah.js).
+// Au Grand Abalone, un fichier a part (KAA_entrainement_GA_saab.json), au nom de son profil integre.
 function exporterProfilPourKAAHTest(profil) {
-  telechargerTexte(texteDuProfilEntrainement(NOM_PROFIL_ENTRAINEMENT_INTEGRE, profil.nom, valeursProfilEntrainement(profil).regles), 'KAA_entrainement_saab.json', 'application/json');
+  const fichier = entrainementAuGrandAbalone() ? 'KAA_entrainement_GA_saab.json' : 'KAA_entrainement_saab.json';
+  telechargerTexte(texteDuProfilEntrainement(profilEntrainementIntegre().nom, profil.nom, valeursProfilEntrainement(profil).regles), fichier, 'application/json');
 }
 
 // La copie de secours des retouches que le navigateur n'a pas pu garder.

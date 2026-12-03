@@ -7,6 +7,9 @@
 // dans le texte (double-clic, ou appui long sur telephone) le cherche aussitot
 // (saab : « au lieu de copier/coller »), l'endroit selectionne devenant le courant.
 //
+// Le glossaire (interface/aide-glossaire.js) n'est jamais fouille : il nomme tous les mots, la recherche s'y arreterait d'abord.
+// Renvoie chercherDansLeSujet(mot, sujet) : le cherche partout, en commencant par `sujet`.
+//
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
 const LONGUEUR_MIN_RECHERCHE_AIDE = 2;
@@ -57,7 +60,9 @@ function demarrerRechercheAide(elements) {
 
   // Les noeuds de texte du corps (pas ceux des <style>/<script>).
   function noeudsDeTexte() {
-    const parcours = document.createTreeWalker(elements.corps, NodeFilter.SHOW_TEXT);
+    const parcours = document.createTreeWalker(elements.corps, NodeFilter.SHOW_TEXT, {
+      acceptNode: (noeud) => (noeud.parentElement.closest('.aide-glossaire') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
     const noeuds = [];
     while (parcours.nextNode()) noeuds.push(parcours.currentNode);
     return noeuds;
@@ -129,7 +134,7 @@ function demarrerRechercheAide(elements) {
     if (!selection || selection.isCollapsed || selection.rangeCount === 0) return;
     const plage = selection.getRangeAt(0);
     if (!elements.corps.contains(plage.commonAncestorContainer)) return;
-    const texte = selection.toString().replace(/s+/g, ' ').trim();
+    const texte = selection.toString().replace(/\s+/g, ' ').trim();
     if (texte.length < LONGUEUR_MIN_RECHERCHE_AIDE || texte.length > LONGUEUR_MAX_SELECTION_AIDE) return;
     const rang = rangDeLaSelection(plage, texteSimplifie(texte)); // avant de toucher au texte
     selection.removeAllRanges(); // sinon elle relancerait la meme recherche
@@ -137,15 +142,16 @@ function demarrerRechercheAide(elements) {
     chercher(rang);
   }
 
-  function chercher(rangVoulu = 0) {
+  // Seul l'endroit regarde s'ouvre (aller) : tous a la fois, l'Aide redevenait dense. `sujet` : commencer par lui.
+  function chercher(rangVoulu = 0, sujet = null) {
     effacer();
     const terme = texteSimplifie(elements.champ.value.trim());
     const assez = terme.length >= LONGUEUR_MIN_RECHERCHE_AIDE;
     if (assez) trouves = noeudsDeTexte().flatMap((noeud) => surligner(noeud, terme));
-    for (const mark of trouves) ouvrirAutourDe(mark);
     elements.compte.textContent = !assez ? '' : trouves.length === 0 ? 'rien trouvé' : `${trouves.length} trouvé${trouves.length > 1 ? 's' : ''}`;
     elements.precedent.disabled = elements.suivant.disabled = trouves.length === 0;
-    if (trouves.length > 0) aller(Math.min(rangVoulu, trouves.length - 1));
+    const rang = sujet ? Math.max(0, trouves.findIndex((mark) => sujet.contains(mark))) : Math.min(rangVoulu, trouves.length - 1);
+    aller(rang);
   }
 
   elements.champ.addEventListener('input', () => {
@@ -165,4 +171,9 @@ function demarrerRechercheAide(elements) {
   elements.precedent.addEventListener('click', () => aller(courant - 1));
   elements.suivant.addEventListener('click', () => aller(courant + 1));
   elements.precedent.disabled = elements.suivant.disabled = true;
+
+  return function chercherDansLeSujet(mot, sujet) {
+    elements.champ.value = mot;
+    chercher(0, sujet);
+  };
 }

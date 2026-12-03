@@ -32,11 +32,12 @@ function creerSuiviDuBanc(element, estEnPause, apresAffichage = () => {}) {
   // La ligne en trois morceaux : avant le camp qui cherche, le camp (« essai » ou
   // « référence », vert si son evaluation est positive, rouge si negative : saab,
   // 2026-10-18), apres.
-  function ligne({ libelle, etape, coup, camp, debut, score, profondeur, evaluation }) {
+  // `tour` : celui que la serie donne (le Grand Abalone, 2 coups par camp : interface/banc-essais-kaiga.js) ; sinon, un coup chacun.
+  function ligne({ libelle, etape, coup, tour, camp, debut, score, profondeur, evaluation }) {
     if (etape) return { avant: `${libelle} : ${etape}`, camp: '', apres: '', signe: 0 };
     if (!coup) return { avant: `${libelle} : le livre…`, camp: '', apres: '', signe: 0 };
     const profondeurFinie = profondeur ? `profondeur ${profondeur} finie (${libelleEvaluation(evaluation)})` : 'cherche…';
-    return { avant: `${libelle} : tour ${Math.ceil(coup / 2)}${score ? ` (${score})` : ''}, `, camp, apres: ` : ${profondeurFinie}, ${dureeDuBanc(performance.now() - debut)}`, signe: profondeur ? Math.sign(evaluation) : 0 };
+    return { avant: `${libelle} : tour ${tour ?? Math.ceil(coup / 2)}${score ? ` (${score})` : ''}, `, camp, apres: ` : ${profondeurFinie}, ${dureeDuBanc(performance.now() - debut)}`, signe: profondeur ? Math.sign(evaluation) : 0 };
   }
 
   // Les lignes restent les memes elements, mises a jour sur place (saab, 2026-10-18 : « le
@@ -101,7 +102,7 @@ function creerSuiviDuBanc(element, estEnPause, apresAffichage = () => {}) {
       // Sans le libelle (deja dans le titre) : « tour 3 (-0-0), essai : profondeur 6 finie (-27), 1 s ».
       const { avant, camp, apres } = ligne(partie);
       const reflexion = `${avant.replace(`${partie.libelle} : `, '')}${camp}${apres}`;
-      return { numero: partie.numero, position: partie.position, coups: partie.coupsJoues, titre: `${partie.titreDeLaPartie ?? partie.libelle} (en cours)`, joueurs, reflexion: reflexion.charAt(0).toUpperCase() + reflexion.slice(1) };
+      return { numero: partie.numero, position: partie.position, coups: partie.coupsJoues, titre: `${partie.titreDeLaPartie ?? partie.libelle} (en cours)`, joueurs, reflexion: reflexion.charAt(0).toUpperCase() + reflexion.slice(1), ...(partie.forme ? { forme: partie.forme } : {}) };
     },
     suivi: (machine) => (nouveau) => {
       Object.assign(parties.get(machine), nouveau);

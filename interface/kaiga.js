@@ -13,8 +13,12 @@ const CODE_DU_WORKER_KAIGA = `
     kaiga.surProgres((progres) => self.postMessage({ numero: d.numero, type: 'progres', texte: progres }));
     try {
       kaiga.poids(d.poids ?? '');
-      kaiga.historique(d.historique ?? '');
-      texte = kaiga.chercher(d.position, d.joueurNoir ? 1 : 0, d.coupsRestants, d.profondeur, d.dureeMs, d.avantLeTour ?? '');
+      // Les termes de l'evaluation de chaque position (le Graphique des groupes), ou la recherche d'un coup.
+      if (d.termes) texte = kaiga.termes(d.positions, d.joueurNoir ? 1 : 0);
+      else {
+        kaiga.historique(d.historique ?? '');
+        texte = kaiga.chercher(d.position, d.joueurNoir ? 1 : 0, d.coupsRestants, d.profondeur, d.dureeMs, d.avantLeTour ?? '', d.margeHasard ?? 0, d.graine ?? 0);
+      }
     } catch (erreur) {
       texte = 'ERREUR ' + erreur;
     }
@@ -27,7 +31,7 @@ const CODE_DU_WORKER_KAIGA = `
 // texte que la reponse). `demande` : { position, joueurNoir, coupsRestants (ses
 // coups dans son demi-tour), profondeur (moteur/kaiga.js, profondeurDeKaiga), dureeMs, historique (les positions de la
 // partie jusqu'ici, une par ligne : la nulle par repetition), avantLeTour (a son 2e coup du tour, la position d'avant le
-// tour, qu'il ne redonne jamais ; vide sinon) }. La reponse se lit avec
+// tour, qu'il ne redonne jamais ; vide sinon), margeHasard et graine (le hasard, moteur/hasard.js ; 0 : sans) }. La reponse se lit avec
 // lireReponseKaiga (moteur/kaiga.js) ; « ERREUR ... » si le worker ne peut pas demarrer ou a ete interrompu.
 function creerKaiga() {
   let worker = null;
@@ -74,5 +78,9 @@ function creerKaiga() {
     finir('ERREUR interrompu');
   }
 
-  return { chercher, interrompre };
+  // Les termes de l'evaluation (moteur/kaiga.js, lireTermesKaiga) de `positions` (une par ligne), pour Noir ou Blanc, avec `poids`
+  // (texteDesPoidsKaiga) : le Graphique des groupes au Grand Abalone (interface/graphique-groupes.js).
+  const termes = ({ positions, joueurNoir, poids }) => chercher({ termes: true, positions, joueurNoir, poids });
+
+  return { chercher, termes, interrompre };
 }

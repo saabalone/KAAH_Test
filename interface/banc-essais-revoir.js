@@ -15,7 +15,8 @@
 // (moteur/banc-noms.js), donneesDuBancEnHtml, nomDuFichierDuChoix (moteur/banc-fichiers.js),
 // pageDuBanc (interface/banc-essais-page.js), telechargerTexte (interface/fichiers.js),
 // formaterDateKAAWA (interface/sauvegarde.js), SEUIL_NULLE_PAR_DEFAUT (moteur/nulle.js) viennent de
-// fichiers charges avant celui-ci.
+// fichiers charges avant celui-ci ; au Grand Abalone, avecLaForme, formeNommee (moteur/plateau.js), sequenceHtmlDuBancKaiga
+// (interface/banc-essais-kaiga-page.js), seulement a l'usage.
 
 const CLE_FICHIER_LABALONE_OUVERT = 'kaah-labal-ouvert';
 const CLE_PARTIES_LABALONE_VUES = 'kaah-labal-vues';
@@ -63,7 +64,10 @@ function gagnantDeLaPartieHtml({ fin, essaiNoir }) {
 // La sequence d'une partie, numerotee, avec le code couleur des resultats (saab, 2026-10-23 : « tu ne
 // mets plus le code couleur, pour le livre et Occ ? » ; interface/banc-essais-page.js,
 // partiesHtmlDuBanc) : `livre` et `occurrences`, coup par coup, quand la partie les a.
-function sequenceDuFichierHtml({ coups, essaiNoir, livre = [], occurrences = [] }) {
+function sequenceDuFichierHtml(partie) {
+  // Une partie du Grand Abalone (le camp de chaque coup) : tour par tour, comme son tableau (interface/banc-essais-kaiga-page.js).
+  if (partie.camps) return sequenceHtmlDuBancKaiga(partie);
+  const { coups, essaiNoir, livre = [], occurrences = [] } = partie;
   return coups
     .map((coup, rang) => {
       const parLAdversaire = (rang % 2 === 0) !== essaiNoir;
@@ -107,15 +111,18 @@ function brancherRevueDesFichiers(elements, estOccupe, ouvrirUnePartie, surAffic
 
   // Une partie du fichier, rejouee, prete pour Mes parties : { arbre, prefixe, evenement, date,
   // variante, joueurs }, ou { erreur } (le coup qui ne se rejoue pas).
+  // Une partie du Grand Abalone (interface/banc-essais-kaiga.js, `plateau`) se rejoue dans sa forme et s'ouvre sur son plateau.
   function partiePourMesParties(fichier, partie) {
-    const depart = { ...lirePosition(partie.position ?? POSITION_DEPART_BANC), joueurAuTrait: 'noir' };
-    const { arbre, erreur } = construirePartieDepuisSequence(depart, partie.coups.join(' '), NOTATION_NACRE);
+    const { arbre, erreur } = avecLaForme(formeNommee(partie.plateau), () => {
+      const depart = { ...lirePosition(partie.position ?? POSITION_DEPART_BANC), joueurAuTrait: 'noir' };
+      return construirePartieDepuisSequence(depart, partie.coups.join(' '), NOTATION_NACRE);
+    });
     if (erreur || !arbre) return { erreur: erreur?.coup ?? '?' };
     const [noir, blanc] = (partie.essaiNoir ? [partie.essai, partie.reference] : [partie.reference, partie.essai]).map(nomAbregeDuJoueur);
     // L'evenement : LabAl (ou LabAlCeint), que le prefixe redit (moteur/nom-partie.js).
     // Les reglages des machines (moteur/banc-fichiers.js, machinesDeLaPartieDuBanc) : dans le fichier de la partie,
     // sous Machines ; un fichier d'avant n'en a pas.
-    return { arbre, prefixe: prefixeDeLaPartie(fichier, partie.numero), evenement: fichier.prefixe ?? PREFIXE_LABALONE, date: fichier.date, variante: partie.variante ?? 'Marguerite Belge', joueurs: { noir, blanc }, machines: partie.machines ?? null };
+    return { arbre, prefixe: prefixeDeLaPartie(fichier, partie.numero), evenement: fichier.prefixe ?? PREFIXE_LABALONE, date: fichier.date, variante: partie.variante ?? 'Marguerite Belge', joueurs: { noir, blanc }, machines: partie.machines ?? null, ...(partie.plateau ? { plateau: partie.plateau } : {}) };
   }
 
   function voir(numero) {

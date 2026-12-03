@@ -89,9 +89,9 @@ function htmlDesBarres(barres) {
     // Chaque morceau a de quoi porter son libelle ; le reste se partage selon les valeurs :
     // la barre fait exactement sa hauteur.
     const aPartager = Math.max(0, hauteurDeLaBarre - termes.length * HAUTEUR_MIN_MORCEAU_PX);
-    const morceaux = termes.map(({ terme, valeur, part }) => {
+    const morceaux = termes.map(({ terme, libelle, valeur, part }) => {
       const hauteur = HAUTEUR_MIN_MORCEAU_PX + (aPartager * Math.abs(valeur)) / poids;
-      return `<div class="morceau-barre-groupe" style="height:${hauteur.toFixed(0)}px"><span>${COLONNES_ESSAI_IA[terme] ?? terme} ${nombreArrondi(valeur)} · ${pourcentArrondi(part)} %</span><b class="${valeur < 0 ? 'morceau-negatif' : ''}" style="background-color:${groupe.couleur}"></b></div>`;
+      return `<div class="morceau-barre-groupe" style="height:${hauteur.toFixed(0)}px"><span>${libelle ?? COLONNES_ESSAI_IA[terme] ?? terme} ${nombreArrondi(valeur)} · ${pourcentArrondi(part)} %</span><b class="${valeur < 0 ? 'morceau-negatif' : ''}" style="background-color:${groupe.couleur}"></b></div>`;
     });
     return `<div class="barre-groupe"><div class="total-barre-groupe" style="color:${groupe.couleur}">${groupe.libelle} ${nombreArrondi(total)}</div>${morceaux.join('') || '<div class="note-reglages">—</div>'}</div>`;
   });

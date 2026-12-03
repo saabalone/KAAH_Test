@@ -7,7 +7,7 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES (moteur/entrainement.js),
 // classesDeLaCeinture (interface/entrainement-ceintures.js), dessinerPlateau, poserBille
 // (rendu/plateau-svg.js), dessinerEjectionsApercu (rendu/ejections-apercu.js),
-// depuisNotation (moteur/plateau.js) viennent de fichiers charges avant celui-ci.
+// plateauDeLEntrainement (interface/profils-entrainement.js), depuisNotation, formeNommee, avecLaForme (moteur/plateau.js) viennent de fichiers charges avant celui-ci.
 
 const echapperCeinturesJeux = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
@@ -49,12 +49,15 @@ ${types.map((type) => lignesDeTypeDesCeintures(type, jeux, listes)).join('')}</t
 
 // L'image d'une position, pour information (saab, 2026-10-14 : « au clic sur le label du
 // PZL/Vari que l'image s'affiche, juste pour info pas pour jouer ») : `position` est
-// l'etat d'une variante ou d'un puzzle (moteur.lirePosition).
+// l'etat d'une variante ou d'un puzzle (moteur.lirePosition), dans la forme du plateau de l'Entrainement et non de la partie
+// affichee (saab, 2026-12-03 : « Les mini plateaux GA ne montre que 6 cases de billes éject? »).
 function dessinerImageDeJeu(svg, position) {
   svg.replaceChildren();
-  dessinerPlateau(svg);
-  for (const [notation, bille] of Object.entries(position.plateau)) poserBille(svg, { id: `image-jeu-${bille.id}`, ...depuisNotation(notation), couleur: bille.couleur });
-  dessinerEjectionsApercu(svg, position.billesEjecteesNoires, position.billesEjecteesBlanches);
+  avecLaForme(formeNommee(plateauDeLEntrainement()), () => {
+    dessinerPlateau(svg);
+    for (const [notation, bille] of Object.entries(position.plateau)) poserBille(svg, { id: `image-jeu-${bille.id}`, ...depuisNotation(notation), couleur: bille.couleur });
+    dessinerEjectionsApercu(svg, position.billesEjecteesNoires, position.billesEjecteesBlanches);
+  });
 }
 
 // La recherche d'un nom : les lignes des autres jeux se cachent, et un type dont aucun

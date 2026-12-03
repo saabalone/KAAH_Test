@@ -8,8 +8,9 @@
 //     suivante, ou plus loin (« on peut sauter des niveaux ») ; une fois obtenue, la
 //     blanche ne se perd plus ;
 //   - une VICTOIRE = un jeu gagne a l'aller ET a la revanche (couleurs echangees,
-//     ou Attaque puis Defense en PZL) ; un jeu est REUSSI a `victoiresParJeu`
-//     victoires, et le reste (« on garde v1 comme réussie ») ; la serie est complete
+//     ou Attaque puis Defense en PZL) ; une ceinture a un seul sens (`sensSeul` : en Variantes, saab,
+//     2026-12-02, « pour Blanche ne gagner qu'avec Noir par ex. » ; en PZL, l'attaque seule) : le jeu gagne dans ce sens,
+//     l'autre ne compte pas ; un jeu est REUSSI a `victoiresParJeu` victoires, et le reste (« on garde v1 comme réussie ») ; la serie est complete
 //     a `jeuxParSerie` jeux reussis ;
 //   - une defaite est un ESSAI RATE sur ce jeu, le reste est garde ; au bout de
 //     `essaisAvantReinitialisation`, le jeu repart de zero (ou toute la serie,
@@ -54,10 +55,13 @@ const REGLES_DE_SERIE_PAR_DEFAUT = Object.freeze({
   reinitialisationsAvantLEchec: 3,
   // Saab, 2026-11-06 : « on va laisser plus de temps pour la régression si pas joué, on met 90 jours » (30 avant).
   joursAvantRegression: 90,
-  rattrapageSurNulle: true,
+  // Saab, 2026-12-03 : avec la nulle reussie (ci-dessous), le rattrapage ne sert plus ; decoche au depart.
+  rattrapageSurNulle: false,
   // Saab, 2026-11-22 : « une nulle ne serait pas suffisant pour valider ? ... vu que Abalone doit se terminer en
   // nulle d'après moi » — « On coche partout » (suiteDUnEssai).
   nulleReussie: true,
+  // Saab, 2026-12-03 : « mettre le hasard sur les 2 parties suivantes d'une variante, pas sur la 1ère » (hasardDeLEssai).
+  hasardDesEssais: 10,
 });
 const MS_PAR_JOUR = 24 * 60 * 60 * 1000;
 const SENS_DU_JEU = ['aller', 'revanche'];
@@ -190,17 +194,33 @@ function suiteDUnEssai(jeu, gagne, regles) {
   if (regles.rattrapageSurNulle && nulles > 0 && jeu.rattrapage === undefined) return { jeu: { ...essai, rattrapage: 'accorde' }, issue: 'rattrapage' };
   return { jeu: essai, issue: 'reinitialiser' };
 }
+
+// Le hasard de la machine pour un essai sur le jeu `nom` (saab, 2026-12-03 : « mettre le hasard sur les 2 parties suivantes
+// d'une variante, pas sur la 1ère ») : au premier essai, elle joue son meilleur coup ; apres un essai rate, elle varie ses coups
+// (moteur/hasard.js), pour que l'on ne puisse pas rejouer la meme partie. En % d'une bille ejectee ; 0 sans hasard.
+function hasardDeLEssai(parcours, nom, regles) {
+  const echecs = parcours?.enCours?.[nom]?.echecs ?? 0;
+  return regles.hasardDesEssais > 0 && echecs > 0 ? regles.hasardDesEssais : 0;
+}
 const MANCHE_NEUVE = Object.freeze({ aller: false, revanche: false, victoires: 0, echecs: 0 });
+
+// Le sens qui joue `camp` dans une partie (Noir a l'aller, Blanc a la revanche : moteur/entrainement.js, campDuSens).
+const sensDuCamp = (camp) => (camp === 'noir' ? 'aller' : 'revanche');
+
+// Le seul sens a jouer maintenant sur `ceinture` (la visee, ou une ceinture a confirmer), ou null : l'aller puis la revanche.
+const sensSeulEnCours = (parcours, ceinture, regles) => (parcours.aConfirmer ? regles.sensSeulDe?.(ceinture) : regles.sensSeul) ?? null;
 
 // Un jeu de la serie (ceinture visee).
 function resultatDeSerie(parcours, nom, sens, gagne, regles) {
   const avant = { ...MANCHE_NEUVE, ...parcours.enCours[nom] };
-  if (!placePourUnJeu(parcours, nom, regles) || (regles.revanche && avant[sens])) return null;
+  const unSeulSens = Boolean(regles.sensSeul);
+  if (unSeulSens && sens !== regles.sensSeul) return null;
+  if (!placePourUnJeu(parcours, nom, regles) || (regles.revanche && !unSeulSens && avant[sens])) return null;
   const { jeu, issue } = suiteDUnEssai(avant, gagne, regles);
   if (issue === 'essai rate' || issue === 'rattrapage') return { parcours: { ...parcours, enCours: { ...parcours.enCours, [nom]: jeu } }, evenement: issue };
   if (issue === 'reinitialiser') return reinitialiser(parcours, { enCours: sansCle(parcours.enCours, nom) }, regles);
   const manche = { ...jeu, [sens]: true };
-  if (regles.revanche && !(manche.aller && manche.revanche)) return { parcours: { ...parcours, enCours: { ...parcours.enCours, [nom]: manche } }, evenement: 'reste la revanche' };
+  if (regles.revanche && !unSeulSens && !(manche.aller && manche.revanche)) return { parcours: { ...parcours, enCours: { ...parcours.enCours, [nom]: manche } }, evenement: 'reste la revanche' };
   const gagnes = ajouterGagne(parcours.gagnes, parcours.cible, nom);
   const victoires = jeu.victoires + 1;
   if (victoires < regles.victoiresParJeu) {
@@ -248,9 +268,12 @@ function jeuxDeConfirmation(parcours, ceinture, proposes) {
 // Une ceinture a confirmer dont tout est deja gagne : confirmee d'office.
 const confirmeesDOffice = (aFaire) => Object.entries(aFaire).filter(([, noms]) => noms.length === 0).map(([ceinture]) => Number(ceinture));
 
-// Un jeu de confirmation, sur `ceinture`.
+// Un jeu de confirmation, sur `ceinture`. Une ceinture a un seul sens (`regles.sensSeulDe`) se confirme avec lui,
+// sans revanche (saab, 2026-12-02 : « si dans cette ceinture il n'y a qu'un camp à faire c'est donc validé »).
 function resultatDeConfirmation(parcours, ceinture, nom, sens, gagne, regles) {
-  const avecRevanche = regles.revancheDeConfirmation ?? regles.revanche;
+  const sensSeul = regles.sensSeulDe?.(ceinture) ?? null;
+  if (sensSeul && sens !== sensSeul) return null;
+  const avecRevanche = !sensSeul && (regles.revancheDeConfirmation ?? regles.revanche);
   const cle = `${ceinture}|${nom}`;
   const avant = { ...MANCHE_NEUVE, ...parcours.enConfirmation[cle] };
   // Une ceinture a jeux imposes : seulement ceux qui restent a gagner.

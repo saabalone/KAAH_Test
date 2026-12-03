@@ -27,7 +27,8 @@
 // fait qu'une partie à la fois ? C'est long ») : deux etapes, rangees dans l'ordre ; la revanche
 // ne compte que si elle compte encore apres l'aller (sinon elle est oubliee).
 function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort = null) {
-  const reglages = reglagesDeLEntrainement();
+  // Celles d'Abalone, meme pendant une partie d'Entrainement du Grand Abalone.
+  const reglages = avecLePlateauDeLEntrainement(FORME_ABALONE.nom, reglagesDeLEntrainement);
   const tous = sorte === 'variantes' ? jeux.variantes : jeux.puzzles;
   const typesDe = (nom) => typesDuJeu(sorte, tous.find((jeu) => jeu.nom === nom) ?? { nom });
   const tirages = new Map();
@@ -63,6 +64,7 @@ function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort
   }
   // La revanche de `jeu` (un aller), si elle reste a jouer et si la serie en demande une.
   function revancheAJouer(parcours, jeu, regles) {
+    if (sensSeulEnCours(parcours, jeu.ceinture, regles)) return null;
     const enConfirmation = parcours.aConfirmer;
     const avecRevanche = enConfirmation ? regles.revancheDeConfirmation ?? regles.revanche : regles.revanche;
     const siens = enConfirmation ? parcours.enConfirmation?.[`${jeu.ceinture}|${jeu.nom}`] : parcours.enCours?.[jeu.nom];

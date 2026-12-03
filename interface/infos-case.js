@@ -194,7 +194,7 @@ function demarrerInfosCase(svg, obtenirEtat, poidsPour, caseSurvolValeur = null,
   // Noir au trait, y pour Blanc, et le tour qu'il va jouer — comme les noms des fichiers de KAAWA.
   function notationDuPlateau() {
     const etat = obtenirEtat();
-    const texte = `${ecrirePosition(etat)}, ${etat.joueurAuTrait === 'noir' ? 'x' : 'y'}tr${Math.floor(coupsJoues() / 2) + 1}`;
+    const texte = `${ecrirePosition(etat)}, ${etat.joueurAuTrait === 'noir' ? 'x' : 'y'}tr${numeroDeTour(coupsJoues() + 1)}`; // le tour de son coup, dans la forme du plateau (moteur/arbre.js)
     const ligne = celluleBille('p', texte, 'La position regardée, le camp au trait (x : Noir, y : Blanc) et le tour qu’il va jouer — à sélectionner pour la copier');
     ligne.className = 'notation-plateau';
     return ligne;

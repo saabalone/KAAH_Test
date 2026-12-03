@@ -15,8 +15,12 @@
 // (moteur/puzzles.js), lireReponseSolveur (moteur/solveur.js), echapperBanc
 // (interface/banc-essais-page.js), SUFFIXE_REVERSIBLE (moteur/banc-puzzles.js) viennent
 // de fichiers charges avant celui-ci.
+// Au Grand Abalone (saab, 2026-12-02 : « Chercher des PZL dans Mes parties GA ») : ses parties seulement, remontees par son
+// solveur (interface/banc-essais-kaiga.js, puzzleDeLaPartieKaiga ; interface/solveur-ga.js) ; formeDuFichier (moteur/sauvegarde.js),
+// FORME_GRAND_ABALONE (moteur/plateau.js) servent a les reconnaitre.
 
 const CREATEUR_DES_PZL_DE_MES_PARTIES = 'KAI++ (Mes parties)';
+const CREATEUR_DES_PZL_GA_DE_MES_PARTIES = 'KAIGA (Mes parties)';
 const SOLUTION_UNIQUE = '1';
 // Les choix de depart (ceux d'index.html), quand un champ est vide ou faux.
 const CHOIX_DE_MES_PARTIES = { toursMaxi: 5, toursMini: 3, nombre: 20, minutes: 2 };
@@ -24,10 +28,12 @@ const SECONDES_PAR_MINUTE_DU_BANC = 60;
 
 // Les parties de Mes parties a remonter : les `nombre` dernieres gagnees aux billes (0 :
 // toutes), chacune { etats, fin, titre, date, numero } ; un fichier illisible est saute.
-function partiesEnregistreesARecolter(nombre) {
+// Celles du Grand Abalone (`grandAbalone`), ou celles d'Abalone : jamais les unes avec le solveur des autres.
+function partiesEnregistreesARecolter(nombre, grandAbalone = false) {
   const gagnees = [];
   for (const { donnees } of listerPartiesEnregistrees()) {
     try {
+      if ((formeDuFichier(donnees).nom === FORME_GRAND_ABALONE.nom) !== grandAbalone) continue;
       const partie = partieARecolter(donneesVersArbre(donnees));
       if (partie) gagnees.push({ ...partie, titre: nomDeFichierKAAWA(donnees), date: donnees.Date });
     } catch {
@@ -39,29 +45,34 @@ function partiesEnregistreesARecolter(nombre) {
 
 // La serie du banc (interface/banc-essais.js, lancer) : une tache par partie.
 // `choix` : { toursMini, toursMaxi, nombre, limiteS, unique } ; `solveur` : interface/solveur.js ;
-// `recolte` : { entrees } ou ranger les puzzles ; `estArretee()`.
+// `recolte` : { entrees } ou ranger les puzzles ; `estArretee()`. Au Grand Abalone (`choix.grandAbalone`), `solveur` est
+// celui du Grand Abalone (interface/solveur-ga.js).
 function serieDesPartiesEnregistrees(choix, solveur, recolte, estArretee) {
-  const taches = partiesEnregistreesARecolter(choix.nombre);
+  const taches = partiesEnregistreesARecolter(choix.nombre, choix.grandAbalone);
   let faites = 0;
   let ecartes = 0;
   const jouer = async (partie, _kai, suivi) => {
     const fabriquer = (etat, tours) => entreeDuPuzzleRecolte({ etat, gagnant: partie.fin, tours, numero: partie.numero, date: partie.date, createur: CREATEUR_DES_PZL_DE_MES_PARTIES });
-    const trouve = await puzzleDeLaPartie(partie, solveur, choix, suivi, fabriquer);
+    const trouve = choix.grandAbalone
+      ? await puzzleDeLaPartieKaiga(partie, solveur, { ...choix, createur: CREATEUR_DES_PZL_GA_DE_MES_PARTIES }, suivi, partie.date)
+      : await puzzleDeLaPartie(partie, solveur, choix, suivi, fabriquer);
     faites++;
     if (!trouve || estArretee() || recolte.entrees.some((deja) => deja.entree.pos === trouve.entree.pos)) return;
     // Saab : seulement les PZL a solution unique au premier coup (sauf case decochee), et,
     // si on le demande, seulement les reversibles.
-    if (choix.unique && trouve.entree['move1 sol '] !== SOLUTION_UNIQUE) ecartes++;
+    // Au Grand Abalone, le nombre de solutions n'est compte que quand Noir gagne : sans lui, le PZL reste.
+    const nombreInconnu = choix.grandAbalone && trouve.entree['move1 sol '] === '';
+    if (choix.unique && !nombreInconnu && trouve.entree['move1 sol '] !== SOLUTION_UNIQUE) ecartes++;
     else if (choix.reversibles && !trouve.entree.PZL_name.endsWith(SUFFIXE_REVERSIBLE)) ecartes++;
     else recolte.entrees.push({ ...trouve, numero: partie.numero });
   };
-  const rendu = () => `<p class="note-reglages">${taches.length} parties de Mes parties gagnées aux billes, remontées jusqu'à ${choix.toursMaxi} tours avant la fin.${choix.unique ? ' Seulement les PZL à solution unique au premier coup.' : ''}${choix.reversibles ? ' Seulement les réversibles (rév : un écart du gagnant, et le perdant gagne).' : ''}${choix.unique || choix.reversibles ? ` ${ecartes} écartés.` : ''}</p>${recolteHtml(recolte.entrees, choix)}`;
+  const rendu = () => `<p class="note-reglages">${taches.length} parties ${choix.grandAbalone ? 'du Grand Abalone ' : ''}de Mes parties gagnées aux billes, remontées jusqu'à ${choix.toursMaxi} tours avant la fin.${choix.unique ? ' Seulement les PZL à solution unique au premier coup.' : ''}${choix.reversibles ? ' Seulement les réversibles (rév : un écart du gagnant, et le perdant gagne).' : ''}${choix.unique || choix.reversibles ? ` ${ecartes} écartés.` : ''}</p>${recolteHtml(recolte.entrees, choix)}`;
   return { taches, jouer, rendu, fait: () => faites, unite: 'parties', libelle: (partie) => `Partie ${partie.numero}/${taches.length} — ${partie.titre}` };
 }
 
 // `elements` : { toursMax, toursMin, nombre, minutes, unique, chercher, compterMy } ;
-// `lancer(choix)` ; `compterMy(limiteS)`.
-function brancherRechercheDansMesParties(elements, lancer, compterMy) {
+// `lancer(choix)` ; `compterMy(limiteS)` ; `auGrandAbalone()` : le banc est-il au Grand Abalone ?
+function brancherRechercheDansMesParties(elements, lancer, compterMy, auGrandAbalone = () => false) {
   const entier = (champ, defaut) => (Number.isInteger(Number(champ.value)) && champ.value !== '' ? Math.max(Number(champ.min), Math.min(Number(champ.max), Number(champ.value))) : defaut);
   elements.chercher.addEventListener('click', () => {
     const toursMaxi = entier(elements.toursMax, CHOIX_DE_MES_PARTIES.toursMaxi);
@@ -71,9 +82,11 @@ function brancherRechercheDansMesParties(elements, lancer, compterMy) {
       nombre: entier(elements.nombre, CHOIX_DE_MES_PARTIES.nombre),
       limiteS: entier(elements.minutes, CHOIX_DE_MES_PARTIES.minutes) * SECONDES_PAR_MINUTE_DU_BANC,
       unique: elements.unique.checked,
-      reversibles: elements.reversibles?.checked ?? false,
+      grandAbalone: auGrandAbalone(),
     };
-    if (partiesEnregistreesARecolter(choix.nombre).length === 0) return window.alert('Aucune partie gagnée aux billes dans Mes parties.');
+    // Pas de reversibles au Grand Abalone : son solveur ne juge pas les ecarts du gagnant.
+    choix.reversibles = !choix.grandAbalone && (elements.reversibles?.checked ?? false);
+    if (partiesEnregistreesARecolter(choix.nombre, choix.grandAbalone).length === 0) return window.alert(`Aucune partie ${choix.grandAbalone ? 'du Grand Abalone ' : ''}gagnée aux billes dans Mes parties.`);
     lancer(choix);
   });
   elements.compterMy.addEventListener('click', () => compterMy(entier(elements.minutes, CHOIX_DE_MES_PARTIES.minutes) * SECONDES_PAR_MINUTE_DU_BANC));

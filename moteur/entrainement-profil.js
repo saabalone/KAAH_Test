@@ -12,7 +12,7 @@
 
 // Chaque regle : [cle, libelle, sorte, valeur de depart, cochable, proposee] — sorte :
 // 'case' (oui/non), 'nombre', 'minutes' (rangee en secondes), 'mode' (Bonus/Délai),
-// 'liste' (des noms de jeux separes par |, un ! devant un jeu impose).
+// 'liste' (des noms de jeux separes par |, un ! devant un jeu impose), 'camp' (noir ou blanc).
 // Une regle 'case' decochee est fausse ; un nombre decoche, ce que dit son libelle.
 // Une valeur de depart `undefined` : decochee au depart ; `proposee` : la valeur
 // qu'elle prend quand on la coche.
@@ -22,7 +22,7 @@ const GROUPES_REGLES_ENTRAINEMENT = [
     titre: 'La série',
     regles: [
       ['victoiresParJeu', 'Victoires par jeu (décochée : 1)', 'nombre', D_ENTRAINEMENT.serie.victoiresParJeu, true],
-      ['jeuxParSerie', 'Jeux différents par série, 2 double, 3 triple (décochée : 1)', 'nombre', D_ENTRAINEMENT.serie.jeuxParSerie, true],
+      ['jeuxParSerie', 'Jeux à réussir pour une ceinture : autant de variantes (ou de PZL) différentes, chacune avec ses victoires (décochée : 1)', 'nombre', D_ENTRAINEMENT.serie.jeuxParSerie, true],
       ['revanche', 'Chaque victoire avec sa revanche', 'case', true, true],
       ['confirmation', 'Confirmation à une ceinture plus basse', 'case', true, true],
       ['revancheDeConfirmation', 'La confirmation avec sa revanche', 'case', true, true],
@@ -37,6 +37,8 @@ const GROUPES_REGLES_ENTRAINEMENT = [
       ['rattrapageSurNulle', 'Essais ratés sur un jeu avec au moins une nulle : une partie de plus, réussie par une nulle (décochée : le jeu repart de zéro)', 'case', D_ENTRAINEMENT.serie.rattrapageSurNulle, true],
       // Saab, 2026-11-22 : « une nulle ne serait pas suffisant pour valider ? » — « On coche partout ».
       ['nulleReussie', 'Une nulle réussit le jeu, comme une victoire (décochée : un essai raté)', 'case', D_ENTRAINEMENT.serie.nulleReussie, true],
+      // Saab, 2026-12-03 (moteur/entrainement-serie.js, hasardDeLEssai).
+      ['hasardDesEssais', 'Hasard de la machine à partir du 2e essai sur une variante, en % d’une bille : elle varie ses coups, la 1re partie reste sans hasard (décochée : jamais)', 'nombre', D_ENTRAINEMENT.serie.hasardDesEssais, true],
       ['joursSansJouer', 'Jours sans jouer à son grade (ou plus haut) avant de redescendre d’une ceinture, une seule fois (décochée : jamais)', 'nombre', D_ENTRAINEMENT.serie.joursAvantRegression, true],
       ['nonJoueeIgnoree', 'Une partie où le joueur n’a pas joué ne compte pas', 'case', true, true],
     ],
@@ -88,9 +90,11 @@ const GROUPES_REGLES_ENTRAINEMENT = [
         [`c${i}iaElagage`, 'Élagage de la machine (décochée : aucun)', 'nombre', siDefini(c.ia.elagage), true, 10],
         [`c${i}iaReflexion`, 'Réflexion max de la machine par coup (s)', 'nombre', c.ia.reflexion, false],
         [`c${i}victoires`, 'Victoires par jeu, chacune l’aller et la revanche (décochée : celles de la série)', 'nombre', c.victoiresParJeu, true, 1],
-        [`c${i}jeux`, 'Jeux différents par série (décochée : ceux de la série)', 'nombre', siDefini(c.jeuxParSerie), true, 2],
+        [`c${i}jeux`, 'Jeux à réussir pour cette ceinture : autant de variantes (ou de PZL) différentes (décochée : ceux de la série)', 'nombre', siDefini(c.jeuxParSerie), true, 2],
         // Les jeux proposes (saab, 2026-10-10) : une liste « nom|!impose|... ».
         [`c${i}variantes`, 'Variantes proposées, ! = imposée (décochée : toutes)', 'liste', c.variantes ?? undefined, true, ''],
+        // Saab, 2026-12-02 : « pour Blanche ne gagner qu'avec Noir par ex., donc pouvoir choisir tout ça » (moteur/entrainement-serie.js).
+        [`c${i}camp`, 'Variantes : votre camp seulement, chaque victoire une partie gagnée avec lui (décochée : Noir puis Blanc, si la série veut la revanche)', 'camp', undefined, true, 'noir'],
         [`c${i}handicap`, 'Handicap : vos billes éjectées au départ (décochée : aucune)', 'nombre', siDefini(c.handicap), true, 1],
         [`c${i}variantesProposees`, 'Variantes proposées en tout : les imposées toujours, le tirage au hasard complète parmi les non imposées (décochée : toutes)', 'nombre', c.variantesProposees, true],
         [`c${i}mode`, 'Votre pendule', 'mode', c.joueur.mode, false],
@@ -100,6 +104,8 @@ const GROUPES_REGLES_ENTRAINEMENT = [
         [`c${i}delai`, 'Délai, en mode Délai (s)', 'nombre', c.joueur.delai, true],
         // Les PZL, puis leur pendule, a part de celle des Variantes (saab, 2026-10-10 et 14).
         [`c${i}pzl`, 'PZL proposés, ! = imposé (décochée : tous ceux du grade)', 'liste', c.pzl ?? undefined, true, ''],
+        // Saab, 2026-12-03, pour la Blanche : trouver la solution suffit (moteur/entrainement-serie.js).
+        [`c${i}pzlAttaqueSeule`, 'PZL : l’attaque seulement, trouver la solution suffit (décochée : l’attaque puis la défense, si la série veut la revanche)', 'case', c.pzlAttaqueSeule || undefined, true],
         [`c${i}pzlProposes`, 'PZL proposés en tout : les imposés toujours, le tirage au hasard complète parmi les non imposés (décochée : tous)', 'nombre', c.pzlProposes, true],
         [`c${i}pzlMode`, 'PZL : votre pendule', 'mode', c.pzlPendule.mode, false],
         [`c${i}pzlTemps`, 'PZL : votre temps pour tout le puzzle (min ; décochée : sans limite)', 'minutes', siDefini(c.pzlTemps), true, 2 * 60],
@@ -118,6 +124,7 @@ const REGLE_ENTRAINEMENT = Object.fromEntries(REGLES_ENTRAINEMENT.map((regle) =>
 const REGLES_ENTRAINEMENT_PAR_DEFAUT = Object.freeze(Object.fromEntries(REGLES_ENTRAINEMENT.filter((regle) => regle.defaut !== undefined).map((regle) => [regle.cle, regle.defaut])));
 const NOM_PROFIL_ENTRAINEMENT_INTEGRE = 'Entraînement de saab';
 const VALEUR_MAX_REGLE = 24 * 60 * 60; // une journee, en secondes : rien n'est plus grand
+const CAMPS_D_UNE_CEINTURE = ['noir', 'blanc'];
 
 // Les nombres qui valent au moins 1 (saab, 2026-10-09 : une serie « a 0 victoire »
 // serait complete tout de suite ; pour « aucun », on decoche) : les temps, niveaux,
@@ -132,6 +139,7 @@ function valeurDeRegle(cle, brute) {
   if (brute === undefined || brute === null || brute === false) return regle.cochable ? undefined : regle.defaut;
   if (regle.sorte === 'case') return true;
   if (regle.sorte === 'mode') return ['bonus', 'delai'].includes(brute) ? brute : regle.defaut;
+  if (regle.sorte === 'camp') return CAMPS_D_UNE_CEINTURE.includes(brute) ? brute : regle.proposee;
   if (regle.sorte === 'liste') return ecrireListeDeJeux(lireListeDeJeux(brute));
   const nombre = Math.round(Number(brute));
   if (!Number.isFinite(nombre)) return regle.proposee;
@@ -162,6 +170,7 @@ const texteRegleEntrainement = (cle, valeur, typesDUnJeu = () => []) => {
   }
   if (REGLE_ENTRAINEMENT[cle].sorte === 'minutes') return `${valeur / 60} min`;
   if (REGLE_ENTRAINEMENT[cle].sorte === 'mode') return valeur === 'bonus' ? 'Bonus' : 'Délai';
+  if (REGLE_ENTRAINEMENT[cle].sorte === 'camp') return valeur === 'noir' ? 'Noir' : 'Blanc';
   return String(valeur);
 };
 

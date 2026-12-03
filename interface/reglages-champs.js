@@ -87,6 +87,7 @@ const CHAMPS_REGLAGES = [
   ['case-livre-ia', 'case', 'kaah', 'ia_book'],
   ['case-fond-orion', 'case', 'kaah', 'orion_background'],
   ['nombre-duree-arrivee', 'taille', 'kaah', 'arrival_sec'],
+  ['nombre-marge-hasard', 'taille', 'kaah', 'random_margin_pct'],
 ];
 
 function chaqueChampReglage(dialogue, action) {

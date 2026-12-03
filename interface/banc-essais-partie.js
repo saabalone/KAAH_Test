@@ -7,7 +7,7 @@
 // poidsEnTexte, lireReponseKaiPlus, coupsDesPositions, textesDeLaSequence
 // (moteur/ia.js), hasardDuBanc, coupDeLaReferenceAuLivre, dansLeLivre,
 // finDeLaPartieDuBanc, bonsCoupsDuDepart, PROFONDEUR_DES_COUPS_VARIES (moteur/banc-essais.js), coupDuLivre (moteur/ia.js), coupVarieDuLivre
-// (moteur/coups-varies.js),
+// (moteur/coups-varies.js), margeDuHasard (moteur/hasard.js),
 // reglageDeLaPhase (moteur/ia-phase.js), tousLesCoupsLegaux (moteur/regles.js), couleursDuPlateau (moteur/partie.js), lireCoupNacre
 // (moteur/notation.js), toursDuSolveurEnFin, questionAuSolveurEnFin, coupDuSolveurEnFin (moteur/solveur-en-fin.js), cleDeSolution,
 // solutionsDeLaSequence, solutionsDeLAdversaire (moteur/sequence-prevue.js) viennent de fichiers charges avant celui-ci ; RECHERCHE_SANS_LIMITE_MS (interface/banc-essais-puzzles.js), seulement a l'usage.
@@ -82,6 +82,8 @@ async function jouerUnePartieDuBanc(tache, reference, essai, parametres, kai, ba
         dureeMs: dureeDeReflexionDuBancMs(reglage.temps),
         historique: historique.join('\n'),
         elagage: jouee.elagage,
+        // Le hasard (moteur/hasard.js), des essais seulement : la reference reste le repere (saab, 2026-12-02).
+        margeHasard: reglage === essai ? margeDuHasard(jouee, parametres.margeHasard) : 0,
       }, (progres) => {
         const reponse = lireReponseKaiPlus(progres);
         if (reponse) suivi({ profondeur: reponse.profondeur, evaluation: reponse.evaluation });

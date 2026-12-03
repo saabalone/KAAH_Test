@@ -56,10 +56,12 @@ function grilleDesPuzzlesHtml(essais, resultats) {
 // Le contenu en mode puzzles : { reference (la defense), essais, resultats, resume, parametres }.
 function contenuDesPuzzles({ reference, essais, resultats, resume, parametres }) {
   const { toursMin, toursMax, nombreDePuzzles, defenseComplete, solveur } = parametres;
-  const defense = defenseComplete ? "jusqu'à la fin du puzzle" : "jusqu'à 6 demi-coups";
+  // Au Grand Abalone (interface/banc-essais-kaiga-puzzles.js) : KAIGA, ses reglages et sa defense, a son niveau.
+  const kaiga = Boolean(reference.kaiga);
+  const defense = defenseComplete ? "jusqu'à la fin du puzzle" : kaiga ? 'à son niveau et sa réflexion' : "jusqu'à 6 demi-coups";
   const resolu = solveur ? 'gagné dans les tours du puzzle ET vérifié par le solveur (« Bravo »)' : 'gagné dans les tours du puzzle';
-  return `<p class="note-reglages">${nombreDePuzzles} puzzles de ${toursMin} à ${toursMax} tours. Chaque profil attaque avec son niveau et sa réflexion ; la référence défend, sans élagage, ${defense}. Résolu : ${resolu}.</p>
-<h3>Les réglages complets (la référence défend ; en orange : ce qui diffère d'elle)</h3>${reglagesCompletsDuBanc(reference, essais)}
+  return `<p class="note-reglages">${nombreDePuzzles} puzzles${kaiga ? ' du Grand Abalone' : ''} de ${toursMin} à ${toursMax} tours. Chaque profil attaque avec son niveau et sa réflexion ; la référence défend${kaiga ? '' : ', sans élagage'}, ${defense}. Résolu : ${resolu}.</p>
+<h3>Les réglages complets (la référence défend ; en orange : ce qui diffère d'elle)</h3>${kaiga ? reglagesCompletsDuBancKaiga(reference, essais) : reglagesCompletsDuBanc(reference, essais)}
 <h3>Résumé</h3>${resumeDesPuzzlesHtml(essais, resume)}
 <h3>Les puzzles</h3><p class="note-reglages">✓ résolu, ✗ non${solveur ? ' ; ≈ gagné mais pas la solution, ? trop long à vérifier' : ''} ; les coups joués en infobulle.</p>${grilleDesPuzzlesHtml(essais, resultats)}`;
 }

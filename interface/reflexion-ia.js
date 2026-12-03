@@ -20,7 +20,7 @@
 // (moteur/ia-evaluation.js), ajusterHauteursColonne, demarrerHauteursColonne
 // (interface/hauteurs-colonne.js), demarrerRechercheIA (interface/recherche-ia.js),
 // doublerBoutonsPlateau (interface/disposition.js), activerRedimensionnementLargeur
-// (interface/sequence.js) viennent de fichiers charges
+// (interface/sequence.js), demarrerBoutonHasard (interface/hasard.js, a l'usage) viennent de fichiers charges
 // avant celui-ci.
 
 const DECIMALES_DUREE_REFLEXION = 1;
@@ -76,6 +76,8 @@ function demarrerReflexionIA(details, sequencePrevue) {
     evenement.preventDefault();
     jouerUnCoup();
   });
+  // Le bouton Hasard, a cote : interface/hasard.js.
+  demarrerBoutonHasard(details.querySelector('.bouton-hasard-ia'));
   let allerAuCoup = () => {}; // (chemin) : comme un clic dans la Sequence
   let lignesDuChemin = [];
   let enCours = null;

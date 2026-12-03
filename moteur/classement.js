@@ -73,7 +73,11 @@ function filtrerPuzzles(puzzles, cle) {
 // Chaque categorie porte aussi son `nombre` d'elements (saab : l'afficher sur son
 // bouton, "PZL Easy (32)") — calcule ici, jamais recompte une seconde fois ailleurs.
 function categoriesNonVides(categories, contenu) {
-  return categories
-    .map((categorie) => ({ ...categorie, nombre: contenu(categorie.cle).length }))
-    .filter((categorie) => categorie.nombre > 0);
+  return categoriesComptees(categories, contenu).filter((categorie) => categorie.nombre > 0);
+}
+
+// Toutes les categories, chacune avec son nombre, meme a 0 (saab, 2026-12-02 : « Pour les PZL, mets tous les btn de chaque
+// catégories, Easy/Medium/Hard, Mini... » — au Grand Abalone, ou les PZL ne font que commencer).
+function categoriesComptees(categories, contenu) {
+  return categories.map((categorie) => ({ ...categorie, nombre: contenu(categorie.cle).length }));
 }

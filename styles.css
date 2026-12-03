@@ -201,22 +201,30 @@ button,
 /* Grand Abalone (phase 37) : sa machine est KAIGA, cachee en Abalone ; dans un
    choix de Grand Abalone (interface/choix-joueurs.js, .choix-ga), KAI++ et ses
    reglages propres (profil, elagage, livre) se cachent — reste le niveau et le
-   temps. Pendant la partie (index.html, body.grand-abalone) : ni IA ni
-   Suggestion de la boite du nom, ni Next Move (Conseils), ni conseil de KAI++ ; le bouton IA d'un humain, lui, reste (il
-   ouvre le choix de KAIGA : saab, 2026-11-30) ;
-   le choix de KAIGA, lui, reste dans la boite du nom d'une machine (saab,
-   2026-11-30 : « je ne peux pas choisir un autre KAIGA dans le nom »). */
+   temps. Pendant la partie (index.html, body.grand-abalone) : Conseils n'a que son « Réfléchir », avec KAIGA
+   (interface/conseil-ia.js ; saab, 2026-12-02 : « Il faut faire tout GA comme Abalone ») — pas de base de coups au
+   Grand Abalone ; la Suggestion de la boite du nom fait reflechir KAIGA. Le choix de KAIGA reste dans la boite du nom
+   d'une machine (saab, 2026-11-30 : « je ne peux pas choisir un autre KAIGA dans le nom »). */
 [data-role="kaiga"],
 .choix-ga [data-role="kai++"],
 .choix-ga [data-role="kai"],
 .choix-ga .reglage-kai,
-body.grand-abalone #bouton-suggestion-nom-joueur,
-body.grand-abalone #bouton-conseils,
-body.grand-abalone #bouton-conseil-ia {
+body.grand-abalone .ligne-conseil-entete,
+body.grand-abalone #liste-conseils {
   display: none !important;
 }
 .choix-ga [data-role="kaiga"] {
   display: inline-block !important;
+}
+/* Les profils de KAIGA (interface/choix-kaiga.js) : seulement dans un choix de Grand Abalone. */
+.reglage-ga {
+  display: none !important;
+}
+.choix-ga .reglage-ga.ligne-choix-machine {
+  display: flex !important;
+}
+.choix-ga p.reglage-ga:not(:empty) {
+  display: block !important;
 }
 
 .choix-plateau-listes button.bouton-actif {
@@ -4785,6 +4793,23 @@ body.face-a-face .cadre-evaluation-en-haut .cadre-evaluation-texte {
   cursor: pointer;
 }
 
+/* Le bouton Hasard (interface/hasard.js) : gris coupe, orange actif (le code des couleurs : orange = actif). */
+.bouton-hasard-ia {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #6a6a6a;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.bouton-hasard-ia.bouton-actif {
+  border-color: #e0832a;
+  background: #e0832a;
+  color: #fff;
+}
+
 .reflexion-ia-defilement {
   max-height: 12em;
   overflow: auto;
@@ -4870,6 +4895,8 @@ body.face-a-face .cadre-evaluation-en-haut .cadre-evaluation-texte {
 }
 
 .tour-sequence-prevue { color: #8a8a8a; font: 12px monospace; text-align: right; }
+/* Au Grand Abalone, les 2 coups d'un camp dans sa case (interface/sequence-prevue.js). */
+.coups-du-camp-sequence-prevue { display: flex; flex-wrap: wrap; padding: 0; cursor: default; }
 .joueurs-sequence-prevue, .reflexion-sequence-prevue { margin: 0 0 4px; text-align: center; }
 .reflexion-sequence-prevue { color: #e0832a; }
 
@@ -6398,6 +6425,23 @@ body:not(.version-locale) .bouton-version-locale { display: none; }
 }
 .dialogue-tableau-entrainement .defilement-horizontal { max-height: calc(100dvh - 215px); }
 
+/* Un autre profil que celui de saab est en cours (interface/entrainement-alerte-profil.js) :
+   bien visible, dans la boite Entrainement et dans le tableau des reglages. */
+.alerte-profil-entrainement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 4px 0;
+  padding: 4px 8px;
+  border: 1px solid #e0832a;
+  border-radius: 6px;
+  color: #e0832a;
+  font-size: 13px;
+}
+.alerte-profil-entrainement .bouton-dialogue { margin: 0; width: auto; }
+.dialogue-tableau-entrainement:has(.alerte-profil-entrainement) .defilement-horizontal { max-height: calc(100dvh - 260px); }
+
 /* Les tableaux Ceintures × Variantes et × PZL (interface/entrainement-ceintures-jeux.js) : sa
    propre zone de defilement a la hauteur de la fenetre (ses barres restent visibles),
    les ceintures figees en haut, le nom de la variante a gauche. */
@@ -6444,6 +6488,7 @@ body:not(.version-locale) .bouton-version-locale { display: none; }
    gris ; un reglage de l'autre mode de pendule (Bonus ou Délai), pale et inactif. */
 .tableau-regles-grades .fond-gris, .tableau-regles-grades .nom-grade.fond-gris { background: #444; }
 .tableau-regles-grades .hors-mode { opacity: 0.4; }
+.reglages-grand-abalone .reglage-abalone-seul { display: none; } /* interface/entrainement-tableau.js */
 
 /* Le choix des variantes et des PZL du banc (interface/banc-essais-jeux.js) : une liste
    repliable, a sa hauteur. */
@@ -7028,6 +7073,23 @@ body.apercu-kaah-test .note-apercu-test { display: block; }
    chaque niveaux »). */
 .choix-joueur .bouton-filtre[data-role],
 .choix-joueur .ligne-niveaux .bouton-filtre { border: 2px solid var(--vert-demande); }
+/* Les niveaux de KAIGA sur 2 lignes : le rang, puis le nom du niveau (saab, 2026-12-03 ; interface/niveaux-kaiga.js). */
+/* Les 10 sur un seul rang : au telephone, « Niveau » passe au-dessus pour leur laisser la largeur. */
+.choix-ga .ligne-niveaux { gap: 3px; }
+.choix-ga .ligne-niveaux > span { flex: 0 0 100%; }
+@media (min-width: 700px) {
+  .choix-ga .ligne-niveaux > span { flex: 0 0 auto; }
+}
+.ligne-niveaux .bouton-niveau-kaiga {
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 1.1;
+  padding: 2px 0;
+}
+.bouton-niveau-kaiga small {
+  display: block;
+  letter-spacing: -0.3px;
+}
 .choix-joueur .choix-nom-joueur {
   width: 12em;
   min-height: var(--hauteur-commande);
@@ -7274,4 +7336,118 @@ body.avec-orion {
 }
 .machine-reglages[open] > summary::before {
   content: '▾';
+}
+
+/* LabAlone au Grand Abalone (interface/banc-essais-kaiga.js) : ce qui ne vaut que pour KAI++ se cache (livre, puzzles, ceintures,
+   Regler l'essai) ; le champ des coups au hasard du depart n'existe qu'au Grand Abalone. */
+.dialogue-banc-essais.banc-ga .banc-abalone-seul,
+.dialogue-banc-essais:not(.banc-ga) .banc-seulement-ga {
+  display: none !important;
+}
+.banc-choix-plateau {
+  gap: 6px;
+}
+.banc-ouverture {
+  color: #7a7a7a;
+}
+
+/* Le nom d'un niveau de KAIGA a cote de son numero, « 5 (3−) » : LabAlone et Conseils (interface/niveaux-kaiga.js). Une largeur
+   fixe : les champs restent alignes d'un profil a l'autre. */
+.nom-rang-kaiga {
+  display: inline-block;
+  min-width: 30px;
+  white-space: nowrap;
+}
+.banc-ga .banc-entete-profils span:first-child {
+  width: calc(3em + 18px + 32px); /* son champ, ses fleches et ce nom */
+}
+
+/* L'Aide moins dense (saab, 2026-12-03 : « sinon on n'a pas envie de lire et on s'y perd ») : dans un chapitre, chaque sujet est un
+   titre ferme ; ouvert, ses lignes courtes, en petits paragraphes. Son titre reste sous celui du chapitre pendant qu'on le lit. */
+.aide-point {
+  margin-left: 12px;
+  border-bottom: 1px solid #2c2c2c;
+}
+.aide-point > summary {
+  gap: 6px;
+  font-weight: normal;
+}
+.aide-point > summary::before {
+  content: '▸';
+  flex: 0 0 auto;
+  width: 1em;
+  color: #45b862;
+}
+.aide-point[open] > summary::before {
+  content: '▾';
+}
+.aide-point[open] > summary {
+  font-weight: bold;
+}
+.dialogue-aide .aide-corps .aide-point[open] > summary {
+  top: var(--hauteur-commande);
+  z-index: 0;
+}
+.aide-point > p {
+  margin: 0 0 10px 22px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* Un tableau passe a la ligne dans ses cases : sur telephone, l'Aide ne defile jamais de cote. */
+.aide-point > table {
+  width: auto;
+  margin: 0 0 10px;
+}
+.aide-point > table :is(th, td) {
+  white-space: normal;
+}
+/* Le glossaire : le mot (un bouton vert : il se touche), puis sa ligne. */
+.aide-glossaire > p {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  border-bottom: 1px solid #2c2c2c;
+}
+.aide-glossaire button,
+.lien-aide {
+  min-height: var(--hauteur-commande);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #45b862;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Un titre de sujet et un titre de chapitre ne se confondent pas (saab, 2026-12-03 : « ils se mélangent qd c'est ouvert », « le gras ne
+   suffit pas ») : le chapitre est plus grand ; le sujet, vert aussi, porte ouvert un bandeau et un trait vert le long de son texte. */
+.dialogue-aide .aide-corps > details > summary {
+  font-size: 16px;
+  white-space: pre-wrap; /* en flex, un mot surligne y perdait l'espace d'avant lui */
+}
+.aide-point > summary {
+  color: #45b862;
+}
+.aide-point[open] {
+  margin-bottom: 8px;
+  border-left: 3px solid #45b862;
+}
+.dialogue-aide .aide-corps .aide-point[open] > summary {
+  background: #1f3626;
+}
+.lien-aide {
+  text-decoration: underline;
+}
+
+/* A ou GA en haut de l'icone des ceintures (interface/entrainement-icone.js) : lisible sur les deux fonds. */
+.plateau-de-l-icone {
+  font: bold 8px Arial, sans-serif;
+  text-anchor: middle;
+  fill: #ffffff;
+  stroke: #000000;
+  stroke-width: 1.4;
+  paint-order: stroke;
 }

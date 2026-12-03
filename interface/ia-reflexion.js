@@ -69,7 +69,8 @@ function detailEnTextes(etat, { profondeur, detail }) {
 // (NIVEAUX_IA), atteinte bien plus souvent dans le temps imparti. `enCours` (la reflexion en cours, interface/
 // ia.js) recoit arreterTout() et abandonner() ; `kaiPlus` : le worker.
 // `phases` : celles de l'ajout Pc, apres les poids (moteur/ia-phase.js, phasesPourKaiPlus) ; '' sans lui.
-function reflechirAvecKaiPlus({ etat, machine, phases = '', suivi, historique, livre, kaiPlus, enCours, jouer, finir }) {
+// `margeHasard` : le hasard (moteur/hasard.js, margeDuHasard ; 0 : sans).
+function reflechirAvecKaiPlus({ etat, machine, phases = '', margeHasard = 0, suivi, historique, livre, kaiPlus, enCours, jouer, finir }) {
   const duLivre = coupDuLivre(livre, etat, Math.random);
   if (duLivre) return jouer({ texte: duLivre.texte, source: 'livre', profondeur: 0, evaluation: null, noeuds: 0, sequence: [duLivre.texte] });
   let derniere = null; // la derniere profondeur annoncee
@@ -93,6 +94,7 @@ function reflechirAvecKaiPlus({ etat, machine, phases = '', suivi, historique, l
         dureeMs: machine.reflexionMax * MILLISECONDES_PAR_SECONDE,
         historique: historique.join('\n'),
         elagage: machine.elagage,
+        margeHasard,
       },
       (texte) => {
         const reponse = lireReponseKaiPlus(texte);
@@ -107,6 +109,13 @@ function reflechirAvecKaiPlus({ etat, machine, phases = '', suivi, historique, l
       const reponse = lireReponseKaiPlus(texte) ?? derniere;
       if (abandonnee || !reponse) return finir();
       const textes = textesDeLaSequence(etat, coupsDesPositions(etat, reponse.positions));
-      jouer({ texte: textes[0], source: 'recherche', profondeur: reponse.profondeur, evaluation: reponse.evaluation, noeuds: reponse.noeuds, sequence: textes });
+      jouer({ texte: textes[0], source: 'recherche', profondeur: reponse.profondeur, evaluation: reponse.evaluation, noeuds: reponse.noeuds, sequence: textes, meilleurSansHasard: margeHasard > 0 ? coupSansLeHasard(etat, reponse) : null });
     });
+}
+
+// Le coup (Nacre) que la machine aurait joue sans le hasard, quand le hasard en a tire un autre ; null sinon (moteur/hasard.js,
+// meilleurSansLeHasard). `reponse` : celle de KAI++ ou de KAIGA, avec son detail et son evaluation.
+function coupSansLeHasard(etat, reponse) {
+  const position = meilleurSansLeHasard(reponse.detail, reponse.evaluation);
+  return position ? (textesDeLaSequence(etat, coupsDesPositions(etat, [position]))[0] ?? null) : null;
 }

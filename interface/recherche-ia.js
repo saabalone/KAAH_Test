@@ -84,7 +84,7 @@ function demarrerRechercheIA(boite, sequencePrevue) {
     );
     liste.hidden = gardees.length < 2;
     if (gardees.length === 0) {
-      note.textContent = "Aucune recherche de KAI++ gardée pour ce coup ni pour cette position (KAI et le livre d'ouvertures n'en font pas).";
+      note.textContent = "Aucune recherche de KAI++ ou de KAIGA gardée pour ce coup ni pour cette position (KAI et le livre d’ouvertures n’en font pas).";
       entete.replaceChildren();
       corps.replaceChildren();
       return;

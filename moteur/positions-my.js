@@ -14,15 +14,16 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition, ecrirePosition,
 // SEPARATEUR_DES_CAMPS (moteur/notation.js), couleursDuPlateau,
-// EJECTIONS_POUR_GAGNER (moteur/partie.js), erreurDePosition, BILLES_MAX_PAR_CAMP
+// formeDuPlateau (moteur/plateau.js), erreurDePosition, BILLES_MAX_PAR_CAMP
 // (moteur/variantes.js), lireNomPuzzle (moteur/puzzles.js), TYPES_DE_VARIANTE
 // (moteur/classement.js), nomDisponible (moteur/corbeille.js) viennent de
 // fichiers charges avant celui-ci.
 
 // La « couleur en cours » de l'editeur apres avoir vide une case (KAAWA : 'empty').
 const COULEUR_VIDE = 'vide';
-// Le curseur d'ejections de KAAWA va de 0 a 5 : a 6, la partie serait deja gagnee.
-const EJECTIONS_MAX_AU_DEPART = EJECTIONS_POUR_GAGNER - 1;
+// Le curseur d'ejections de KAAWA va de 0 a 5 : a 6, la partie serait deja gagnee. Au Grand Abalone, de 0 a 9 (saab,
+// 2026-12-03 : « on ne peut pas mettre plus de 6 billes éject dans GA »).
+const ejectionsMaxAuDepart = () => formeDuPlateau().ejectionsPourGagner - 1;
 const PREFIXE_CREATEUR = '©';
 
 // Ecrit un booleen comme Python l'ecrit dans les fichiers de KAAWA (str(True)).
@@ -83,8 +84,8 @@ function erreurDeSaisie(saisie) {
   const couleurs = Object.values(saisie.couleurs);
   if (!couleurs.includes('noir')) return 'aucune bille noire';
   if (!couleurs.includes('blanc')) return 'aucune bille blanche';
-  if (saisie.ejectionsNoires > EJECTIONS_MAX_AU_DEPART) return `${saisie.ejectionsNoires} billes noires déjà éjectées : la partie serait finie`;
-  if (saisie.ejectionsBlanches > EJECTIONS_MAX_AU_DEPART) return `${saisie.ejectionsBlanches} billes blanches déjà éjectées : la partie serait finie`;
+  if (saisie.ejectionsNoires > ejectionsMaxAuDepart()) return `${saisie.ejectionsNoires} billes noires déjà éjectées : la partie serait finie`;
+  if (saisie.ejectionsBlanches > ejectionsMaxAuDepart()) return `${saisie.ejectionsBlanches} billes blanches déjà éjectées : la partie serait finie`;
   return erreurDePosition(positionDeLaSaisie(saisie));
 }
 

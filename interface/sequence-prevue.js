@@ -9,7 +9,7 @@
 // ne sont jamais reconstruites (CLAUDE.md).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : etatsDeLaSequence
-// (moteur/sequence-prevue.js), depuisNotation (moteur/plateau.js),
+// (moteur/sequence-prevue.js), depuisNotation, formeDuPlateau, avecLaForme (moteur/plateau.js),
 // dessinerPlateau, poserBille (rendu/plateau-svg.js), dessinerEjectionsApercu
 // (rendu/ejections-apercu.js), ecrirePosition (moteur/notation.js), rendreDeplacable, reinitialiserPosition
 // (interface/deplacable.js) viennent de fichiers charges avant celui-ci.
@@ -34,8 +34,18 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
   let textes = [];
   let titreMontre = '';
   let rang = 0;
+  // La forme du plateau montre (saab, 2026-12-02 : « Dans LabAlone GA, je ne peux pas voir les parties ») : celle de la partie a
+  // l'ecran, ou une autre (une partie du banc au Grand Abalone pendant une partie d'Abalone) — dessin et coups dans la sienne.
+  let forme = formeDuPlateau();
+  const dansSaForme = (faire) => avecLaForme(forme, faire);
+  // Le Graphique suit la partie a l'ecran : une sequence d'une autre forme ne s'y montre pas.
+  const memeFormeQueLaPartie = () => forme === formeDuPlateau();
 
   function dessiner() {
+    dansSaForme(dessinerDansSaForme);
+  }
+
+  function dessinerDansSaForme() {
     const etat = etats[rang];
     elements.apercu.innerHTML = '';
     dessinerPlateau(elements.apercu);
@@ -58,15 +68,31 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
       return coup;
     };
     const cellule = (classe, texte = '') => Object.assign(document.createElement('span'), { className: classe, textContent: texte });
-    // Blanc au trait au depart : une case vide a la place du coup de Noir.
-    const decalage = etats[0].joueurAuTrait === 'blanc' ? 1 : 0;
+    // Blanc au trait au depart : une case vide a la place du coup de Noir. Au Grand Abalone, les 2 coups d'un camp dans sa case
+    // (le camp de chaque coup : celui au trait avant lui).
     const joues = textes.slice(0, etats.length - 1);
     const cases = [];
-    for (let place = 0; place < joues.length + decalage; place++) {
-      if (place % 2 === 0) cases.push(cellule('tour-sequence-prevue', `${place / 2 + 1}.`));
-      const index = place - decalage;
-      cases.push(index < 0 ? cellule('coup-sequence-prevue') : bouton(joues[index], index));
-    }
+    let tour = 0;
+    joues.forEach((texte, index) => {
+      const camp = etats[index].joueurAuTrait;
+      const memeCampQueLePrecedent = index > 0 && etats[index - 1].joueurAuTrait === camp;
+      if (memeCampQueLePrecedent) {
+        const precedente = cases.at(-1);
+        const groupe = precedente.classList.contains('coups-du-camp-sequence-prevue') ? precedente : Object.assign(document.createElement('span'), { className: 'coup-sequence-prevue coups-du-camp-sequence-prevue' });
+        if (groupe !== precedente) {
+          cases[cases.length - 1] = groupe;
+          groupe.append(precedente);
+        }
+        groupe.append(bouton(texte, index));
+        return;
+      }
+      if (camp === 'noir' || index === 0) {
+        tour++;
+        cases.push(cellule('tour-sequence-prevue', `${tour}.`));
+        if (camp === 'blanc') cases.push(cellule('coup-sequence-prevue'));
+      }
+      cases.push(bouton(texte, index));
+    });
     elements.coups.replaceChildren(...cases);
     // Le coup montre reste dans la partie visible des coups (une longue partie defile).
     const actuel = elements.coups.querySelector('.coup-sequence-prevue-actuel');
@@ -84,7 +110,7 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
   function aller(nouveauRang, prevenir = true) {
     rang = Math.max(0, Math.min(etats.length - 1, nouveauRang));
     dessiner();
-    if (prevenir) suivreDansLesGroupes(rang);
+    if (prevenir && memeFormeQueLaPartie()) suivreDansLesGroupes(rang);
   }
   rendreDeplacable(elements.dialogue, elements.titre);
 
@@ -111,15 +137,17 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
     elements.reflexion.textContent = texte ?? '';
   }
 
-  // `aLaFin` : ouvrir sur le dernier coup (une partie qui se joue), pas sur le depart.
-  function montrer(etat, nouveauxTextes, titre, { aLaFin = false, joueurs = null } = {}) {
+  // `aLaFin` : ouvrir sur le dernier coup (une partie qui se joue), pas sur le depart ; `formeDeLaSequence` : celle de son plateau
+  // (par defaut, celle de la partie a l'ecran).
+  function montrer(etat, nouveauxTextes, titre, { aLaFin = false, joueurs = null, forme: formeDeLaSequence = formeDuPlateau() } = {}) {
+    forme = formeDeLaSequence;
     textes = nouveauxTextes;
-    etats = etatsDeLaSequence(etat, textes);
+    etats = dansSaForme(() => etatsDeLaSequence(etat, textes));
     titreMontre = titre;
     elements.titre.textContent = titre;
     montrerLesJoueurs(joueurs);
     montrerLaReflexion(null);
-    montrerDansLesGroupes(etat, textes, titre, false);
+    if (memeFormeQueLaPartie()) montrerDansLesGroupes(etat, textes, titre, false);
     aller(aLaFin ? etats.length - 1 : 0);
     if (!elements.dialogue.open) {
       reinitialiserPosition(elements.dialogue);
@@ -136,7 +164,7 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
   }
   elements.groupes?.addEventListener('click', () => {
     if (graphique.ouvert()) graphique.fermer();
-    else {
+    else if (memeFormeQueLaPartie()) {
       montrerDansLesGroupes(etats[0], textes, titreMontre, true);
       suivreDansLesGroupes(rang);
     }
@@ -147,7 +175,7 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
   // contraire fonctionne » — les 4 groupes le font aller au coup `rang` de leur sequence,
   // si c'est bien celle qu'il montre (meme depart, memes coups).
   function suivre(etat, autresTextes, nouveauRang) {
-    if (!elements.dialogue.open || etats.length === 0 || ecrirePosition(etats[0]) !== ecrirePosition(etat) || autresTextes.join(' ') !== textes.join(' ')) return;
+    if (!elements.dialogue.open || etats.length === 0 || forme !== formeDuPlateau() || ecrirePosition(etats[0]) !== ecrirePosition(etat) || autresTextes.join(' ') !== textes.join(' ')) return;
     aller(nouveauRang, false);
   }
 
@@ -155,10 +183,10 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
   // tant qu'on est dessus ») : ses coups s'allongent ; le petit plateau reste ou il est, ou
   // suit le dernier coup s'il y etait. Ferme, ou une autre sequence : rien. Renvoie le coup montre.
   function prolonger(etat, nouveauxTextes, titre) {
-    if (!elements.dialogue.open || etats.length === 0 || ecrirePosition(etats[0]) !== ecrirePosition(etat)) return null;
+    if (!elements.dialogue.open || etats.length === 0 || dansSaForme(() => ecrirePosition(etats[0]) !== ecrirePosition(etat))) return null;
     const auBout = rang === etats.length - 1;
     textes = nouveauxTextes;
-    etats = etatsDeLaSequence(etat, textes);
+    etats = dansSaForme(() => etatsDeLaSequence(etat, textes));
     titreMontre = titre;
     elements.titre.textContent = titre;
     aller(auBout ? etats.length - 1 : rang, false);

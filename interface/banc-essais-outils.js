@@ -7,7 +7,7 @@
 // serieDesCeinturesDesIA (interface/banc-essais-ceintures-page.js),
 // brancherRechercheDansMesParties, serieDesPartiesEnregistrees, serieDesPuzzlesMyACompter
 // (interface/banc-essais-mes-parties.js), creerSolveur (interface/solveur.js) viennent
-// de fichiers charges avant celui-ci.
+// de fichiers charges avant celui-ci. creerSolveurGa (interface/solveur-ga.js) : au Grand Abalone.
 
 // `elements` : ceux de la boite (ceinturesDesIA, mesParties) ; `banc` : { lancer(serie,
 // machines), jeux() ({ variantes, puzzles }), controle() ({ arret, pause } ou null : rien ne
@@ -26,13 +26,15 @@ function brancherOutilsDuBanc(elements, banc) {
     elements.mesParties,
     (choix) => {
       if (banc.controle()) return;
-      banc.lancer(serieDesPartiesEnregistrees(choix, solveurLimite(choix.limiteS), banc.viderLaRecolte(), estArretee), 1);
+      banc.lancer(serieDesPartiesEnregistrees(choix, choix.grandAbalone ? creerSolveurGa() : solveurLimite(choix.limiteS), banc.viderLaRecolte(), estArretee), 1);
     },
     (limiteS) => {
       const serie = serieDesPuzzlesMyACompter(solveurLimite(limiteS), estArretee);
       if (serie.taches.length === 0) return window.alert('Tous vos PZL My ont déjà leur nombre de solutions.');
       banc.lancer(serie, 1);
-    }
+    },
+    // Le banc au Grand Abalone (interface/banc-essais-choix.js) : ses parties et son solveur.
+    () => elements.mesParties.chercher.closest('.dialogue-banc-essais')?.classList.contains('banc-ga') ?? false
   );
 
   return {
