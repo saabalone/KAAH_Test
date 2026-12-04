@@ -789,6 +789,8 @@ const TRADUCTION_ANGLAIS = {
   // Les categories des Variantes et des Puzzles (moteur/classement.js)
   "Toutes": "All",
   "Équilibrées": "Balanced",
+  "Vrac": "Unsorted",
+  "Favoris": "Favourites",
   "Handi": "Handicap",
   "Bloc défensif": "Defensive block",
   "Bloc emprisonnant": "Trapping block",
@@ -989,6 +991,8 @@ const TRADUCTION_ANGLAIS_MOTIFS = [
   [/^Version : (.+) \(autre version en cache : (.+)\)$/, 'Version: $1 (other version in cache: $2)'],
   [/^Version : (.+)$/, 'Version: $1'],
   [/^Installer$/, 'Install'],
+  // Les rubriques des PZL (moteur/entrainement.js, TYPES_DE_PUZZLE), seules ou avec leur nombre.
+  [/^(Mini-PZL|PZL) (\d+) tours?( et plus)?( \(\d+\))?$/, (tout, sorte, tours, plus = '', nombre = '') => `${sorte} ${tours} turn${tours === '1' ? '' : 's'}${plus ? ' and more' : ''}${nombre}`],
   // Un libelle suivi de son nombre : « Toutes (71) ».
   [/^(.+) \((\d+)\)$/, (tout, libelle, nombre) => `${TRADUCTION_ANGLAIS[libelle] ?? libelle} (${nombre})`],
   // Avec son volume : « Supprimer la sélection (3, 12k) » (moteur/compte-volume.js).

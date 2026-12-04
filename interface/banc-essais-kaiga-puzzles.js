@@ -4,11 +4,11 @@
 // victoire peut etre verifiee par le solveur du Grand Abalone (moteur/banc-kaiga.js, questionsDeLaLigneKaiga).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : formeAvecLePremierTour, FORME_GRAND_ABALONE, avecLaForme (moteur/plateau.js),
-// lirePosition, ecrirePosition (moteur/notation.js), appliquerCoup (moteur/partie.js), etatDuPuzzle (moteur/puzzles.js),
+// lirePosition, ecrirePosition, lireCoupNacre (moteur/notation.js), appliquerCoup, couleursDuPlateau (moteur/partie.js), etatDuPuzzle (moteur/puzzles.js), numeroDeTour (moteur/arbre.js),
 // profondeurDeKaiga, texteDesPoidsKaiga, lireReponseKaiga, COUPS_PAR_TOUR_KAIGA (moteur/kaiga.js), questionsDeLaLigneKaiga
 // (moteur/banc-kaiga.js), rechercheKaigaDuBanc (moteur/niveaux-kaiga.js), resumeDesPuzzles (moteur/banc-puzzles.js), creerKaiga (interface/kaiga.js), creerSolveurGa
 // (interface/solveur-ga.js), contenuDesPuzzles (interface/banc-essais-page-puzzles.js), dureeDeReflexionDuBancMs,
-// MILLISECONDES_PAR_SECONDE_BANC (interface/banc-essais-partie.js), RECHERCHE_SANS_LIMITE_MS (interface/banc-essais-puzzles.js),
+// MILLISECONDES_PAR_SECONDE_BANC (interface/banc-essais-partie.js), TEMPS_SANS_LIMITE_BANC (interface/banc-essais-champs.js),
 // REPONSE_SANS_COUP_KAIGA (interface/banc-essais-kaiga.js) ne servent qu'une fois la page chargee.
 
 // La forme d'un PZL du Grand Abalone : Noir joue ses 2 coups des le depart.
@@ -18,50 +18,72 @@ const coupsMaxDuPuzzleKaiga = (puzzle) => 2 * COUPS_PAR_TOUR_KAIGA * (puzzle.tou
 // La defense complete (saab, 2026-10-08 : « exacte partout, au prix du temps ») : jusqu'au bout du PZL, sans limite de temps.
 const LIMITE_DU_SOLVEUR_GA_AU_BANC_S = 120;
 
-// Un PZL : `essai` attaque, `defense` (la reference) defend, chacun a son niveau (moteur/niveaux-kaiga.js) et sa reflexion. Renvoie { ...tache,
-// tours, resolu, coups, secondes (celles de l'essai) }, ou null si on l'a arrete.
-async function jouerUnPuzzleKaigaDuBanc(tache, essai, defense, kaiga, controle, suivi = () => {}, defenseComplete = false) {
-  const { puzzle } = tache;
+// Un PZL joue jusqu'au bout. `reglageDe(camp, nombreDeCoupsJoues)` : comment `camp` cherche son coup, { nom (dans le suivi), temps (s),
+// tours, poids, solveur (facultatif : interface/machine-puzzle-kaiga.js, qui joue avant KAIGA) }. Renvoie { coups, suite (moteur/puzzles.js, etatDuPuzzle ; null si la partie s'est arretee avant), campBloque (le camp
+// qui ne pouvait plus jouer, ou null), secondes ({ noir, blanc }) }, ou null si on l'a arrete.
+async function deroulerLePuzzleKaiga(puzzle, reglageDe, kaiga, controle, suivi) {
   const forme = formeDesPuzzlesKaiga();
   const dansSaForme = (faire) => avecLaForme(forme, faire);
-  let etat = dansSaForme(() => lirePosition(puzzle.texteBrut));
+  const depart = dansSaForme(() => lirePosition(puzzle.texteBrut));
+  let etat = depart;
   const historique = [dansSaForme(() => ecrirePosition(etat))];
   const coups = [];
+  const secondes = { noir: 0, blanc: 0 };
   let avantLeTour = '';
-  let secondes = 0;
-  const fin = (resolu) => ({ ...tache, tours: puzzle.toursMaximum, resolu, coups, secondes });
+  const arreteeAvantLaFin = (campBloque) => ({ coups, suite: null, campBloque, secondes });
   while (coups.length < coupsMaxDuPuzzleKaiga(puzzle)) {
     if (controle.arret) return null;
     if (controle.pause) await new Promise((resoudre) => (controle.reprendre = resoudre));
-    const defend = etat.joueurAuTrait !== puzzle.campGagnant;
-    const reglage = defend ? defense : essai;
+    const camp = etat.joueurAuTrait;
+    const { nom, temps, tours, poids, solveur } = reglageDe(camp, coups.length);
     const coupsRestants = etat.coupsRestantsAuTrait ?? COUPS_PAR_TOUR_KAIGA;
-    // La defense complete est exacte : jusqu'au bout du PZL, et tous les coups (sans elagage).
-    const recherche = defend && defenseComplete ? { tours: puzzle.toursMaximum + 1, poids: { ...reglage.poids, elagage: 0 } } : rechercheKaigaDuBanc(reglage);
     const debut = performance.now();
-    suivi({ coup: coups.length + 1, camp: defend ? 'défense' : 'essai', debut, profondeur: null, evaluation: null });
+    suivi({ coup: coups.length + 1, tour: dansSaForme(() => numeroDeTour(coups.length + 1)), camp: nom, debut, profondeur: null, evaluation: null });
     const position = dansSaForme(() => ecrirePosition(etat));
-    const texte = await kaiga.chercher(
-      { position, joueurNoir: etat.joueurAuTrait === 'noir', coupsRestants, profondeur: profondeurDeKaiga(recherche.tours, coupsRestants), dureeMs: defend && defenseComplete ? RECHERCHE_SANS_LIMITE_MS : dureeDeReflexionDuBancMs(reglage.temps), historique: historique.join('\n'), avantLeTour, poids: texteDesPoidsKaiga(recherche.poids) },
+    const duSolveur = solveur ? await solveur.chercher(puzzle, depart, coups) : null;
+    if (controle.arret) return null;
+    const texte = duSolveur ? null : await kaiga.chercher(
+      { position, joueurNoir: camp === 'noir', coupsRestants, profondeur: profondeurDeKaiga(tours, coupsRestants), dureeMs: dureeDeReflexionDuBancMs(temps), historique: historique.join('\n'), avantLeTour, poids: texteDesPoidsKaiga(poids) },
       (progres) => {
         const lu = dansSaForme(() => lireReponseKaiga(etat, progres));
         if (lu) suivi({ profondeur: lu.profondeur, evaluation: lu.evaluation });
       }
     );
-    if (!defend) secondes += (performance.now() - debut) / MILLISECONDES_PAR_SECONDE_BANC;
-    if (String(texte).startsWith(REPONSE_SANS_COUP_KAIGA)) return fin(defend); // le camp au trait ne peut plus jouer
-    const lu = dansSaForme(() => lireReponseKaiga(etat, texte));
-    if (!lu) return controle.arret ? null : fin(false); // interrompu, ou KAIGA en erreur
+    secondes[camp] += (performance.now() - debut) / MILLISECONDES_PAR_SECONDE_BANC;
+    if (String(texte).startsWith(REPONSE_SANS_COUP_KAIGA)) return arreteeAvantLaFin(camp);
+    const lu = duSolveur
+      ? { texte: duSolveur, coup: dansSaForme(() => lireCoupNacre(couleursDuPlateau(etat.plateau), camp, duSolveur)) }
+      : dansSaForme(() => lireReponseKaiga(etat, texte));
+    if (!lu) return controle.arret ? null : arreteeAvantLaFin(null); // interrompu, ou KAIGA en erreur
     coups.push(lu.texte);
+    suivi({ coupsJoues: [...coups] }); // pour la regarder en cours
     const apres = dansSaForme(() => appliquerCoup(etat, lu.coup).etat);
-    avantLeTour = apres.joueurAuTrait === etat.joueurAuTrait ? position : '';
+    avantLeTour = apres.joueurAuTrait === camp ? position : '';
     etat = apres;
     historique.push(dansSaForme(() => ecrirePosition(etat)));
     const ejectionsDuGagnant = puzzle.campGagnant === 'noir' ? etat.billesEjecteesBlanches : etat.billesEjecteesNoires;
     const suite = dansSaForme(() => etatDuPuzzle(puzzle, { coupsJoues: coups, ejectionsDuGagnant, vainqueur: etat.vainqueur }));
-    if (suite.resultat !== 'en cours') return fin(suite.resultat === 'resolu');
+    if (suite.resultat !== 'en cours') return { coups, suite, campBloque: null, secondes };
   }
-  return fin(false);
+  return arreteeAvantLaFin(null);
+}
+
+// Un PZL des Puzzles : `essai` attaque, `defense` (la reference) defend, chacun a son niveau (moteur/niveaux-kaiga.js) et sa reflexion.
+// Renvoie { ...tache, tours, resolu, coups, secondes (celles de l'essai) }, ou null si on l'a arrete.
+async function jouerUnPuzzleKaigaDuBanc(tache, essai, defense, kaiga, controle, suivi = () => {}, defenseComplete = false) {
+  const { puzzle } = tache;
+  const reglageDe = (camp) => {
+    if (camp === puzzle.campGagnant) return { nom: 'essai', temps: essai.temps, ...rechercheKaigaDuBanc(essai) };
+    // La defense complete est exacte : jusqu'au bout du PZL, tous les coups (sans elagage), sans limite de temps.
+    if (defenseComplete) return { nom: 'défense', temps: TEMPS_SANS_LIMITE_BANC, tours: puzzle.toursMaximum + 1, poids: { ...defense.poids, elagage: 0 } };
+    return { nom: 'défense', temps: defense.temps, ...rechercheKaigaDuBanc(defense) };
+  };
+  const ligne = await deroulerLePuzzleKaiga(puzzle, reglageDe, kaiga, controle, suivi);
+  if (!ligne) return null;
+  const { coups, suite, campBloque, secondes } = ligne;
+  // Le defenseur qui ne peut plus jouer a perdu.
+  const resolu = suite ? suite.resultat === 'resolu' : campBloque !== null && campBloque !== puzzle.campGagnant;
+  return { ...tache, tours: puzzle.toursMaximum, resolu, coups, secondes: secondes[puzzle.campGagnant] };
 }
 
 // La verification d'un PZL gagne par le solveur du Grand Abalone : 'valide' (« Bravo »), 'invalide', 'indetermine' ou 'erreur'.

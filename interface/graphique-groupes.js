@@ -21,7 +21,7 @@
 // remplirListeProfils, profilDuChoix (interface/liste-profils-choix.js), svgDesCourbes, coupSousLaFraction,
 // htmlDesBarres (interface/graphique-groupes-dessin.js), brancherLaBoiteDesBarres
 // (interface/graphique-groupes-barres.js) viennent de fichiers charges avant celui-ci.
-// Au Grand Abalone : formeDuPlateau, FORME_ABALONE (moteur/plateau.js), texteDesPoidsKaiga, lireTermesKaiga, partsDesGroupesKaiga,
+// Au Grand Abalone : formeDuPlateau, avecLaForme, FORME_ABALONE (moteur/plateau.js), texteDesPoidsKaiga, lireTermesKaiga, partsDesGroupesKaiga,
 // barresDesGroupesKaiga (moteur/kaiga.js), NOM_PROFIL_KAIGA_PAR_DEFAUT (moteur/profils-kaiga.js), trouverProfilKaiga
 // (interface/profils-kaiga.js), profilKaigaDuChoix, remplirListeProfilsKaiga (interface/choix-kaiga.js), creerKaiga
 // (interface/kaiga.js).
@@ -50,7 +50,7 @@ const clefDeLaPosition = (etat) => `${ecrirePosition(etat)}|${etat.joueurAuTrait
 // partie), etatDuChemin(chemin), allerAuChemin(chemin) (le plateau y va),
 // suivreSurLePetitPlateau(depart, textes, rang) (interface/sequence-prevue.js) }.
 // Renvoie { actualiser() : a chaque coup ou navigation (index.html) ; montrerUneSequence
-// (etat, textes, titre, ouvrirSiFerme) : une sequence proposee (Reflexion IA, Recherche,
+// (etat, textes, titre, ouvrirSiFerme, forme) : une sequence proposee (Reflexion IA, Recherche,
 // Conseils) au bout de la ligne qui mene a `etat` }.
 function demarrerGraphiqueDesGroupes(elements, partie) {
   let ligne = null; // le chemin jusqu'au bout de la ligne suivie
@@ -73,14 +73,29 @@ function demarrerGraphiqueDesGroupes(elements, partie) {
   const debutDeLaSequence = () => (sequence ? (sequence.horsPartie ? 1 : ligne.length + 1) : null);
 
   // Au GRAND ABALONE (saab, 2026-12-02 : « fais tout comme KAI++ ») : les profils de KAIGA, et les termes de SON evaluation,
-  // calcules par son worker (interface/kaiga.js, termes ; moteur/kaiga.js) — ceux de KAI++ sont ceux d'Abalone.
-  const auGrandAbalone = () => formeDuPlateau() !== FORME_ABALONE;
+  // calcules par son worker (interface/kaiga.js, termes ; moteur/kaiga.js) — ceux de KAI++ sont ceux d'Abalone. Une sequence peut
+  // etre d'un autre plateau que la partie a l'ecran (saab, 2026-12-04 : « on dirait que Graphique ne fonctionnait pas » — une partie
+  // de LabAlone au Grand Abalone pendant une partie d'Abalone) : tout se calcule dans sa forme, et la liste des profils la suit.
+  const formeMontree = () => sequence?.forme ?? formeDuPlateau();
+  const auGrandAbalone = () => formeMontree().nom !== FORME_ABALONE.nom;
+  const profilsChoisis = new Map(); // au Grand Abalone (vrai ou faux) -> le profil qu'on y regardait
+  let listeAuGrandAbalone = null; // le plateau des profils de la liste, null avant la premiere ouverture
+  function suivreLePlateauDansLaListe() {
+    if (listeAuGrandAbalone === auGrandAbalone()) return;
+    if (listeAuGrandAbalone !== null) profilsChoisis.set(listeAuGrandAbalone, elements.profil.value);
+    listeAuGrandAbalone = auGrandAbalone();
+    remplirLesProfilsDuGraphique(profilsChoisis.get(listeAuGrandAbalone) ?? null);
+  }
   let kaigaDuGraphique = null;
   let calculEnCours = 0; // le dernier calcul demande : une reponse plus ancienne ne dessine rien
 
   // Le detail de chaque position montree, pour le profil et le camp choisis : la ligne de
   // la partie, puis la sequence proposee. Au Grand Abalone, il arrive un peu apres (`apres` : redessiner).
   function calculer(apres = () => {}) {
+    suivreLePlateauDansLaListe();
+    avecLaForme(formeMontree(), () => calculerDansSaForme(apres));
+  }
+  function calculerDansSaForme(apres) {
     const etatsDeLaLigne = sequence?.horsPartie ? [sequence.depart] : Array.from({ length: ligne.length + 1 }, (_, rang) => partie.etatDuChemin(ligne.slice(0, rang)));
     const etats = [...etatsDeLaLigne, ...(sequence?.etats ?? [])];
     ejections = ejectionsDeLaLigne(etats);
@@ -158,25 +173,26 @@ function demarrerGraphiqueDesGroupes(elements, partie) {
 
   function ouvrir() {
     // La liste des profils du choix d'un joueur, anciennes versions comprises ; au Grand Abalone, ceux de KAIGA.
+    [ligne, sequence] = [null, null];
+    suivreLePlateauDansLaListe();
     remplirLesProfilsDuGraphique(elements.profil.value);
     elements.reglages.close();
     elements.panneau.hidden = false;
     elements.icone.classList.add('bouton-actif');
     elements.tableauBarres.hidden = !avecBarres;
-    [ligne, sequence] = [null, null];
     actualiser();
   }
 
   // La sequence `textes` depuis `etat` : au bout de la ligne qui y mene (la position
-  // regardee ou une d'avant), sinon seule ; le curseur sur sa position de depart.
-  function montrerUneSequence(etat, textes, titre, ouvrirSiFerme) {
+  // regardee ou une d'avant), sinon seule ; le curseur sur sa position de depart. `forme` : celle de son plateau.
+  function montrerUneSequence(etat, textes, titre, ouvrirSiFerme, forme = formeDuPlateau()) {
     if (!ouvert() && !ouvrirSiFerme) return;
     if (!ouvert()) ouvrir();
     const regarde = partie.arbre().chemin;
-    let rang = regarde.length;
+    let rang = forme.nom === formeDuPlateau().nom ? regarde.length : -1; // un autre plateau : jamais sur la ligne de la partie
     while (rang >= 0 && clefDeLaPosition(partie.etatDuChemin(regarde.slice(0, rang))) !== clefDeLaPosition(etat)) rang--;
     ligne = rang >= 0 ? regarde.slice(0, rang) : [];
-    sequence = { depart: etat, textes, etats: etatsDeLaSequence(etat, textes).slice(1), titre, horsPartie: rang < 0 };
+    sequence = { depart: etat, textes, etats: avecLaForme(forme, () => etatsDeLaSequence(etat, textes)).slice(1), titre, horsPartie: rang < 0, forme };
     calculer(dessiner);
     elements.coup.value = String(debutDeLaSequence() - 1);
     dessiner();

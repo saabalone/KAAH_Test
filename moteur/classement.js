@@ -48,7 +48,10 @@ const CATEGORIES_PUZZLES = [
   { cle: 'PZL_E', libelle: 'Easy' },
   { cle: 'PZL_M', libelle: 'Medium' },
   { cle: 'PZL_H', libelle: 'Hard' },
+  // Recoltes en nombre, en plus de ceux choisis pour les ceintures (saab, 2026-12-04 : « remplacer les 'A trier' par 'Vrac' »).
+  { cle: 'Vrac', libelle: 'Vrac', cacheeSiVide: true },
 ];
+const estUnPuzzleEnVrac = (puzzle) => puzzle.categorie === 'Vrac';
 
 // Les variantes de la categorie `cle`. « handi » : handi_score OU handi_bille (KAAWA,
 // populate_handi_variants). Une variante a plusieurs types apparait dans chacun.
@@ -62,8 +65,11 @@ function filtrerVariantes(variantes, cle) {
 
 const estUnMiniPuzzle = (puzzle) => String(puzzle.categorie ?? '').startsWith('Mini');
 function filtrerPuzzles(puzzles, cle) {
-  // Tous : les Mini-PZL d'abord, chacun gardant son ordre.
-  if (cle === 'tous') return [...puzzles.filter(estUnMiniPuzzle), ...puzzles.filter((puzzle) => !estUnMiniPuzzle(puzzle))];
+  // Tous : les Mini-PZL d'abord, ceux en vrac en dernier, chacun gardant son ordre.
+  if (cle === 'tous') {
+    const choisis = puzzles.filter((puzzle) => !estUnPuzzleEnVrac(puzzle));
+    return [...choisis.filter(estUnMiniPuzzle), ...choisis.filter((puzzle) => !estUnMiniPuzzle(puzzle)), ...puzzles.filter(estUnPuzzleEnVrac)];
+  }
   if (cle === 'my') return puzzles.filter((puzzle) => puzzle.my);
   return puzzles.filter((puzzle) => puzzle.categorie === cle);
 }
@@ -77,7 +83,7 @@ function categoriesNonVides(categories, contenu) {
 }
 
 // Toutes les categories, chacune avec son nombre, meme a 0 (saab, 2026-12-02 : « Pour les PZL, mets tous les btn de chaque
-// catégories, Easy/Medium/Hard, Mini... » — au Grand Abalone, ou les PZL ne font que commencer).
+// catégories, Easy/Medium/Hard, Mini... » — au Grand Abalone, ou les PZL ne font que commencer) ; sauf `cacheeSiVide`.
 function categoriesComptees(categories, contenu) {
-  return categories.map((categorie) => ({ ...categorie, nombre: contenu(categorie.cle).length }));
+  return categories.map((categorie) => ({ ...categorie, nombre: contenu(categorie.cle).length })).filter(({ cacheeSiVide, nombre }) => !cacheeSiVide || nombre > 0);
 }

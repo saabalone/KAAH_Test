@@ -35,7 +35,7 @@ const VARIANTE_PAR_DEFAUT_BANC = 'Marguerite Belge';
 function creerChoixDuBanc(elements, obtenirJeux) {
   const coches = new Set();
   // Le plateau des parties (saab, 2026-12-01 : « Dans LabaAlone il faut ajouter GA ») : au Grand Abalone, les profils de KAIGA
-  // (interface/banc-essais-kaiga.js), ses variantes et ses poids ; ni livre, ni puzzles, ni ceintures (styles.css, .banc-ga).
+  // (interface/banc-essais-kaiga.js), ses variantes et ses poids ; pas de livre (styles.css, .banc-ga).
   let grandAbalone = false;
   let referenceVoulue = null; // en changeant de plateau : la reference qu'on y avait
   const profilsDuPlateau = () => (grandAbalone ? listerProfilsKaiga() : listerProfilsIA());
@@ -103,8 +103,7 @@ function creerChoixDuBanc(elements, obtenirJeux) {
   const parametres = () => ({
     grandAbalone,
     coupsAuHasard: entierEntre(elements.hasardGrandAbalone.value, 0, COUPS_AU_HASARD_MAX_BANC_KAIGA, COUPS_AU_HASARD_PAR_DEFAUT_BANC_KAIGA),
-    // Au Grand Abalone : les parties ou les puzzles, pas les ceintures.
-    mode: grandAbalone && mode() === 'ceintures' ? 'parties' : mode(),
+    mode: mode(),
     ouvertures: Math.max(1, Number(elements.ouvertures.value) || 1),
     revanche: elements.revanche.checked,
     livre: elements.livre.checked,
@@ -152,8 +151,8 @@ function creerChoixDuBanc(elements, obtenirJeux) {
     elements.detailNiveauKaiga.textContent = detailDuNiveauKaiga(niveauKaigaDuRang(parDefaut().niveau));
     for (const bouton of elements.plateaux) bouton.classList.toggle('bouton-actif', (bouton.dataset.plateauBanc === 'ga') === grandAbalone);
     elements.dialogue.classList.toggle('banc-en-puzzles', mode() === 'puzzles');
-    elements.dialogue.classList.toggle('banc-en-ceintures', mode() === 'ceintures' && !grandAbalone);
-    if (mode() === 'ceintures' && !grandAbalone) return void (elements.total.textContent = `${pluriel(coches.size, 'profil')} : le passage des ceintures (Ceintures des IA)`);
+    elements.dialogue.classList.toggle('banc-en-ceintures', mode() === 'ceintures');
+    if (mode() === 'ceintures') return void (elements.total.textContent = `${pluriel(coches.size, 'profil')} : le passage des ceintures (Ceintures des IA)`);
     if (mode() === 'puzzles') {
       // La liste suit le filtre (sans boucler : seulement quand ses noms changent).
       const noms = puzzlesDuFiltre().map((puzzle) => puzzle.nom);

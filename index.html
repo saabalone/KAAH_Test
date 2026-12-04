@@ -905,6 +905,7 @@
       <p><button type="button" data-mot="Réflexion IA" data-point="aide-le-tableau-reflexion-ia">Réflexion IA</button> Ce que la machine a cherché.</p>
       <p><button type="button" data-mot="Relancer" data-point="aide-relancer">Relancer</button> Faire rejouer les machines d'ici.</p>
       <p><button type="button" data-mot="Revanche" data-point="aide-partie-terminee-options">Revanche</button> La même partie, couleurs inversées.</p>
+      <p><button type="button" data-mot="saab style" data-point="aide-bravo-ou-pas">saab style</button> Un sumito avec le moins de billes ; avec plus : Fight style.</p>
       <p><button type="button" data-mot="Séquence" data-point="aide-sequence">Séquence</button> L'arbre des coups de la partie.</p>
       <p><button type="button" data-mot="Série" data-point="aide-la-serie">Série</button> Les jeux à réussir pour une ceinture.</p>
       <p><button type="button" data-mot="Solveur" data-point="aide-bravo-ou-pas">Solveur</button> Ce qui vérifie la solution d'un puzzle.</p>
@@ -1183,7 +1184,12 @@
           Le second charge.</p>
         <p>Une rangée de boutons les classe.<br>
           Équilibrées, Handi, types ; Easy, Medium…<br>
-          Votre choix est retenu.</p>
+          Votre choix est retenu.<br>
+          La liste des puzzles est rangée par nombre de tours, Mini d'abord.<br>
+          En <b>orange</b> : celui du petit plateau.<br>
+          En <b>violet</b> : ceux que vous avez déjà vus.<br>
+          <b>Vrac</b> : beaucoup d'autres PZL.<br>
+          Les ceintures ne les proposent pas d'elles-mêmes.</p>
         <p>En bas :<br>
           <b>Nouvelle</b> et <b>Modifier</b> créent vos positions (« My »).<br>
           Elles s'exportent pour KAAWA.<br>
@@ -2385,7 +2391,9 @@
         <summary><span>Ceintures × Variantes et Ceintures × PZL</span></summary>
         <p>Toutes les listes en un seul tableau.<br>
           Une ligne par jeu, une colonne par ceinture.<br>
-          On coche ou on impose sans ouvrir chaque ceinture.</p>
+          On coche ou on impose sans ouvrir chaque ceinture.<br>
+          Toucher un nom montre sa position.<br>
+          Orange : celui qu'on regarde ; violet : déjà vu.</p>
         <p><b>Préréglage par catégorie</b> (PZL) remplit tout le tableau :<br>
           – chaque ceinture propose les PZL jusqu'à sa catégorie ;<br>
           – 1 imposé dans la sienne ;<br>
@@ -2531,7 +2539,8 @@
           – <code>LabAl_…_parties.html</code> : les parties.</p>
         <p>Le premier s'ouvre dans le navigateur.<br>
           <b>Revoir un fichier LabAl…</b> reprend le second.<br>
-          Vous revoyez les parties sur le plateau.<br>
+          Toucher une partie la montre sur le petit plateau.<br>
+          <b>Voir</b> l'ouvre sur le grand plateau.<br>
           Vous pouvez le supprimer sans toucher aux résultats.</p>
         <p>Le navigateur peut demander s'il accepte plusieurs téléchargements.</p>
       </details>
@@ -2651,6 +2660,12 @@
           Par exemple, la défense jouée était trop faible.<br>
           <b>« C'est peut-être la solution... »</b> (orange).<br>
           Le calcul a dépassé sa limite de temps : rien n'est prouvé.</p>
+        <p><b>Combien de solutions ?</b><br>
+          Un même sumito se joue souvent à 4, 3 ou 2 billes.<br>
+          Le moins de billes : <b>saab style</b>.<br>
+          Plus de billes : <b>Fight style</b>.<br>
+          Les deux gagnent, et comptent pour une seule solution.<br>
+          Au Grand Abalone, les 2 coups d'un tour inversés aussi.</p>
       </details>
       <details class="aide-point">
         <summary><span>Combien de temps</span></summary>
@@ -3496,7 +3511,7 @@
         <div class="ligne-reglage banc-choix-mode">
           <label><input type="radio" name="banc-mode" value="parties" checked /> Parties</label>
           <label><input type="radio" name="banc-mode" value="puzzles" /> Puzzles</label>
-          <label class="seulement-version-de-travail banc-abalone-seul" title="Le passage de ceintures de chaque profil coché (Ceintures des IA, plus bas)"><input type="radio" name="banc-mode" value="ceintures" /> Ceintures</label>
+          <label class="seulement-version-de-travail" title="Le passage de ceintures de chaque profil coché (Ceintures des IA, plus bas)"><input type="radio" name="banc-mode" value="ceintures" /> Ceintures</label>
         </div>
         <div class="banc-hors-ceintures">
         <p class="banc-titre">Faire varier (facultatif)</p>
@@ -3548,9 +3563,9 @@
              version de travail seulement (styles.css). -->
         <!-- Saab, 2026-10-11 : les ceintures des IA (interface/banc-essais-ceintures.js) ;
              version de travail seulement. -->
-        <div class="seulement-version-de-travail banc-mode-ceintures banc-abalone-seul">
+        <div class="seulement-version-de-travail banc-mode-ceintures">
           <p class="banc-titre">Ceintures des IA</p>
-          <p class="note-reglages">Chaque profil coché (son niveau, sa réflexion) part sans ceinture (la blanche à gagner d'abord) et suit le parcours d'un joueur — les règles et les machines du profil d'Entraînement actif — jusqu'à son premier échec : sa plus haute ceinture lui est attribuée. Long : une série, c'est déjà plusieurs parties entières.</p>
+          <p class="note-reglages">Chaque profil coché (son niveau, sa réflexion) part sans ceinture (la blanche à gagner d'abord) et suit le parcours d'un joueur — les règles et les machines du profil d'Entraînement actif de ce plateau — jusqu'à son premier échec : sa plus haute ceinture lui est attribuée. Long : une série, c'est déjà plusieurs parties entières.</p>
           <label class="ligne-reglage"><input id="banc-ceintures-variantes" type="checkbox" checked /> Variantes</label>
           <label class="ligne-reglage"><input id="banc-ceintures-pzl" type="checkbox" checked /> PZL</label>
           <label class="ligne-reglage" title="Plus haut que la jaune : la série se joue tout de suite à ce grade, puis chaque ceinture sautée est à confirmer">Viser d'abord <select id="banc-ceintures-cible"></select></label>
@@ -4445,6 +4460,8 @@
        CLAUDE.md, "pourquoi pas de modules ES ici". L'ORDRE COMPTE : un
        fichier qui utilise les fonctions d'un autre doit venir apres lui. -->
   <script src="./version.js"></script>
+  <script src="./moteur/anciens-noms-puzzles.js"></script>
+  <script src="./interface/anciens-noms-puzzles.js"></script>
   <script src="./donnees/traduction-anglais.js"></script>
   <script src="./interface/langue.js"></script>
   <script src="./moteur/plateau.js"></script>
@@ -4620,6 +4637,7 @@
   <script src="./interface/entrainement-reglages-annuler.js"></script>
   <script src="./interface/entrainement-reglages-champs.js"></script>
   <script src="./interface/entrainement-reglages.js"></script>
+  <script src="./interface/jeux-vus.js"></script>
   <script src="./interface/entrainement-listes.js"></script>
   <script src="./interface/entrainement-ceintures-jeux-tableau.js"></script>
   <script src="./interface/entrainement-ceintures-jeux-colonnes.js"></script>
@@ -4646,6 +4664,7 @@
   <script src="./interface/solveur.js"></script>
   <script src="./solveur/kaa-solveur-ga.js"></script>
   <script src="./interface/solveur-ga.js"></script>
+  <script src="./interface/machine-puzzle-kaiga.js"></script>
   <script src="./interface/verification-puzzle-kaiga.js"></script>
   <script src="./solveur/kai-plus.js"></script>
   <script src="./solveur/kaiga.js"></script>
@@ -4653,6 +4672,7 @@
   <script src="./interface/kaiga.js"></script>
   <script src="./moteur/banc-essais.js"></script>
   <script src="./moteur/banc-kaiga.js"></script>
+  <script src="./moteur/machine-puzzle-kaiga.js"></script>
   <script src="./moteur/banc-noms.js"></script>
   <script src="./moteur/banc-fichiers.js"></script>
   <script src="./moteur/banc-puzzles.js"></script>
@@ -4679,6 +4699,7 @@
   <script src="./interface/banc-essais-kaiga-page.js"></script>
   <script src="./interface/banc-essais-kaiga.js"></script>
   <script src="./interface/banc-essais-kaiga-puzzles.js"></script>
+  <script src="./interface/banc-essais-ceintures-kaiga.js"></script>
   <script src="./interface/banc-essais-revoir.js"></script>
   <script src="./interface/banc-essais-regarder.js"></script>
   <script src="./interface/banc-essais.js"></script>
@@ -5423,16 +5444,15 @@
         return id;
       },
       // Une partie de la serie : le petit plateau et le Graphique, qui se suivent (saab, 2026-10-18).
-      // `forme` : celle de la partie (une partie du banc au Grand Abalone, interface/banc-essais-kaiga.js) ; le Graphique ne la suit
-      // que si c'est celle de la partie a l'ecran.
+      // `forme` : celle de la partie (une partie du banc au Grand Abalone, interface/banc-essais-kaiga.js), que le Graphique
+      // suit aussi.
       (position, coups, titre, { enDirect = false, aLaFin = false, joueurs = null, forme = formeDuPlateau() } = {}) => {
         const depart = avecLaForme(forme, () => ({ ...lirePosition(position), joueurAuTrait: 'noir' }));
         const rang = enDirect ? petitPlateau?.prolonger(depart, coups, titre) : null;
         if (enDirect && rang === null) return; // le petit plateau montre autre chose
-        const avecLeGraphique = forme === formeDuPlateau();
-        if (avecLeGraphique) graphiqueDesGroupes?.montrerUneSequence(depart, coups, titre, !enDirect);
-        if (enDirect && avecLeGraphique) graphiqueDesGroupes?.suivreLaSequence(rang);
-        else if (!enDirect) petitPlateau?.montrer(depart, coups, titre, { aLaFin, joueurs, forme });
+        graphiqueDesGroupes?.montrerUneSequence(depart, coups, titre, !enDirect, forme);
+        if (enDirect) graphiqueDesGroupes?.suivreLaSequence(rang);
+        else petitPlateau?.montrer(depart, coups, titre, { aLaFin, joueurs, forme });
       },
       // Ce que fait la machine de la partie suivie (une ligne sur le petit plateau).
       (texte) => petitPlateau?.reflexion(texte),
@@ -7301,6 +7321,12 @@
         if (!coup) return null;
         return { coup: ecrireCoupNacreSansAmbiguite(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, coup), sequence: lue.coups.map((c) => c.nacre) };
       };
+      // Au Grand Abalone, son solveur a lui (interface/machine-puzzle-kaiga.js).
+      const machineDuPuzzleKaiga = puzzleEnCours && formeDuPlateau() !== FORME_ABALONE ? creerMachineDuPuzzleKaiga(formeDuPlateau()) : null;
+      const coupDuSolveurGa = async (arbre) => {
+        const coup = await machineDuPuzzleKaiga.chercher(puzzleEnCours, arbre.racine.etat, coupsJoues(arbre));
+        return coup && { coup, sequence: [coup] };
+      };
       const aideDuPuzzle = (arbre, camp) => {
         if (!puzzleEnCours) return null;
         const joues = coupsJoues(arbre).map((coup) => coup.toLowerCase());
@@ -7309,7 +7335,7 @@
         const affiche = garde && permuterCoupNacre(garde, indexPermutationActivePuzzle);
         const etat = etatCourant(arbre);
         const lisible = affiche && lireCoupNacre(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, affiche);
-        return { coup: lisible ? affiche : null, plis: plisUtilesDuPuzzle(puzzleEnCours.toursMaximum, toursFinisDuGagnant(joues.length, puzzleEnCours.campGagnant), machineGagnante), ...(entrainementEnCours && !lisible ? { solveur: () => coupDuSolveur(arbre) } : {}) };
+        return { coup: lisible ? affiche : null, plis: plisUtilesDuPuzzle(puzzleEnCours.toursMaximum, toursFinisDuGagnant(joues.length, puzzleEnCours.campGagnant), machineGagnante), ...(entrainementEnCours && !lisible ? (machineDuPuzzleKaiga ? { solveur: () => coupDuSolveurGa(arbre), arreterLeSolveur: machineDuPuzzleKaiga.arreter } : { solveur: () => coupDuSolveur(arbre) }) : {}) };
       };
       const commandeMachines = demarrerMachines({
         partie,

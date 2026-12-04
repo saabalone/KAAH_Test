@@ -19,7 +19,7 @@
 // (interface/profils-entrainement.js), SANS_TYPE, detailDuPuzzleDeListe
 // (interface/entrainement-listes.js), htmlDuTableauCeinturesJeux, montrerOuCacherLImageDuJeu, bornerLesNombresImposes,
 // filtrerLesJeuxDesCeintures (interface/entrainement-ceintures-jeux-tableau.js),
-// creerColonnesDesCeintures, brancherClicMajusculeDesCeintures
+// lireLesJeuxVus, retenirLeJeuVu, colorerLeJeu (interface/jeux-vus.js), creerColonnesDesCeintures, brancherClicMajusculeDesCeintures
 // (interface/entrainement-ceintures-jeux-colonnes.js) viennent de fichiers charges avant.
 
 const TITRES_DES_CEINTURES_JEUX = { variantes: 'Ceintures × Variantes', pzl: 'Ceintures × PZL' };
@@ -109,7 +109,16 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau) {
   const filtrer = () => filtrerLesJeuxDesCeintures(elements.corps, elements.recherche.value);
 
   // L'image du jeu touche (interface/entrainement-ceintures-jeux-tableau.js).
-  const montrer = (nom) => montrerOuCacherLImageDuJeu(elements.image, jeux.find((autre) => autre.nom === nom));
+  function montrer(nom) {
+    montrerOuCacherLImageDuJeu(elements.image, jeux.find((autre) => autre.nom === nom));
+    retenirLeJeuVu(nom);
+    colorer();
+  }
+  function colorer() {
+    const vus = lireLesJeuxVus();
+    const regarde = elements.image.cadre.hidden ? null : elements.image.nom.textContent;
+    for (const [nom, rangees] of rangeesDe) for (const rangee of rangees) colorerLeJeu(rangee.querySelector('[data-montrer-jeu]'), nom, regarde, vus);
+  }
 
   function fermer(resultat) {
     elements.dialogue.close();
@@ -129,6 +138,7 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau) {
     elements.corps.innerHTML = htmlDuTableauCeinturesJeux(sorte === 'variantes' ? 'Variante' : 'PZL', sorte === 'variantes' ? [...TYPES_DE_VARIANTE, SANS_TYPE] : TYPES_DE_PUZZLE, jeux, lues);
     rangeesDe = new Map(jeux.map((jeu) => [jeu.nom, []]));
     for (const rangee of elements.corps.querySelectorAll('tr[data-nom]')) rangeesDe.get(rangee.dataset.nom).push(rangee);
+    colorer();
     verifier();
     initiales = grades.map((grade) => ecrireListeDeJeux(listeDe(grade)));
     for (const element of elements.corps.querySelectorAll('input, button')) element.disabled = lectureSeule;
@@ -197,7 +207,10 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau) {
     else if (ligne) basculer(grades.map((grade) => [ligne.closest('tr').dataset.nom, grade]));
     else if (nom) montrer(nom.closest('tr').dataset.nom);
   });
-  elements.image.cadre.addEventListener('click', () => (elements.image.cadre.hidden = true));
+  elements.image.cadre.addEventListener('click', () => {
+    elements.image.cadre.hidden = true;
+    colorer();
+  });
   elements.recherche.addEventListener('input', filtrer);
   elements.prereglage.addEventListener('click', preregler);
   elements.valider.addEventListener('click', () => {

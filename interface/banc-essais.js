@@ -49,7 +49,7 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
   let serieAffichee = null; // la serie du tableau, pour en regarder une partie
   let suiviActif = null; // les parties en cours (interface/banc-essais-suivi.js)
   const regard = brancherLeRegardDesParties(elements, {
-    finie: (numero) => serieAffichee?.partieARegarder?.(numero),
+    finie: (numero) => revue.partieARegarder(numero) ?? serieAffichee?.partieARegarder?.(numero),
     enCours: (machine) => suiviActif?.enCours(machine),
   }, montrerUnePartie, montrerLaReflexion);
 
@@ -139,7 +139,8 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
     // Une serie longue (les ceintures des IA) redessine son tableau apres chaque jeu.
     serie.surProgres = () => afficher(rendu(), fait(), taches.length, unite);
     const nombre = machines ?? Math.max(1, Number(elements.paralleles.value) || 1);
-    enCours = { arret: false, pause: false, reprendre: null, machines: Array.from({ length: nombre }, () => (serie.creerMachine ?? creerKaiPlus)()) };
+    const creerMachine = () => (serie.creerMachine ?? creerKaiPlus)();
+    enCours = { arret: false, pause: false, reprendre: null, machines: Array.from({ length: nombre }, creerMachine) };
     boutonsPendant(true);
     cacherLesResultats(false);
     afficher(rendu(), 0, taches.length, unite);
@@ -147,13 +148,13 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
     suiviActif = suivi;
     let prochaine = 0;
     // Le renfort d'une machine (saab, 2026-10-23 : les ceintures jouent l'aller et la revanche d'un
-    // meme jeu en meme temps) : une machine KAI++ de plus, arretee avec les autres, et sa ligne de suivi.
+    // meme jeu en meme temps) : une machine de plus, arretee avec les autres, et sa ligne de suivi.
     const RANG_DES_RENFORTS = 100;
     const renfortDe = (rang) => {
       let kaiDuRenfort = null;
       const ligne = rang + RANG_DES_RENFORTS;
       return {
-        machine: () => (kaiDuRenfort ??= enCours.machines[enCours.machines.push(creerKaiPlus()) - 1]),
+        machine: () => (kaiDuRenfort ??= enCours.machines[enCours.machines.push(creerMachine()) - 1]),
         suivi: (texte) => {
           suivi.commencer(ligne, texte);
           return suivi.suivi(ligne);
@@ -185,7 +186,8 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
   elements.cacherResultats.addEventListener('click', () => cacherLesResultats(!elements.dialogue.classList.contains('banc-resultats-caches')));
   elements.lancer.addEventListener('click', () => lancer());
   // Revoir les parties d'un fichier exporte (interface/banc-essais-revoir.js).
-  const montrerLeFichierRevu = brancherRevueDesFichiers(elements, () => Boolean(enCours), ouvrirUnePartie, () => {
+  const revue = brancherRevueDesFichiers(elements, () => Boolean(enCours), ouvrirUnePartie, () => {
+    regard.oublierTout();
     cacherLesResultats(false);
     rendreCachable();
   });
@@ -242,7 +244,10 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
     // Fermee, elle laisse les parties continuer : on la rouvre pour voir ou elles en sont.
     if (!elements.dialogue.open) elements.dialogue.showModal();
     // Sans resultats a montrer : le fichier qu'on revoyait (avant de charger une partie).
-    if (dernier === null && montrerLeFichierRevu()) rendreCachable();
+    if (dernier === null && revue.afficher()) {
+      rendreCachable();
+      regard.marquer();
+    }
   };
   for (const bouton of elements.boutons) bouton.addEventListener('click', ouvrir);
   boutonsPendant(false);

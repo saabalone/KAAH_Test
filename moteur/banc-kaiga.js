@@ -84,6 +84,25 @@ function entreeDuPuzzleRecolteKaiga({ etat, gagnant, tours, numero, date, create
   }));
 }
 
+// Chaque position d'une ligne, celle de depart comprise ; elle s'arrete au premier coup illisible.
+function etatsDeLaLigneKaiga(depart, coups) {
+  const etats = [depart];
+  for (const texte of coups) {
+    const etat = etats.at(-1);
+    const coup = lireCoupNacre(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, texte);
+    if (!coup) break;
+    etats.push(appliquerCoup(etat, coup).etat);
+  }
+  return etats;
+}
+
+// Le gagnant a-t-il fini son premier tour sur une position deja prouvee gagnante, dans n'importe quelle orientation ?
+function premierTourProuveKaiga(etats, campGagnant, finsDuPremierTour = []) {
+  if (finsDuPremierTour.length === 0) return false;
+  const fin = etats.find((etat, rang) => rang > 0 && etat.joueurAuTrait !== campGagnant && etats[rang - 1].joueurAuTrait === campGagnant);
+  return Boolean(fin) && toutesLesPermutations(ecrirePosition(fin)).some(({ normale }) => finsDuPremierTour.includes(normale));
+}
+
 // VERIFIER LA SOLUTION JOUEE d'un PZL du Grand Abalone (le « Bravo » des PZL d'Abalone, interface/verification-puzzle.js) : au
 // debut de chacun de ses tours apres le premier, le gagnant doit encore forcer la victoire dans les tours qui lui restent — la
 // reponse du perdant ne peut pas la lui enlever, seul son tour d'avant l'a pu. Les questions au solveur du Grand Abalone
@@ -93,16 +112,9 @@ function entreeDuPuzzleRecolteKaiga({ etat, gagnant, tours, numero, date, create
 // 2026-12-03 : « Il n'y a pas les sol en mémoire? ») ; la partie y passe, dans n'importe quelle orientation : la question du
 // 2e tour est deja resolue, elle ne se pose pas.
 function questionsDeLaLigneKaiga(depart, coups, campGagnant, toursMaximum, finsDuPremierTour = []) {
-  const etats = [depart];
-  for (const texte of coups) {
-    const etat = etats.at(-1);
-    const coup = lireCoupNacre(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, texte);
-    if (!coup) break;
-    etats.push(appliquerCoup(etat, coup).etat);
-  }
+  const etats = etatsDeLaLigneKaiga(depart, coups);
   const questions = [];
-  const finPremierTour = etats.find((etat, rang) => rang > 0 && etat.joueurAuTrait !== campGagnant && etats[rang - 1].joueurAuTrait === campGagnant);
-  const premierTourProuve = finsDuPremierTour.length > 0 && Boolean(finPremierTour) && toutesLesPermutations(ecrirePosition(finPremierTour)).some(({ normale }) => finsDuPremierTour.includes(normale));
+  const premierTourProuve = premierTourProuveKaiga(etats, campGagnant, finsDuPremierTour);
   let toursDuGagnant = 0;
   etats.forEach((etat, rang) => {
     if (etat.vainqueur || etat.joueurAuTrait !== campGagnant || !debutDeTour(etat)) return;

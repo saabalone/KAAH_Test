@@ -334,22 +334,24 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       return jouer({ texte: connue.coup, source: 'solution', profondeur: connue.sequence.length, evaluation: connue.evaluation, noeuds: 0, sequence: connue.sequence });
     }
 
-    // KAIGA (phase 37) : la machine du Grand Abalone, a part — ni livre, ni phases, ni solveur en fin. Ses 2 coups du tour :
-    // la surveillance plus bas la relance tant que son camp a le trait.
-    if (machine.moteur === MOTEUR_DU_GRAND_ABALONE) return chercherAvecKaiga();
-
     if (aide?.coup) return jouer({ texte: aide.coup, source: 'solution', profondeur: 0, evaluation: 0, noeuds: 0, sequence: [] });
     // En ceinture, le SOLVEUR joue la machine d'un PZL (saab, 2026-11-10 : « en ceinture il faut que se soit tjs le solver qui
     // joue ») : sa defense la plus resistante, ou son gain le plus court (index.html, aideDuPuzzle). Rien de lui (plus de gain
-    // dans les tours, ou trop long) : KAI++ cherche, comme avant.
+    // dans les tours, ou trop long) : la machine cherche, comme avant. Au Grand Abalone, le sien (interface/machine-puzzle-kaiga.js).
+    const auGrandAbalone = machine.moteur === MOTEUR_DU_GRAND_ABALONE;
     if (aide?.solveur) {
+      // La partie quittee ou le coup change : son calcul s'arrete, sinon la question suivante l'attendrait.
+      if (aide.arreterLeSolveur) reflexionEnCours.abandonner = reflexionEnCours.arreterTout = aide.arreterLeSolveur;
       aide.solveur().then((trouve) => {
         if (!positionInchangee(etat, genre)) return finir();
         if (trouve) return jouer({ texte: trouve.coup, source: 'solveur', profondeur: trouve.sequence.length, evaluation: 0, noeuds: 0, sequence: trouve.sequence });
-        chercherAvecLaMachine();
+        (auGrandAbalone ? chercherAvecKaiga : chercherAvecLaMachine)();
       });
       return;
     }
+    // KAIGA (phase 37) : la machine du Grand Abalone, a part — ni livre, ni phases, ni solveur en fin. Ses 2 coups du tour :
+    // la surveillance plus bas la relance tant que son camp a le trait.
+    if (auGrandAbalone) return chercherAvecKaiga();
     // L'ajout So (moteur/solveur-en-fin.js) : en partie, quand la derniere bille adverse est piegee, le solveur d'abord ; rien de lui
     // (pas de gain dans ses tours, ou trop long) : KAI++ cherche, comme avant.
     const toursDuSolveur = genre === 'jeu' && !aide ? toursDuSolveurEnFin(machine, etat) : 0;

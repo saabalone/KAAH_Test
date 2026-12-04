@@ -63,7 +63,8 @@ function brancherLeRegardDesParties(elements, parties, montrerUnePartie, montrer
 
   elements.resultats.addEventListener('click', (evenement) => {
     const ligne = evenement.target.closest('tr[data-partie-banc]');
-    if (ligne) regarder(parties.finie(Number(ligne.dataset.partieBanc)));
+    // Une case ou un bouton de la ligne (interface/banc-essais-revoir.js) garde son effet.
+    if (ligne && !evenement.target.closest('button, input')) regarder(parties.finie(Number(ligne.dataset.partieBanc)));
   });
   elements.enCours.addEventListener('click', (evenement) => {
     const ligne = evenement.target.closest('[data-machine-banc]');

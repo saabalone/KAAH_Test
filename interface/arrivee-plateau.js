@@ -9,6 +9,9 @@
 // Le plateau n'est jamais reconstruit : seule sa transformation CSS change (styles.css, .plateau-au-loin et
 // .plateau-arrive), comme l'exige CLAUDE.md.
 //
+// Tant qu'il n'est pas arrive, <body> porte .plateau-attendu : tout est cache, sauf Orion, le plateau, les icones et « Touchez Orion... »
+// (saab, 2026-12-04 ; styles.css).
+//
 // Pas d'import ni d'export (voir moteur/plateau.js) : formeDuPlateau (moteur/plateau.js) et lancementParLUtilisateur
 // (interface/aide.js) viennent de fichiers charges avant celui-ci.
 
@@ -53,11 +56,13 @@ function preparerLArriveeDuPlateau(svg, dureeSecondes, message) {
 
   let etape = 'au loin';
   svg.classList.add('plateau-au-loin');
+  document.body.classList.add('plateau-attendu');
   message?.classList.add('attente-orion');
 
   function finir() {
     etape = 'arrive';
     svg.classList.remove('plateau-au-loin', 'plateau-arrive');
+    document.body.classList.remove('plateau-attendu');
     message?.classList.remove('attente-orion');
     document.removeEventListener('pointerdown', auToucher, true);
   }

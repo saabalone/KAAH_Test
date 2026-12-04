@@ -16,7 +16,7 @@
 
 // `elements` : { dialogue, titre, joueurs, reflexion (deux lignes, facultatives), apercu
 // (<svg>), coups (la ligne des coups), debut, precedent, suivant, fin, fermer, groupes } ; `montrerDansLesGroupes(etat, textes,
-// titre, ouvrir)` : la meme sequence dans les 4 groupes (saab, 2026-10-16 : « généraliser
+// titre, ouvrir, forme)` : la meme sequence dans les 4 groupes (saab, 2026-10-16 : « généraliser
 // le clic sur les tableaux de réflexion ou autre pour voir 4 groupes partout ») — tout de
 // suite si leur panneau est ouvert, au bouton « 4 groupes » sinon ; `suivreDansLesGroupes
 // (rang)` : le coup montre, que leur curseur suit. Renvoie { montrer(etat, textes, titre,
@@ -38,8 +38,6 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
   // l'ecran, ou une autre (une partie du banc au Grand Abalone pendant une partie d'Abalone) — dessin et coups dans la sienne.
   let forme = formeDuPlateau();
   const dansSaForme = (faire) => avecLaForme(forme, faire);
-  // Le Graphique suit la partie a l'ecran : une sequence d'une autre forme ne s'y montre pas.
-  const memeFormeQueLaPartie = () => forme === formeDuPlateau();
 
   function dessiner() {
     dansSaForme(dessinerDansSaForme);
@@ -110,7 +108,7 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
   function aller(nouveauRang, prevenir = true) {
     rang = Math.max(0, Math.min(etats.length - 1, nouveauRang));
     dessiner();
-    if (prevenir && memeFormeQueLaPartie()) suivreDansLesGroupes(rang);
+    if (prevenir) suivreDansLesGroupes(rang);
   }
   rendreDeplacable(elements.dialogue, elements.titre);
 
@@ -147,7 +145,7 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
     elements.titre.textContent = titre;
     montrerLesJoueurs(joueurs);
     montrerLaReflexion(null);
-    if (memeFormeQueLaPartie()) montrerDansLesGroupes(etat, textes, titre, false);
+    montrerDansLesGroupes(etat, textes, titre, false, forme);
     aller(aLaFin ? etats.length - 1 : 0);
     if (!elements.dialogue.open) {
       reinitialiserPosition(elements.dialogue);
@@ -164,8 +162,8 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
   }
   elements.groupes?.addEventListener('click', () => {
     if (graphique.ouvert()) graphique.fermer();
-    else if (memeFormeQueLaPartie()) {
-      montrerDansLesGroupes(etats[0], textes, titreMontre, true);
+    else {
+      montrerDansLesGroupes(etats[0], textes, titreMontre, true, forme);
       suivreDansLesGroupes(rang);
     }
     actualiserBoutonGraphique();
@@ -175,7 +173,7 @@ function demarrerSequencePrevue(elements, montrerDansLesGroupes = () => {}, suiv
   // contraire fonctionne » — les 4 groupes le font aller au coup `rang` de leur sequence,
   // si c'est bien celle qu'il montre (meme depart, memes coups).
   function suivre(etat, autresTextes, nouveauRang) {
-    if (!elements.dialogue.open || etats.length === 0 || forme !== formeDuPlateau() || ecrirePosition(etats[0]) !== ecrirePosition(etat) || autresTextes.join(' ') !== textes.join(' ')) return;
+    if (!elements.dialogue.open || etats.length === 0 || dansSaForme(() => ecrirePosition(etats[0]) !== ecrirePosition(etat)) || autresTextes.join(' ') !== textes.join(' ')) return;
     aller(nouveauRang, false);
   }
 

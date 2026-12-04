@@ -10,11 +10,23 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : parcoursNeuf, viserCeinture,
 // apresUnResultat, tirerPropositions (moteur/entrainement-serie.js), prochainJeuDuParcours,
 // suiteDuPassage, parcoursPourTester, issueDeLaSerieTestee (moteur/entrainement-ia.js),
-// SANS_CEINTURE, CEINTURE_BLANCHE (moteur/entrainement-serie.js), typesDuJeu (moteur/entrainement.js), KAA_PZL_SOLUTIONS
+// SANS_CEINTURE, CEINTURE_BLANCHE, hasardDeLEssai (moteur/entrainement-serie.js), FORME_ABALONE, FORME_GRAND_ABALONE (moteur/plateau.js),
+// avecLePlateauDeLEntrainement (interface/profils-entrainement.js), typesDuJeu (moteur/entrainement.js), KAA_PZL_SOLUTIONS
 // (donnees/kaa-puzzles-solutions.js), reglesDeSerieDuGrade, nomsProposablesDuGrade,
 // nombreDeJeuxProposes (moteur/entrainement-lecture.js), reglagesDeLEntrainement
 // (interface/profils-entrainement.js), jouerLaVarianteDuPassage, jouerLePuzzleDuPassage,
 // JEUX_MAX_DU_PASSAGE, marqueDuResultatDuPassage (interface/banc-essais-ceintures.js) viennent de fichiers charges avant.
+
+const nomDuPlateauDuPassage = (candidat) => (candidat.kaiga ? FORME_GRAND_ABALONE : FORME_ABALONE).nom;
+
+// Le jeu lui-meme : KAI++ ou, au Grand Abalone, KAIGA (interface/banc-essais-ceintures-kaiga.js). `hasard` : celui de la machine de
+// KAIGA pour cet essai ; KAI++ varie ses debuts avec son livre.
+function jouerLeJeuDuPassage(sorte, jeu, position, candidat, reglages, base, hasard, machine, controle, suivi) {
+  const grade = reglages.ceintures[jeu.ceinture];
+  if (sorte === 'pzl') return (candidat.kaiga ? jouerLePuzzleKaigaDuPassage : jouerLePuzzleDuPassage)(jeu, position, candidat, reglages.options, machine, controle, suivi);
+  if (candidat.kaiga) return jouerLaVarianteKaigaDuPassage(jeu, position, candidat, grade, hasard, machine, controle, suivi);
+  return jouerLaVarianteDuPassage(jeu, position, candidat, grade, base, machine, controle, suivi);
+}
 
 // Ce qui joue les jeux d'une IA dans `sorte` : `jeux` = { variantes, puzzles, base (le
 // livre d'ouvertures) }. Renvoie jouerLeSuivant(parcours) : le jeu que l'IA choisit
@@ -27,8 +39,8 @@
 // fait qu'une partie à la fois ? C'est long ») : deux etapes, rangees dans l'ordre ; la revanche
 // ne compte que si elle compte encore apres l'aller (sinon elle est oubliee).
 function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort = null) {
-  // Celles d'Abalone, meme pendant une partie d'Entrainement du Grand Abalone.
-  const reglages = avecLePlateauDeLEntrainement(FORME_ABALONE.nom, reglagesDeLEntrainement);
+  // Celles du plateau du banc, quelle que soit la partie d'Entrainement en cours.
+  const reglages = avecLePlateauDeLEntrainement(nomDuPlateauDuPassage(candidat), reglagesDeLEntrainement);
   const tous = sorte === 'variantes' ? jeux.variantes : jeux.puzzles;
   const typesDe = (nom) => typesDuJeu(sorte, tous.find((jeu) => jeu.nom === nom) ?? { nom });
   const tirages = new Map();
@@ -44,12 +56,9 @@ function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort
   const reglesDu = (parcours) => reglesDeSerieDuGrade(reglages, parcours.cible ?? parcours.ceinture, sorte, typesDe, proposablesDe);
   // Un jeu sur `machine`, suivi par `suiviDuJeu` : son resultat, et le numero de sa partie
   // (interface/banc-essais-ceintures-page.js) ; null : arrete.
-  async function jouerUnJeu(jeu, regles, machine, suiviDuJeu) {
+  async function jouerUnJeu(jeu, hasard, machine, suiviDuJeu) {
     const position = tous.find((autre) => autre.nom === jeu.nom);
-    const joue =
-      sorte === 'variantes'
-        ? await jouerLaVarianteDuPassage(jeu, position, candidat, reglages.ceintures[jeu.ceinture], jeux.base ?? null, machine, controle, suiviDuJeu)
-        : await jouerLePuzzleDuPassage(jeu, position, candidat, reglages.options, machine, controle, suiviDuJeu);
+    const joue = await jouerLeJeuDuPassage(sorte, jeu, position, candidat, reglages, jeux.base ?? null, hasard, machine, controle, suiviDuJeu);
     // Fini avant l'autre sens (le renfort : les deux se rangent ensemble) : sa ligne le dit et son temps
     // s'arrete (saab, 2026-11-05 : « elle est en mini plateau à -4-6 tr 87 mais le temps tourne tjs »).
     if (joue) suiviDuJeu({ etape: `jeu fini, ${marqueDuResultatDuPassage(joue.reussi)} ${joue.issue} ; attend l'autre sens` });
@@ -74,12 +83,13 @@ function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort
     const regles = reglesDu(parcours);
     const jeu = prochainJeuDuParcours(parcours, propositions, regles);
     if (!jeu) return 'aucun';
+    const hasard = hasardDeLEssai(parcours, jeu.nom, reglages.serie);
     const revanche = renfort ? revancheAJouer(parcours, jeu, regles) : null;
     if (!revanche) {
-      const joue = await jouerUnJeu(jeu, regles, kai, suivi);
+      const joue = await jouerUnJeu(jeu, hasard, kai, suivi);
       return joue && { etapes: [ranger(parcours, jeu, joue)] };
     }
-    const [aller, retour] = await Promise.all([jouerUnJeu(jeu, regles, kai, suivi), jouerUnJeu(revanche, regles, renfort.machine(), renfort.suivi(`${candidat.nom} — revanche`))]);
+    const [aller, retour] = await Promise.all([jouerUnJeu(jeu, hasard, kai, suivi), jouerUnJeu(revanche, hasard, renfort.machine(), renfort.suivi(`${candidat.nom} — revanche`))]);
     renfort.finir();
     if (aller === null || retour === null) return null;
     const premiere = ranger(parcours, jeu, aller);

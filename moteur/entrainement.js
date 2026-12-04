@@ -54,21 +54,32 @@ function ceintureDuPuzzle(puzzle) {
 // (2026-10-11 : « séparer les types de PZL par leur nb de coups, que je puisse imposer
 // n dans tr2 et m dans tr3 ») — une par ceinture jusqu'au 3e Dan, dans l'ordre de
 // ceintureDuPuzzle : Mini puis PZL a 2, 3, 4 tours, puis 5, 6, 7 tours et plus.
+// Ceux en 1 tour (le Grand Abalone : 2 coups) ont leur rubrique (saab, 2026-12-04 : « Tu n'as pas rangé les PZL 1tr dans une
+// rubrique 1 tr »), dans la ceinture de ceux en 2 ; et ceux en « Vrac » (moteur/classement.js) sont a part. `ceinture` : celle de
+// ses PZL (ceintureDuPuzzle), null pour « Vrac », qu'aucune ne propose d'elle-meme.
+const TOURS_AVEC_MINI = [1, ...TOURS_PAR_PALIER];
+const TYPE_VRAC = { cle: 'vrac', libelle: 'Vrac', ceinture: null };
 const TYPES_DE_PUZZLE = [
-  ...TOURS_PAR_PALIER.flatMap((tours) => [
-    { cle: `mini${tours}`, libelle: `Mini-PZL ${tours} tours` },
-    { cle: `pzl${tours}`, libelle: `PZL ${tours} tours` },
-  ]),
+  ...TOURS_AVEC_MINI.flatMap((tours) => {
+    const nombre = tours === 1 ? '1 tour' : `${tours} tours`;
+    return [
+      { cle: `mini${tours}`, libelle: `Mini-PZL ${nombre}`, ceinture: ceintureDuPuzzle({ nom: 'Mini', toursMaximum: tours }) },
+      { cle: `pzl${tours}`, libelle: `PZL ${nombre}`, ceinture: ceintureDuPuzzle({ nom: 'PZL', toursMaximum: tours }) },
+    ];
+  }),
   ...Array.from({ length: DERNIER_DAN_PAR_LES_TOURS - PREMIER_DAN + 1 }, (_, dan) => {
     const tours = TOURS_DU_PREMIER_DAN + dan;
-    return { cle: `pzl${tours}`, libelle: `PZL ${tours} tours${PREMIER_DAN + dan === DERNIER_DAN_PAR_LES_TOURS ? ' et plus' : ''}` };
+    return { cle: `pzl${tours}`, libelle: `PZL ${tours} tours${PREMIER_DAN + dan === DERNIER_DAN_PAR_LES_TOURS ? ' et plus' : ''}`, ceinture: PREMIER_DAN + dan };
   }),
+  TYPE_VRAC,
 ];
 // (Un PZL qui n'existe plus, sans ses tours : aucun type.)
 function typesDuJeu(sorte, jeu) {
   if (sorte !== 'pzl') return jeu.types ?? [];
-  const categorie = TYPES_DE_PUZZLE[ceintureDuPuzzle(jeu)];
-  return categorie ? [categorie.cle] : [];
+  if (jeu.categorie === 'Vrac') return [TYPE_VRAC.cle];
+  if (!jeu.toursMaximum) return [];
+  const prefixe = jeu.toursMaximum <= TOURS_AVEC_MINI.at(-1) && PREFIXE_MINI_PUZZLE.test(jeu.nom) ? 'mini' : 'pzl';
+  return [`${prefixe}${Math.min(jeu.toursMaximum, TOURS_DU_PREMIER_DAN + DERNIER_DAN_PAR_LES_TOURS - PREMIER_DAN)}`];
 }
 
 // Les PZL d'un grade : ceux de ses tours ; au-dela du 3e Dan, les plus difficiles
@@ -102,10 +113,10 @@ function solutionsDuPuzzle(puzzle, comptes = {}) {
 const PUZZLES_DOUTEUX = [];
 const estPuzzleDouteux = (puzzle) => PUZZLES_DOUTEUX.includes(puzzle.nom);
 
-// Les PZL qu'on peut proposer sans les avoir choisis un a un : pas les douteux, et, avec
+// Les PZL qu'on peut proposer sans les avoir choisis un a un : pas les douteux ni ceux en « Vrac » (moteur/classement.js), et, avec
 // `uniqueSeulement`, ceux a une seule solution au premier coup.
 function puzzlesProposables(puzzles, uniqueSeulement, comptes = {}) {
-  return puzzles.filter((puzzle) => !estPuzzleDouteux(puzzle) && (!uniqueSeulement || solutionsDuPuzzle(puzzle, comptes) === 1));
+  return puzzles.filter((puzzle) => !estPuzzleDouteux(puzzle) && puzzle.categorie !== 'Vrac' && (!uniqueSeulement || solutionsDuPuzzle(puzzle, comptes) === 1));
 }
 
 // Les PZL qu'un grade propose de lui-meme : les proposables de ses tours (puzzlesDuGrade).
@@ -122,10 +133,10 @@ function puzzlesProposablesDuGrade(puzzles, grade, uniqueSeulement, comptes = {}
 // qu'elle n'a de PZL. Renvoie la liste { candidats, imposes, quotas }.
 function prereglageDesPuzzles(puzzles, grade) {
   const quotas = {};
-  TYPES_DE_PUZZLE.slice(0, grade + 1).forEach((type, categorie) => {
-    const existants = puzzles.filter((puzzle) => ceintureDuPuzzle(puzzle) === categorie).length;
-    if (existants > 0) quotas[type.cle] = Math.min(existants, grade - categorie + 1);
-  });
+  for (const { cle, ceinture } of TYPES_DE_PUZZLE.filter((type) => type.ceinture !== null && type.ceinture <= grade)) {
+    const existants = puzzles.filter((puzzle) => typesDuJeu('pzl', puzzle).includes(cle)).length;
+    if (existants > 0) quotas[cle] = Math.min(existants, grade - ceinture + 1);
+  }
   return { candidats: puzzles.filter((puzzle) => ceintureDuPuzzle(puzzle) <= grade).map((puzzle) => puzzle.nom), imposes: [], quotas };
 }
 

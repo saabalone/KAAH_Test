@@ -6367,6 +6367,12 @@ body.bloque-annuler :is(#nav-annuler, .bouton-annuler-joueur) {
 
 /* L'onglet de l'Entrainement en cours : orange, comme tout ce qui est actif (saab). */
 .onglet-entrainement.actif { background: #cc6a00; color: #fff; border-color: #cc6a00; }
+/* Entoures de vert (saab, 2026-12-04) : les deux modes (Entrainement, Ceinture), l'autre onglet, le Tableau des reglages et ses deux
+   tableaux Ceintures x. */
+#dialogue-choix-entrainement .bouton-mode-entrainement,
+.onglet-entrainement:not(.actif),
+#bouton-tableau-entrainement,
+.barre-reglages-entrainement [data-ceintures-jeux] { border: 2px solid var(--vert-demande); }
 .bouton-visee { min-height: var(--hauteur-commande); }
 
 /* L'Aide : le titre du chapitre qu'on lit reste en haut (saab, 2026-10-09 : « figer
@@ -6506,6 +6512,10 @@ body:not(.version-locale) .bouton-version-locale { display: none; }
    de l'essai) en violet, comme dans le tableau des resultats (saab, 2026-10-23 : « mets le titre en violet
    qd elle est vue »). */
 .partie-labalone-vue td:nth-child(3) { color: #b070e0; }
+#banc-resultats .tableau-revoir-labalone tr.banc-regardee td:nth-child(3) { color: #e0832a; font-weight: bold; }
+/* Un jeu dont on montre la position : orange ; deja vu : violet (interface/jeux-vus.js). */
+.jeu-regarde { color: #e0832a; font-weight: bold; }
+.jeu-vu { color: #b070e0; }
 /* Ses lignes centrees en hauteur, le bouton Voir en face de sa partie ; et Voir aussi en violet une fois
    vue (saab, 2026-11-08 : « il faut centrer les lignes [...] on dirait que le btn Voir semble décalé (le
    passer aussi en violet qd vu car pas évident de savoir quelle partie on a vu, le violet Essai est à
@@ -7094,6 +7104,25 @@ body.apercu-kaah-test .note-apercu-test { display: block; }
   width: 12em;
   min-height: var(--hauteur-commande);
 }
+/* Variantes, PZL et Correspondance, entoures de vert (saab, 2026-12-04). */
+#boutons-position-nouvelle-partie > button { border: 2px solid var(--vert-demande); }
+/* Puis, partout ou ils apparaissent : le type (Amical, Test), les pendules, Valider en vert, Annuler en rouge (saab, 2026-12-04). Le choix
+   actif reste orange ; un bouton inactif (rien a valider, rien a annuler) reste gris. */
+.bouton-type-de-partie:not(.bouton-actif),
+:is(#bouton-mode-chrono, #bouton-mode-bonus, #bouton-mode-delai):not(.bouton-actif),
+.bouton-dialogue:is([id^='bouton-valider-'], [data-valider]):not(:disabled) { border: 2px solid var(--vert-demande); }
+.bouton-dialogue[id^='bouton-annuler-']:not(:disabled) { border: 2px solid #b3261e; }
+/* Aide, Mes parties (et les memes boutons dans Variantes et Puzzles), LabAl, et tous les boutons a nom des Reglages. Meme inactifs, ceux de
+   LabAl et des Reglages se voient ; un bouton orange (actif, deja exporte) le reste. */
+#dialogue-aide :is(.bouton-langue, #bouton-nouvelle-version:not(.bouton-en-cours), #bouton-replier-aide, #bouton-glossaire-aide),
+.bouton-dialogue:is([id^='bouton-creer-partie-'], #bouton-historique-joueurs),
+#dialogue-banc-essais :is([data-plateau-banc], #bouton-pause-banc, #bouton-exporter-banc, #bouton-revoir-banc, #bouton-cacher-resultats-banc, #bouton-chercher-pzl-mes-parties, #bouton-compter-pzl-my):not(.bouton-actif, .bouton-allume, .deja-exporte),
+#dialogue-reglages .bouton-dialogue:not(.bouton-actif, .bouton-allume, .deja-exporte, .bouton-danger, [id^='bouton-annuler-'], [id^='bouton-abandonner-'], [id^='bouton-supprimer-']) {
+  border: 2px solid var(--vert-demande);
+}
+.bouton-dialogue[id^='bouton-corbeille-'],
+#bouton-arreter-banc,
+#dialogue-reglages .bouton-dialogue[id^='bouton-abandonner-'] { border: 2px solid #b3261e; }
 .section-nouvelle-partie {
   margin-bottom: 6px;
 }
@@ -7308,6 +7337,31 @@ body.avec-orion {
 .message-demarrage.attente-orion .ligne-orion {
   display: block;
 }
+/* Jusqu'a l'arrivee du plateau, tout est cache sauf Orion, le plateau, les icones et « Touchez Orion... », en bas de la fenetre (saab,
+   2026-12-04 : « que qd il y a Orion tout soit caché sauf Touchez Orion », puis « quand même laisser les icônes ») ; les boites du
+   lancement (Mes parties, l'Aide) et le chargement d'une nouvelle version restent. `visibility` : chaque chose garde sa place, et un toucher la traverse jusqu'a Orion. */
+/* (:where : sans poids, pour que les exceptions ci-dessous l'emportent.) */
+body.plateau-attendu > :where(*:not(#fond-orion)) {
+  visibility: hidden;
+}
+body.plateau-attendu #plateau,
+body.plateau-attendu #colonne-gauche,
+body.plateau-attendu dialog,
+body.plateau-attendu #bandeau-mise-a-jour,
+body.plateau-attendu .message-demarrage.attente-orion {
+  visibility: visible;
+}
+.message-demarrage.attente-orion {
+  pointer-events: none; /* toucher le message : toucher Orion */
+}
+body:not(.face-a-face) .message-demarrage.attente-orion {
+  position: fixed;
+  left: calc(44px + 8px); /* a cote des icones, jamais dessus */
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  margin: 0;
+}
 
 /* Reglages > Machine : KAI++ et KAIGA, chacune repliable (saab, 2026-11-30 : « qu'on puisse replier KAI aussi car tous
    les poids sont longs ») ; un titre un peu moins grand que celui de la rubrique, meme triangle. */
@@ -7338,8 +7392,8 @@ body.avec-orion {
   content: '▾';
 }
 
-/* LabAlone au Grand Abalone (interface/banc-essais-kaiga.js) : ce qui ne vaut que pour KAI++ se cache (livre, puzzles, ceintures,
-   Regler l'essai) ; le champ des coups au hasard du depart n'existe qu'au Grand Abalone. */
+/* LabAlone au Grand Abalone (interface/banc-essais-kaiga.js) : ce qui ne vaut que pour KAI++ se cache (livre, Regler
+   l'essai) ; le champ des coups au hasard du depart n'existe qu'au Grand Abalone. */
 .dialogue-banc-essais.banc-ga .banc-abalone-seul,
 .dialogue-banc-essais:not(.banc-ga) .banc-seulement-ga {
   display: none !important;

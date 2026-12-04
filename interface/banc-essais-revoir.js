@@ -15,7 +15,7 @@
 // (moteur/banc-noms.js), donneesDuBancEnHtml, nomDuFichierDuChoix (moteur/banc-fichiers.js),
 // pageDuBanc (interface/banc-essais-page.js), telechargerTexte (interface/fichiers.js),
 // formaterDateKAAWA (interface/sauvegarde.js), SEUIL_NULLE_PAR_DEFAUT (moteur/nulle.js) viennent de
-// fichiers charges avant celui-ci ; au Grand Abalone, avecLaForme, formeNommee (moteur/plateau.js), sequenceHtmlDuBancKaiga
+// fichiers charges avant celui-ci ; au Grand Abalone, avecLaForme, formeNommee, formeAvecLePremierTour (moteur/plateau.js), sequenceHtmlDuBancKaiga
 // (interface/banc-essais-kaiga-page.js), seulement a l'usage.
 
 const CLE_FICHIER_LABALONE_OUVERT = 'kaah-labal-ouvert';
@@ -82,7 +82,8 @@ function sequenceDuFichierHtml(partie) {
 // `elements` : { revoir (le bouton), resultats (la zone ou lister) } ; `estOccupe()` : une
 // serie tourne (sa zone n'est pas a prendre) ; `ouvrirUnePartie({ arbre, prefixe, evenement, date,
 // variante, joueurs })` (index.html) ; `surAffichage()` : un fichier vient d'etre ouvert.
-// Renvoie afficher() : remontrer le fichier ouvert.
+// Renvoie { afficher() : remontrer le fichier ouvert ; partieARegarder(numero) : une de ses parties pour le petit plateau, qui est alors
+// vue (interface/banc-essais-regarder.js), ou null si ce fichier n'est pas a l'ecran }.
 function brancherRevueDesFichiers(elements, estOccupe, ouvrirUnePartie, surAffichage) {
   const vuesDu = (nom) => lireStockageRevue(window.localStorage, CLE_PARTIES_LABALONE_VUES, {})[nom] ?? [];
 
@@ -98,31 +99,52 @@ function brancherRevueDesFichiers(elements, estOccupe, ouvrirUnePartie, surAffic
     const cochees = cocheesDe(fichier);
     const lignes = fichier.parties.map((partie) => {
       const vue = vues.includes(partie.numero);
-      return `<tr class="${vue ? 'partie-labalone-vue' : ''}"><td><input type="checkbox" data-cocher-partie="${partie.numero}"${cochees.includes(partie.numero) ? ' checked' : ''}> ${vue ? '✓' : ''}</td><td>${partie.numero}</td><td>${echapperBanc(partie.essai)}</td><td>${echapperBanc(partie.variante ?? 'Marguerite Belge')}</td><td>${partie.essaiNoir ? 'Noir' : 'Blanc'}</td><td>${gagnantDeLaPartieHtml(partie)}</td><td>${echapperBanc(partie.score)}</td><td>${partie.coups.length}</td><td><button class="bouton-dialogue" type="button" data-voir-partie="${partie.numero}" title="Ouvre cette partie sur le plateau (elle s'ajoute à Mes parties, son titre commence par ${echapperBanc(prefixeDeLaPartie(fichier, partie.numero))})">Voir</button></td></tr>`;
+      return `<tr class="${vue ? 'partie-labalone-vue' : ''}" data-partie-banc="${partie.numero}" title="Toucher : la voir sur le petit plateau, et dans le Graphique"><td><input type="checkbox" data-cocher-partie="${partie.numero}"${cochees.includes(partie.numero) ? ' checked' : ''}> ${vue ? '✓' : ''}</td><td>${partie.numero}</td><td>${echapperBanc(partie.essai)}</td><td>${echapperBanc(partie.variante ?? 'Marguerite Belge')}</td><td>${partie.essaiNoir ? 'Noir' : 'Blanc'}</td><td>${gagnantDeLaPartieHtml(partie)}</td><td>${echapperBanc(partie.score)}</td><td>${partie.coups.length}</td><td><button class="bouton-dialogue" type="button" data-voir-partie="${partie.numero}" title="Ouvre cette partie sur le plateau (elle s'ajoute à Mes parties, son titre commence par ${echapperBanc(prefixeDeLaPartie(fichier, partie.numero))})">Voir</button></td></tr>`;
     });
     // Saab, 2026-10-23 : « Ok pour le btn Supprimer ou même copier ou exporter les parties qu'on veut ».
     const aucune = cochees.length === 0 ? ' disabled' : '';
     const actions = `<p class="actions-type-jeux"><button class="bouton-dialogue bouton-a-faire" type="button" data-exporter-cochees${aucune} title="Les parties cochées dans un nouveau fichier (…_choix<date>.html), que Revoir reprend ; leur numéro et leur titre restent">Exporter les cochées (${cochees.length})</button><button class="bouton-dialogue bouton-a-faire" type="button" data-copier-cochees${aucune} title="Les parties cochées dans Mes parties, sans en ouvrir aucune (leur titre commence par le préfixe du fichier, sa date et leur numéro), puis enlevées de la liste">Copier dans Mes parties</button><button class="bouton-dialogue bouton-danger" type="button" data-supprimer-cochees${aucune} title="Les enlève de cette liste ; le fichier lui-même ne change pas (exportez ce qui reste pour le remplacer)">Supprimer les cochées</button></p>`;
     const toutes = fichier.parties.length > 0 && cochees.length === fichier.parties.length;
-    elements.resultats.innerHTML = `<h3>Revoir : ${echapperBanc(fichier.nom)}</h3><p class="note-reglages">Référence : ${echapperBanc(fichier.parties[0]?.reference ?? '?')}. ✓, son essai et son bouton Voir en violet : partie déjà vue. Voir l'ouvre sur le plateau. Cochez des parties pour les exporter dans un nouveau fichier, les copier dans Mes parties, ou les enlever de la liste.</p>${actions}
+    elements.resultats.innerHTML = `<h3>Revoir : ${echapperBanc(fichier.nom)}</h3><p class="note-reglages">Référence : ${echapperBanc(fichier.parties[0]?.reference ?? '?')}. ✓, son essai et son bouton Voir en violet : partie déjà vue. Touchez une partie pour la voir sur le petit plateau ; Voir l'ouvre sur le grand. Cochez des parties pour les exporter dans un nouveau fichier, les copier dans Mes parties, ou les enlever de la liste.</p>${actions}
 <table class="banc-tableau tableau-revoir-labalone"><tr><th><input type="checkbox" data-cocher-toutes${toutes ? ' checked' : ''} title="Toutes cochées, ou aucune"></th><th>N°</th><th>Essai</th><th>Variante, jeu</th><th>L'essai joue</th><th>Gagnant</th><th>Score</th><th>Coups</th><th></th></tr>${lignes.join('')}</table>`;
     return true;
+  }
+
+  const noterVue = (fichier, numero) => {
+    const toutes = lireStockageRevue(window.localStorage, CLE_PARTIES_LABALONE_VUES, {});
+    ecrireStockageRevue(window.localStorage, CLE_PARTIES_LABALONE_VUES, { ...toutes, [fichier.nom]: [...new Set([...vuesDu(fichier.nom), numero])] });
+  };
+
+  // Un PZL : Noir y joue ses 2 coups des le depart (coupsAuPremierTour, les ceintures des IA).
+  const formeDeLaPartie = (partie) => formeAvecLePremierTour(formeNommee(partie.plateau), partie.coupsAuPremierTour);
+  const joueursDe = (partie) => {
+    const [noir, blanc] = (partie.essaiNoir ? [partie.essai, partie.reference] : [partie.reference, partie.essai]).map(nomAbregeDuJoueur);
+    return { noir, blanc };
+  };
+
+  // Saab, 2026-12-04 : « Dans LabAl /Revoir on ne peut pas voir le mini plateau ».
+  function partieARegarder(numero) {
+    const fichier = elements.resultats.querySelector('.tableau-revoir-labalone') ? fichierOuvert() : null;
+    const partie = fichier?.parties.find((autre) => autre.numero === numero);
+    if (!partie) return null;
+    noterVue(fichier, numero);
+    afficher();
+    return { numero, position: partie.position ?? POSITION_DEPART_BANC, coups: partie.coups, titre: `Partie ${numero} — ${partie.variante ?? 'Marguerite Belge'}, ${partie.score}`, joueurs: joueursDe(partie), forme: formeDeLaPartie(partie) };
   }
 
   // Une partie du fichier, rejouee, prete pour Mes parties : { arbre, prefixe, evenement, date,
   // variante, joueurs }, ou { erreur } (le coup qui ne se rejoue pas).
   // Une partie du Grand Abalone (interface/banc-essais-kaiga.js, `plateau`) se rejoue dans sa forme et s'ouvre sur son plateau.
   function partiePourMesParties(fichier, partie) {
-    const { arbre, erreur } = avecLaForme(formeNommee(partie.plateau), () => {
+    const { arbre, erreur } = avecLaForme(formeDeLaPartie(partie), () => {
       const depart = { ...lirePosition(partie.position ?? POSITION_DEPART_BANC), joueurAuTrait: 'noir' };
       return construirePartieDepuisSequence(depart, partie.coups.join(' '), NOTATION_NACRE);
     });
     if (erreur || !arbre) return { erreur: erreur?.coup ?? '?' };
-    const [noir, blanc] = (partie.essaiNoir ? [partie.essai, partie.reference] : [partie.reference, partie.essai]).map(nomAbregeDuJoueur);
     // L'evenement : LabAl (ou LabAlCeint), que le prefixe redit (moteur/nom-partie.js).
     // Les reglages des machines (moteur/banc-fichiers.js, machinesDeLaPartieDuBanc) : dans le fichier de la partie,
     // sous Machines ; un fichier d'avant n'en a pas.
-    return { arbre, prefixe: prefixeDeLaPartie(fichier, partie.numero), evenement: fichier.prefixe ?? PREFIXE_LABALONE, date: fichier.date, variante: partie.variante ?? 'Marguerite Belge', joueurs: { noir, blanc }, machines: partie.machines ?? null, ...(partie.plateau ? { plateau: partie.plateau } : {}) };
+    return { arbre, prefixe: prefixeDeLaPartie(fichier, partie.numero), evenement: fichier.prefixe ?? PREFIXE_LABALONE, date: fichier.date, variante: partie.variante ?? 'Marguerite Belge', joueurs: joueursDe(partie), machines: partie.machines ?? null, ...(partie.plateau ? { plateau: partie.plateau } : {}) };
   }
 
   function voir(numero) {
@@ -131,8 +153,7 @@ function brancherRevueDesFichiers(elements, estOccupe, ouvrirUnePartie, surAffic
     if (!partie) return;
     const prete = partiePourMesParties(fichier, partie);
     if (prete.erreur) return window.alert(`La partie ${numero} ne se rejoue pas (coup ${prete.erreur}).`);
-    const toutes = lireStockageRevue(window.localStorage, CLE_PARTIES_LABALONE_VUES, {});
-    ecrireStockageRevue(window.localStorage, CLE_PARTIES_LABALONE_VUES, { ...toutes, [fichier.nom]: [...new Set([...vuesDu(fichier.nom), numero])] });
+    noterVue(fichier, numero);
     ouvrirUnePartie(prete);
   }
 
@@ -211,5 +232,5 @@ function brancherRevueDesFichiers(elements, estOccupe, ouvrirUnePartie, surAffic
     const caseDuTitre = evenement.target.closest('[data-cocher-toutes]');
     if (caseDuTitre) cocher(fichierOuvert().parties.map((partie) => partie.numero), caseDuTitre.checked);
   });
-  return afficher;
+  return { afficher, partieARegarder };
 }

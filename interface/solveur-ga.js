@@ -10,7 +10,9 @@ const CODE_DU_WORKER_SOLVEUR_GA = `
   self.onmessage = ({ data: d }) => {
     let reponse;
     try {
-      reponse = solveur.verifier(d.position, d.noirGagne ? 1 : 0, d.tours, d.limiteSecondes);
+      reponse = d.commande === 'jouer'
+        ? solveur.jouer(d.position, d.noirGagne ? 1 : 0, d.traitAuGagnant ? 1 : 0, d.coupsRestants, d.tours, d.limiteSecondes)
+        : solveur.verifier(d.position, d.noirGagne ? 1 : 0, d.tours, d.limiteSecondes);
     } catch (erreur) {
       reponse = 'ERREUR ' + erreur;
     }
@@ -18,10 +20,12 @@ const CODE_DU_WORKER_SOLVEUR_GA = `
   };
 `;
 
-// Renvoie { verifier, arreter }. verifier({ position, noirGagne, tours, limiteSecondes }) -> Promise<{ verdict ('valide' | 'invalide'
-// | 'indetermine' | 'erreur'), solutions (les premiers tours gagnants de Noir, chacun « position|position », seulement s'il gagne) }> :
+// Renvoie { verifier, jouer, arreter }. verifier({ position, noirGagne, tours, limiteSecondes }) -> Promise<{ verdict ('valide' | 'invalide'
+// | 'indetermine' | 'erreur'), solutions (tous les premiers tours gagnants de Noir, chacun « position>position », seulement s'il gagne), nombreDeSolutions (un sumito a
+// 4, 3 ou 2 billes est la meme solution, les 2 coups dans l'autre ordre aussi) }> :
 // « le gagnant ejecte ses 10 billes en `tours` tours », Noir au trait avec ses 2 coups (solveur/solveur-ga.cpp, ga_verifier ; 0 s :
-// sans limite). Les demandes passent une par une, dans l'ordre.
+// sans limite). jouer({ position, noirGagne, traitAuGagnant, coupsRestants, tours, limiteSecondes }) -> Promise<{ position (apres son
+// coup, ou null) }> (ga_jouer). Les demandes passent une par une, dans l'ordre.
 function creerSolveurGa() {
   let worker = null;
   let prochainNumero = 1;
@@ -48,18 +52,20 @@ function creerSolveurGa() {
     return worker;
   }
 
-  function verifier({ position, noirGagne, tours, limiteSecondes = 0 }) {
+  function demander(commande, question) {
     return new Promise((resoudre) => {
       const numero = prochainNumero++;
       enAttente.set(numero, resoudre);
       try {
-        obtenirWorker().postMessage({ numero, position, noirGagne, tours, limiteSecondes });
+        obtenirWorker().postMessage({ numero, commande, limiteSecondes: 0, ...question });
       } catch {
         enAttente.delete(numero);
         resoudre('ERREUR SOLVEUR_GA_INDISPONIBLE');
       }
-    }).then(lireReponseSolveurGa);
+    });
   }
+  const verifier = (question) => demander('verifier', question).then(lireReponseSolveurGa);
+  const jouer = (question) => demander('jouer', question).then(lireCoupDuSolveurGa);
 
   function arreter() {
     worker?.terminate();
@@ -67,12 +73,21 @@ function creerSolveurGa() {
     toutAbandonner('ARRETE');
   }
 
-  return { verifier, arreter };
+  return { verifier, jouer, arreter };
 }
 
-// « VALID <positions> <secondes> [<solutions>] », « INVALID ... », « INDETERMINE ... » ou « ERREUR ... ».
+// « VALID <positions> <secondes> [<solutions> <solutions distinctes>] », « INVALID ... », « INDETERMINE ... » ou « ERREUR ... ».
 const VERDICTS_DU_SOLVEUR_GA = { VALID: 'valide', INVALID: 'invalide', INDETERMINE: 'indetermine' };
 function lireReponseSolveurGa(texte) {
-  const [mot, , , solutions = ''] = String(texte).trim().split(' ');
-  return { verdict: VERDICTS_DU_SOLVEUR_GA[mot] ?? 'erreur', solutions: solutions ? solutions.split('|') : [] };
+  const [mot, , , solutions = '', distinctes = ''] = String(texte).trim().split(' ');
+  const liste = (tours) => (tours ? tours.split('|') : []);
+  return { verdict: VERDICTS_DU_SOLVEUR_GA[mot] ?? 'erreur', solutions: liste(solutions), nombreDeSolutions: liste(distinctes).length };
+}
+
+// « GAGNE <tours> <positions> <secondes> <position apres le coup> », de meme « TIENT » et « PERD » ; « RIEN », « INDETERMINE » et
+// « ERREUR ... » n'ont pas de position.
+const VERDICTS_AVEC_UN_COUP_GA = ['GAGNE', 'TIENT', 'PERD'];
+function lireCoupDuSolveurGa(texte) {
+  const [mot, , , , position = null] = String(texte).trim().split(' ');
+  return { position: VERDICTS_AVEC_UN_COUP_GA.includes(mot) ? position : null };
 }

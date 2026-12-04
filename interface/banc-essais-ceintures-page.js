@@ -11,18 +11,24 @@
 // (moteur/entrainement-serie.js),
 // nomDeLaCeinture (interface/entrainement-ceintures.js), profilEntrainementActif
 // (interface/profils-entrainement.js), echapperBanc (interface/banc-essais-page.js),
+// reglagesDeLEntrainement, avecLePlateauDeLEntrainement (interface/profils-entrainement.js), duPlateau (moteur/variantes.js), avecLaForme (moteur/plateau.js), campDuCoup (moteur/arbre.js), COUPS_MAX_BANC_KAIGA
+// (moteur/banc-kaiga.js), nomDuPlateauDuPassage (interface/banc-essais-ceintures-passage.js) ; au Grand Abalone, creerKaiga
+// (interface/kaiga.js), nomDeMachineKaigaDuBanc (interface/banc-essais-kaiga.js), nomDuRangKaiga (interface/niveaux-kaiga.js) ;
 // formaterDateKAAWA (interface/sauvegarde.js), nomDuFichierDesCeintures
 // (moteur/banc-noms.js), nomDeMachineDuBanc (interface/banc-essais-choix.js), PREMIERS_COUPS_VARIES,
 // MARGE_DES_COUPS_VARIES (moteur/banc-essais.js), COUPS_DU_LIVRE_POUR_VARIER (moteur/coups-varies.js), marqueDuResultatDuPassage (interface/banc-essais-ceintures.js)
 // viennent de fichiers charges avant celui-ci.
 
-const cleDeLIA = (candidat) => `${candidat.nom}|niv${candidat.niveau}|${candidat.temps}s`;
+// « Normal v1 » existe chez KAI++ et chez KAIGA : le plateau du Grand Abalone est dans la cle.
+const cleDeLIA = (candidat) => `${candidat.kaiga ? 'KAIGA ' : ''}${candidat.nom}|niv${candidat.niveau}|${candidat.temps}s`;
+const nomDeLaMachineDuPassage = (candidat) => (candidat.kaiga ? nomDeMachineKaigaDuBanc(candidat) : nomDeMachineDuBanc(candidat));
+const profilDEntrainementDuPassage = (candidat) => avecLePlateauDeLEntrainement(nomDuPlateauDuPassage(candidat), profilEntrainementActif).nom;
 
 // La ceinture d'une IA, retenue (ou remplacee) apres un passage termine.
 function retenirLaCeintureDeLIA(candidat, sorte, ceinture) {
   try {
     const toutes = JSON.parse(window.localStorage.getItem(CLE_CEINTURES_DES_IA) ?? '{}');
-    toutes[cleDeLIA(candidat)] = { ...toutes[cleDeLIA(candidat)], [sorte]: { ceinture, date: formaterDateKAAWA(new Date()), profilEntrainement: profilEntrainementActif().nom } };
+    toutes[cleDeLIA(candidat)] = { ...toutes[cleDeLIA(candidat)], [sorte]: { ceinture, date: formaterDateKAAWA(new Date()), profilEntrainement: profilDEntrainementDuPassage(candidat) } };
     window.localStorage.setItem(CLE_CEINTURES_DES_IA, JSON.stringify(toutes));
   } catch {
     // stockage indisponible : la ceinture reste dans le tableau
@@ -78,12 +84,22 @@ function journalDuPassageHtml(passage, nom) {
   return `<details><summary>${echapperBanc(nom)} — ${LIBELLES_SORTES_DU_PASSAGE[passage.sorte]} (${passage.journal.length} jeux)</summary><table class="banc-tableau"><tr><th>#</th><th>Ceinture</th><th>Jeu</th><th>Sens</th><th></th><th>Issue</th><th>Suite</th></tr>${lignes.join('')}</table></details>`;
 }
 
+// Au Grand Abalone, ce qu'il faut pour la relire depuis le fichier (interface/banc-essais-revoir.js) : son plateau, les coups de Noir
+// au premier tour (2 dans un PZL) et le camp de chaque coup.
+function champsDeLaForme(forme, coups) {
+  if (!forme) return {};
+  return { plateau: forme.nom, coupsAuPremierTour: forme.coupsAuPremierTour, camps: avecLaForme(forme, () => coups.map((_, rang) => campDuCoup(rang + 1))) };
+}
+
 // La serie du banc (interface/banc-essais.js, lancer) : une tache par profil et par sorte.
 // `essais` : les profils coches ; `sortes` : ['variantes', 'pzl'] ; `jeux` : { variantes,
 // puzzles } ; `obtenirControle()` : { arret, pause, reprendre } ; `cibleDeDepart` : la
 // ceinture visee d'abord (null : la suivante) ; `toutTester` : la serie de chaque grade,
 // de la visee jusqu'a la blanche (interface/banc-essais-ceintures-passage.js).
-function serieDesCeinturesDesIA(essais, sortes, jeux, obtenirControle, cibleDeDepart = null, toutTester = false) {
+function serieDesCeinturesDesIA(essais, sortes, jeuxDesPlateaux, obtenirControle, cibleDeDepart = null, toutTester = false) {
+  const grandAbalone = Boolean(essais[0].kaiga); // tous du meme plateau : celui du banc
+  const nomDuPlateau = nomDuPlateauDuPassage(essais[0]);
+  const jeux = { ...jeuxDesPlateaux, variantes: duPlateau(jeuxDesPlateaux.variantes, nomDuPlateau), puzzles: duPlateau(jeuxDesPlateaux.puzzles, nomDuPlateau) };
   const LA_JAUNE = 1;
   const gradeLePlusHaut = cibleDeDepart ?? LA_JAUNE;
   const passages = essais.flatMap((_, essai) => sortes.map((sorte) => ({ essai, sorte, ceinture: SANS_CEINTURE, journal: [], raison: null, commence: false })));
@@ -95,7 +111,7 @@ function serieDesCeinturesDesIA(essais, sortes, jeux, obtenirControle, cibleDeDe
   const finies = new Set();
   // « 1 / 2 passages finis (un par profil en Variantes, un en PZL) » (saab, 2026-11-06 : « c'est quoi un passage ? »).
   const unite = toutTester ? 'grades' : `passages finis (un par profil en ${sortes.map((sorte) => LIBELLES_SORTES_DU_PASSAGE[sorte]).join(', un en ')})`;
-  const serie = { taches, unite, fait: () => finies.size };
+  const serie = { taches, unite, fait: () => finies.size, ...(grandAbalone ? { creerMachine: creerKaiga } : {}) };
   // Les parties jouees, a regarder sur le petit plateau (saab, 2026-10-22 : « on ne voit pas au
   // clic la partie ceinture en test en mini plateau » ; interface/banc-essais-regarder.js) :
   // numero -> { numero, position, coups, titre, joueurs }.
@@ -108,9 +124,9 @@ function serieDesCeinturesDesIA(essais, sortes, jeux, obtenirControle, cibleDeDe
     const jeux = new Map(passages.flatMap((passage) => passage.journal).filter((jeu) => jeu.numero !== undefined).map((jeu) => [jeu.numero, jeu]));
     const jouees = [...parties.values()].filter((partie) => partie.coups.length > 0);
     return {
-      parties: jouees.map(({ numero, jeu, position, essai, adversaire, essaiNoir, coups }) => {
+      parties: jouees.map(({ numero, jeu, position, essai, adversaire, essaiNoir, coups, forme }) => {
         const issue = jeux.get(numero);
-        return { numero, variante: jeu, position, essai, reference: adversaire, essaiNoir, coups, fin: issue ? ISSUES_DES_JEUX_DU_PASSAGE[marqueDuResultatDuPassage(issue.reussi)] : '—', score: issue?.issue ?? '' };
+        return { numero, variante: jeu, position, essai, reference: adversaire, essaiNoir, coups, fin: issue ? ISSUES_DES_JEUX_DU_PASSAGE[marqueDuResultatDuPassage(issue.reussi)] : '—', score: issue?.issue ?? '', ...champsDeLaForme(forme, coups) };
       }),
     };
   };
@@ -124,15 +140,15 @@ function serieDesCeinturesDesIA(essais, sortes, jeux, obtenirControle, cibleDeDe
         if (nouveau.coupsJoues && parties.has(numeroEnCours)) parties.get(numeroEnCours).coups = nouveau.coupsJoues;
         return suiviDuBanc(nouveau);
       }
-      const { position, essaiNoir, adversaire, titre } = nouveau.partie;
+      const { position, essaiNoir, adversaire, titre, forme } = nouveau.partie;
       const nom = essais[tache.essai].nom;
       numeroEnCours = parties.size + 1;
-      parties.set(numeroEnCours, { numero: numeroEnCours, position, coups: [], titre: `${nom} — ${titre}`, joueurs: essaiNoir ? { noir: nom, blanc: adversaire } : { noir: adversaire, blanc: nom }, jeu: titre, essai: nomDeMachineDuBanc(essais[tache.essai]), adversaire, essaiNoir });
+      parties.set(numeroEnCours, { numero: numeroEnCours, position, coups: [], titre: `${nom} — ${titre}`, joueurs: essaiNoir ? { noir: nom, blanc: adversaire } : { noir: adversaire, blanc: nom }, jeu: titre, essai: nomDeLaMachineDuPassage(essais[tache.essai]), adversaire, essaiNoir, ...(forme ? { forme } : {}) });
       // Rien de la partie d'avant sur sa ligne : ni son dernier coup, ni « jeu fini » (interface/banc-essais-ceintures-passage.js).
       // Et le jeu en clair (saab, 2026-11-06 : « On ne sait plus sur quelle la variante ou le PZL l'essai est en cours ») :
       // « Normal v5ElP6Ph2 — Variantes, Marron, Catcheurs (aller) ».
       const libelle = `${nom} — ${LIBELLES_SORTES_DU_PASSAGE[tache.sorte]}, ${titre}`;
-      return suiviDuBanc({ numero: numeroEnCours, position, essaiNoir, nomDuProfil: nom, nomAdverse: adversaire, titreDeLaPartie: `${nom} — ${titre}`, libelle, coupsJoues: [], coup: null, etape: null });
+      return suiviDuBanc({ numero: numeroEnCours, position, essaiNoir, nomDuProfil: nom, nomAdverse: adversaire, titreDeLaPartie: `${nom} — ${titre}`, libelle, coupsJoues: [], coup: null, tour: null, score: null, etape: null, ...(forme ? { forme } : {}) });
     };
     suivi.numero = () => numeroEnCours;
     return suivi;
@@ -184,22 +200,29 @@ function serieDesCeinturesDesIA(essais, sortes, jeux, obtenirControle, cibleDeDe
   serie.nomDuFichier = (date) =>
     nomDuFichierDesCeintures({
       date,
-      passages: passages.map((passage) => ({ machine: nomDeMachineDuBanc(essais[passage.essai]), sorte: passage.sorte, ceinture: ceintureDuGrade(passage.ceinture), visee: CEINTURES[cibleDeDepart ?? Math.min(passage.ceinture + 1, CEINTURES.length - 1)] })),
+      passages: passages.map((passage) => ({ machine: nomDeLaMachineDuPassage(essais[passage.essai]), sorte: passage.sorte, ceinture: ceintureDuGrade(passage.ceinture), visee: CEINTURES[cibleDeDepart ?? Math.min(passage.ceinture + 1, CEINTURES.length - 1)] })),
     });
   serie.rendu = () => {
     const lignes = essais.map((candidat, essai) => {
       const cellule = (sorte) => `<td>${etatDuPassageHtml(passages.find((passage) => passage.essai === essai && passage.sorte === sorte))}</td>`;
-      return `<tr><td>${echapperBanc(candidat.nom)}</td><td>${candidat.niveau}</td><td>${candidat.temps} s</td>${cellule('variantes')}${cellule('pzl')}</tr>`;
+      return `<tr><td>${echapperBanc(candidat.nom)}</td><td>${grandAbalone ? nomDuRangKaiga(candidat.niveau) : candidat.niveau}</td><td>${candidat.temps} s</td>${cellule('variantes')}${cellule('pzl')}</tr>`;
     });
     const journaux = passages.filter((passage) => passage.journal.length > 0).map((passage) => journalDuPassageHtml(passage, essais[passage.essai].nom));
     const depart = cibleDeDepart === null ? '' : ` Il vise d'abord la ceinture ${echapperBanc(CEINTURES[cibleDeDepart].nom.toLowerCase())} : les ceintures sautées sont à confirmer.`;
-    const commun = `La machine d'un grade tire ses ${PREMIERS_COUPS_VARIES} premiers coups parmi les ${COUPS_DU_LIVRE_POUR_VARIER} meilleurs du livre, ou, sur une position qu'il ne connaît pas, parmi les bons (à ${MARGE_DES_COUPS_VARIES} points au plus du meilleur), pour que les essais d'un même jeu ne redonnent pas la même partie, puis prend ses coups dans le livre, comme contre un joueur. Une nulle (=) est un essai raté ; les essais finis, s'il y a eu une nulle, une partie de plus : gagnée ou nulle, le jeu est réussi (la règle « rattrapage sur nulle » du profil). Sans pendule : chaque IA réfléchit sa réflexion max. Dans un PZL, l'IA testée cherche sans élagage, pas plus loin que les tours qui restent.`;
+    const regles = echapperBanc(profilDEntrainementDuPassage(essais[0]));
+    const debuts = grandAbalone
+      ? `La machine d'un grade est KAIGA, celle d'un joueur : son meilleur coup au premier essai d'un jeu, puis ses coups varient après un essai raté (le hasard de la série). Une partie est nulle au bout de ${COUPS_MAX_BANC_KAIGA} coups.`
+      : `La machine d'un grade tire ses ${PREMIERS_COUPS_VARIES} premiers coups parmi les ${COUPS_DU_LIVRE_POUR_VARIER} meilleurs du livre, ou, sur une position qu'il ne connaît pas, parmi les bons (à ${MARGE_DES_COUPS_VARIES} points au plus du meilleur), pour que les essais d'un même jeu ne redonnent pas la même partie, puis prend ses coups dans le livre, comme contre un joueur.`;
+    const nulles = avecLePlateauDeLEntrainement(nomDuPlateau, reglagesDeLEntrainement).serie.nulleReussie
+      ? 'Une nulle (=) réussit le jeu, comme une victoire (une règle du profil).'
+      : "Une nulle (=) est un essai raté ; les essais finis, s'il y a eu une nulle, une partie de plus : gagnée ou nulle, le jeu est réussi (la règle « rattrapage sur nulle » du profil).";
+    const commun = `${debuts} ${nulles} Sans pendule : chaque IA réfléchit sa réflexion max. Dans un PZL, l'IA testée cherche sans élagage, pas plus loin que les tours qui restent.`;
     if (toutTester) {
-      return `<p class="note-reglages">Tout tester : chaque profil joue la série de chaque grade, de la ceinture ${echapperBanc(CEINTURES[cibleDeDepart ?? LA_JAUNE].nom.toLowerCase())} jusqu'à la blanche, que celle du dessus soit réussie ou ratée (les règles du profil « ${echapperBanc(profilEntrainementActif().nom)} », sans les confirmations). ✓ : série réussie ; ✗ : ratée (ÉCHEC : assez d'essais ratés sur ce grade). La ceinture affichée est la plus haute réussie. ${commun}</p>
+      return `<p class="note-reglages">Tout tester : chaque profil joue la série de chaque grade, de la ceinture ${echapperBanc(CEINTURES[cibleDeDepart ?? LA_JAUNE].nom.toLowerCase())} jusqu'à la blanche, que celle du dessus soit réussie ou ratée (les règles du profil « ${regles} », sans les confirmations). ✓ : série réussie ; ✗ : ratée (ÉCHEC : assez d'essais ratés sur ce grade). La ceinture affichée est la plus haute réussie. ${commun}</p>
 <table class="banc-tableau"><tr><th>Profil</th><th>Niv.</th><th>Réfl.</th><th>Variantes</th><th>PZL</th></tr>${lignes.join('')}</table>
 <h3>Les jeux</h3>${journaux.join('') || '<p class="note-reglages">Aucun jeu fini pour l’instant.</p>'}`;
     }
-    return `<p class="note-reglages">Un passage : le parcours d'un profil, en Variantes ou en PZL, de ceinture en ceinture. Chaque profil part sans ceinture (la blanche à gagner d'abord) et suit les règles du profil « ${echapperBanc(profilEntrainementActif().nom)} » contre la machine de chaque grade ; le passage s'arrête à son premier ÉCHEC (assez d'essais ratés sur la ceinture visée ; il garde la sienne), au sommet, ou faute de jeu, et sa plus haute ceinture lui est attribuée.${depart}${cibleDeDepart === null ? '' : ' Un échec avant toute ceinture redescend d\x27un cran (ce qui est réussi au-dessus vaut en dessous) ; la première ceinture obtenue ainsi est la sienne.'} ${commun}</p>
+    return `<p class="note-reglages">Un passage : le parcours d'un profil, en Variantes ou en PZL, de ceinture en ceinture. Chaque profil part sans ceinture (la blanche à gagner d'abord) et suit les règles du profil « ${regles} » contre la machine de chaque grade ; le passage s'arrête à son premier ÉCHEC (assez d'essais ratés sur la ceinture visée ; il garde la sienne), au sommet, ou faute de jeu, et sa plus haute ceinture lui est attribuée.${depart}${cibleDeDepart === null ? '' : ' Un échec avant toute ceinture redescend d\x27un cran (ce qui est réussi au-dessus vaut en dessous) ; la première ceinture obtenue ainsi est la sienne.'} ${commun}</p>
 <table class="banc-tableau"><tr><th>Profil</th><th>Niv.</th><th>Réfl.</th><th>Variantes</th><th>PZL</th></tr>${lignes.join('')}</table>
 <h3>Les jeux</h3>${journaux.join('') || '<p class="note-reglages">Aucun jeu fini pour l’instant.</p>'}`;
   };

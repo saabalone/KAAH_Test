@@ -24,7 +24,7 @@ function detailDuPuzzleDeListe(puzzle) {
   const solutions = solutionsDuPuzzle(puzzle, KAA_PZL_SOLUTIONS);
   // Un PZL douteux (moteur/entrainement.js) : decoche au depart, a cocher si on y tient.
   const douteux = estPuzzleDouteux(puzzle) ? ' — ⚠ douteux' : '';
-  return `${puzzle.toursMaximum} tours, ${puzzle.campGagnant === 'noir' ? 'Noir' : 'Blanc'} gagne, ${solutions === null ? 'solutions : ?' : solutions === 1 ? 'solution unique' : `${solutions} solutions`}${douteux}`;
+  return `${puzzle.toursMaximum} tour${puzzle.toursMaximum > 1 ? 's' : ''}, ${puzzle.campGagnant === 'noir' ? 'Noir' : 'Blanc'} gagne, ${solutions === null ? 'solutions : ?' : solutions === 1 ? 'solution unique' : `${solutions} solutions`}${douteux}`;
 }
 
 // `elements` : { dialogue, titre, recherche, autres (case : les PZL des autres grades),

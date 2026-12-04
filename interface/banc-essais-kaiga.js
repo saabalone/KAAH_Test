@@ -108,15 +108,17 @@ async function jouerUnePartieKaigaDuBanc(tache, reference, essai, parametres, ka
     const reglage = (etat.joueurAuTrait === 'noir') === tache.referenceNoir ? reference : essai;
     const recherche = rechercheKaigaDuBanc(reglage);
     const coupsRestants = etat.coupsRestantsAuTrait ?? COUPS_PAR_TOUR_KAIGA;
+    const pourcentDuHasard = reglage === essai ? parametres.margeHasard : parametres.margeHasardReference ?? 0;
     const avant = performance.now();
     suivi({ coup: coups.length + 1, tour: toursDuBancKaiga([...camps, etat.joueurAuTrait]), camp: reglage === reference ? 'référence' : 'essai', debut: avant, score: scoreDuBanc(etat), profondeur: null, evaluation: null });
     const position = enGrandAbalone(() => ecrirePosition(etat));
     const texte = await kaiga.chercher(
       { position, joueurNoir: etat.joueurAuTrait === 'noir', coupsRestants, profondeur: profondeurDeKaiga(recherche.tours, coupsRestants), dureeMs: dureeDeReflexionDuBancMs(reglage.temps), historique: historique.join('\n'), avantLeTour, poids: texteDesPoidsKaiga(recherche.poids),
         // Le hasard (moteur/hasard.js), tire avec la graine du banc : reproductible.
-        // Des essais seulement : la reference reste le repere (saab, 2026-12-02). Sans hasard, le tirage du banc reste celui d'avant.
-        margeHasard: reglage === essai ? margeDuHasard({ moteur: MOTEUR_DU_GRAND_ABALONE, poidsKaiga: reglage.poids }, parametres.margeHasard) : 0,
-        graine: reglage === essai && parametres.margeHasard > 0 ? Math.floor(hasard() * GRAINE_MAX_BANC) : 0 },
+        // Des essais seulement : la reference reste le repere (saab, 2026-12-02), sauf la machine d'une ceinture (margeHasardReference,
+        // interface/banc-essais-ceintures-kaiga.js). Sans hasard, le tirage du banc reste celui d'avant.
+        margeHasard: margeDuHasard({ moteur: MOTEUR_DU_GRAND_ABALONE, poidsKaiga: reglage.poids }, pourcentDuHasard),
+        graine: pourcentDuHasard > 0 ? Math.floor(hasard() * GRAINE_MAX_BANC) : 0 },
       (progres) => {
         const lu = enGrandAbalone(() => lireReponseKaiga(etat, progres));
         if (lu) suivi({ profondeur: lu.profondeur, evaluation: lu.evaluation });
@@ -166,9 +168,9 @@ async function puzzleDeLaPartieKaiga(partie, solveurGa, { toursMini, toursMaxi, 
   const trouve = await recolteDeLaPartieKaiga(partie.etats, partie.fin, async (etat, tours) => (await prouver(etat, tours)).verdict === 'valide', { toursMini, toursMaxi });
   if (!trouve) return null;
   // Le nombre de premiers tours gagnants : seulement quand Noir (celui qui commence le PZL) gagne.
-  const { solutions } = await prouver(trouve.etat, trouve.tours);
+  const { nombreDeSolutions } = await prouver(trouve.etat, trouve.tours);
   const gagnantCommence = entreeDe(trouve.etat, trouve.tours).winner === 'Noir';
-  return { entree: entreeDe(trouve.etat, trouve.tours, gagnantCommence && solutions.length > 0 ? String(solutions.length) : ''), tours: trouve.tours };
+  return { entree: entreeDe(trouve.etat, trouve.tours, gagnantCommence && nombreDeSolutions > 0 ? String(nombreDeSolutions) : ''), tours: trouve.tours };
 }
 const CREATEUR_DES_RECOLTES_KAIGA = "KAIGA (banc d'essais)";
 

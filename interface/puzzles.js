@@ -21,10 +21,12 @@
 // poserBille (rendu/plateau-svg.js), dessinerEjectionsApercu
 // (rendu/ejections-apercu.js), depuisNotation (moteur/plateau.js),
 // lirePosition (moteur/notation.js), choisirPermutationPourPuzzle,
-// reinitialiserChoixPermutations, brancherCasePermutation (interface/puzzles-permutations.js)
+// reinitialiserChoixPermutations, brancherCasePermutation (interface/puzzles-permutations.js), lireLesJeuxVus, retenirLeJeuVu,
+// colorerLeJeu (interface/jeux-vus.js), typesDuJeu, TYPES_DE_PUZZLE (moteur/entrainement.js)
 // viennent tous de fichiers charges avant celui-ci dans index.html.
 
 const CLE_FAVORIS_PUZZLES = 'kaah-puzzles-favoris';
+const RANG_DES_FAVORIS = -1; // avant la premiere rubrique
 
 function listerPuzzlesFavoris() {
   try {
@@ -120,8 +122,10 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
 
   function previsualiser(puzzle) {
     previsualise = puzzle;
-    if (puzzle) afficherApercu(puzzle);
-    else elements.apercu.innerHTML = '';
+    if (puzzle) {
+      retenirLeJeuVu(puzzle.nom);
+      afficherApercu(puzzle);
+    } else elements.apercu.innerHTML = '';
     actualiserCasePermutation();
     surPrevisualisation(puzzle);
   }
@@ -139,18 +143,28 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
   function rafraichir() {
     elements.liste.innerHTML = '';
     const favoris = listerPuzzlesFavoris();
-    // Les favoris d'abord, puis l'ordre du fichier — qui n'est PAS
+    const vus = lireLesJeuxVus();
+    // Les rubriques des ceintures, Mini ou non et ses tours (saab, 2026-12-04 : « Tu peux mettre aussi les rubriques dans la boîte
+    // PZL » ; moteur/entrainement.js, TYPES_DE_PUZZLE) ; ceux en « Vrac », entre eux, se rangent aussi par leurs tours.
+    const entreVrac = filtre.cle() === 'Vrac';
+    const rangDe = (puzzle) => {
+      const [type] = typesDuJeu('pzl', entreVrac ? { ...puzzle, categorie: null } : puzzle);
+      return favoris.includes(puzzle.nom) ? RANG_DES_FAVORIS : TYPES_DE_PUZZLE.findIndex(({ cle }) => cle === type);
+    };
+    // Les favoris d'abord, puis les rubriques, et dans chacune l'ordre du fichier — qui n'est PAS
     // alphabetique comme pour les variantes, et c'est voulu : les puzzles y
-    // sont ranges du plus facile au plus difficile (Mini_PZL_E, puis Pzl_M,
-    // puis PZL_H), un ordre qu'un tri alphabetique detruirait.
-    const triees = [...filtrerPuzzles(duPlateau(puzzles, plateau.nom()), filtre.cle())].sort((premier, second) => {
-      const favoriPremier = favoris.includes(premier.nom);
-      const favoriSecond = favoris.includes(second.nom);
-      if (favoriPremier !== favoriSecond) return favoriPremier ? -1 : 1;
-      return 0;
-    });
+    // sont ranges du plus facile au plus difficile.
+    const triees = [...filtrerPuzzles(duPlateau(puzzles, plateau.nom()), filtre.cle())].sort((premier, second) => rangDe(premier) - rangDe(second));
+    let rang = null;
     for (const puzzle of triees) {
-      elements.liste.appendChild(creerLigne(puzzle, favoris.includes(puzzle.nom)));
+      if (rangDe(puzzle) !== rang) {
+        rang = rangDe(puzzle);
+        const titre = document.createElement('div');
+        titre.className = 'titre-type-jeux';
+        titre.textContent = `${TYPES_DE_PUZZLE[rang]?.libelle ?? 'Favoris'} (${triees.filter((autre) => rangDe(autre) === rang).length})`;
+        elements.liste.appendChild(titre);
+      }
+      elements.liste.appendChild(creerLigne(puzzle, favoris.includes(puzzle.nom), vus));
     }
     afficherCompteDansTitre(elements.dialogue.querySelector('h2'), triees);
     garderLaLigneChoisieEnVue();
@@ -172,7 +186,7 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     }
   }
 
-  function creerLigne(puzzle, estFavori) {
+  function creerLigne(puzzle, estFavori, vus) {
     const ligne = document.createElement('div');
     ligne.className = puzzle === previsualise ? 'ligne-liste ligne-variante-previsualisee' : 'ligne-liste';
 
@@ -195,6 +209,7 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     // "(my) " : le prefixe de KAAWA pour les puzzles crees soi-meme.
     texte.textContent = `${puzzle.my ? '(my) ' : ''}${puzzle.nom}`;
     texte.title = puzzle.nom;
+    colorerLeJeu(texte, puzzle.nom, previsualise?.nom, vus);
     ligne.appendChild(texte);
 
     const objectif = document.createElement('span');
