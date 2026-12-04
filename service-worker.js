@@ -211,6 +211,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/entrainement-reglages-champs.js',
   './interface/entrainement-reglages.js',
   './interface/jeux-vus.js',
+  './interface/clavier-ecran.js',
   './moteur/anciens-noms-puzzles.js',
   './interface/anciens-noms-puzzles.js',
   './interface/entrainement-listes.js',

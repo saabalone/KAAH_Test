@@ -1058,6 +1058,16 @@ body.grand-abalone #liste-conseils {
   background: transparent;
 }
 
+/* Tous les boutons des boites sont entoures de vert (saab, 2026-12-04 : « tous les btn seront entourés d'une couleur sauf les grisés ») ;
+   ceux qui ont leur couleur la gardent : orange (actif), rouge (ce qui annule ou efface). Les grises : en fin de fichier. */
+.bouton-pas,
+.bouton-liste-reglage,
+.choix-plateau-listes button {
+  background: #3a3a3a;
+  color: #e4e4e4;
+  border: 2px solid var(--vert-demande);
+  border-radius: 6px;
+}
 .bouton-dialogue {
   min-height: var(--hauteur-commande);
   /* 6px : saab, les boutons avaient trop de vide autour du libelle — la place
@@ -1065,7 +1075,7 @@ body.grand-abalone #liste-conseils {
   padding: 0 6px;
   background: #3a3a3a;
   color: #e4e4e4;
-  border: 1px solid #5a5a5a;
+  border: 2px solid var(--vert-demande);
   border-radius: 6px;
   font-size: 13px;
   cursor: pointer;
@@ -1156,7 +1166,7 @@ body.grand-abalone #liste-conseils {
   padding: 0 5px;
   background: #3a3a3a;
   color: #e4e4e4;
-  border: 1px solid #5a5a5a;
+  border: 1px solid var(--vert-demande);
   border-radius: 6px;
   font-size: 12px;
   cursor: pointer;
@@ -4111,7 +4121,7 @@ mark.aide-trouve.aide-trouve-courant {
   padding: 0 7px;
   background: #3a3a3a;
   color: #e4e4e4;
-  border: 1px solid #5a5a5a;
+  border: 2px solid var(--vert-demande);
   border-radius: 6px;
   font-size: 13px;
   white-space: nowrap;
@@ -5036,7 +5046,7 @@ body.face-a-face .cadre-evaluation-en-haut .cadre-evaluation-texte {
   min-height: var(--hauteur-commande);
   background: #3a3a3a;
   color: #e4e4e4;
-  border: 1px solid #5a5a5a;
+  border: 2px solid var(--vert-demande);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -5261,7 +5271,7 @@ select option:not(.reglage-modifie, .reglage-valide-dernier, .reglage-valide-anc
   min-height: var(--hauteur-commande);
   background: #3a3a3a;
   color: #e4e4e4;
-  border: 1px solid #5a5a5a;
+  border: 2px solid var(--vert-demande);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -5350,7 +5360,7 @@ select option:not(.reglage-modifie, .reglage-valide-dernier, .reglage-valide-anc
 .bouton-exporter-recherches {
   margin-left: 6px;
   padding: 0 6px;
-  border: 1px solid #5a5a5a;
+  border: 2px solid var(--vert-demande);
   border-radius: 6px;
   background: none;
   color: #e4e4e4;
@@ -5778,7 +5788,7 @@ svg.dessin-aire {
   padding: 0 6px;
   background: #3a3a3a;
   color: #e4e4e4;
-  border: 1px solid #5a5a5a;
+  border: 2px solid var(--vert-demande);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -6186,6 +6196,7 @@ body.cacher-evaluation :is(#reflexion-ia, .cadre-evaluation) {
    peut effacer (les couleurs des boutons, plus bas). Element + 2 classes : plus specifique que .ligne-liste button. */
 .ligne-liste button.bouton-retirer-nom {
   min-width: var(--hauteur-ligne-liste);
+  border-color: #b3261e;
   font-size: 13px;
   line-height: 1;
   color: #8a8a8a;
@@ -6367,12 +6378,7 @@ body.bloque-annuler :is(#nav-annuler, .bouton-annuler-joueur) {
 
 /* L'onglet de l'Entrainement en cours : orange, comme tout ce qui est actif (saab). */
 .onglet-entrainement.actif { background: #cc6a00; color: #fff; border-color: #cc6a00; }
-/* Entoures de vert (saab, 2026-12-04) : les deux modes (Entrainement, Ceinture), l'autre onglet, le Tableau des reglages et ses deux
-   tableaux Ceintures x. */
-#dialogue-choix-entrainement .bouton-mode-entrainement,
-.onglet-entrainement:not(.actif),
-#bouton-tableau-entrainement,
-.barre-reglages-entrainement [data-ceintures-jeux] { border: 2px solid var(--vert-demande); }
+#champ-nom-joueur { border: 2px solid var(--vert-demande); }
 .bouton-visee { min-height: var(--hauteur-commande); }
 
 /* L'Aide : le titre du chapitre qu'on lit reste en haut (saab, 2026-10-09 : « figer
@@ -7031,7 +7037,7 @@ input.valeur-par-defaut, input.valeur-par-defaut::placeholder, span.valeur-par-d
 .bouton-pendule.coup-en-attente .pendule-camp { fill: #e4e4e4; }
 
 /* Deux choix egaux (le camp d'une partie par correspondance) : sans couleur. */
-#bouton-confirmer-suppression.confirmation-neutre { background: #3a3a3a; border-color: #555; color: #e4e4e4; }
+#bouton-confirmer-suppression.confirmation-neutre { background: #3a3a3a; border-color: var(--vert-demande); color: #e4e4e4; }
 
 /* Valider de Profil IA (saab, 2026-10-21) : sa barre reste visible en bas de Reglages ;
    orange juste apres la validation (.bouton-valide), meme grise. */
@@ -7104,25 +7110,8 @@ body.apercu-kaah-test .note-apercu-test { display: block; }
   width: 12em;
   min-height: var(--hauteur-commande);
 }
-/* Variantes, PZL et Correspondance, entoures de vert (saab, 2026-12-04). */
-#boutons-position-nouvelle-partie > button { border: 2px solid var(--vert-demande); }
-/* Puis, partout ou ils apparaissent : le type (Amical, Test), les pendules, Valider en vert, Annuler en rouge (saab, 2026-12-04). Le choix
-   actif reste orange ; un bouton inactif (rien a valider, rien a annuler) reste gris. */
-.bouton-type-de-partie:not(.bouton-actif),
-:is(#bouton-mode-chrono, #bouton-mode-bonus, #bouton-mode-delai):not(.bouton-actif),
-.bouton-dialogue:is([id^='bouton-valider-'], [data-valider]):not(:disabled) { border: 2px solid var(--vert-demande); }
-.bouton-dialogue[id^='bouton-annuler-']:not(:disabled) { border: 2px solid #b3261e; }
-/* Aide, Mes parties (et les memes boutons dans Variantes et Puzzles), LabAl, et tous les boutons a nom des Reglages. Meme inactifs, ceux de
-   LabAl et des Reglages se voient ; un bouton orange (actif, deja exporte) le reste. */
-#dialogue-aide :is(.bouton-langue, #bouton-nouvelle-version:not(.bouton-en-cours), #bouton-replier-aide, #bouton-glossaire-aide),
-.bouton-dialogue:is([id^='bouton-creer-partie-'], #bouton-historique-joueurs),
-#dialogue-banc-essais :is([data-plateau-banc], #bouton-pause-banc, #bouton-exporter-banc, #bouton-revoir-banc, #bouton-cacher-resultats-banc, #bouton-chercher-pzl-mes-parties, #bouton-compter-pzl-my):not(.bouton-actif, .bouton-allume, .deja-exporte),
-#dialogue-reglages .bouton-dialogue:not(.bouton-actif, .bouton-allume, .deja-exporte, .bouton-danger, [id^='bouton-annuler-'], [id^='bouton-abandonner-'], [id^='bouton-supprimer-']) {
-  border: 2px solid var(--vert-demande);
-}
-.bouton-dialogue[id^='bouton-corbeille-'],
-#bouton-arreter-banc,
-#dialogue-reglages .bouton-dialogue[id^='bouton-abandonner-'] { border: 2px solid #b3261e; }
+/* Entoures de rouge, au lieu du vert de tous les boutons (.bouton-dialogue) : ce qui annule, arrete ou ouvre la Corbeille (saab, 2026-12-04). */
+.bouton-dialogue:is([id^='bouton-annuler-'], [id^='bouton-abandonner-'], [id^='bouton-corbeille-']), #bouton-arreter-banc { border-color: #b3261e; }
 .section-nouvelle-partie {
   margin-bottom: 6px;
 }
@@ -7504,4 +7493,91 @@ body:not(.face-a-face) .message-demarrage.attente-orion {
   stroke: #000000;
   stroke-width: 1.4;
   paint-order: stroke;
+}
+
+/* Le cadre du nom d'un joueur, sur le plateau : il se touche, en vert (saab, 2026-12-04). */
+.nom-fond {
+  stroke: var(--vert-demande);
+  stroke-width: 0.6;
+}
+
+/* Le clavier d'un telephone est ouvert (interface/clavier-ecran.js) : la boite ou l'on ecrit, en haut de ce qui reste visible. Pas celle
+   des Reglages, que l'on place soi-meme. */
+body.clavier-ouvert .dialogue[open]:not(#dialogue-reglages) {
+  position: fixed;
+  top: var(--haut-visible);
+  bottom: auto;
+  margin-top: 0;
+  margin-bottom: 0;
+  max-height: var(--hauteur-visible);
+}
+/* Le telephone couche : le nom, Valider et Fermer sur une ligne, les noms connus juste dessous, le reste apres. */
+body.clavier-etroit #dialogue-nom-joueur[open] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 96vw;
+  padding: 4px;
+}
+body.clavier-etroit #dialogue-nom-joueur > .titre-nom-joueur {
+  display: none;
+}
+body.clavier-etroit #dialogue-nom-joueur > #champ-nom-joueur {
+  flex: 1 1 40%;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+body.clavier-etroit #dialogue-nom-joueur > .pied-dialogue {
+  position: static;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+body.clavier-etroit #dialogue-nom-joueur > .pied-dialogue .boutons-dialogue-cote-a-cote {
+  flex-wrap: nowrap;
+}
+body.clavier-etroit #dialogue-nom-joueur > .pied-dialogue .bouton-dialogue {
+  width: auto;
+  margin: 0;
+}
+body.clavier-etroit .liste-noms-connus:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
+}
+body.clavier-etroit .liste-noms-connus.liste-repliee .ligne-nom-connu {
+  display: flex;
+}
+body.clavier-etroit #dialogue-nom-joueur > :is(.noms-connus, .machine-nom-joueur, .message-nom-obligatoire) {
+  order: 1;
+  flex: 1 1 100%;
+  width: 100%;
+  max-height: none;
+  margin: 0;
+}
+
+/* Les valeurs des Reglages aussi (saab, 2026-12-04 : « il les faut sur les valeurs aussi »), sauf les pales : poids decoche, ou phase
+   qui reprend l'Ouverture. */
+#dialogue-reglages input[type='number']:not(:disabled, .comme-l-ouverture) {
+  border: 2px solid var(--vert-demande);
+  margin: -1px; /* le contour plus epais ne decale pas les colonnes des phases */
+}
+
+/* Un bouton grise (rien a valider, rien a arreter...) n'a pas de contour de couleur. */
+:is(.bouton-dialogue, .bouton-filtre, .bouton-pas, .bouton-liste-reglage):is(:disabled, .bouton-interdit, .bouton-grise):not(.bouton-actif) {
+  border-color: #5a5a5a;
+}
+:is(.navigation-essai-ia, .navigation-reflexion-ia) button:disabled,
+#bouton-arreter-banc:disabled,
+.bouton-dialogue:is([id^='bouton-annuler-'], [id^='bouton-abandonner-']):disabled {
+  border-color: #5a5a5a;
+}
+
+/* Le titre qui prend le curseur a l'ouverture, pour que le clavier du telephone ne vienne qu'en touchant un champ. */
+.dialogue h2[autofocus] {
+  outline: none;
 }

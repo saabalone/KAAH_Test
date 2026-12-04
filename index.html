@@ -557,7 +557,7 @@
 
   <!-- Une liste de jeux du tableau des reglages (interface/entrainement-listes.js). -->
   <dialog id="dialogue-liste-entrainement" class="dialogue dialogue-grand">
-    <h2 id="titre-liste-entrainement">Jeux proposés</h2>
+    <h2 id="titre-liste-entrainement" tabindex="-1" autofocus>Jeux proposés</h2>
     <p class="note-apercu-test">Lecture seule : aperçu KAAH_Test (👁, en orange dans les icônes). Touchez 👁 pour revenir à la version de travail et modifier.</p>
     <p class="note-reglages"><span class="seulement-modifiable">Cochez les jeux proposés ; </span><span class="seulement-lecture">✓ : proposé ; </span>📌 : imposé (toujours proposé, à réussir dans la série).</p>
     <input id="recherche-liste-entrainement" type="search" placeholder="Chercher un nom" autocomplete="off" />
@@ -575,7 +575,8 @@
        (interface/entrainement-ceintures-jeux.js) : Valider et Fermer en haut, le
        tableau dans sa propre zone de defilement (ses barres restent dans la fenetre). -->
   <dialog id="dialogue-ceintures-jeux" class="dialogue dialogue-grand dialogue-ceintures-jeux">
-    <h2 id="titre-ceintures-jeux">Ceintures × Variantes</h2>
+    <!-- Le titre prend le curseur : le clavier du telephone ne vient qu'en touchant un champ (saab, 2026-12-04 : « sinon ça cache le tableau »). -->
+    <h2 id="titre-ceintures-jeux" tabindex="-1" autofocus>Ceintures × Variantes</h2>
     <p class="note-apercu-test">Lecture seule : aperçu KAAH_Test (👁, en orange dans les icônes). Touchez 👁 pour revenir à la version de travail et modifier.</p>
     <p class="note-reglages"><span class="seulement-modifiable">La case : le jeu est proposé à cette ceinture ; 📌 : imposé (toujours proposé, à réussir dans la série). Ligne d'un type : ✓ coche tous ses jeux pour la ceinture ; dessous, son nombre imposé (un jeu 📌 du type en fait partie ; au-delà des jeux cochés, ceux du type se cochent). « Imposés / série » en orange : la série s'allonge pour tenir tous les imposés. ⇉ : le jeu pour toutes les ceintures ; ✓ sous une ceinture : tous ses jeux ; ⧉ copie une colonne, 📋 la colle (Maj + 📋 : dans toutes les colonnes jusqu'à celle-ci) ; Maj + clic sur une case : toutes celles entre la précédente et elle ; le nom d'un jeu : son image. Cases pâles (PZL) : un autre grade que celui du PZL. Valider reporte dans le tableau des réglages (en orange, à valider là-bas).</span><span class="seulement-lecture">✓ : le jeu est proposé à cette ceinture ; 📌 : imposé (toujours proposé, à réussir dans la série). Sous le nom d'un type, le nombre de ses jeux imposés. « Imposés / série » : les jeux imposés, sur les jeux de la série.</span></p>
     <div class="barre-reglages-entrainement">
@@ -723,7 +724,7 @@
        boite (interface/editeur-position.js), puis les champs de KAAWA
        (interface/formulaire-position-my.js). Plein ecran sur telephone. -->
   <dialog id="dialogue-position-my" class="dialogue dialogue-grand">
-    <h2 id="titre-position-my"></h2>
+    <h2 id="titre-position-my" tabindex="-1" autofocus></h2>
     <div class="corps-position-my">
       <svg id="plateau-position-my"></svg>
       <p id="prochaine-couleur-my" class="note-reglages"></p>
@@ -954,7 +955,7 @@
           Pour un groupe, touchez sa première bille.<br>
           Un groupe : 2 ou 3 billes (4 au Grand Abalone).</p>
       </details>
-      <details id="aide-demarrer-et-mettre-en-pause" class="aide-point">
+      <details open id="aide-demarrer-et-mettre-en-pause" class="aide-point">
         <summary><span>Démarrer et mettre en pause</span></summary>
         <p>Rien ne démarre tout seul.<br>
           Touchez une pendule (cadre vert) pour lancer la partie.<br>
@@ -3704,7 +3705,7 @@
        position copiable (interface/position-copiable.js), jamais par un
        bouton a part (KAAWA n'en a pas non plus). -->
   <dialog id="dialogue-permutations" class="dialogue dialogue-grand">
-    <h2>Permutations</h2>
+    <h2 tabindex="-1" autofocus>Permutations</h2>
     <div class="corps-permutations">
       <label class="ligne-creation">
         Position
@@ -4638,6 +4639,7 @@
   <script src="./interface/entrainement-reglages-champs.js"></script>
   <script src="./interface/entrainement-reglages.js"></script>
   <script src="./interface/jeux-vus.js"></script>
+  <script src="./interface/clavier-ecran.js"></script>
   <script src="./interface/entrainement-listes.js"></script>
   <script src="./interface/entrainement-ceintures-jeux-tableau.js"></script>
   <script src="./interface/entrainement-ceintures-jeux-colonnes.js"></script>
@@ -7259,7 +7261,9 @@
     // nom), le tableau sous le titre montre sa reflexion.
     // Premier affichage des evaluations (ensuite a chaque coup ou navigation).
     evaluations.actualiser(partie.obtenirArbre());
+    // KAI++ ne connait que les cases d'Abalone : rien a essayer sur un plateau du Grand Abalone.
     positionDuPlateau = () => {
+      if (formeDuPlateau() !== FORME_ABALONE) return null;
       const arbre = partie.obtenirArbre();
       return { etat: etatCourant(arbre), coupsJoues: arbre.chemin.length };
     };

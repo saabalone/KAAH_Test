@@ -178,7 +178,7 @@ function demarrerEssaiIA(elements, obtenirEtat, creerEssai) {
   setInterval(() => {
     if (!valeursMontrees || !elements.boite.open || elements.boite.closest('dialog')?.open === false) return;
     actualiserNavigation();
-    if (obtenirEtat()?.etat !== etatMontre) afficher();
+    if ((obtenirEtat()?.etat ?? null) !== etatMontre) afficher();
   }, VERIFICATION_POSITION_ESSAI_MS);
 
   return { actualiser };
