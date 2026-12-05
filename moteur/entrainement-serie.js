@@ -181,15 +181,19 @@ const sansCle = (objet, cle) => Object.fromEntries(Object.entries(objet).filter(
 // réussi ») : une nulle est un essai rate ; les essais finis, s'il y a eu au moins une
 // nulle (regle `rattrapageSurNulle`), une partie de plus est accordee, une seule —
 // gagnee ou nulle, ce sens est reussi ; perdue, le jeu repart de zero. Avec `nulleReussie`,
-// une nulle vaut une victoire, et le rattrapage n'a plus lieu d'etre. Renvoie { jeu,
-// issue : 'gagne' | 'essai rate' | 'rattrapage' | 'reinitialiser' }.
-function suiteDUnEssai(jeu, gagne, regles) {
+// une nulle vaut une victoire, et le rattrapage n'a plus lieu d'etre. Les essais se comptent par `sens` (saab, 2026-12-05 :
+// « 3 essais par sens » ; « oui ecris le sens ») : `rates` = { aller, revanche }, et `echecs` / `sensRate` disent ceux du
+// dernier sens rate. Renvoie { jeu, issue : 'gagne' | 'essai rate' | 'rattrapage' | 'reinitialiser' }.
+function suiteDUnEssai(jeu, gagne, regles, sens) {
   if (regles.nulleReussie && gagne === RESULTAT_NULLE) return { jeu, issue: 'gagne' };
   const nulle = gagne === RESULTAT_NULLE;
   if (jeu.rattrapage === 'accorde') return gagne === true || nulle ? { jeu: { ...jeu, rattrapage: 'joue' }, issue: 'gagne' } : { jeu, issue: 'reinitialiser' };
   if (gagne === true) return { jeu, issue: 'gagne' };
   const nulles = (jeu.nulles ?? 0) + (nulle ? 1 : 0);
-  const essai = { ...jeu, echecs: jeu.echecs + 1, ...(nulles > 0 ? { nulles } : {}) };
+  // Un jeu d'avant le compte par sens : ses essais rates sont ceux du sens qu'on rejoue.
+  const rates = jeu.rates ?? (jeu.echecs > 0 ? { [sens]: jeu.echecs } : {});
+  const echecs = (rates[sens] ?? 0) + 1;
+  const essai = { ...jeu, rates: { ...rates, [sens]: echecs }, echecs, sensRate: sens, ...(nulles > 0 ? { nulles } : {}) };
   if (essai.echecs < regles.essaisAvantReinitialisation) return { jeu: essai, issue: 'essai rate' };
   if (regles.rattrapageSurNulle && nulles > 0 && jeu.rattrapage === undefined) return { jeu: { ...essai, rattrapage: 'accorde' }, issue: 'rattrapage' };
   return { jeu: essai, issue: 'reinitialiser' };
@@ -204,6 +208,15 @@ function hasardDeLEssai(parcours, nom, regles) {
 }
 const MANCHE_NEUVE = Object.freeze({ aller: false, revanche: false, victoires: 0, echecs: 0 });
 
+// Un sens gagne : ses essais rates s'oublient, l'autre garde les siens (saab, 2026-12-05 : « 3 essais par sens » — la revanche
+// n'avait plus que ce que l'aller avait laisse). Sans les nulles ni la partie de rattrapage (suiteDUnEssai).
+function sensGagne(jeu, sens) {
+  const { nulles, rattrapage, rates = {}, sensRate, ...reste } = jeu;
+  const autre = sens === 'aller' ? 'revanche' : 'aller';
+  if (!rates[autre]) return { ...reste, [sens]: true, echecs: 0 };
+  return { ...reste, [sens]: true, rates: { [autre]: rates[autre] }, echecs: rates[autre], sensRate: autre };
+}
+
 // Le sens qui joue `camp` dans une partie (Noir a l'aller, Blanc a la revanche : moteur/entrainement.js, campDuSens).
 const sensDuCamp = (camp) => (camp === 'noir' ? 'aller' : 'revanche');
 
@@ -216,10 +229,10 @@ function resultatDeSerie(parcours, nom, sens, gagne, regles) {
   const unSeulSens = Boolean(regles.sensSeul);
   if (unSeulSens && sens !== regles.sensSeul) return null;
   if (!placePourUnJeu(parcours, nom, regles) || (regles.revanche && !unSeulSens && avant[sens])) return null;
-  const { jeu, issue } = suiteDUnEssai(avant, gagne, regles);
+  const { jeu, issue } = suiteDUnEssai(avant, gagne, regles, sens);
   if (issue === 'essai rate' || issue === 'rattrapage') return { parcours: { ...parcours, enCours: { ...parcours.enCours, [nom]: jeu } }, evenement: issue };
   if (issue === 'reinitialiser') return reinitialiser(parcours, { enCours: sansCle(parcours.enCours, nom) }, regles);
-  const manche = { ...jeu, [sens]: true };
+  const manche = sensGagne(jeu, sens);
   if (regles.revanche && !unSeulSens && !(manche.aller && manche.revanche)) return { parcours: { ...parcours, enCours: { ...parcours.enCours, [nom]: manche } }, evenement: 'reste la revanche' };
   const gagnes = ajouterGagne(parcours.gagnes, parcours.cible, nom);
   const victoires = jeu.victoires + 1;
@@ -281,10 +294,10 @@ function resultatDeConfirmation(parcours, ceinture, nom, sens, gagne, regles) {
   const dejaConfirmes = parcours.jeuxConfirmes[ceinture] ?? [];
   if (aFaire && !resteAConfirmer(parcours, ceinture).includes(nom)) return null;
   if (avecRevanche && avant[sens]) return null;
-  const { jeu, issue } = suiteDUnEssai(avant, gagne, regles);
+  const { jeu, issue } = suiteDUnEssai(avant, gagne, regles, sens);
   if (issue === 'essai rate' || issue === 'rattrapage') return { parcours: { ...parcours, enConfirmation: { ...parcours.enConfirmation, [cle]: jeu } }, evenement: issue };
   if (issue === 'reinitialiser') return reinitialiser(parcours, { confirmees: confirmeesDOffice(parcours.aFaireEnConfirmation), enConfirmation: {}, jeuxConfirmes: {} }, regles);
-  const manche = { ...jeu, [sens]: true };
+  const manche = sensGagne(jeu, sens);
   if (avecRevanche && !(manche.aller && manche.revanche)) return { parcours: { ...parcours, enConfirmation: { ...parcours.enConfirmation, [cle]: manche } }, evenement: 'reste la revanche' };
   const gagnes = ajouterGagne(parcours.gagnes, ceinture, nom);
   const jeuxConfirmes = aFaire ? { ...parcours.jeuxConfirmes, [ceinture]: [...dejaConfirmes, nom] } : parcours.jeuxConfirmes;

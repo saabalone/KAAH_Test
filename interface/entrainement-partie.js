@@ -102,6 +102,9 @@ function propositionsDeLaCeinture(joueur, sorte, ceinture, candidats, obligation
   return tires;
 }
 
+// L'evenement du titre de la partie (moteur/nom-partie.js, evenementDeLaPartie), et non Amical (saab, 2026-12-05 : « il ne faut
+// pas mettre Amical dans le titre mais Ceinture » ; « ou training c'est plus court »).
+const EVENEMENT_DU_MODE = { ceinture: 'Ceinture', entrainement: 'Training' };
 const campOppose = (camp) => (camp === 'noir' ? 'blanc' : 'noir');
 
 // Lance un jeu : `jeu` = { joueur, sorte, ceinture, sens, mode } et la variante ou le
@@ -169,6 +172,7 @@ function lancerJeuDEntrainement({ joueur, sorte, ceinture, sens, mode = 'ceintur
     plateauRetourne: campDuJoueur === 'blanc',
     ...(reglagesPendules ? { reglagesPendules } : {}),
     plateau: forme.nom,
+    evenement: EVENEMENT_DU_MODE[mode],
     // Une variante du Grand Abalone : 1 coup de Noir au premier tour, meme avec un handicap, que son depart ne reconnaitrait pas.
     ...(sorte === 'variantes' && forme !== FORME_ABALONE ? { coupsAuPremierTour: forme.coupsAuPremierTour } : {}),
   });

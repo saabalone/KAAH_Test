@@ -71,7 +71,9 @@ function etatEnModeCeinture(parcours, grade, regles, aConfirmer) {
 // victoires et ses essais rates. En serie, les jeux commences ou reussis restent la
 // meme si un nouveau tirage ne les propose plus.
 function etatsDesJeux(vue, grade, parcours, regles, proposes, imposes) {
-  const essais = (siens) => (siens?.echecs ? `raté ${siens.echecs}/${regles.essaisAvantReinitialisation}` : '');
+  // Le sens dont on compte les essais rates (moteur/entrainement-serie.js, suiteDUnEssai ; saab, 2026-12-05 : « oui ecris le sens »).
+  const sensRate = (siens) => (siens.sensRate ? `${LIBELLES_DES_SENS[vue.sorte][siens.sensRate]} : ` : '');
+  const essais = (siens) => (siens?.echecs ? `${sensRate(siens)}raté ${siens.echecs}/${regles.essaisAvantReinitialisation}` : '');
   const libre = (nom, detail = '') => ({ nom, impose: imposes.includes(nom), etat: 'libre', detail });
   if (vue.mode === 'entrainement') return proposes.map((nom) => libre(nom));
   if (parcours.aConfirmer) {
@@ -151,8 +153,11 @@ function htmlDesPropositions({ sorte, grade, consigne, jeux, choisi, sens }) {
   const image = seul
     ? `<svg id="apercu-entrainement" class="apercu-entrainement apercu-cliquable" data-ceinture="${grade}" data-sens="${seul.sens}" data-nom="${echapperCeinture(choisi)}"><title>Toucher : jouer en ${LIBELLES_DES_SENS[sorte][seul.sens]}</title></svg>`
     : '<svg id="apercu-entrainement" class="apercu-entrainement"></svg>';
+  // Le nom du jeu regarde, et sa croix : elle ne ferme que le petit plateau, jamais la boite (saab, 2026-12-05 : « si on clic sur
+  // fermer pensant fermer le petit plateau ça ferme la boite »).
+  const entete = `<div class="entete-jeu-entrainement"><span class="nom-jeu-entrainement">${echapperCeinture(choisi)}</span><button class="bouton-dialogue bouton-fermer-apercu" type="button" data-fermer-apercu title="Fermer ce petit plateau (la boîte reste ouverte)">✕</button></div>`;
   const lancement = choisi
-    ? `<div class="choix-jeu-entrainement">${image}<div class="sens-jeu-entrainement">${sens
+    ? `<div class="choix-jeu-entrainement">${image}<div class="sens-jeu-entrainement">${entete}${sens
         .map((un) => `<button class="bouton-dialogue${un.fait ? ' jeu-fait' : ''}${un.aJouer ? ' bouton-a-faire' : ''}" type="button" data-ceinture="${grade}" data-sens="${un.sens}" data-nom="${echapperCeinture(choisi)}" ${un.fait || un.interdit ? 'disabled' : ''} ${un.titre ? `title="${un.titre}"` : ''}>${un.fait ? '✓ ' : '▶ '}${LIBELLES_DES_SENS[sorte][un.sens]}</button>`)
         .join('')}</div></div>`
     : '';

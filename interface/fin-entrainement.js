@@ -6,7 +6,8 @@
 // Revanche / Same / Change (qui lanceraient une partie hors de l'Entrainement). Elle
 // s'ouvre d'elle-meme quand le resultat est note.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES (moteur/entrainement.js),
+// Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES (moteur/entrainement.js), LIBELLES_DES_SENS
+// (interface/entrainement-ceintures.js),
 // ceinturesAConfirmer, victoiresAttendues (moteur/entrainement-serie.js) viennent de
 // fichiers charges avant celui-ci.
 
@@ -71,7 +72,7 @@ function messageDEntrainement({ evenement, parcours, avant, regles }, jeu) {
       return `Bravo ! Ceinture ${nomDeCeinture(parcours.ceinture)} obtenue.${parcours.cible === null ? '' : ` Prochaine visée : ${nomDeCeinture(parcours.cible)}.`}`;
     case 'essai rate': {
       const siens = avant.aConfirmer ? parcours.enConfirmation[`${jeu.ceinture}|${jeu.nom}`] : parcours.enCours[jeu.nom];
-      return `${regles.rattrapageSurNulle && siens?.nulles ? 'Nulle ou perdu' : 'Perdu'} : essai raté sur ${jeu.nom} (${siens?.echecs ?? 1} sur ${regles.essaisAvantReinitialisation}). Ce qui est gagné reste ; au bout, ce jeu repart de zéro.`;
+      return `${regles.rattrapageSurNulle && siens?.nulles ? 'Nulle ou perdu' : 'Perdu'} : essai raté sur ${jeu.nom}, ${LIBELLES_DES_SENS[jeu.sorte][jeu.sens]} (${siens?.echecs ?? 1} sur ${regles.essaisAvantReinitialisation}). Ce qui est gagné reste ; au bout, ce jeu repart de zéro.`;
     }
     case 'rattrapage':
       return `Essais finis sur ${jeu.nom}, mais avec une nulle : une partie de plus. Une nulle (ou une victoire) la réussit ; perdue, ce jeu repart de zéro.`;

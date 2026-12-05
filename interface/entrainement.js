@@ -146,10 +146,11 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
   }
 
   elements.tableau.addEventListener('click', (evenement) => {
-    const cible = evenement.target.closest('[data-viser], [data-ouvrir], [data-jeu], [data-sens]');
+    const cible = evenement.target.closest('[data-viser], [data-ouvrir], [data-jeu], [data-sens], [data-fermer-apercu]');
     if (!cible || (!joueur() && !sansNomPermis())) return;
     if (cible.dataset.sens) return lancerLeJeu(cible);
-    if (cible.dataset.jeu) choisi = cible.dataset.jeu;
+    if (cible.matches('[data-fermer-apercu]')) choisi = null;
+    else if (cible.dataset.jeu) choisi = cible.dataset.jeu === choisi ? null : cible.dataset.jeu;
     else {
       const grade = Number(cible.dataset.viser ?? cible.dataset.ouvrir);
       if (cible.dataset.viser) enregistrerParcours(joueur(), sorte, viserCeinture(parcoursDuJoueur(joueur(), sorte), grade));

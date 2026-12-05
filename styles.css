@@ -6359,9 +6359,13 @@ body.bloque-annuler :is(#nav-annuler, .bouton-annuler-joueur) {
 .consigne-entrainement { font-size: 13px; margin: 2px 0 6px; }
 .jeux-proposes { display: flex; flex-wrap: wrap; gap: 4px; }
 .bouton-jeu-propose { font-size: 13px; }
-.choix-jeu-entrainement { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
-.apercu-entrainement { width: 180px; height: 180px; }
-.sens-jeu-entrainement { display: flex; flex-direction: column; gap: 6px; }
+.choix-jeu-entrainement { display: flex; align-items: flex-start; gap: 8px; margin-top: 6px; }
+/* Le petit plateau reste sous les yeux pendant qu'on parcourt la liste, mais petit : il ne doit pas la cacher (saab, 2026-12-05). */
+.apercu-entrainement { width: 130px; height: 130px; }
+.entete-jeu-entrainement { display: flex; align-items: flex-start; gap: 6px; }
+.nom-jeu-entrainement { flex: 1; font-size: 13px; font-weight: bold; color: #f2d23c; overflow-wrap: anywhere; }
+.bouton-fermer-apercu { width: var(--hauteur-commande); padding: 0; }
+.sens-jeu-entrainement { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
 .resultat-reussi { color: #3fbf5a; font-weight: bold; }
 .resultat-rate { color: #e04848; font-weight: bold; }
 .resultat-nul { color: #4aa8ff; font-weight: bold; }
