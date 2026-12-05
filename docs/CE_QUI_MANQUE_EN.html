@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is not in KAAH yet</title>
+<style>
+  body { font: 18px/1.5 sans-serif; max-width: 42em; margin: 0 auto; padding: 16px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 1.5em; margin-top: 0; }
+  h2 { font-size: 1.2em; margin-top: 1.6em; border-bottom: 2px solid #1f7a3a; padding-bottom: 4px; }
+  li { margin-bottom: 8px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  .note { background: #fff4d6; border-left: 5px solid #cc6a00; padding: 8px 12px; margin: 12px 0; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #e4e4e4; }
+    a { color: #8ab4f8; }
+    th { background: #333; }
+    td, th { border-color: #666; }
+    .note { background: #4a3b16; }
+  }
+</style>
+</head>
+<body>
+
+<h1>What is not in KAAH yet</h1>
+<p><a href="CE_QUI_MANQUE.html" lang="fr">Français</a> · <b>English</b> · <a href="CE_QUI_MANQUE_ES.html" lang="es">Español</a></p>
+
+<p>KAAH is the phone version of <b>KAAWA</b> (the multivariant Abalone game for computers). The work is done in
+<b>phases</b>. The version you are testing, <b id="version-manque">(version)</b>, has reached <b>phase <span id="phase-manque">(phase)</span></b> out of 37, with the last ones already started: everything
+listed under “Already there” works, everything listed under “Not there yet” <b>does not exist yet</b> — no need to
+look for it, it is not a bug.</p>
+
+<div class="note"><b>Your help is precious:</b> if you know KAAWA, tell me <b>what is missing</b> that you use
+(a feature, a button, a setting, a detail) and that is <b>neither</b> under “Already there” <b>nor</b> under “Not there yet”.
+I may not have thought of it.</div>
+
+<h2>Already there</h2>
+<ul>
+<li>The 61-cell board, the moves (1 to 3 marbles, sideways, in line, push, ejection), victory with 6 ejected marbles.</li>
+<li>Sliding marbles, installation on the phone and offline mode.</li>
+<li>Undo, go back, go forward, go to the start / the end.</li>
+<li>The clocks (with pause), the tree of branches and the Sequence tab, comments on each move.</li>
+<li>Each game saved automatically, “My games”, Export / Import in KAAWA's format, deleting several games at once.</li>
+<li>The variants (KAAWA's starting positions) and the 104 puzzles, sorted by category, with favourites.</li>
+<li>The permutations and the canonical position, the move database (Hints), the occurrence counter, the draw by repetition.</li>
+<li>The threat analysis, the board coordinates, the arrow of the last move, the board in relief.</li>
+<li>Face to face mode (two players on each side of the phone), resigning, draw, End of game: Rematch / Same / Change.</li>
+<li>The sounds (a switch for each sound AND a volume slider), renaming the players, the Help.</li>
+<li>The navigation history (back/forward through the positions you looked at) and the position, which can be copied, above the
+title of the game.</li>
+<li>The gauge of the number of saved games, on the “My games” icon.</li>
+<li>The settings (⚙ button): marble and board colours (applied at once), a <b>simple mode</b> without relief for slow
+phones, coordinates on the marbles, export/import of a settings file in KAAWA's format.</li>
+<li>The clock modes: Stopwatch / Clock (Bonus) / Clock (Delay) when creating a game (“New game” button), a button of its
+own (⏱) to change mode during a game without losing the time already used, and a text under each clock recalling its
+setting.</li>
+<li><b>Create a game</b> (“Create game” button at the bottom of My games, Variants and Puzzles): paste a sequence of moves in
+<b>Nacre</b> or <b>AbaPro</b> notation (recognised by itself, or imposed), with branches separated by “|”, and replay it. An
+impossible move is reported with its number.</li>
+<li><b>Your own variants and puzzles (“My”)</b>: New / Edit / Export My buttons in the Variants and Puzzles boxes. You place
+the marbles on a board in the box; “Edit” creates a copy; the export gives KAAWA's <code>KAA_variants_my.json</code> /
+<code>KAA_PZL_my.json</code> files.</li>
+<li><b>Correspondence</b> (✉ button): play at a distance with KAAWA's <b>KAA1</b> code — after each move, a code to send (text message, e-mail…); paste the code you receive to see your opponent's move. Compatible with KAAWA both ways.</li>
+<li><b>Permutations</b>: click the position shown (above the title of the game) to copy it AND see its 12 permutations (rotations, mirrors) and their 12 “Camp_Permut” (sides swapped). Click a value to show it on the board, with a button to come back.</li>
+<li><b>Random permutation of the puzzles</b>: each time you open a puzzle, it comes in a different orientation (never the same one twice before you have seen all 12); a switch in the Puzzles box turns this off.</li>
+<li><b>Trash</b>: deleting a game or a “My” position (Variants/Puzzles) sends it to the trash instead of erasing it — you can restore it, or empty the trash for good. <b>Import My</b> (in Variants/Puzzles): merges a <code>KAA_variants_my.json</code> / <code>KAA_PZL_my.json</code> file into yours, renaming a name already taken instead of losing it.</li>
+<li><b>Personal notepad</b> (<b>NP</b> button): free notes (bug, ideas, to test again...), saved at each keystroke, never tied to one game.</li>
+<li><b>Puzzles checked by KAAWA's solver</b>: a puzzle won on the right turn is checked by calculation, in the background, starting as soon as you leave a known path. KAAWA's program is reused as it is, compiled for the browser.</li>
+<li><b>Copy Nacre / AP sequence</b> (Sequence tab), a <b>Trash</b> in each box (My games, Variants, Puzzles) with multiple selection, and a <b>filter</b> in My games (one field for each part of the game titles). KAAWA's end-of-puzzle texts, in colour and blinking; the <b>Br_</b> prefix in purple in the title of the game.</li>
+<li><b>Playing against the machine</b> (at the start of a game, “Opponent” section): several levels, 3 styles (Aggressive, Normal, Defensive), the machine's side, its maximum thinking time. At the start of a game it plays the best moves of the move database.</li>
+<li><b>Clock on the game, Stopwatch elsewhere</b>: only the game really played uses the clock; the branches, and what follows an end on time, use the Stopwatch; the time of each move is recorded, the total time of each side is shown, the loser's marbles shrink at the end of the game.</li>
+<li><b>Big Undo button</b> and a navigation bar with automatic <b>playback</b> of the sequence; number and size in the title of the boxes; changed settings in orange.</li>
+<li><b>The machine, continued</b>: AI profiles in the Settings, machine against machine, the name KAI (level, style, time), On/Off and evaluation on its name, a table of its thinking under the title of the game.</li>
+<li><b>Player history</b> (“Players” button in My games): games won, drawn and lost, records, streaks, results against each opponent.</li>
+<li><b>Training</b>: the judo belts, from white to black, against the machine or with the puzzles, with a table of your progress.</li>
+<li><b>Grand Abalone</b>: the 91-cell board, 21 marbles per side, 2 moves per turn, 10 marbles to eject, with its own variants, puzzles, belts and machine (<b>KAIGA</b>).</li>
+<li><b>Three languages</b>: French, English and Spanish, Help included.</li>
+</ul>
+
+<h2>Not there yet</h2>
+<ul>
+<li><b>Phase 33 — A stronger machine</b> (started: sumitos and forks version 2, and KAI++ in C++): threats at a distance, Opening / Middle / End modes, an endgame mini-solver, time management, avoiding repetitions, answering a draw offer.</li>
+<li><b>Phase 34 — The machine that learns</b> (to be discussed).</li>
+</ul>
+
+<h2>Small known points, not fixed yet</h2>
+<ul>
+<li>The two-finger zoom does not work in Face to face with the screen in landscape.</li>
+<li>On iPhone, Face to face does not turn the screen to landscape by itself (Safari gives no way to ask the system for it,
+in any iOS browser): lay the phone sideways and turn it yourself. The game remains usable meanwhile, only more cramped.</li>
+<li>The sound of the occurrence counter may play too often (to be reviewed).</li>
+<li>No sound at the end of a puzzle.</li>
+<li>Only the player whose turn it is can resign (this is what KAAWA's file can record).</li>
+<li>Ejected marbles disappear without following a path to their track.</li>
+</ul>
+
+<h2>What will not be taken from KAAWA, and why</h2>
+<table>
+<tr><th>KAAWA feature</th><th>Reason</th></tr>
+<tr><td>Plugin system</td><td>An offline web page cannot load code written afterwards. The Permut plugin has become the <b>Permutations</b> window (already there, see above).</td></tr>
+<tr><td>Direct access to KAAWA's folders (games, sounds)</td><td>A web page has no access to the disk: My games (the browser's memory) and Export / Import replace them.</td></tr>
+<tr><td>The solver as a Windows program</td><td>A browser does not run Windows programs: the same program is compiled for the browser (WebAssembly), already there.</td></tr>
+</table>
+
+<h2>And you, what are you missing?</h2>
+<p>Write it in your report (line “What you are missing”): the name of the feature in KAAWA, what it does, and when you
+need it. Thank you!</p>
+
+<script src="../version.js"></script>
+<script>
+  document.getElementById('version-manque').textContent = NOM_VERSION_KAAH_TEST;
+  document.getElementById('phase-manque').textContent = PHASE_KAAH_TEST;
+</script>
+
+</body>
+</html>

@@ -121,9 +121,13 @@ function definirExportAutomatique(actif) {
 // Tout KAAH, avec la partie en cours (`donnees`) a sa place dans Mes parties (moteur/sauvegarde-complete.js,
 // stockageAvecLaPartie) : elle n'a pas pu s'y ecrire. Renvoie le nom du fichier telecharge.
 function exporterToutAvecLaPartieEnCours(donnees) {
-  const date = formaterDateKAAWA(new Date());
   const id = obtenirIdPartieActive() || `${Date.now()}-export`;
-  const stockage = stockageAvecLaPartie(lireToutLeStockage(), CLE_MES_PARTIES, id, donnees);
+  return exporterLeStockagePlein(stockageAvecLaPartie(lireToutLeStockage(), CLE_MES_PARTIES, id, donnees));
+}
+
+// Le contenu du stockage plein dans son fichier ; renvoie son nom.
+function exporterLeStockagePlein(stockage) {
+  const date = formaterDateKAAWA(new Date());
   const nom = `KAAH_stockage_plein_${date}.json`;
   telechargerTexte(JSON.stringify(sauvegardeComplete(stockage, date)), nom, 'application/json');
   return nom;

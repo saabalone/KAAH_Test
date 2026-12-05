@@ -522,6 +522,9 @@
     <p class="note-reglages">Pour s'exercer : on choisit la ceinture qu'on veut, un jeu parmi ceux proposés, et on joue. Rien ne se gagne ni ne se perd ; tout est noté dans l'historique.</p>
     <button id="bouton-mode-ceinture" class="bouton-dialogue bouton-mode-entrainement" type="button" title="Ceinture : passer les grades, du plus facile au plus difficile">Ceinture</button>
     <p class="note-reglages">Pour monter de grade : on vise une ceinture et on réussit sa série ; une ceinture sautée se confirme ensuite. Les mêmes conditions de jeu qu'à l'Entraînement.</p>
+    <!-- Saab, 2026-12-05 : « expliquer pour les joueurs qui ne sont pas débutants qu'il vaut mieux viser des ceintures plus
+         élevées plutôt que suivre l'ordre ». -->
+    <p class="note-reglages">Pas débutant ? Visez plus haut que la ceinture suivante : les ceintures sautées se confirment ensuite, plus vite qu'une série.</p>
     <div class="boutons-dialogue-cote-a-cote">
       <button id="bouton-fermer-choix-entrainement" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
     </div>
@@ -612,7 +615,7 @@
     <div class="boutons-dialogue-cote-a-cote">
       <!-- Les profils supprimes (saab, 2026-10-14 ; interface/corbeille.js) : version de travail seulement. -->
       <button id="bouton-corbeille-profils-entrainement" class="bouton-dialogue seulement-version-de-travail" type="button" title="Les profils d'Entraînement supprimés : les restaurer, ou vider la corbeille">Corbeille</button>
-      <button id="bouton-fermer-tableau-entrainement" class="bouton-dialogue" type="button" title="Ferme le tableau ; des retouches en orange pas encore validées : il demande d'abord de les valider">Fermer</button>
+      <button id="bouton-fermer-tableau-entrainement" class="bouton-dialogue" type="button" title="Ferme le tableau ; des retouches en orange pas encore validées : il demande d'abord de les valider ou de les abandonner">Fermer</button>
     </div>
   </dialog>
 
@@ -714,6 +717,7 @@
       <button id="bouton-supprimer-puzzle-my" class="bouton-dialogue" type="button" disabled title="Met le puzzle My choisi à la corbeille">Supprimer</button>
       <button id="bouton-exporter-puzzles-my" class="bouton-dialogue" type="button" hidden title="Enregistre vos puzzles My dans un fichier JSON (format KAAWA)">Exporter My</button>
       <button id="bouton-importer-puzzles-my" class="bouton-dialogue" type="button" title="Ajoute des puzzles My depuis un fichier JSON (KAAWA ou KAAH)">Importer My</button>
+      <button id="bouton-doublons-puzzles-my" class="bouton-dialogue" type="button" hidden title="Met à la corbeille les puzzles My que KAAH a déjà"></button>
       <button id="bouton-corbeille-puzzles" class="bouton-dialogue" type="button" title="Ouvre la corbeille des puzzles supprimés">Corbeille</button>
       <button id="bouton-creer-partie-puzzles" class="bouton-dialogue" type="button" title="Crée une partie sur le puzzle choisi">Créer partie</button>
       <button id="bouton-fermer-puzzles" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
@@ -842,15 +846,9 @@
         <p class="aide-version aide-modes">Modes Entraînement et Ceinture : l'icône ceinture, sous Puzzles (rubrique « Entraînement et Ceintures »).</p>
       </div>
       <div class="boutons-entete-aide">
-        <button class="bouton-dialogue bouton-langue" type="button" data-changer-langue title="Fra / Eng : l'interface en français ou en anglais (la page se recharge)">English</button>
+        <span class="choix-langue" data-choix-langue></span>
         <button id="bouton-fermer-aide-haut" class="bouton-dialogue bouton-fermer-aide" type="button" title="Ferme cette fenêtre">Fermer</button>
       </div>
-    </div>
-    <!-- En anglais : l'Aide reste en francais pour l'instant (saab, 2026-10-18 : « mettre de
-         copier le texte pour le faire traduire par un traducteur »). -->
-    <div class="seulement-en-anglais aide-a-traduire">
-      <span>The Help is in French for now: copy it and paste it into a translator (DeepL, Google Translate…).</span>
-      <button id="bouton-copier-aide" class="bouton-dialogue" type="button">Copy the Help text</button>
     </div>
     <!-- Chercher dans l'Aide (saab, 2026-10-08) : interface/aide-recherche.js. -->
     <div class="aide-recherche">
@@ -906,7 +904,7 @@
       <p><button type="button" data-mot="Réflexion IA" data-point="aide-le-tableau-reflexion-ia">Réflexion IA</button> Ce que la machine a cherché.</p>
       <p><button type="button" data-mot="Relancer" data-point="aide-relancer">Relancer</button> Faire rejouer les machines d'ici.</p>
       <p><button type="button" data-mot="Revanche" data-point="aide-partie-terminee-options">Revanche</button> La même partie, couleurs inversées.</p>
-      <p><button type="button" data-mot="saab style" data-point="aide-bravo-ou-pas">saab style</button> Un sumito avec le moins de billes ; avec plus : Fight style.</p>
+      <p><button type="button" data-mot="saab style" data-point="aide-bravo-ou-pas">saab style</button> Un coup avec le moins de billes ; avec plus : Fight style.</p>
       <p><button type="button" data-mot="Séquence" data-point="aide-sequence">Séquence</button> L'arbre des coups de la partie.</p>
       <p><button type="button" data-mot="Série" data-point="aide-la-serie">Série</button> Les jeux à réussir pour une ceinture.</p>
       <p><button type="button" data-mot="Solveur" data-point="aide-bravo-ou-pas">Solveur</button> Ce qui vérifie la solution d'un puzzle.</p>
@@ -1189,6 +1187,7 @@
           La liste des puzzles est rangée par nombre de tours, Mini d'abord.<br>
           En <b>orange</b> : celui du petit plateau.<br>
           En <b>violet</b> : ceux que vous avez déjà vus.<br>
+          Texte de droite en <b>jaune</b> : un puzzle My modifié, tiré d'un autre.<br>
           <b>Vrac</b> : beaucoup d'autres PZL.<br>
           Les ceintures ne les proposent pas d'elles-mêmes.</p>
         <p>En bas :<br>
@@ -1198,6 +1197,9 @@
           <b>Importer My</b> ajoute celles d'un autre joueur.<br>
           Le fichier : <code>KAA_variants_my.json</code> ou <code>KAA_PZL_my.json</code>.<br>
           Un nom déjà pris est renommé, rien n'est perdu.<br>
+          Un puzzle que KAAH a déjà est laissé de côté.<br>
+          Dans Puzzles, <b>My</b> est rangé par import, le dernier d'abord.<br>
+          <b>Doublons à la corbeille</b> enlève vos puzzles My que KAAH a déjà.<br>
           <b>Créer partie</b> rejoue une suite de coups collée (Nacre ou AbaPro).<br>
           Ce bouton est aussi dans Mes parties.</p>
         <p>Dans Puzzles, une case propose une <b>orientation aléatoire</b>.<br>
@@ -1290,12 +1292,12 @@
           Elle reste active quand le Son global est coupé.</p>
       </details>
       <details class="aide-point">
-        <summary><span>English / Français</span></summary>
-        <p>Le bouton est en haut de cette Aide.<br>
-          Il est aussi sur la question d'installation.<br>
+        <summary><span>English / Español / Français</span></summary>
+        <p>Les boutons sont en haut de cette Aide.<br>
+          Ils sont aussi sur la question d'installation.<br>
           La page se recharge.</p>
-        <p>En anglais, l'Aide reste en français pour l'instant.<br>
-          Un bouton la copie, pour la coller dans un traducteur.</p>
+        <p>Quelques textes de recherche (LabAlone, ajouts) restent en français.<br>
+          Dites-moi lesquels vous gênent le plus.</p>
       </details>
       <details class="aide-point">
         <summary><span><span data-icone="bouton-reglages">Réglages</span></span></summary>
@@ -1400,17 +1402,27 @@
       <details class="aide-point">
         <summary><span>Stockage plein</span></summary>
         <p>Le navigateur garde environ 5 Mo pour KAAH.<br>
-          Plein, une partie ne s'enregistre plus.</p>
+          Plein, une partie ou un profil ne s'enregistre plus.</p>
         <p>KAAH télécharge alors tout ce que contient le stockage.<br>
           Le fichier : <b>KAAH_stockage_plein_</b>&lt;date&gt;.json.<br>
-          Cette partie est dedans.</p>
+          La partie en cours est dedans.</p>
         <p>Puis il propose de <b>Vider</b> ce qui encombre :<br>
-          – Mes parties, sauf la partie en cours ;<br>
+          – toute la Corbeille ;<br>
           – les recherches gardées ;<br>
-          – la Corbeille.</p>
-        <p>Vos réglages, profils, Entraînement et historique restent.<br>
-          La partie continue sans rien recharger.<br>
-          Tout se reprend par Importer, en cochant ce qu'on veut.</p>
+          – les plus anciennes de Mes parties.</p>
+        <p>Vos 20 dernières parties restent, moins si elles sont très grosses.<br>
+          La partie en cours reste toujours.<br>
+          Vos réglages, profils, Entraînement et historique restent.<br>
+          Ce qui n'avait pas pu s'enregistrer s'enregistre alors tout seul.</p>
+        <p><b>Que faire du fichier téléchargé ?</b><br>
+          Il est dans les Téléchargements de l'appareil.<br>
+          – Le garder : déplacez-le où vous voulez (dossier, clé USB, cloud).<br>
+          – Reprendre des parties : <b>Importer</b>, dans la colonne de gauche.<br>
+          Choisissez ce fichier, puis cochez celles que vous voulez.<br>
+          Sa Corbeille se reprend de la même façon.<br>
+          – Le supprimer : quand il n'y a plus rien à y reprendre.</p>
+        <p>Attention à <b>Importer tout</b>, dans les Réglages.<br>
+          Il remplace toutes les données de cet appareil par celles du fichier.</p>
         <p>Pour ne rien télécharger tout seul :<br>
           Réglages &gt; Sauvegarde complète.<br>
           Décochez « Stockage plein : télécharger tout seul ce qu'il contient ».</p>
@@ -2190,6 +2202,12 @@
           On joue alors la série de la verte.<br>
           Ensuite, il faut confirmer chaque ceinture sautée.<br>
           <button type="button" class="lien-aide" data-mot="confirmer" data-point="aide-la-confirmation">Voir La confirmation</button></p>
+        <p><b>Pas débutant ? Visez plus haut.</b><br>
+          Suivre l'ordre, c'est jouer la série complète de chaque ceinture.<br>
+          Les ceintures sautées doivent aussi être validées.<br>
+          Mais seulement par leurs jeux imposés (📌), pas par toute une série.<br>
+          Ceux déjà gagnés à la ceinture visée comptent.<br>
+          On arrive donc au même grade en moins de parties.</p>
       </details>
       <details id="aide-les-grades" class="aide-point">
         <summary><span>Les grades</span></summary>
@@ -2399,6 +2417,8 @@
           – chaque ceinture propose les PZL jusqu'à sa catégorie ;<br>
           – 1 imposé dans la sienne ;<br>
           – 1 de plus à chaque catégorie en dessous.</p>
+        <p>Il remplace vos coches : KAAH demande confirmation.<br>
+          Un second clic remet le tableau d'avant.</p>
       </details>
       <details class="aide-point">
         <summary><span>L'icône de la ceinture</span></summary>
@@ -2663,6 +2683,7 @@
           Le calcul a dépassé sa limite de temps : rien n'est prouvé.</p>
         <p><b>Combien de solutions ?</b><br>
           Un même sumito se joue souvent à 4, 3 ou 2 billes.<br>
+          Un même déplacement aussi.<br>
           Le moins de billes : <b>saab style</b>.<br>
           Plus de billes : <b>Fight style</b>.<br>
           Les deux gagnent, et comptent pour une seule solution.<br>
@@ -2729,6 +2750,25 @@
           La position, les tours et les séquences des solutions.<br>
           Leur nombre est dans le nom, si toutes ont été cherchées.<br>
           Il reste à le nommer et à l'enregistrer.</p>
+      </details>
+      <details class="aide-point seulement-version-de-travail banc-ordinateur">
+        <summary><span>Solveur : chercher un Mini</span></summary>
+        <p>Affichez un PZL, au début.<br>
+          <b>Chercher un Mini</b> enlève ses billes inutiles, une par une.<br>
+          Celles du Fight style partent aussi.<br>
+          Il garde le même nombre de tours et la même solution.</p>
+        <p>Le Mini se montre sur le petit plateau.<br>
+          <b>Créer le PZL My</b> l'enregistre.<br>
+          Au Grand Abalone aussi.</p>
+      </details>
+      <details class="aide-point seulement-version-de-travail banc-ordinateur">
+        <summary><span>Solveur : vers 1 solution</span></summary>
+        <p>Pour un PZL à plusieurs solutions.<br>
+          <b>Vers 1 solution</b> retire une bille, ou la déplace d'une case.<br>
+          Si aucune ne suffit, il en change deux.</p>
+        <p>Chaque position trouvée a sa ligne.<br>
+          Touchez-en une pour la voir, puis <b>Créer le PZL My</b>.<br>
+          « Autre solution » : ce n'est pas une de celles du PZL.</p>
       </details>
       <details class="aide-point seulement-version-de-travail banc-ordinateur">
         <summary><span>Solveur : combien de temps</span></summary>
@@ -2836,7 +2876,7 @@
       </details>
       <details class="aide-point">
         <summary><span>Nouvelle version</span></summary>
-        <p>Le bouton est en haut de cette Aide.<br>
+        <p>Les boutons sont en haut de cette Aide.<br>
           Avec internet, KAAH vérifie tout seul (quelques Ko).</p>
         <p><b>Vert</b>, « Nouvelle version ! » : il y en a une.<br>
           <b>« À jour ✓ »</b> : rien de nouveau.<br>
@@ -3941,8 +3981,8 @@
     <h2>Stockage plein</h2>
     <p id="texte-stockage-plein" class="note-reglages texte-stockage-plein"></p>
     <div class="boutons-dialogue-cote-a-cote">
-      <button id="bouton-vider-stockage-plein" class="bouton-dialogue" type="button" title="Vide Mes parties (sauf la partie en cours), les recherches gardées et la Corbeille ; tout est dans le fichier téléchargé">Vider</button>
-      <button id="bouton-plus-tard-stockage-plein" class="bouton-dialogue" type="button" title="Ne vide rien : la partie ne s'enregistre plus tant qu'il n'y a pas de place">Pas maintenant</button>
+      <button id="bouton-vider-stockage-plein" class="bouton-dialogue" type="button" title="Vide la Corbeille, les recherches gardées et les plus anciennes de Mes parties ; tout est dans le fichier téléchargé">Vider</button>
+      <button id="bouton-plus-tard-stockage-plein" class="bouton-dialogue" type="button" title="Ne vide rien : rien de plus ne s'enregistre tant qu'il n'y a pas de place">Pas maintenant</button>
     </div>
   </dialog>
 
@@ -4081,8 +4121,8 @@
 
   <dialog id="dialogue-confirmation" class="dialogue">
     <p id="message-confirmation"></p>
-    <!-- Fra / Eng, seulement sur la question d'installation (la boite de chargement). -->
-    <button id="bouton-langue-chargement" class="bouton-dialogue bouton-langue" type="button" data-changer-langue title="Fra / Eng : l'interface en français ou en anglais (la page se recharge)" hidden>English</button>
+    <!-- Fra / Eng / Esp, seulement sur la question d'installation (la boite de chargement). -->
+    <span id="choix-langue-chargement" class="choix-langue" data-choix-langue hidden></span>
     <div class="boutons-dialogue-cote-a-cote">
       <button id="bouton-confirmer-suppression" class="bouton-dialogue" type="button" title="Confirme la suppression">Supprimer</button>
       <button id="bouton-refuser-suppression" class="bouton-dialogue" type="button" title="Ne supprime rien">Refuser</button>
@@ -4425,6 +4465,8 @@
       <div class="ligne-solveur-position">
         <button id="bouton-chercher-solveur-position" class="bouton-dialogue bouton-a-faire" type="button" title="Lance le solveur sur cette position">Chercher</button>
         <button id="bouton-arreter-solveur-position" class="bouton-dialogue bouton-danger" type="button" hidden title="Arrête la recherche en cours">Arrêter</button>
+        <button id="bouton-mini-solveur-position" class="bouton-dialogue bouton-a-faire" type="button" title="Enlève les billes inutiles, une par une (celles du Fight style aussi) : le PZL se gagne toujours en autant de tours, pas moins, avec la même solution">Chercher un Mini</button>
+        <button id="bouton-une-solution-position" class="bouton-dialogue bouton-a-faire" type="button" title="Un PZL à plusieurs solutions : retire une bille, ou la déplace d'une case (deux s'il le faut), pour qu'il n'en reste qu'une, en autant de tours">Vers 1 solution</button>
         <button id="bouton-pzl-solveur-position" class="bouton-dialogue bouton-a-faire" type="button" disabled title="Ouvre la boîte d'un nouveau PZL My, déjà remplie : position, tours, solutions et séquence">Créer le PZL My</button>
       </div>
       <p id="etat-solveur-position" class="note-reglages"></p>
@@ -4464,6 +4506,11 @@
   <script src="./moteur/anciens-noms-puzzles.js"></script>
   <script src="./interface/anciens-noms-puzzles.js"></script>
   <script src="./donnees/traduction-anglais.js"></script>
+  <script src="./donnees/traduction-espagnol.js"></script>
+  <script src="./donnees/messages-traduits.js"></script>
+  <script src="./donnees/aide-traduite.js"></script>
+  <script src="./interface/aide-traduction.js"></script>
+  <script src="./interface/traducteur.js"></script>
   <script src="./interface/langue.js"></script>
   <script src="./moteur/plateau.js"></script>
   <script src="./moteur/regles.js"></script>
@@ -4544,6 +4591,7 @@
   <script src="./moteur/compte-volume.js"></script>
   <script src="./moteur/ordre-groupes.js"></script>
   <script src="./moteur/positions-my.js"></script>
+  <script src="./moteur/imports-my.js"></script>
   <script src="./moteur/occurrences.js"></script>
   <script src="./moteur/menaces.js"></script>
   <script src="./moteur/couleurs.js"></script>
@@ -4628,6 +4676,7 @@
   <script src="./interface/sauvegarde-complete.js"></script>
   <script src="./interface/import-parties.js"></script>
   <script src="./interface/import-variantes.js"></script>
+  <script src="./interface/import-puzzles.js"></script>
   <script src="./interface/stockage-plein.js"></script>
   <script src="./interface/objectifs-ceintures.js"></script>
   <script src="./interface/entrainement-ceintures.js"></script>
@@ -4679,6 +4728,8 @@
   <script src="./moteur/banc-fichiers.js"></script>
   <script src="./moteur/banc-puzzles.js"></script>
   <script src="./moteur/solveur-position.js"></script>
+  <script src="./moteur/solutions-distinctes.js"></script>
+  <script src="./moteur/alleger-puzzle.js"></script>
   <script src="./interface/banc-essais-page.js"></script>
   <script src="./interface/banc-essais-page-puzzles.js"></script>
   <script src="./interface/banc-essais-partie.js"></script>
@@ -4713,6 +4764,7 @@
   <script src="./interface/solveur-position-tableau.js"></script>
   <script src="./interface/solveur-position-recherche.js"></script>
   <script src="./interface/solveur-position-perd.js"></script>
+  <script src="./interface/solveur-mini.js"></script>
   <script src="./interface/solveur-position.js"></script>
   <script src="./interface/fermeture-dialogues.js"></script>
   <script src="./interface/ordre-colonne.js"></script>
@@ -4787,7 +4839,6 @@
     // La langue (interface/langue.js) : avant tout le reste, pour que la page
     // s'affiche tout de suite dans la langue choisie.
     demarrerLaLangue();
-    brancherLaCopieDeLAide(document.getElementById('bouton-copier-aide'), document.querySelector('#dialogue-aide .aide-corps'));
     // Les Valider qui attendent un geste, en vert des qu'on a change quelque chose (interface/validation-attendue.js).
     const CHOIX_QUI_CHANGENT = '.bouton-filtre, [data-niveau], .bouton-pas, .noms-connus button';
     signalerLaValidationAttendue(document.getElementById('dialogue-mode-pendules'), document.getElementById('bouton-valider-mode-pendules'), CHOIX_QUI_CHANGENT);
@@ -4984,7 +5035,8 @@
         plusTard: document.getElementById('bouton-plus-tard-stockage-plein'),
       },
       () => {
-        sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
+        // Vide pour un profil d'Entrainement : la partie affichee n'avait peut-etre rien a reenregistrer.
+        if (echecDeSauvegardeSignale) sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
         actualiserCompteursDeParties();
       }
     );
@@ -4994,14 +5046,14 @@
       elementEtatSauvegarde.classList.toggle('etat-sauvegarde-erreur', !reussie);
       if (reussie || echecDeSauvegardeSignale) return;
       echecDeSauvegardeSignale = true;
-      const place = texteDeLaPlace(placeParZone(taillesDuStockage()));
       const faireDeLaPlace = "Faites de la place : Mes parties (supprimer des parties), puis la Corbeille (la vider : une partie supprimée y garde sa place), ou Réflexion IA > Vider les recherches gardées.";
       // L'export automatique (interface/sauvegarde-complete.js ; saab, 2026-10-31), coche au depart : le contenu du
       // stockage, cette partie comprise, telecharge — puis la boite qui propose de vider ce qui encombre.
       if (exportAutomatiqueActif()) {
-        stockagePlein.proposer({ fichier: exporterToutAvecLaPartieEnCours(donnees), place });
+        stockagePlein.proposerPourLaPartie(exporterToutAvecLaPartieEnCours(donnees));
         return;
       }
+      const place = texteDeLaPlace(placeParZone(taillesDuStockage()));
       window.alert(`Cette partie ne s'enregistre plus : le stockage du navigateur est plein (${place}).\n\nElle reste entière dans cette page. Pour ne pas la perdre :\n1. Téléchargez-la (icône Exporter de la colonne de gauche).\n2. ${faireDeLaPlace}\n3. Jouez ou naviguez d'un coup : elle s'enregistre de nouveau.`);
     }
     // Au demarrage, rien n'a encore ete ecrit pour de vrai s'il n'y a pas
@@ -5170,6 +5222,7 @@
       console.error('Puzzles illisibles :', erreur);
     }
     try {
+      faireLeMenageDesDoublonsUneFois(puzzlesDisponibles.map((puzzle) => puzzle.entree));
       puzzlesDisponibles = [...puzzlesDisponibles, ...lirePuzzles({ content: listerEntreesMy('puzzles') }, true)];
     } catch (erreur) {
       console.error('Puzzles My illisibles :', erreur);
@@ -6839,7 +6892,7 @@
               basculerPuzzleFavori(nom);
             }
             oublierPartieActive();
-            definirPositionDepartSuivante(entree.pos, nom);
+            definirPositionDepartSuivante(entree.pos, nom, entree.plateau ? { plateau: entree.plateau } : {});
             demarrerRechargement();
           };
           if (obtenirIdPartieActive()) {
@@ -6874,12 +6927,15 @@
         liste: document.getElementById('liste-solveur-position'),
         chercher: document.getElementById('bouton-chercher-solveur-position'),
         arreter: document.getElementById('bouton-arreter-solveur-position'),
+        mini: document.getElementById('bouton-mini-solveur-position'),
+        uneSolution: document.getElementById('bouton-une-solution-position'),
         creerPzl: document.getElementById('bouton-pzl-solveur-position'),
         fermer: document.getElementById('bouton-fermer-solveur-position'),
       },
       {
         etatActuel: () => etatCourant(partie.obtenirArbre()),
-        creerPuzzleMy: (formulaire) => formulairePositionMy.ouvrir('puzzles', formulaire),
+        // « Chercher un Mini » et « Vers 1 solution » changent la position du jeu affiche : le PZL dit lequel.
+        creerPuzzleMy: (formulaire) => formulairePositionMy.ouvrir('puzzles', formulaire.modifie ? { ...formulaire, modifieDe: variantName } : formulaire),
         // Le petit plateau de la sequence prevue (saab, 2026-11-06 : « il faudrait montrer au clic sur le coup (ou la
         // ligne) la séquence dans le mini plateau »).
         montrerSequence: (etat, coups, titre) => petitPlateau?.montrer(etat, coups, titre),
@@ -7026,7 +7082,7 @@
       .getElementById('bouton-nouveau-puzzle-my')
       .addEventListener('click', () => formulairePositionMy.ouvrir('puzzles', null));
     boutonModifierPuzzle.addEventListener('click', () =>
-      formulairePositionMy.ouvrir('puzzles', formulairePuzzleDepuisEntree(puzzlePrevisualise.entree))
+      formulairePositionMy.ouvrir('puzzles', { ...formulairePuzzleDepuisEntree(puzzlePrevisualise.entree), modifieDe: puzzlePrevisualise.nom })
     );
     boutonSupprimerPuzzle.addEventListener('click', () => {
       const entree = puzzlePrevisualise.entree;
@@ -7045,32 +7101,12 @@
     });
     boutonExporterPuzzles.hidden = listerEntreesMy('puzzles').length === 0;
     boutonExporterPuzzles.addEventListener('click', () => telechargerPositionsMy('puzzles'));
-    document.getElementById('bouton-importer-puzzles-my').addEventListener('click', () => {
-      demarrerImportation(
-        (donnees) => {
-          const importees = donnees.content ?? [];
-          if (importees.length === 0) {
-            window.alert('Aucun puzzle trouvé dans ce fichier.');
-            return;
-          }
-          let renommees;
-          try {
-            renommees = importerEntreesMy('puzzles', importees);
-          } catch (erreur) {
-            window.alert(`Fichier illisible : ${erreur.message}`);
-            return;
-          }
-          if (renommees === null) {
-            window.alert("Impossible d'enregistrer (stockage du navigateur indisponible).");
-            return;
-          }
-          const suffixe = renommees.length > 0 ? `, dont ${renommees.length} renommé(s) (nom déjà pris)` : '';
-          window.alert(`${importees.length} puzzle(s) importé(s)${suffixe}.`);
-          demarrerRechargement();
-        },
-        (message) => window.alert(message)
-      );
-    });
+    demarrerImportDesPuzzles(
+      { importer: document.getElementById('bouton-importer-puzzles-my'), doublons: document.getElementById('bouton-doublons-puzzles-my') },
+      puzzlesDisponibles.filter((puzzle) => !puzzle.my).map((puzzle) => puzzle.entree),
+      confirmation.demander,
+      demarrerRechargement
+    );
     document
       .getElementById('bouton-creer-partie-puzzles')
       .addEventListener('click', () => creationPartie.ouvrir(puzzlePrevisualise?.texteBrut ?? positionDeLaPartieAffichee(), puzzlePrevisualise && formeNommee(puzzlePrevisualise.plateau).nom));
@@ -7173,8 +7209,10 @@
           valider: document.getElementById('bouton-valider-ceintures-jeux'),
           fermer: document.getElementById('bouton-fermer-ceintures-jeux'),
         },
-        jeuxDeLEntrainement
-      )
+        jeuxDeLEntrainement,
+        confirmation.demander
+      ),
+      { confirmer: confirmation.demander, faireDeLaPlace: stockagePlein.proposerPourUnProfil }
     );
 
     demarrerSelectionPuzzles(
@@ -7527,10 +7565,10 @@
       bandeau.hidden = !texte;
     }
     function proposerLInstallation() {
-      // Fra / Eng sur cette boite seulement (saab, 2026-10-17).
-      const boutonLangue = document.getElementById('bouton-langue-chargement');
-      boutonLangue.hidden = false;
-      document.getElementById('dialogue-confirmation').addEventListener('close', () => (boutonLangue.hidden = true), { once: true });
+      // Fra / Eng / Esp sur cette boite seulement (saab, 2026-10-17).
+      const choixLangue = document.getElementById('choix-langue-chargement');
+      choixLangue.hidden = false;
+      document.getElementById('dialogue-confirmation').addEventListener('close', () => (choixLangue.hidden = true), { once: true });
       confirmation.demander(
         // Ses mises a la ligne (saab, 2026-10-16) : styles.css, #message-confirmation.
         `Installer KAAH sur cet appareil :\n(${NOM_VERSION_KAAH_TEST}),\npour y jouer ensuite même sans internet ?\nIl télécharge ses fichiers une seule fois (${texteTaille}).\n« Plus tard » : KAAH marche quand même,\navec internet, sans rien installer ;\nAide > Nouvelle version pour installer ensuite.`,

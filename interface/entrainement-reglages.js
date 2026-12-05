@@ -18,7 +18,7 @@
 // supprimerProfilEntrainement (interface/profils-entrainement.js), htmlDuTableauDesReglages,
 // optionsDesProfilsEntrainement, htmlDeLAlerteDuProfil (interface/entrainement-alerte-profil.js),
 // direLesNiveauxDeKaiga (interface/entrainement-tableau.js), entrainementAuGrandAbalone (interface/profils-entrainement.js),
-// exporterProfilPourKAAHTest, sauverLesRetouchesEnFichier, messageDuStockagePlein,
+// exporterProfilPourKAAHTest, sauverLesRetouchesEnFichier, enregistrerOuFaireDeLaPlace,
 // importerUnProfilEntrainement (interface/entrainement-reglages-fichiers.js),
 // poserCouleurIA (interface/couleurs-ia.js), afficherHistorique
 // (interface/historique-ia.js), formaterDateKAAWA (interface/sauvegarde.js),
@@ -32,8 +32,9 @@
 // promesse de la nouvelle liste, ou null (interface/entrainement-listes.js),
 // ouvrirCeinturesJeux(sorte, listes, jeuxParSerie, lectureSeule) — promesse des listes
 // changees, par grade, ou null (interface/entrainement-ceintures-jeux.js),
-// typesDUnJeu(sorte, nom) — les types d'un jeu, pour dire ce qu'une liste impose }.
-function demarrerReglagesEntrainement(conteneur, surChangement, { lectureSeule = false, ouvrirListe, ouvrirCeinturesJeux, typesDUnJeu } = {}) {
+// typesDUnJeu(sorte, nom) — les types d'un jeu, pour dire ce qu'une liste impose,
+// confirmer (interface/confirmation.js, demander), faireDeLaPlace (interface/stockage-plein.js, proposerPourUnProfil) }.
+function demarrerReglagesEntrainement(conteneur, surChangement, { lectureSeule = false, ouvrirListe, ouvrirCeinturesJeux, typesDUnJeu, confirmer, faireDeLaPlace } = {}) {
   let brouillon = null; // { regles } retouchees pas encore validees, ou null
   let exporte = false; // le profil affiche a deja ete exporte pour KAAH_Test
   const historiqueDesRetouches = creerAnnulerRetablirDesReglages(); // Ctrl+Z, Ctrl+Y
@@ -103,19 +104,12 @@ ${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
     () => revenirA(historiqueDesRetouches.retablir(brouillon))
   );
 
-  // Le profil `nom` devient l'actif (null : le navigateur n'a rien enregistre, tout
-  // reste comme avant). Renvoie si c'est fait.
   function devenirActif(nom) {
-    if (nom === null) {
-      window.alert(messageDuStockagePlein());
-      return false;
-    }
     [brouillon, exporte] = [null, false];
     historiqueDesRetouches.oublier();
     choisirProfilEntrainementActif(nom);
     afficher();
     surChangement();
-    return true;
   }
 
   function changerDeProfil(nom) {
@@ -126,7 +120,7 @@ ${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
   function revenirALaVersion(numero) {
     const profil = profilEntrainementActif();
     if (lectureSeule || estProfilEntrainementIntegre(profil.nom) || (brouillon && !window.confirm('Abandonner les retouches pas encore validées (en orange) ?'))) return;
-    devenirActif(enregistrerProfilEntrainement(profil.nom, choisirVersion(descriptionDuProfil, profil, numero)));
+    enregistrerOuFaireDeLaPlace(() => enregistrerProfilEntrainement(profil.nom, choisirVersion(descriptionDuProfil, profil, numero)), faireDeLaPlace, devenirActif);
   }
 
   // Une liste de jeux, ou celles de toutes les ceintures (interface/entrainement-reglages-champs.js).
@@ -140,26 +134,51 @@ ${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
     afficher();
   }
 
-  // Renvoie si c'est enregistre. Sinon (stockage plein), rien ne se perd : les retouches
-  // restent en orange, et partent dans une copie de secours (saab, 2026-10-15 : « profil
-  // non validé et disparu !! »).
-  function validerLeBrouillon() {
+  // `ensuite()` : une fois enregistre. Sinon (stockage plein), rien ne se perd : les
+  // retouches restent en orange, et partent dans une copie de secours (saab, 2026-10-15 :
+  // « profil non validé et disparu !! »).
+  function validerLeBrouillon(ensuite = () => {}) {
     const date = formaterDateKAAWA(new Date());
     let profil = profilEntrainementActif();
     // Le profil integre ne change jamais : sa retouche validee en devient un nouveau.
     if (estProfilEntrainementIntegre(profil.nom)) profil = demarrerHistorique(descriptionDuProfil, { ...profil }, date, `depuis ${profil.nom}`);
     const ancien = profil.nom;
-    const nom = enregistrerProfilEntrainement(ancien, validerVersion(descriptionDuProfil, profil, brouillon, date));
-    if (nom === null) sauverLesRetouchesEnFichier(brouillon.regles, ancien);
-    return devenirActif(nom);
+    const valide = validerVersion(descriptionDuProfil, profil, brouillon, date);
+    const regles = brouillon.regles;
+    enregistrerOuFaireDeLaPlace(
+      () => enregistrerProfilEntrainement(ancien, valide),
+      faireDeLaPlace,
+      (nom) => {
+        devenirActif(nom);
+        ensuite();
+      },
+      () => sauverLesRetouchesEnFichier(regles, ancien)
+    );
   }
 
-  // Avant de fermer la boite : des retouches en orange se valident, ou l'on reste (saab,
-  // 2026-10-14 : « mes valeurs ont l'air d'être les anciennes » — fermee sans Valider).
-  function peutFermer() {
-    if (!brouillon) return true;
-    if (!window.confirm('Des retouches (en orange) ne sont pas validées.\n\nOK : les valider maintenant, puis fermer.\nAnnuler : rester dans le tableau (Valider, ou Abandonner pour les oublier).')) return false;
-    return validerLeBrouillon();
+  // Abandonner s'annule aussi (Ctrl+Z ramene les retouches).
+  function abandonnerLeBrouillon() {
+    if (brouillon) historiqueDesRetouches.retenir(brouillon);
+    brouillon = null;
+    afficher();
+  }
+
+  // Avant de fermer la boite : des retouches en orange se valident ou s'abandonnent, en le
+  // disant (saab, 2026-10-14 : « mes valeurs ont l'air d'être les anciennes » — fermee sans
+  // Valider ; 2026-12-05, stockage plein : « je ne peux plus sortir ... ça tourne en rond »).
+  function fermerSansRienOublier(fermer) {
+    if (!brouillon) return fermer();
+    const abandonner = () => {
+      abandonnerLeBrouillon();
+      fermer();
+    };
+    confirmer(
+      'Des retouches (en orange) ne sont pas validées. Les valider avant de fermer ? Échap, ou toucher à côté de cette boîte : rester dans le tableau.',
+      () => validerLeBrouillon(fermer),
+      'Valider et fermer',
+      { texte: 'Abandonner les retouches', surRefus: abandonner, danger: true },
+      { confirmerVert: true }
+    );
   }
 
   // Maj + clic sur une coche (interface/entrainement-tableau.js) : le tableau se relit une fois.
@@ -192,23 +211,19 @@ ${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
       retenirLesGradesEnColonnes(enColonnes);
       afficher();
     } else if (evenement.target.closest('[data-abandonner]')) {
-      // Abandonner s'annule aussi (Ctrl+Z ramene les retouches).
-      if (brouillon) historiqueDesRetouches.retenir(brouillon);
-      brouillon = null;
-      afficher();
+      abandonnerLeBrouillon();
     } else if (evenement.target.closest('[data-valider]') && brouillon) {
       validerLeBrouillon();
     } else if (evenement.target.closest('[data-exporter]')) {
       exporterPourKAAHTest();
     } else if (evenement.target.closest('[data-importer]')) {
       if (brouillon && !window.confirm('Abandonner les retouches pas encore validées (en orange) ?')) return;
-      importerUnProfilEntrainement(devenirActif);
+      importerUnProfilEntrainement(faireDeLaPlace, devenirActif);
     } else if (evenement.target.closest('[data-supprimer]')) {
       const nom = profilEntrainementActif().nom;
       if (!window.confirm(`Supprimer le profil « ${nom} » ? Il ira dans la corbeille (bouton Corbeille, en bas), d'où il se restaure.`)) return;
-      if (!supprimerProfilEntrainement(nom)) return window.alert(messageDuStockagePlein().replace(/\n\nRien n’est perdu[^\n]*/, ''));
-      devenirActif(profilEntrainementIntegre().nom);
+      enregistrerOuFaireDeLaPlace(() => supprimerProfilEntrainement(nom), faireDeLaPlace, () => devenirActif(profilEntrainementIntegre().nom));
     }
   });
-  return { afficher, peutFermer };
+  return { afficher, fermerSansRienOublier };
 }

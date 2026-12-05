@@ -30,8 +30,8 @@ const TITRES_DES_CEINTURES_JEUX = { variantes: 'Ceintures × Variantes', pzl: 'C
 // listes, jeuxParSerie, lectureSeule) — `listes` : par grade, sa liste (« nom|!impose|
 // #type=n », ou undefined : ce que le grade propose de lui-meme) ; `jeuxParSerie` : par
 // grade — : une promesse des listes changees (par grade, la nouvelle liste, ou undefined
-// si elle n'a pas bouge), ou null si on ferme.
-function demarrerCeinturesJeux(elements, jeuxDuPlateau) {
+// si elle n'a pas bouge), ou null si on ferme. `confirmer` : interface/confirmation.js, demander.
+function demarrerCeinturesJeux(elements, jeuxDuPlateau, confirmer) {
   let terminer = null;
   let sorte = 'variantes';
   let jeux = []; // { nom, types, detail, douteux, proposable, position, grades (qui le proposent d'eux-memes) }
@@ -168,7 +168,10 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau) {
   function preregler() {
     const { puzzles } = jeuxDuPlateau();
     const proposables = jeux.filter((jeu) => jeu.proposable).map((jeu) => puzzles.find((puzzle) => puzzle.nom === jeu.nom));
-    colonnes.preregler((grade) => prereglageDesPuzzles(proposables, grade));
+    const remplir = () => colonnes.preregler((grade) => prereglageDesPuzzles(proposables, grade));
+    // Le second clic, lui, remet le tableau d'avant : rien a confirmer.
+    if (colonnes.estPreregle()) return remplir();
+    confirmer('Remplacer tout le tableau par le préréglage ? Vos coches et vos 📌 de toutes les ceintures sont remplacées. Un second clic sur « Préréglage par catégorie » les remet.', remplir, 'Remplacer');
   }
   // Maj + clic (interface/entrainement-ceintures-jeux-colonnes.js).
   brancherClicMajusculeDesCeintures(elements.corps, grades, caseDe, poser, verifier);

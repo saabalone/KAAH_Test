@@ -14,7 +14,7 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition, ecrirePosition,
 // SEPARATEUR_DES_CAMPS (moteur/notation.js), couleursDuPlateau,
-// formeDuPlateau (moteur/plateau.js), erreurDePosition, BILLES_MAX_PAR_CAMP
+// formeDuPlateau (moteur/plateau.js), erreurDePosition
 // (moteur/variantes.js), lireNomPuzzle (moteur/puzzles.js), TYPES_DE_VARIANTE
 // (moteur/classement.js), nomDisponible (moteur/corbeille.js) viennent de
 // fichiers charges avant celui-ci.
@@ -102,6 +102,9 @@ function createurEnregistre(createur) {
   return createur.trim() ? `${PREFIXE_CREATEUR}${createur}` : '';
 }
 
+// Le champ `plateau`, propre a KAAH : le Grand Abalone seulement, l'entree d'Abalone reste celle de KAAWA.
+const champDuPlateau = () => (formeDuPlateau().nom === FORME_ABALONE.nom ? {} : { plateau: formeDuPlateau().nom });
+
 function billesParCamp(position) {
   const etat = lirePosition(position);
   const couleurs = Object.values(couleursDuPlateau(etat.plateau));
@@ -120,7 +123,8 @@ function billesParCamp(position) {
 // creation d'un puzzle (demande de saab), jamais a trancher.
 function aMoinsDeBillesQuUnJeuComplet(position) {
   const { noiresPosees, blanchesPosees, ejectionsNoires, ejectionsBlanches } = billesParCamp(position);
-  return noiresPosees + ejectionsNoires < BILLES_MAX_PAR_CAMP || blanchesPosees + ejectionsBlanches < BILLES_MAX_PAR_CAMP;
+  const { billesParCamp: completes } = formeDuPlateau();
+  return noiresPosees + ejectionsNoires < completes || blanchesPosees + ejectionsBlanches < completes;
 }
 
 // Handicaps de KAAWA (process_final_save) : « score » si une bille est deja
@@ -134,7 +138,7 @@ function entreeVarianteMy({ nomSaisi, createur, date, position, types, source })
   const { noiresPosees, blanchesPosees, ejectionsNoires, ejectionsBlanches } = billesParCamp(position);
   const handiScore = ejectionsNoires !== 0 || ejectionsBlanches !== 0;
   const handiBilles =
-    noiresPosees + ejectionsNoires !== BILLES_MAX_PAR_CAMP || blanchesPosees + ejectionsBlanches !== BILLES_MAX_PAR_CAMP;
+    noiresPosees + ejectionsNoires !== formeDuPlateau().billesParCamp || blanchesPosees + ejectionsBlanches !== formeDuPlateau().billesParCamp;
 
   let nom = nomSaisi || date;
   if (handiScore) nom = `_${ejectionsNoires}_${nom} _${ejectionsBlanches}`;
@@ -150,6 +154,7 @@ function entreeVarianteMy({ nomSaisi, createur, date, position, types, source })
     handi_bille: texteBooleen(handiBilles || source?.handi_bille === 'True'),
     Type: Object.fromEntries(TYPES_DE_VARIANTE.map(({ cle }) => [cle, texteBooleen(types.includes(cle))])),
     admin: false,
+    ...champDuPlateau(),
   };
 }
 
@@ -184,6 +189,7 @@ function entreePuzzleMy(formulaire) {
     sol: '',
     sol_starts: formulaire.debutsDeSolution,
     admin: false,
+    ...champDuPlateau(),
   };
 }
 
@@ -290,7 +296,8 @@ function enJsonCommePython(valeur) {
 }
 
 function fichierPositionsMy(entrees) {
-  const lignes = entrees.map((entree) => `  ${enJsonCommePython(entree)}`);
+  // `importDe` ne sert qu'au rangement de la liste, sur cet appareil (moteur/imports-my.js).
+  const lignes = entrees.map(({ importDe, ...entree }) => `  ${enJsonCommePython(entree)}`);
   const corps = lignes.length > 0 ? `${lignes.join(',\n')}\n` : '';
   return `{"content": [\n${corps}]}\n`;
 }

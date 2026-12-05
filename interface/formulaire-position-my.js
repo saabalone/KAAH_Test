@@ -29,6 +29,7 @@ const CHOIX_PUZZLE_PAR_DEFAUT = { typeDePuzzle: 'PZL', niveau: 'E', premierJoueu
 function demarrerFormulairePositionMy(elements, rappels) {
   let genre = 'variantes';
   let source = null;
+  let modifieDe = null; // le nom du PZL que l'on copie ou que le solveur a change (moteur/imports-my.js)
   let choix = { ...CHOIX_PUZZLE_PAR_DEFAUT };
   const editeur = demarrerEditeurPosition(elements.editeur, afficherResume);
   const boutonsDeChoix = [...elements.sectionPuzzle.querySelectorAll('[data-choix]')];
@@ -67,13 +68,14 @@ function demarrerFormulairePositionMy(elements, rappels) {
       const types = [...casesTypes].filter(([, caseACocher]) => caseACocher.checked).map(([cle]) => cle);
       return entreeVarianteMy({ ...commun, types, source });
     }
-    return entreePuzzleMy({
+    const entree = entreePuzzleMy({
       ...commun,
       ...choix,
       toursMaximum: elements.tours.value.trim(),
       solutionsAuPremierCoup: elements.solutions.value.trim(),
       debutsDeSolution: elements.debuts.value.trim(),
     });
+    return modifieDe ? { ...entree, modifieDe } : entree;
   }
 
   // Ce qui est refuse, ou null. Meme ordre que KAAWA : la position, puis les tours.
@@ -138,7 +140,7 @@ function demarrerFormulairePositionMy(elements, rappels) {
       return;
     }
     rappels.confirmer(
-      'Moins de 14 billes dans un camp (éjectées comprises) : est-ce un Mini PZL ?',
+      `Moins de ${formeDuPlateau().billesParCamp} billes dans un camp (éjectées comprises) : est-ce un Mini PZL ?`,
       () => {
         choix = { ...choix, typeDePuzzle: 'Mini_PZL' };
         afficherResume();
@@ -162,6 +164,7 @@ function demarrerFormulairePositionMy(elements, rappels) {
   function ouvrir(nouveauGenre, formulaire) {
     genre = nouveauGenre;
     source = formulaire?.source ?? null;
+    modifieDe = formulaire?.modifieDe ?? null;
     const estPuzzle = genre === 'puzzles';
     // `formulaire.titre` : un formulaire rempli ailleurs qu'a partir d'un original (le Solveur, interface/solveur-position.js).
     elements.titre.textContent =

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAAH en Android</title>
+<style>
+  body { font: 18px/1.5 sans-serif; max-width: 42em; margin: 0 auto; padding: 16px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 1.5em; margin-top: 0; }
+  h2 { font-size: 1.2em; margin-top: 1.6em; border-bottom: 2px solid #1f7a3a; padding-bottom: 4px; }
+  li { margin-bottom: 8px; }
+  code, pre { background: #eee; border-radius: 4px; }
+  code { padding: 1px 4px; word-break: break-all; }
+  pre { padding: 10px; white-space: pre-wrap; }
+  .note { background: #fff4d6; border-left: 5px solid #cc6a00; padding: 8px 12px; margin: 12px 0; }
+  .methode-a { background: #e6f4ea; border-left: 5px solid #1f7a3a; padding: 4px 14px; margin: 16px 0; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #e4e4e4; }
+    a { color: #8ab4f8; }
+    code, pre { background: #333; }
+    .note { background: #4a3b16; }
+    .methode-a { background: #1c3324; }
+  }
+</style>
+</head>
+<body>
+
+<h1>KAAH en Android</h1>
+<p><a href="INSTALLATION_ANDROID.html" lang="fr">Français</a> · <a href="INSTALLATION_ANDROID_EN.html" lang="en">English</a> · <b>Español</b></p>
+<p>Instrucciones para los probadores. Dos métodos: <b>A</b> (con la dirección de internet, recomendado) o <b>B</b> (con el archivo <b>KAAH.zip</b> recibido, sin internet).</p>
+<div class="note"><b>Importante.</b> Abrir un archivo local en un navegador está <b>menos admitido en Android</b> que en el
+ordenador: según el teléfono y el navegador, funciona o no. <b>Es justo lo que estamos probando.</b>
+Si no funciona, apunta exactamente qué pasa y en qué navegador.</div>
+
+<div class="methode-a">
+<h2>Método A — con la dirección de internet (recomendado)</h2>
+<p>Dirección de KAAH: <b>https://saabalone.github.io/KAAH_Test/</b><br>Hace falta internet <b>una sola vez</b>, para la instalación; después KAAH funciona <b>sin conexión</b> como una aplicación de verdad.</p>
+<ol>
+<li>Abre <b>Chrome</b> y escribe la dirección. Espera a que el tablero se vea entero (la primera vez, KAAH se copia en el teléfono).</li>
+<li>Toca el menú <b>⋮</b> (arriba a la derecha), y luego <b>Instalar aplicación</b> (o, según la versión: <b>Añadir a pantalla de inicio</b>, y luego <b>Instalar</b>).</li>
+<li>Confirma con <b>Instalar</b>. El icono <b>KAAH</b> aparece en la pantalla de inicio.</li>
+<li><b>Abre KAAH desde su icono</b> (y no desde Chrome): se abre a pantalla completa, sin barra de direcciones.</li>
+<li><b>Prueba sin conexión</b>: cierra KAAH, activa el <b>modo avión</b>, vuelve a abrir KAAH desde su icono: debe abrirse y poder jugarse.</li>
+</ol>
+<p>Otros navegadores: <b>Samsung Internet</b>: menú ☰ → Añadir página a → Pantalla de inicio. <b>Opera</b>: menú → Pantalla de inicio.
+<b>Firefox</b>: menú ⋮ → Instalar.</p>
+<p><b>Opera: no uses «Página sin conexión»</b>. Solo guarda una foto de la página, donde el juego no funciona
+(tablero sin relieve, botones que no responden, y el botón del avión propone volver a conectarse). Solo «Pantalla de inicio» instala KAAH.</p>
+<p><b>Actualizar</b>: abre KAAH con internet. Si aún no has tocado nada, se recarga solo en la nueva
+versión (unos segundos); si no, estará la próxima vez que lo abras.
+El número de versión está arriba en la ventana <b>Ayuda</b>.</p>
+</div>
+
+<h2>Método B — sin internet, con el archivo KAAH.zip</h2>
+<ol>
+<li>Guarda <b>KAAH.zip</b> en la carpeta <b>Descargas</b> del teléfono (desde un mensaje, un correo, o por cable USB).</li>
+<li>Abre la aplicación <b>Archivos</b>, ve a <b>Descargas</b>, toca <b>KAAH.zip</b> y luego <b>Extraer</b>.
+  Aparece una carpeta <b>KAAH</b>. No la muevas.</li>
+<li>Abre un navegador (<b>Chrome</b>, <b>Opera</b> o <b>Firefox</b>) y, en la <b>barra de direcciones</b>, escribe:
+  <pre>file:///storage/emulated/0/Download/KAAH/index.html</pre>
+  Si tu carpeta no está en Descargas, adapta la ruta. Para conocerla: en <b>Archivos</b>,
+  pulsación larga en <code>index.html</code> → <b>Detalles</b> (o <b>Información</b>) → ruta.</li>
+<li>Aparece el tablero de Abalone, con las canicas negras abajo.</li>
+<li>Para encontrarlo después: añade la página a los <b>favoritos</b> del navegador.</li>
+</ol>
+<p><b>Si el navegador se niega</b> (mensaje «acceso denegado», «archivo no encontrado» o página vacía): prueba otro navegador
+(Opera funcionó en nuestras pruebas), y apunta el mensaje exacto.</p>
+<p>No abras <code>index.html</code> tocándolo directamente en la aplicación Archivos: en general no funciona
+(aviso <code>content://</code>).</p>
+<div class="note"><b>Bueno es saberlo.</b> Tus partidas se guardan en <b>el navegador que usas</b>. Otro navegador, otras partidas.
+La ventana de Ayuda (botón <b>i?</b>) muestra la versión también con el método B.</div>
+
+<h2>Qué comprobar</h2>
+<p>Para cada línea: ✔ funciona, ✘ no funciona (di por qué). Haz el método A, y si puedes también el B.</p>
+<ol>
+<li><b>Método A</b>: se propone «Instalar aplicación»; aparece el icono <b>KAAH</b>; abierto desde el icono, KAAH se ve sin barra de direcciones y <b>en modo avión</b>; la <b>versión</b> se ve en la Ayuda (por ejemplo «KAAH_Test_ph32_v56»).</li>
+<li>El tablero se ve, y las canicas están bien colocadas. ¿En qué navegador?</li>
+<li>Juegas 3 jugadas (toca una canica, y luego una casilla verde). Las casillas y los botones son bastante grandes para tu dedo.</li>
+<li>Sales del navegador y vuelves a abrir la página: la partida sigue.</li>
+<li>Toca un reloj: los dos pasan de <b>verde</b> a negro/blanco con dos líneas verdes; tócalo otra vez: vuelven al verde (pausa).</li>
+<li>El botón <b>Sonidos</b> abre la lista; una jugada hace ruido (volumen multimedia encendido).</li>
+<li>El botón <b>Cara a cara</b>: pruébalo entre dos, con el teléfono plano y la pantalla en horizontal. ¿Se lee todo desde cada lado?</li>
+<li>En <b>vertical</b>, y luego en <b>horizontal</b>, el <b>zoom con dos dedos</b> funciona. (Previsto: no funciona en Cara a cara horizontal.)</li>
+<li>El botón <b>i?</b> abre la Ayuda; puedes cerrarla con <b>Cerrar</b>, arriba o abajo.</li>
+<li>¿Va <b>lento</b> el teléfono? (jugar, abrir la Secuencia: ¿respuesta inmediata o con espera?)</li>
+</ol>
+
+<h2>Si no funciona</h2>
+<ul>
+<li><b>La página ya no responde</b> (visto una vez): usa la orden <b>Atrás</b> del teléfono, y vuelve a la página de KAAH.
+  Apunta lo que hacías justo antes.</li>
+<li>No hay sonido: toca primero la pantalla una vez, y comprueba el volumen «multimedia».</li>
+</ul>
+
+<h2>Para enviarme</h2>
+<p>Copia este modelo, rellénalo y envíamelo:</p>
+<pre>Método usado (A: dirección / B: archivo):
+Teléfono (marca, modelo):
+Android (versión):
+Navegador y versión:
+Versión de KAAH (ventana Ayuda, i?):
+Dirección escrita (y si ha funcionado):
+Resultado de las comprobaciones (✔ o ✘):
+Lo que no ha funcionado (con una captura de pantalla si es posible):
+Lo que echas en falta (ver «Lo que aún no está en KAAH»):</pre>
+
+</body>
+</html>

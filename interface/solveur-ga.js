@@ -21,8 +21,8 @@ const CODE_DU_WORKER_SOLVEUR_GA = `
 `;
 
 // Renvoie { verifier, jouer, arreter }. verifier({ position, noirGagne, tours, limiteSecondes }) -> Promise<{ verdict ('valide' | 'invalide'
-// | 'indetermine' | 'erreur'), solutions (tous les premiers tours gagnants de Noir, chacun « position>position », seulement s'il gagne), nombreDeSolutions (un sumito a
-// 4, 3 ou 2 billes est la meme solution, les 2 coups dans l'autre ordre aussi) }> :
+// | 'indetermine' | 'erreur'), solutions (tous les premiers tours gagnants de Noir, chacun « position>position », seulement s'il gagne), distinctes (une par solution, au nombre de billes et a
+// l'ordre des 2 coups pres), nombreDeSolutions }> :
 // « le gagnant ejecte ses 10 billes en `tours` tours », Noir au trait avec ses 2 coups (solveur/solveur-ga.cpp, ga_verifier ; 0 s :
 // sans limite). jouer({ position, noirGagne, traitAuGagnant, coupsRestants, tours, limiteSecondes }) -> Promise<{ position (apres son
 // coup, ou null) }> (ga_jouer). Les demandes passent une par une, dans l'ordre.
@@ -81,7 +81,7 @@ const VERDICTS_DU_SOLVEUR_GA = { VALID: 'valide', INVALID: 'invalide', INDETERMI
 function lireReponseSolveurGa(texte) {
   const [mot, , , solutions = '', distinctes = ''] = String(texte).trim().split(' ');
   const liste = (tours) => (tours ? tours.split('|') : []);
-  return { verdict: VERDICTS_DU_SOLVEUR_GA[mot] ?? 'erreur', solutions: liste(solutions), nombreDeSolutions: liste(distinctes).length };
+  return { verdict: VERDICTS_DU_SOLVEUR_GA[mot] ?? 'erreur', solutions: liste(solutions), distinctes: liste(distinctes), nombreDeSolutions: liste(distinctes).length };
 }
 
 // « GAGNE <tours> <positions> <secondes> <position apres le coup> », de meme « TIENT » et « PERD » ; « RIEN », « INDETERMINE » et

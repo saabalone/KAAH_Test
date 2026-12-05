@@ -29,14 +29,14 @@
       "plateau": "Grand Abalone"
     },
     {
-      "PZL_name": "Mini_PZL_E_0011 GA, (-9-8)xtr2x2",
+      "PZL_name": "Mini_PZL_E_0011 GA, (-9-8)xtr2x1",
       "date": "",
       "pos": "9h6i6j89_8d2j56k7",
       "creator": "©saab",
       "type": "Mini_PZL_E",
       "winner": "Noir",
       "nb tour": "2",
-      "move1 sol ": "2",
+      "move1 sol ": "1",
       "sol": "",
       "sol_starts": "",
       "original_type": "pzl",
@@ -85,6 +85,21 @@
       "plateau": "Grand Abalone"
     },
     {
+      "PZL_name": "Mini_PZL_E_0015 GA, (-9-8)xtr3x1",
+      "date": "",
+      "pos": "9i6710j9k711_8d3j611k810",
+      "creator": "©saab",
+      "type": "Mini_PZL_E",
+      "winner": "Noir",
+      "nb tour": "3",
+      "move1 sol ": "1",
+      "sol": "",
+      "sol_starts": "",
+      "original_type": "pzl",
+      "plateau": "Grand Abalone",
+      "modifieDe": "Mini_PZL_E_0015 GA, (-9-8)xtr3x5"
+    },
+    {
       "PZL_name": "Mini_Pzl_E_0017 GA, (-9-8)xtr3x1",
       "date": "",
       "pos": "9g68h8i78_8d3j79k710",
@@ -99,18 +114,33 @@
       "plateau": "Grand Abalone"
     },
     {
-      "PZL_name": "Mini_Pzl_E_0019 GA, (-9-8)xtr3x11",
+      "PZL_name": "Mini_Pzl_E_0019 GA, (-9-8)xtr3x3",
       "date": "",
       "pos": "9e6f689g6h89_8c3f1011h1011",
       "creator": "©saab",
       "type": "Mini_PZL_E",
       "winner": "Noir",
       "nb tour": "3",
-      "move1 sol ": "11",
+      "move1 sol ": "3",
       "sol": "",
       "sol_starts": "",
       "original_type": "pzl",
       "plateau": "Grand Abalone"
+    },
+    {
+      "PZL_name": "Mini_Pzl_E_0019 GA, (-9-8)xtr3x1",
+      "date": "",
+      "pos": "9e6f679g6h89_8c3f1011h1011",
+      "creator": "©saab",
+      "type": "Mini_PZL_E",
+      "winner": "Noir",
+      "nb tour": "3",
+      "move1 sol ": "1",
+      "sol": "",
+      "sol_starts": "",
+      "original_type": "pzl",
+      "plateau": "Grand Abalone",
+      "modifieDe": "Mini_Pzl_E_0019 GA, (-9-8)xtr3x3"
     },
     {
       "PZL_name": "Mini_Pzl_M_0022 GA, (-9-8)xtr3x1",

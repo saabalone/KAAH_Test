@@ -53,7 +53,12 @@ let actualiserBoutonsCorbeille = () => {};
 // Envoie `donnees` (une entree My intacte, ou { id, donnees } pour une
 // partie) a la corbeille. `genre` : 'variantes', 'puzzles' ou 'parties'.
 function envoyerALaCorbeille(genre, donnees) {
-  const reussi = ecrireCorbeille(mettreALaCorbeille(listerCorbeille(), genre, donnees));
+  return envoyerPlusieursALaCorbeille(genre, [donnees]);
+}
+
+// Une seule ecriture : tous, ou aucun si le navigateur refuse.
+function envoyerPlusieursALaCorbeille(genre, plusieurs) {
+  const reussi = ecrireCorbeille(plusieurs.reduce((corbeille, donnees) => mettreALaCorbeille(corbeille, genre, donnees), listerCorbeille()));
   actualiserBoutonsCorbeille();
   return reussi;
 }

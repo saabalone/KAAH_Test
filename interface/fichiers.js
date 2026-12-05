@@ -98,7 +98,7 @@ function demarrerImportation(surFichierChoisi, surErreur) {
     if (!fichier) return;
     fichier
       .text()
-      .then((texte) => surFichierChoisi(JSON.parse(texte)))
+      .then((texte) => surFichierChoisi(JSON.parse(texte), fichier.name))
       .catch(() => surErreur(`"${fichier.name}" n'est pas un fichier de partie lisible.`));
   });
   document.body.appendChild(entree);

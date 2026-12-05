@@ -27,7 +27,7 @@ const SECONDES_PAR_MINUTE_DU_SOLVEUR = 60;
 const texteDeLaPosition = (etat) => `${ecrirePosition(etat)} — ${NOM_DU_CAMP_DU_SOLVEUR[etat.joueurAuTrait]} au trait`;
 
 // `elements` : { bouton (l'icone), panneau, position, boutonsGagnant (data-gagnant), perd, toursMax, minutes, toutes (la case
-// « Chercher toutes les solutions »), etat, resultat, liste, chercher, arreter, creerPzl, fermer }. `rappels` : {
+// « Chercher toutes les solutions »), etat, resultat, liste, chercher, arreter, mini, uneSolution, creerPzl, fermer }. `rappels` : {
 // etatActuel(), creerPuzzleMy(formulaire) (la boite My, deja remplie), montrerSequence(etat, coups, titre) (le petit
 // plateau, interface/sequence-prevue.js) }. Renvoie { actualiser } — a appeler apres chaque coup ou navigation.
 function demarrerSolveurPosition(elements, rappels) {
@@ -38,6 +38,8 @@ function demarrerSolveurPosition(elements, rappels) {
   let enCours = false;
   let cherche = null; // { etat, gagnant } de la derniere recherche
   let recherche = null; // son resultat (interface/solveur-position-recherche.js), quand un gain est prouve
+  let allegement = null; // ou les positions de « Chercher un Mini » et « Vers 1 solution » (interface/solveur-mini.js)
+  let choisie = null; // celle qu'on regarde : « Créer le PZL My » la prend
 
   const entier = (champ, defaut) => {
     const valeur = Number(champ.value);
@@ -45,14 +47,26 @@ function demarrerSolveurPosition(elements, rappels) {
   };
   const dire = (texte) => (elements.etat.textContent = texte);
   const montrerLaSequence = ({ coup, coups }) => rappels.montrerSequence(cherche.etat, coups, `Solveur : ${coup.toUpperCase()}, ${recherche.nomDuGagnant} doit gagner`);
-  const afficherTableau = () => elements.liste.replaceChildren(...(recherche?.lignes ? lignesDuTableauDuSolveur(recherche, montrerLaSequence) : []));
+  function afficherTableau() {
+    if (allegement) elements.liste.replaceChildren(...lignesDesPositionsTrouvees(allegement, choisie, choisirLaPosition));
+    else elements.liste.replaceChildren(...(recherche?.lignes ? lignesDuTableauDuSolveur(recherche, montrerLaSequence) : []));
+  }
+  function choisirLaPosition(trouvee) {
+    choisie = trouvee;
+    afficherTableau();
+    afficherChoix();
+    rappels.montrerSequence(lirePositionDuPuzzle(trouvee.position), trouvee.solutions[0]?.textes ?? [], `Solveur : ${trouvee.libelle}`);
+  }
 
   function afficherChoix() {
     for (const bouton of elements.boutonsGagnant) bouton.classList.toggle('bouton-actif', !perd && bouton.dataset.gagnant === gagnant);
     elements.perd.classList.toggle('bouton-actif', perd);
     elements.chercher.hidden = enCours;
     elements.arreter.hidden = !enCours;
-    elements.creerPzl.disabled = enCours || !recherche?.fini || recherche.perd || !recherche.lignes.some(({ verdict }) => verdict === 'valide');
+    elements.creerPzl.disabled = enCours || (allegement ? !choisie : !recherche?.fini || recherche.perd || !recherche.lignes.some(({ verdict }) => verdict === 'valide'));
+    // Chercher et Perd : le solveur d'Abalone seulement.
+    for (const bouton of [elements.chercher, elements.perd]) bouton.disabled = enGrandAbaloneIci();
+    for (const bouton of [elements.mini, elements.uneSolution]) bouton.disabled = enCours || perd;
     for (const champ of [elements.toursMax, elements.minutes, elements.toutes]) champ.disabled = enCours;
     elements.position.textContent = etat ? texteDeLaPosition(etat) : '';
   }
@@ -93,10 +107,13 @@ function demarrerSolveurPosition(elements, rappels) {
     ajouterUneLigne(`Séquence : ${sequence ? sequenceNumerotee(sequence) : 'pas trouvée à temps'}`);
   }
 
-  async function chercher() {
+  // `genre` : null (le gain et ses solutions, ou les coups qui perdent), 'mini' ou 'une-solution' (interface/solveur-mini.js).
+  async function chercher(genre = null) {
     // La position et le camp de CETTE recherche : le plateau peut bouger pendant qu'elle tourne.
     cherche = { etat, gagnant, perd };
     recherche = null;
+    allegement = null;
+    choisie = null;
     afficherTableau();
     elements.resultat.replaceChildren();
     const quoi = perd ? 'ses coups qui perdent' : `${NOM_DU_CAMP_DU_SOLVEUR[cherche.gagnant]} doit gagner`;
@@ -105,7 +122,7 @@ function demarrerSolveurPosition(elements, rappels) {
     const toursMax = entier(elements.toursMax, TOURS_MAX_DU_SOLVEUR);
     const limiteS = entier(elements.minutes, minutesConseilleesDuSolveur(toursMax)) * SECONDES_PAR_MINUTE_DU_SOLVEUR;
     solveur?.arreter();
-    const celuiCi = creerSolveur({ limiteDepart: limiteS, limiteParCoup: limiteS });
+    const celuiCi = genre ? creerJugeDuPlateau(limiteS) : creerSolveur({ limiteDepart: limiteS, limiteParCoup: limiteS });
     solveur = celuiCi;
     const arrete = () => solveur !== celuiCi;
     enCours = true;
@@ -122,6 +139,20 @@ function demarrerSolveurPosition(elements, rappels) {
       },
       arrete,
     };
+    if (genre) {
+      await rechercherUnAllegement(cherche, { toursMax, genre }, celuiCi, {
+        ...rappelsDeLaRecherche,
+        montrerLesTrouvees: (trouve) => {
+          if (arrete()) return;
+          allegement = trouve;
+          afficherTableau();
+        },
+      });
+      if (arrete()) return;
+      fini();
+      if (allegement && !choisie) choisirLaPosition(allegement.trouvees[0]);
+      return;
+    }
     if (cherche.perd) {
       const lesPertes = await rechercherLesCoupsQuiPerdent(cherche, { toursMax }, celuiCi, rappelsDeLaRecherche);
       if (arrete()) return;
@@ -148,6 +179,8 @@ function demarrerSolveurPosition(elements, rappels) {
   }
 
   elements.chercher.addEventListener('click', () => chercher());
+  elements.mini.addEventListener('click', () => chercher('mini'));
+  elements.uneSolution.addEventListener('click', () => chercher('une-solution'));
   elements.arreter.addEventListener('click', () => {
     solveur?.arreter();
     solveur = null;
@@ -159,6 +192,7 @@ function demarrerSolveurPosition(elements, rappels) {
   // toutes ont ete jugees (sinon « xtr4y », sans nombre, comme KAAWA) ; les debuts de solution : la sequence de chaque
   // solution, au format de KAAWA.
   elements.creerPzl.addEventListener('click', () => {
+    if (allegement) return rappels.creerPuzzleMy(formulaireDeLaPositionTrouvee(allegement, choisie));
     const { tours, campGagnant, toutes, toutesJugees, lignes } = recherche;
     const solutions = lignes.filter(({ verdict }) => verdict === 'valide');
     const decalageDuGagnant = campGagnant === 'noir' ? 0 : 1;

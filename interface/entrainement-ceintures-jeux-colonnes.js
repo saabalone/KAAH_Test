@@ -11,7 +11,7 @@
 // (interface/clic-majuscule.js) vient d'un fichier charge avant celui-ci.
 
 // `outils` : { corps, grades, listeDe(grade), poserLaListe(grade, liste), verifier(),
-// boutonPrereglage }. Renvoie { remettre (a l'ouverture), preregler(listeDuGrade),
+// boutonPrereglage }. Renvoie { remettre (a l'ouverture), preregler(listeDuGrade), estPreregle(),
 // copier(grade), coller(grade, jusquIci) }.
 function creerColonnesDesCeintures(outils) {
   let avantPrereglage = null; // les listes d'avant le prereglage : un second clic les remet
@@ -54,7 +54,7 @@ function creerColonnesDesCeintures(outils) {
     outils.verifier();
   }
 
-  return { remettre, preregler, copier, coller };
+  return { remettre, preregler, estPreregle: () => avantPrereglage !== null, copier, coller };
 }
 
 // `caseDe(rangee, grade, quoi)`, `poser(nom, grade, quoi, oui)`, `verifier()` : ceux du

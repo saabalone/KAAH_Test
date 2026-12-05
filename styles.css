@@ -6519,9 +6519,11 @@ body:not(.version-locale) .bouton-version-locale { display: none; }
    qd elle est vue »). */
 .partie-labalone-vue td:nth-child(3) { color: #b070e0; }
 #banc-resultats .tableau-revoir-labalone tr.banc-regardee td:nth-child(3) { color: #e0832a; font-weight: bold; }
-/* Un jeu dont on montre la position : orange ; deja vu : violet (interface/jeux-vus.js). */
+/* Un jeu dont on montre la position : orange ; deja vu : violet (interface/jeux-vus.js). Un PZL My modifie : son
+   objectif, a droite, en jaune (interface/puzzles.js). */
 .jeu-regarde { color: #e0832a; font-weight: bold; }
 .jeu-vu { color: #b070e0; }
+.objectif-puzzle.puzzle-modifie { color: #ffee55; }
 /* Ses lignes centrees en hauteur, le bouton Voir en face de sa partie ; et Voir aussi en violet une fois
    vue (saab, 2026-11-08 : « il faut centrer les lignes [...] on dirait que le btn Voir semble décalé (le
    passer aussi en violet qd vu car pas évident de savoir quelle partie on a vu, le violet Essai est à
@@ -6806,6 +6808,8 @@ body:not(.version-de-travail) .seulement-version-de-travail { display: none; }
 .ligne-solveur-sequence { cursor: pointer; }
 .ligne-solveur-sequence:hover { background: #2a2a2a; }
 #liste-solveur-position { min-height: 0; overflow-y: auto; }
+.ligne-solveur-trouvee { overflow-wrap: anywhere; }
+.ligne-solveur-choisie { color: #ffa500; }
 .actions-type-jeux { display: flex; align-items: center; gap: 6px; }
 
 /* Les mises a la ligne d'un message de confirmation (« \n », ex. l'installation) se voient. */
@@ -6956,16 +6960,15 @@ label[title] {
 #tableau-noms-profils-ia .nom-actuel-ia { font-weight: bold; }
 
 /* La langue (interface/langue.js) : ce qui ne se montre qu'en anglais, le bouton Fra/Eng. */
-.seulement-en-anglais { display: none; }
-.en-anglais .seulement-en-anglais { display: flex; }
-.aide-a-traduire { flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; color: #e0832a; font-size: 13px; }
 .boutons-entete-aide { display: flex; gap: 6px; align-items: flex-start; }
 /* Sous le hors-ligne, a gauche (index.html) : sa largeur, pas celle de la colonne. */
 .aide-entete .bouton-nouvelle-version { display: block; justify-self: start; margin: 2px 0 6px; }
 .aide-entete .bouton-nouvelle-version[hidden] { display: none; }
 /* En cours (recherche, chargement, installation ; index.html, marquerLaVersionEnCours) : orange, le signal « actif ». */
 #bouton-nouvelle-version.bouton-en-cours { background: #cc6a00; border-color: #cc6a00; color: #ffffff; }
-#bouton-langue-chargement { margin: 0 0 6px; }
+.choix-langue { display: flex; gap: 6px; }
+.choix-langue[hidden] { display: none; }
+#choix-langue-chargement { margin: 0 0 6px; }
 
 /* LabAl : l'essai en Blanc en blanc, en Noir en gris (interface/banc-essais-page.js) ; une
    partie se touche pour la regarder — orange : regardee, violet : deja vue

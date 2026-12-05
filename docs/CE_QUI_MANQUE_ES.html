@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo que aún no está en KAAH</title>
+<style>
+  body { font: 18px/1.5 sans-serif; max-width: 42em; margin: 0 auto; padding: 16px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 1.5em; margin-top: 0; }
+  h2 { font-size: 1.2em; margin-top: 1.6em; border-bottom: 2px solid #1f7a3a; padding-bottom: 4px; }
+  li { margin-bottom: 8px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  .note { background: #fff4d6; border-left: 5px solid #cc6a00; padding: 8px 12px; margin: 12px 0; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #e4e4e4; }
+    a { color: #8ab4f8; }
+    th { background: #333; }
+    td, th { border-color: #666; }
+    .note { background: #4a3b16; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Lo que aún no está en KAAH</h1>
+<p><a href="CE_QUI_MANQUE.html" lang="fr">Français</a> · <a href="CE_QUI_MANQUE_EN.html" lang="en">English</a> · <b>Español</b></p>
+
+<p>KAAH es la versión para teléfono de <b>KAAWA</b> (el juego de Abalone multivariante para ordenador). El trabajo se hace por
+<b>fases</b>. La versión que estás probando, <b id="version-manque">(versión)</b>, ha llegado a la <b>fase <span id="phase-manque">(fase)</span></b> de 37, con las últimas ya empezadas: todo lo que
+está en «Ya está» funciona, todo lo que está en «Aún no está» <b>todavía no existe</b> — no hace falta
+buscarlo, no es un error.</p>
+
+<div class="note"><b>Tu ayuda es muy valiosa:</b> si conoces KAAWA, dime <b>qué falta</b> que tú uses
+(una función, un botón, un ajuste, un detalle) y que no esté <b>ni</b> en «Ya está» <b>ni</b> en «Aún no está».
+Quizá no he pensado en ello.</div>
+
+<h2>Ya está</h2>
+<ul>
+<li>El tablero de 61 casillas, las jugadas (1 a 3 canicas, de lado, en línea, empuje, expulsión), la victoria con 6 canicas expulsadas.</li>
+<li>Las canicas que se deslizan, la instalación en el teléfono y el modo sin conexión.</li>
+<li>Deshacer, retroceder, avanzar, ir al principio / al final.</li>
+<li>Los relojes (con pausa), el árbol de ramas y la pestaña Secuencia, los comentarios por jugada.</li>
+<li>Cada partida se guarda sola, «Mis partidas», Exportar / Importar en el formato de KAAWA, borrar varias partidas a la vez.</li>
+<li>Las variantes (posiciones iniciales de KAAWA) y los 104 puzles, por categorías, con favoritos.</li>
+<li>Las permutaciones y la posición canónica, la base de jugadas (Consejos), el contador de repeticiones, las tablas por repetición.</li>
+<li>El análisis de las amenazas, las coordenadas del tablero, la flecha de la última jugada, el tablero en relieve.</li>
+<li>El modo Cara a cara (dos jugadores, uno a cada lado del teléfono), abandono, tablas, Fin de partida: Revancha / Same / Change.</li>
+<li>Los sonidos (un interruptor por sonido Y un control de volumen), cambiar el nombre de los jugadores, la Ayuda.</li>
+<li>El historial de navegación (atrás/adelante en las posiciones consultadas) y la posición, que se puede copiar, encima del
+título de la partida.</li>
+<li>El indicador del número de partidas guardadas, en el icono «Mis partidas».</li>
+<li>Los ajustes (botón ⚙): colores de las canicas y del tablero (se aplican enseguida), un <b>modo simple</b> sin relieve para
+los teléfonos lentos, las coordenadas en las canicas, exportar/importar un archivo de ajustes en el formato de KAAWA.</li>
+<li>Los modos de reloj: Cronómetro / Reloj (Bonus) / Reloj (Retardo) al crear una partida (botón «Nueva partida»), un botón
+propio (⏱) para cambiar de modo durante la partida sin perder el tiempo ya gastado, y un texto bajo cada reloj que recuerda
+su ajuste.</li>
+<li><b>Crear una partida</b> (botón «Crear partida» abajo en Mis partidas, Variantes y Puzles): pegar una serie de jugadas en
+notación <b>Nacre</b> o <b>AbaPro</b> (reconocida sola, o impuesta), con ramas separadas por «|», y volver a jugarla. Una
+jugada imposible se señala con su número.</li>
+<li><b>Tus propias variantes y puzles («My»)</b>: botones Nueva / Modificar / Exportar My en las ventanas Variantes y Puzles.
+Se colocan las canicas en un tablero de la ventana; «Modificar» crea una copia; la exportación da los archivos
+<code>KAA_variants_my.json</code> / <code>KAA_PZL_my.json</code> de KAAWA.</li>
+<li><b>La correspondencia</b> (botón ✉): jugar a distancia con el código <b>KAA1</b> de KAAWA — después de cada jugada, un código para enviar (SMS, correo…); se pega el código recibido para ver la jugada del rival. Compatible con KAAWA en los dos sentidos.</li>
+<li><b>Permutaciones</b>: haz clic en la posición mostrada (encima del título de la partida) para copiarla Y ver sus 12 permutaciones (rotaciones, espejos) y sus 12 «Camp_Permut» (bandos cambiados). Un clic en un valor lo muestra en el tablero, con un botón para volver.</li>
+<li><b>Permutación aleatoria de los puzles</b>: cada vez que abres un puzle sale con una orientación diferente (nunca dos veces la misma antes de haber visto las 12); un interruptor en la ventana Puzles lo desactiva.</li>
+<li><b>Papelera</b>: borrar una partida o una posición «My» (Variantes/Puzles) la envía a la papelera en vez de eliminarla — se puede recuperar, o vaciar la papelera definitivamente. <b>Importar My</b> (en Variantes/Puzles): une un archivo <code>KAA_variants_my.json</code> / <code>KAA_PZL_my.json</code> a los tuyos, cambiando un nombre ya usado en vez de perderlo.</li>
+<li><b>Bloc de notas personal</b> (botón <b>NP</b>): notas libres (error, ideas, por volver a probar...), guardadas con cada tecla, nunca ligadas a una partida concreta.</li>
+<li><b>Los puzles comprobados por el solucionador de KAAWA</b>: un puzle ganado en el turno correcto se comprueba por cálculo, en segundo plano, desde que se sale de un camino ya conocido. El programa de KAAWA se usa tal cual, compilado para el navegador.</li>
+<li><b>Copiar secuencia Nacre / AP</b> (pestaña Secuencia), una <b>Papelera</b> en cada ventana (Mis partidas, Variantes, Puzles) con selección múltiple, y un <b>filtro</b> en Mis partidas (un campo por cada parte del título de las partidas). Textos de fin de puzle de KAAWA, en color y parpadeando; el prefijo <b>Br_</b> en violeta en el título de la partida.</li>
+<li><b>Jugar contra la máquina</b> (al principio de una partida, sección «Rival»): varios niveles, 3 estilos (Agresivo, Normal, Defensivo), el bando de la máquina, su tiempo máximo de reflexión. Al principio de la partida juega las mejores jugadas de la base de jugadas.</li>
+<li><b>Reloj en la partida, Cronómetro en lo demás</b>: solo la partida jugada de verdad usa el reloj; las ramas, y lo que sigue a un final por tiempo, usan el Cronómetro; se guarda el tiempo de cada jugada, se muestra el tiempo total de cada bando, las canicas del perdedor encogen al final de la partida.</li>
+<li><b>Botón Deshacer grande</b> y barra de navegación con <b>reproducción</b> automática de la secuencia; número y tamaño en el título de las ventanas; ajustes cambiados en naranja.</li>
+<li><b>La máquina, continuación</b>: perfiles IA en Ajustes, máquina contra máquina, el nombre KAI (nivel, estilo, tiempo), encendido/apagado y evaluación en su nombre, tabla de su reflexión bajo el título de la partida.</li>
+<li><b>Historial de los jugadores</b> (botón «Jugadores» de Mis partidas): partidas ganadas, en tablas y perdidas, récords, rachas, balance contra cada rival.</li>
+<li><b>Entrenamiento</b>: los cinturones del judo, del blanco al negro, contra la máquina o con los puzles, con una tabla de tu progreso.</li>
+<li><b>Grand Abalone</b>: el tablero de 91 casillas, 21 canicas por bando, 2 jugadas por turno, 10 canicas que expulsar, con sus variantes, sus puzles, sus cinturones y su máquina (<b>KAIGA</b>).</li>
+<li><b>Tres idiomas</b>: francés, inglés y español, con la Ayuda.</li>
+</ul>
+
+<h2>Aún no está</h2>
+<ul>
+<li><b>Fase 33 — Una máquina más fuerte</b> (empezada: sumitos y horquillas versión 2, y KAI++ en C++): amenazas a distancia, modos Apertura / Medio / Final, minisolucionador de finales, gestión del tiempo, evitar repeticiones, respuesta a una oferta de tablas.</li>
+<li><b>Fase 34 — La máquina que aprende</b> (por hablar).</li>
+</ul>
+
+<h2>Pequeños puntos conocidos, aún sin arreglar</h2>
+<ul>
+<li>El zoom con dos dedos no funciona en Cara a cara con la pantalla en horizontal.</li>
+<li>En iPhone, el modo Cara a cara no gira solo la pantalla a horizontal (Safari no da ningún medio de pedírselo al sistema,
+en ningún navegador de iOS): pon el teléfono de lado y gíralo tú. Mientras tanto se puede jugar, solo que más apretado.</li>
+<li>El sonido del contador de repeticiones quizá suena demasiado a menudo (por revisar).</li>
+<li>No hay sonido al final de un puzle.</li>
+<li>Solo puede abandonar el jugador al que le toca (es lo que sabe guardar el archivo de KAAWA).</li>
+<li>Las canicas expulsadas desaparecen sin seguir un camino hasta su pista.</li>
+</ul>
+
+<h2>Lo que no se tomará de KAAWA, y por qué</h2>
+<table>
+<tr><th>Función de KAAWA</th><th>Razón</th></tr>
+<tr><td>Sistema de plugins</td><td>Una página web sin conexión no puede cargar código escrito después. El plugin Permut es ahora la ventana <b>Permutaciones</b> (ya está, ver más arriba).</td></tr>
+<tr><td>Acceso directo a las carpetas de KAAWA (partidas, sonidos)</td><td>Una página web no tiene acceso al disco: Mis partidas (memoria del navegador) y Exportar / Importar las sustituyen.</td></tr>
+<tr><td>El solucionador como programa de Windows</td><td>Un navegador no ejecuta programas de Windows: el mismo programa está compilado para el navegador (WebAssembly), ya está.</td></tr>
+</table>
+
+<h2>Y tú, ¿qué echas en falta?</h2>
+<p>Apúntalo en tu informe (línea «Lo que echas en falta»): el nombre de la función en KAAWA, lo que hace, y en qué
+momento la necesitas. ¡Gracias!</p>
+
+<script src="../version.js"></script>
+<script>
+  document.getElementById('version-manque').textContent = NOM_VERSION_KAAH_TEST;
+  document.getElementById('phase-manque').textContent = PHASE_KAAH_TEST;
+</script>
+
+</body>
+</html>

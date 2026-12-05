@@ -10,7 +10,7 @@
 // valeursProfilEntrainement (moteur/entrainement-profil.js), ajouterProfilEntrainement, profilEntrainementIntegre,
 // entrainementAuGrandAbalone (interface/profils-entrainement.js), telechargerTexte, choisirFichiersTexte
 // (interface/fichiers.js), formaterDateKAAWA (interface/sauvegarde.js),
-// occupationDuStockage (interface/sauvegarde-complete.js) viennent de fichiers charges
+// occupationDuStockage, exportAutomatiqueActif (interface/sauvegarde-complete.js) viennent de fichiers charges
 // avant celui-ci.
 
 
@@ -32,20 +32,40 @@ function sauverLesRetouchesEnFichier(regles, nom) {
   telechargerTexte(texteDuProfilEntrainement(`${nom}_secours`, nom, regles), `KAA_entrainement_secours_${date}.json`, 'application/json');
 }
 
-function messageDuStockagePlein() {
+function messageDuStockagePlein(copieTelechargee) {
+  const rienDePerdu = `Rien n’est perdu : vos retouches restent en orange dans le tableau, et une copie vient d’être téléchargée (KAA_entrainement_secours_…json), à reprendre avec « Importer un profil ». Vous pouvez donc sortir : Fermer, puis Abandonner les retouches.
+
+`;
   return `Le profil n’a PAS pu être enregistré : le stockage du navigateur est plein (ou indisponible).
 
-Rien n’est perdu : vos retouches restent en orange dans le tableau, et une copie vient d’être téléchargée (KAA_entrainement_secours_…json), à reprendre avec « Importer un profil ».
+${copieTelechargee ? rienDePerdu : ''}Ce qui occupe le stockage : ${occupationDuStockage()}
 
-Ce qui occupe le stockage : ${occupationDuStockage()}
+Pour faire de la place : videz les corbeilles, supprimez des parties de Mes parties (exportées d’abord), puis recommencez.`;
+}
 
-Pour faire de la place : videz les corbeilles, supprimez des parties de Mes parties (exportées d’abord), puis touchez Valider de nouveau.`;
+// Enregistre (`enregistrer()` : faux ou null si le navigateur refuse). Refuse : la boite du stockage plein propose de
+// faire de la place, puis reessaie toute seule (interface/stockage-plein.js, `faireDeLaPlace`) — sauf si l'export
+// automatique est decoche, ou si ca n'a pas suffi : une alerte dit quoi faire. `sauver()` (facultatif) : la copie de
+// secours de ce qui n'a finalement pas ete enregistre.
+function enregistrerOuFaireDeLaPlace(enregistrer, faireDeLaPlace, surReussite, sauver = null) {
+  const essayer = () => {
+    const resultat = enregistrer();
+    if (resultat) surReussite(resultat);
+    return Boolean(resultat);
+  };
+  const abandonner = () => {
+    sauver?.();
+    window.alert(messageDuStockagePlein(sauver !== null));
+  };
+  if (essayer()) return;
+  if (!exportAutomatiqueActif()) abandonner();
+  else faireDeLaPlace({ reessayer: () => essayer() || abandonner(), renoncer: () => sauver?.() });
 }
 
 // Importer un profil depuis son fichier (une copie de secours, un export pour
 // KAAH_Test) : il s'ajoute sous son nom d'origine (`depuis`), renomme s'il est pris.
-// `surImporte(nom)`.
-function importerUnProfilEntrainement(surImporte) {
+// `surImporte(nom)` ; `faireDeLaPlace` : si le stockage est plein.
+function importerUnProfilEntrainement(faireDeLaPlace, surImporte) {
   choisirFichiersTexte('.json,application/json', false, ([fichier]) => {
     let contenu;
     try {
@@ -54,8 +74,7 @@ function importerUnProfilEntrainement(surImporte) {
       return window.alert(`${fichier.nom} n’est pas un fichier de profil (JSON illisible).`);
     }
     if (!contenu?.regles || typeof contenu.regles !== 'object') return window.alert(`${fichier.nom} n’est pas un fichier de profil d’Entraînement (pas de règles).`);
-    const nom = ajouterProfilEntrainement({ nom: String(contenu.depuis ?? contenu.nom ?? 'Profil importé'), regles: contenu.regles });
-    if (nom === null) return window.alert(messageDuStockagePlein());
-    surImporte(nom);
+    const brut = { nom: String(contenu.depuis ?? contenu.nom ?? 'Profil importé'), regles: contenu.regles };
+    enregistrerOuFaireDeLaPlace(() => ajouterProfilEntrainement(brut), faireDeLaPlace, surImporte);
   });
 }

@@ -22,7 +22,7 @@
 // (rendu/ejections-apercu.js), depuisNotation (moteur/plateau.js),
 // lirePosition (moteur/notation.js), choisirPermutationPourPuzzle,
 // reinitialiserChoixPermutations, brancherCasePermutation (interface/puzzles-permutations.js), lireLesJeuxVus, retenirLeJeuVu,
-// colorerLeJeu (interface/jeux-vus.js), typesDuJeu, TYPES_DE_PUZZLE (moteur/entrainement.js)
+// colorerLeJeu (interface/jeux-vus.js), rubriquesDesImports (moteur/imports-my.js), typesDuJeu, TYPES_DE_PUZZLE (moteur/entrainement.js)
 // viennent tous de fichiers charges avant celui-ci dans index.html.
 
 const CLE_FAVORIS_PUZZLES = 'kaah-puzzles-favoris';
@@ -147,21 +147,32 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     // Les rubriques des ceintures, Mini ou non et ses tours (saab, 2026-12-04 : « Tu peux mettre aussi les rubriques dans la boîte
     // PZL » ; moteur/entrainement.js, TYPES_DE_PUZZLE) ; ceux en « Vrac », entre eux, se rangent aussi par leurs tours.
     const entreVrac = filtre.cle() === 'Vrac';
-    const rangDe = (puzzle) => {
+    const duFiltre = filtrerPuzzles(duPlateau(puzzles, plateau.nom()), filtre.cle());
+    // « My » : une rubrique par import (saab, 2026-12-04 : « classe les par import »), et les tours dans chacune.
+    const imports = filtre.cle() === 'my' ? rubriquesDesImports(duFiltre.map((puzzle) => puzzle.entree)) : null;
+    const rangDuType = (puzzle) => {
       const [type] = typesDuJeu('pzl', entreVrac ? { ...puzzle, categorie: null } : puzzle);
-      return favoris.includes(puzzle.nom) ? RANG_DES_FAVORIS : TYPES_DE_PUZZLE.findIndex(({ cle }) => cle === type);
+      return TYPES_DE_PUZZLE.findIndex(({ cle }) => cle === type);
+    };
+    const rangDe = (puzzle) => {
+      if (favoris.includes(puzzle.nom)) return RANG_DES_FAVORIS;
+      return imports ? imports.indexOf(puzzle.entree.importDe) : rangDuType(puzzle);
+    };
+    const titreDuRang = (leRang) => {
+      if (leRang === RANG_DES_FAVORIS) return 'Favoris';
+      return imports ? (imports[leRang] ?? 'Sans import noté') : TYPES_DE_PUZZLE[leRang].libelle;
     };
     // Les favoris d'abord, puis les rubriques, et dans chacune l'ordre du fichier — qui n'est PAS
     // alphabetique comme pour les variantes, et c'est voulu : les puzzles y
     // sont ranges du plus facile au plus difficile.
-    const triees = [...filtrerPuzzles(duPlateau(puzzles, plateau.nom()), filtre.cle())].sort((premier, second) => rangDe(premier) - rangDe(second));
+    const triees = [...duFiltre].sort((premier, second) => rangDe(premier) - rangDe(second) || rangDuType(premier) - rangDuType(second));
     let rang = null;
     for (const puzzle of triees) {
       if (rangDe(puzzle) !== rang) {
         rang = rangDe(puzzle);
         const titre = document.createElement('div');
         titre.className = 'titre-type-jeux';
-        titre.textContent = `${TYPES_DE_PUZZLE[rang]?.libelle ?? 'Favoris'} (${triees.filter((autre) => rangDe(autre) === rang).length})`;
+        titre.textContent = `${titreDuRang(rang)} (${triees.filter((autre) => rangDe(autre) === rang).length})`;
         elements.liste.appendChild(titre);
       }
       elements.liste.appendChild(creerLigne(puzzle, favoris.includes(puzzle.nom), vus));
@@ -208,12 +219,14 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     // (-5-5)xtr2x1, on le voit seulement au survol mais ce serait mieux directement ») ; l'objectif s'ecrit aussi en clair a cote.
     // "(my) " : le prefixe de KAAWA pour les puzzles crees soi-meme.
     texte.textContent = `${puzzle.my ? '(my) ' : ''}${puzzle.nom}`;
-    texte.title = puzzle.nom;
+    const { modifieDe } = puzzle.entree;
+    texte.title = modifieDe ? `${puzzle.nom}\nModifié de : ${modifieDe}` : puzzle.nom;
     colorerLeJeu(texte, puzzle.nom, previsualise?.nom, vus);
     ligne.appendChild(texte);
 
     const objectif = document.createElement('span');
-    objectif.className = 'objectif-puzzle';
+    // Le jaune est ici, pas sur le nom : le nom dit deja s'il est vu (saab, 2026-12-04 : « coloré le texte de droite en jaune »).
+    objectif.className = modifieDe ? 'objectif-puzzle puzzle-modifie' : 'objectif-puzzle';
     objectif.textContent = decrireObjectif(puzzle);
     ligne.appendChild(objectif);
 

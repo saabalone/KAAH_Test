@@ -100,21 +100,40 @@ function corbeilleAImporter(existante, duFichier) {
 
 // VIDER LE STOCKAGE PLEIN, une fois son contenu telecharge (saab, 2026-10-31 : « si on a exporté tout automatiquement,
 // les fichiers devrait être vide sinon ça ne sert à rien ... il faut garder la partie en cours qu'on puisse la
-// continuer sans avoir à la recharger ... c'est donc juste les fichiers des parties et réflexion qui sont encombrant ») :
-// Mes parties (`cleMesParties`) ne garde que la partie en cours (`idEnCours`, null si elle n'y est pas encore), les
-// `clesAVider` presentes partent ; le reste (reglages, profils, Entrainement…) ne change pas. Renvoie { ecrire:
-// { cle: texte }, retirer: [cle], partiesRetirees }.
-function videDuStockagePlein(stockage, cleMesParties, idEnCours, clesAVider) {
+// continuer sans avoir à la recharger ... c'est donc juste les fichiers des parties et réflexion qui sont encombrant » ;
+// 2026-12-05 : « vider la corbeille entière et ne garder aussi que les dernière parties ça évitera de les recharger ») :
+// Mes parties (`cleMesParties`, la plus recente au bout) garde la partie en cours (`idEnCours`, null si elle n'y est pas
+// encore) et les dernieres, les `clesAVider` presentes partent ; le reste (reglages, profils, Entrainement…) ne change
+// pas. Renvoie { ecrire: { cle: texte }, retirer: [cle], partiesRetirees, partiesGardees }.
+// Les dernieres : 20 au plus, et 1,5 million de caracteres au plus sur les 5 environ du stockage (mesure chez saab : 55
+// parties, 3,5 millions) — quelques parties enormes ne laisseraient sinon aucune place.
+const DERNIERES_PARTIES_GARDEES = { nombre: 20, taille: 1500000 };
+
+function dernieresPartiesGardees(parties, { nombre, taille }) {
+  let place = taille;
+  let premiere = parties.length;
+  while (premiere > 0 && parties.length - premiere < nombre) {
+    place -= JSON.stringify(parties[premiere - 1]).length;
+    if (place < 0) break;
+    premiere--;
+  }
+  return parties.slice(premiere);
+}
+
+function videDuStockagePlein(stockage, cleMesParties, idEnCours, clesAVider, limites = DERNIERES_PARTIES_GARDEES) {
   let parties = [];
   try {
     parties = JSON.parse(stockage[cleMesParties] ?? '[]');
   } catch {
     // illisible : Mes parties repart vide
   }
-  const gardees = parties.filter((entree) => entree?.id === idEnCours && idEnCours !== null);
+  const estEnCours = (entree) => idEnCours !== null && entree?.id === idEnCours;
+  const dernieres = new Set(dernieresPartiesGardees(parties.filter((entree) => !estEnCours(entree)), limites));
+  const gardees = parties.filter((entree) => estEnCours(entree) || dernieres.has(entree));
   return {
     ecrire: { [cleMesParties]: JSON.stringify(gardees) },
     retirer: clesAVider.filter((cle) => cle in stockage),
     partiesRetirees: parties.length - gardees.length,
+    partiesGardees: gardees.length,
   };
 }

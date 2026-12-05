@@ -57,11 +57,12 @@ function retenirJoueurDEntrainement(nom) {
 // `lancer(jeu, position)` ; `historique` : demarrerHistoriqueDEntrainement ;
 // `ouvrirListe` : demarrerListesEntrainement (interface/entrainement-listes.js) ;
 // `ouvrirCeinturesJeux` : demarrerCeinturesJeux
-// (interface/entrainement-ceintures-jeux.js). Renvoie { ouvrir(mode) }.
+// (interface/entrainement-ceintures-jeux.js) ; `confirmer`, `faireDeLaPlace` : pour le
+// tableau des reglages (interface/entrainement-reglages.js). Renvoie { ouvrir(mode) }.
 // `elements.plateau` : le choix Abalone / Grand Abalone (interface/plateau-des-listes.js ; saab, 2026-12-02 : « Fais le
 // tableau des ceintures comme Abalone, avec toutes les variantes qu'on a déjà, je remplirai ensuite les niveaux ») : chacun a son
 // profil, ses ceintures et son historique. En fermant, l'Entrainement revient au plateau de la partie affichee.
-function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvrirListe, ouvrirCeinturesJeux) {
+function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvrirListe, ouvrirCeinturesJeux, { confirmer, faireDeLaPlace }) {
   let mode = 'ceinture';
   let sorte = 'variantes';
   let ouverte = null; // la ceinture dont on voit les jeux
@@ -88,6 +89,8 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     ouvrirListe,
     ouvrirCeinturesJeux,
     typesDUnJeu,
+    confirmer,
+    faireDeLaPlace,
   });
 
   function joueur() {
@@ -226,11 +229,11 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     elements.tableauReglages.corps.querySelector('[data-profil]').focus();
   });
   // Fermer (ou Echap) : jamais en laissant des retouches pas validees sans le dire.
-  elements.tableauReglages.fermer.addEventListener('click', () => {
-    if (tableauReglages.peutFermer()) elements.tableauReglages.dialogue.close();
-  });
+  const fermerLeTableau = () => tableauReglages.fermerSansRienOublier(() => elements.tableauReglages.dialogue.close());
+  elements.tableauReglages.fermer.addEventListener('click', fermerLeTableau);
   elements.tableauReglages.dialogue.addEventListener('cancel', (evenement) => {
-    if (!tableauReglages.peutFermer()) evenement.preventDefault();
+    evenement.preventDefault();
+    fermerLeTableau();
   });
   elements.boutonHistorique.addEventListener('click', () => historique.ouvrir(joueur()));
   elements.fermer.addEventListener('click', () => elements.dialogue.close());

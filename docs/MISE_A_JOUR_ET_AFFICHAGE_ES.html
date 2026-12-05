@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAAH: actualización y visualización</title>
+<style>
+  body { font: 18px/1.5 sans-serif; max-width: 42em; margin: 0 auto; padding: 16px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 1.5em; margin-top: 0; }
+  h2 { font-size: 1.2em; margin-top: 1.6em; border-bottom: 2px solid #1f7a3a; padding-bottom: 4px; }
+  h3 { font-size: 1.05em; margin-bottom: 4px; }
+  li { margin-bottom: 8px; }
+  code, pre { background: #eee; border-radius: 4px; }
+  code { padding: 1px 4px; word-break: break-all; }
+  .note { background: #fff4d6; border-left: 5px solid #cc6a00; padding: 8px 12px; margin: 12px 0; }
+  .danger { background: #fbe3e3; border-left: 5px solid #a82828; padding: 8px 12px; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #e6f4ea; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #e4e4e4; }
+    a { color: #8ab4f8; }
+    code, pre { background: #333; }
+    .note { background: #4a3b16; }
+    .danger { background: #4a1c1c; }
+    th { background: #1c3324; }
+    th, td { border-color: #555; }
+  }
+</style>
+</head>
+<body>
+
+<h1>KAAH: si la nueva versión no llega, y los problemas de visualización</h1>
+<p><a href="MISE_A_JOUR_ET_AFFICHAGE.html" lang="fr">Français</a> · <a href="UPDATE_AND_DISPLAY.html" lang="en">English</a> · <b>Español</b></p>
+<p>Para los probadores. Dirección de KAAH: <b>https://saabalone.github.io/KAAH_Test/</b></p>
+
+<h2>1. ¿Qué versión tienes?</h2>
+<p>Toca <b>i?</b> (la Ayuda): la versión está escrita arriba, por ejemplo <code>KAAH_Test_ph32_v51</code>.
+Cítala siempre en tus mensajes.</p>
+
+<h2>2. Hacer llegar la nueva versión</h2>
+<ol>
+<li><b>Espera unos diez minutos</b> después del anuncio de una nueva versión: el sitio guarda sus archivos antiguos hasta
+  10 minutos.</li>
+<li>Abre KAAH <b>con internet</b> (Wi-Fi o datos).</li>
+<li>En la <b>Ayuda</b>, toca el botón <b>Nueva versión</b> (arriba). Según la respuesta:</li>
+</ol>
+<table>
+<tr><th>KAAH responde…</th><th>Qué hacer</th></tr>
+<tr><td>«Hay una nueva versión de KAAH… ¿Cargarla ahora?»</td><td>Acepta. KAAH se recarga solo en la nueva
+  versión.</td></tr>
+<tr><td>«El sitio tiene …, este dispositivo tiene … y no consigue cargar la nueva versión solo. ¿Forzar la carga?»</td>
+  <td>Toca <b>Forzar</b>. Tus partidas, perfiles y ajustes se conservan.</td></tr>
+<tr><td>«Comprobación imposible: ¿sin internet?»</td><td>Comprueba el Wi-Fi o los datos, y vuelve a intentarlo.</td></tr>
+<tr><td>«Tienes la última versión»</td><td>Si se ha anunciado una versión más reciente, espera unos minutos más y vuelve a
+  intentarlo. Hasta la v50, este mensaje salía también <b>sin internet</b>: comprueba tu conexión.</td></tr>
+</table>
+<p>Comprueba después en la Ayuda que el número ha cambiado.</p>
+<p>Hasta la v56, KAAH no está en español: en francés, «Nouvelle version» es <b>Nueva versión</b>, y «Forcer» es
+<b>Forzar</b>.</p>
+
+<h3>Si nada funciona</h3>
+<p>Cierra KAAH por completo (no solo en segundo plano: quítalo de la lista de aplicaciones abiertas), vuelve a abrirlo con
+internet, una o dos veces, y repite el paso 3.</p>
+<p><b>Versión v48 o más antigua</b> (sin el botón <b>Forzar</b>): hay que reinstalarlo todo.</p>
+<div class="danger"><b>Atención: borrar los datos del sitio borra también tus partidas, perfiles y ajustes.</b>
+Guárdalos primero: <b>Ajustes</b> → <b>Copia de seguridad completa</b> → <b>Exportar todo</b>. Conserva el archivo.</div>
+<ol>
+<li><b>Android, Chrome</b>: desinstala el icono KAAH, y luego en Chrome: <b>⋮</b> → <b>Configuración</b> →
+  <b>Configuración de sitios</b> → <b>Todos los sitios</b> → <b>saabalone.github.io</b> → <b>Borrar y restablecer</b>
+  (los nombres pueden variar un poco según la versión de Chrome).</li>
+<li><b>iPhone / iPad</b>: borra el icono KAAH, y luego <b>Ajustes</b> → (<b>Apps</b> →) <b>Safari</b> → <b>Avanzado</b> →
+  <b>Datos de sitios web</b> → <b>saabalone.github.io</b> → <b>Eliminar</b>.</li>
+<li><b>PC</b>: en el navegador, en la página de KAAH, abre la información del sitio (el candado a la izquierda de la
+  dirección) → borra los datos del sitio.</li>
+<li>Vuelve a abrir la dirección con internet y reinstala KAAH (ver las instrucciones de tu dispositivo).</li>
+<li>Después <b>Ajustes</b> → <b>Copia de seguridad completa</b> → <b>Importar todo</b>, con el archivo guardado.</li>
+</ol>
+<div class="note"><b>Android: instala con Chrome.</b> En Opera, «Acceso rápido» es solo un favorito de Opera, no una
+aplicación: KAAH no se abre ahí sin conexión como una aplicación y no se actualiza de la misma forma.</div>
+
+<h2>3. Problemas de visualización</h2>
+<h3>El tablero es demasiado grande, está cortado, o la página es muy pequeña en una esquina</h3>
+<ul>
+<li><b>Un zoom con dos dedos se queda puesto</b>, incluso al girar el teléfono. Separa o junta los dedos para volver al
+  tamaño normal.</li>
+<li><b>Después de girar el teléfono</b> (horizontal ↔ vertical), la página puede quedar mal ajustada: cierra KAAH y
+  <b>vuelve a abrirlo con el teléfono ya en la posición que quieras</b>. Hay una corrección en la v51: dinos si el
+  problema vuelve.</li>
+<li><b>Grand Abalone</b>: con 11 filas en vez de 9, las canicas son más pequeñas que en Abalone. Es normal; en horizontal
+  se ven un poco más grandes.</li>
+</ul>
+
+<h3>Avisarnos de un problema de visualización</h3>
+<p>Envía:</p>
+<ol>
+<li>una <b>captura de pantalla sin zoom</b>;</li>
+<li>la <b>versión</b> (Ayuda);</li>
+<li>el <b>teléfono</b> (o tableta, PC) y el <b>navegador</b> (Chrome, Safari, Opera…), y si KAAH estaba abierto desde su
+  icono;</li>
+<li>la <b>posición</b> del teléfono (vertical u horizontal), y si lo has <b>girado</b> antes del problema;</li>
+<li>Abalone o <b>Grand Abalone</b>, y si el problema existe también con el otro.</li>
+</ol>
+
+</body>
+</html>

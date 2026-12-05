@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAAH on PC</title>
+<style>
+  body { font: 18px/1.5 sans-serif; max-width: 42em; margin: 0 auto; padding: 16px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 1.5em; margin-top: 0; }
+  h2 { font-size: 1.2em; margin-top: 1.6em; border-bottom: 2px solid #1f7a3a; padding-bottom: 4px; }
+  li { margin-bottom: 8px; }
+  code, pre { background: #eee; border-radius: 4px; }
+  code { padding: 1px 4px; word-break: break-all; }
+  pre { padding: 10px; white-space: pre-wrap; }
+  .note { background: #fff4d6; border-left: 5px solid #cc6a00; padding: 8px 12px; margin: 12px 0; }
+  .methode-a { background: #e6f4ea; border-left: 5px solid #1f7a3a; padding: 4px 14px; margin: 16px 0; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #e4e4e4; }
+    a { color: #8ab4f8; }
+    code, pre { background: #333; }
+    .note { background: #4a3b16; }
+    .methode-a { background: #1c3324; }
+  }
+</style>
+</head>
+<body>
+
+<h1>KAAH on PC (Windows, Mac, Linux)</h1>
+<p><a href="INSTALLATION_PC.html" lang="fr">Français</a> · <b>English</b> · <a href="INSTALLATION_PC_ES.html" lang="es">Español</a></p>
+<p>Instructions for testers. Two methods: <b>A</b> (with the internet address, recommended) or <b>B</b> (with the <b>KAAH.zip</b> file you received, without internet).</p>
+
+<div class="methode-a">
+<h2>Method A — with the internet address (recommended)</h2>
+<p>KAAH's address: <b>https://saabalone.github.io/KAAH_Test/</b><br>You need internet <b>only once</b>, for the installation; after that KAAH works <b>offline</b> like a real app.</p>
+<ol>
+<li>Open <b>Chrome</b> or <b>Edge</b> and type the address. Wait until the board is fully shown (the first time, KAAH copies itself to the computer).</li>
+<li>At the <b>right of the address bar</b>, click the install icon (a small screen with a down arrow), then <b>Install</b>.
+  <ul>
+  <li>Edge: menu <b>⋯</b> → <b>Apps</b> → <b>Install this site as an app</b>.</li>
+  <li>Chrome, if the icon does not appear: menu <b>⋮</b> → <b>Cast, save, and share</b> → <b>Install page as app</b>.</li>
+  </ul></li>
+<li>A <b>KAAH</b> window opens, without an address bar. An icon is added to the desktop or the Start menu.</li>
+<li><b>Offline test</b>: close KAAH, cut the connection (Wi-Fi or cable), start KAAH again from its icon: it must open and be playable.</li>
+</ol>
+<p>Firefox (computer) may not offer the installation. Safari (Mac): <b>File</b> menu → <b>Add to Dock</b>.</p>
+<p><b>Updating</b>: open KAAH with internet, close it completely, open it again (once or twice). The version number is at the top of the <b>Help</b> window.</p>
+</div>
+
+<h2>Method B — without internet, with the KAAH.zip file</h2>
+<ol>
+<li>Save <b>KAAH.zip</b> on your computer (Desktop or Documents).</li>
+<li><b>Extract it</b> (do not open it directly from the zip):
+  <ul>
+  <li>Windows: right-click the file → <b>Extract All…</b> → <b>Extract</b>.</li>
+  <li>Mac: double-click the file.</li>
+  </ul></li>
+<li>Open the extracted folder, then <b>double-click <code>index.html</code></b>.
+  It opens in your browser.
+  <ul><li>If it opens in a text editor: right-click → <b>Open with</b> → Chrome, Edge, Firefox or Safari.</li></ul></li>
+<li>The Abalone board appears, with the black marbles at the bottom.</li>
+<li>To find it again easily: right-click <code>index.html</code> → <b>Send to</b> → <b>Desktop (create shortcut)</b>.</li>
+</ol>
+<div class="note"><b>Good to know.</b> Your games are saved <b>in the browser you use</b>. If you open KAAH with another
+browser, you will not see the same games. In this mode KAAH cannot be installed: this is normal, and it plays very well.
+The Help window (<b>i?</b> button) shows the version even with method B.</div>
+
+<h2>What to check</h2>
+<p>For each line: ✔ it works, ✘ it does not (say why). Do method A, and B too if you can.</p>
+<ol>
+<li><b>Method A</b>: Chrome or Edge offers the installation; KAAH opens <b>offline</b> (connection cut); the <b>version</b> is shown in the Help (for example “KAAH_Test_ph32_v56”).</li>
+<li>The board is shown and the marbles are in the right places.</li>
+<li>You play 3 moves (touch a marble, then a green cell).</li>
+<li>You close the browser then open <code>index.html</code> again: the game resumes where you left it.</li>
+<li><b>Change the window's size</b> (enlarge, reduce, stretch it in height then in width): the board stays a regular
+  hexagon and the marbles stay in their cells.</li>
+<li>Touch a clock: both go from <b>green</b> to black/white with two green lines; touch it again: they turn green again (pause).</li>
+<li>The <b>Sounds</b> button opens the list; a move makes a noise (computer sound on).</li>
+<li>The <b>Export</b> button downloads a game file (<code>.json</code>).</li>
+<li>The <b>i?</b> button opens the Help; you can close it with <b>Close</b> (at the top or the bottom) or the <b>Esc</b> key.</li>
+</ol>
+
+<h2>If it does not work</h2>
+<ul>
+<li>Blank page or no board: reload the page (<b>F5</b> key). Otherwise, note the error message.</li>
+<li>No sound: check the volume, then click once in the page first.</li>
+</ul>
+
+<h2>To send back to me</h2>
+<p>Copy this template, fill it in and send it to me:</p>
+<pre>Method used (A: address / B: file):
+Computer (brand, model):
+System and version (Windows 11, macOS 14...):
+Browser and version:
+KAAH version (Help window, i?):
+Result of the checks (✔ or ✘):
+What did not work (with a screenshot if possible):
+What you are missing (see “What is not in KAAH yet”):</pre>
+
+</body>
+</html>

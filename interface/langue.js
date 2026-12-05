@@ -1,67 +1,61 @@
-// La LANGUE de l'interface (saab, 2026-10-18 : version anglaise, bouton Fra/Eng) : en
-// anglais, chaque texte affiche qui est dans le dictionnaire (donnees/traduction-anglais.js)
-// est remplace a l'affichage, au chargement puis a chaque changement de la page — le code
-// du jeu reste en francais et ne voit rien (aucune decision ne lit un texte affiche). En
-// francais, rien ne tourne. Changer de langue recharge la page.
+// La LANGUE de l'interface (saab, 2026-10-18 : version anglaise ; 2026-12-04 : « une version Espagnole », « complète de l'appli ») :
+// chaque texte affiche que connait le traducteur (interface/traducteur.js) est remplace a l'affichage, au chargement puis a chaque
+// changement de la page — le code du jeu reste en francais et ne voit rien (aucune decision ne lit un texte affiche). En francais,
+// rien ne tourne. Changer de langue recharge la page.
 //
 // Laisses tels quels : ce que l'on ecrit (champs, commentaires), la Sequence, les coups,
-// et le corps de l'Aide (en anglais, un bouton le copie pour un traducteur).
+// et le corps de l'Aide (il a sa propre table : interface/aide-traduction.js).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : TRADUCTION_ANGLAIS,
-// TRADUCTION_ANGLAIS_MOTIFS (donnees/traduction-anglais.js) viennent d'un fichier charge
-// avant celui-ci.
+// Pas d'import ni d'export (voir moteur/plateau.js) : TRADUCTION_ANGLAIS, TRADUCTION_ESPAGNOL, MESSAGES_TRADUITS (donnees/),
+// creerTraducteur (interface/traducteur.js), traduireLAide (interface/aide-traduction.js) viennent de fichiers charges avant celui-ci.
 
 const CLE_LANGUE = 'kaah-langue';
 const LANGUE_PAR_DEFAUT = 'fr';
+// `colonne` : celle de la langue dans MESSAGES_TRADUITS (0 : le francais).
+const LANGUES = {
+  fr: { nom: 'Français' },
+  en: { nom: 'English', colonne: 1, dictionnaire: TRADUCTION_ANGLAIS, joueur: 'Player_', virguleDecimale: false },
+  es: { nom: 'Español', colonne: 2, dictionnaire: TRADUCTION_ESPAGNOL, joueur: 'Jugador_', virguleDecimale: true },
+};
 const ATTRIBUTS_TRADUITS = ['title', 'placeholder', 'aria-label'];
 const ZONES_SANS_TRADUCTION = 'textarea, input, [contenteditable], script, style, #arbre, #commentaires-liste, .aide-corps, .banc-coups';
+const QUESTIONS_DU_NAVIGATEUR = ['alert', 'confirm', 'prompt'];
+
+// Le traducteur de la langue choisie (demarrerLaLangue) ; en francais, jamais appele.
+let traduire = () => null;
 
 function langueChoisie() {
   try {
-    return window.localStorage.getItem(CLE_LANGUE) === 'en' ? 'en' : LANGUE_PAR_DEFAUT;
+    const choisie = window.localStorage.getItem(CLE_LANGUE);
+    return Object.hasOwn(LANGUES, choisie ?? '') ? choisie : LANGUE_PAR_DEFAUT;
   } catch {
     return LANGUE_PAR_DEFAUT;
   }
 }
 
-function changerDeLangue() {
+function changerDeLangue(langue) {
   try {
-    window.localStorage.setItem(CLE_LANGUE, langueChoisie() === 'en' ? 'fr' : 'en');
+    window.localStorage.setItem(CLE_LANGUE, langue);
   } catch {
     return; // sans stockage, la langue ne survivrait pas au rechargement
   }
   window.location.reload();
 }
 
-// Le texte anglais de `texte` (ses espaces de bord gardes), ou null s'il n'y en a pas.
-function texteEnAnglais(texte) {
-  const coeur = texte.replace(/\s+/g, ' ').trim();
-  if (!coeur) return null;
-  const traduit = TRADUCTION_ANGLAIS[coeur];
-  if (traduit !== undefined) return traduit === coeur ? null : texte.replace(texte.trim(), () => traduit);
-  const brut = texte.trim();
-  for (const [motif, remplacement] of TRADUCTION_ANGLAIS_MOTIFS) {
-    if (!motif.test(brut)) continue;
-    const traduitAvecMotif = brut.replace(motif, remplacement);
-    // Inchange : rien a ecrire (l'observateur ne doit pas se relancer).
-    return traduitAvecMotif === brut ? null : texte.replace(brut, () => traduitAvecMotif);
-  }
-  return null;
-}
-
-const horsTraduction = (element) => Boolean(element?.closest?.(ZONES_SANS_TRADUCTION));
+// Ce que le code ecrit dans l'Aide au fil du temps se traduit comme le reste de la page.
+const ECRIT_PAR_LE_CODE_DANS_L_AIDE = '.ou-trouver-les-fichiers, #aide-jeux-d-ajouts-a-soi, #tableau-niveaux-aide-kaiga, #glossaire-aide > summary';
+const horsTraduction = (element) => Boolean(element?.closest?.(ZONES_SANS_TRADUCTION)) && !element.closest(ECRIT_PAR_LE_CODE_DANS_L_AIDE);
 
 function traduireUnTexte(noeud) {
   if (horsTraduction(noeud.parentElement)) return;
-  const traduit = texteEnAnglais(noeud.nodeValue);
+  const traduit = traduire(noeud.nodeValue);
   if (traduit !== null) noeud.nodeValue = traduit;
 }
 
 function traduireLesAttributs(element) {
-  if (element.closest(ZONES_SANS_TRADUCTION) && !element.matches('input, textarea')) return;
   for (const attribut of ATTRIBUTS_TRADUITS) {
     const valeur = element.getAttribute(attribut);
-    const traduit = valeur ? texteEnAnglais(valeur) : null;
+    const traduit = valeur ? traduire(valeur) : null;
     if (traduit !== null) element.setAttribute(attribut, traduit);
   }
 }
@@ -76,16 +70,36 @@ function traduireUnElement(racine) {
   for (let noeud = parcours.nextNode(); noeud; noeud = parcours.nextNode()) traduireUnTexte(noeud);
 }
 
-// En anglais : la page tout de suite, puis tout ce qui change ensuite.
-function demarrerLaLangue() {
-  const anglais = langueChoisie() === 'en';
-  document.documentElement.lang = anglais ? 'en' : 'fr';
-  document.documentElement.classList.toggle('en-anglais', anglais);
-  for (const bouton of document.querySelectorAll('[data-changer-langue]')) {
-    bouton.textContent = anglais ? 'Français' : 'English';
-    bouton.addEventListener('click', changerDeLangue);
+// Un bouton par autre langue, la ou la page en demande (en haut de l'Aide, sur la question d'installation).
+function montrerLesAutresLangues(actuelle) {
+  for (const zone of document.querySelectorAll('[data-choix-langue]')) {
+    for (const [langue, { nom }] of Object.entries(LANGUES)) {
+      if (langue === actuelle) continue;
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'bouton-dialogue bouton-langue';
+      bouton.textContent = nom;
+      bouton.title = "Fra / Eng / Esp : l'interface en français, en anglais ou en espagnol (la page se recharge)";
+      bouton.addEventListener('click', () => changerDeLangue(langue));
+      zone.append(bouton);
+    }
   }
-  if (!anglais) return;
+}
+
+// Dans une autre langue : la page tout de suite, puis tout ce qui change ensuite.
+function demarrerLaLangue() {
+  const langue = langueChoisie();
+  document.documentElement.lang = langue;
+  montrerLesAutresLangues(langue);
+  if (langue === LANGUE_PAR_DEFAUT) return;
+  const { dictionnaire, colonne } = LANGUES[langue];
+  traduire = creerTraducteur(dictionnaire, MESSAGES_TRADUITS.map((ligne) => [ligne[0], ligne[colonne]]), LANGUES[langue]);
+  // Les questions posees par le navigateur lui-meme ne sont pas dans la page.
+  for (const question of QUESTIONS_DU_NAVIGATEUR) {
+    const poser = window[question].bind(window);
+    window[question] = (message = '', ...reste) => poser(traduire(String(message)) ?? message, ...reste);
+  }
+  traduireLAide(document.querySelector('#dialogue-aide .aide-corps'), langue);
   traduireUnElement(document.body);
   new MutationObserver((changements) => {
     for (const changement of changements) {
@@ -94,21 +108,4 @@ function demarrerLaLangue() {
       else changement.addedNodes.forEach(traduireUnElement);
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTS_TRADUITS });
-}
-
-// L'Aide en anglais : son texte entier copie, pour un traducteur.
-function brancherLaCopieDeLAide(bouton, corps) {
-  bouton.addEventListener('click', async () => {
-    // innerText ne dit que ce qui se voit : tout ouvrir le temps de lire.
-    const fermes = [...corps.querySelectorAll('details:not([open])')];
-    for (const details of fermes) details.open = true;
-    const texte = corps.innerText;
-    for (const details of fermes) details.open = false;
-    try {
-      await navigator.clipboard.writeText(texte);
-      bouton.textContent = 'Copied ✓ — now paste it into a translator';
-    } catch {
-      bouton.textContent = 'Copy failed: select the text and copy it by hand';
-    }
-  });
 }

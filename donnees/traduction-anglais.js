@@ -3,8 +3,8 @@
 // affiche -> texte anglais, que interface/langue.js applique a l'affichage seulement — le
 // code du jeu ne change pas, un texte absent reste en francais. Les cles sont les textes
 // tels qu'ils s'affichent (espaces ramenes a un seul), boutons, libelles, infobulles.
-// L'Aide n'y est pas (saab : « pour le moment, mettre de copier le texte pour le faire
-// traduire par un traducteur ; on fera la traduction quand les tests seront terminés »).
+// Les messages a valeurs sont dans donnees/messages-traduits.js, l'Aide dans donnees/aide-traduite.js, l'espagnol dans
+// donnees/traduction-espagnol.js (les memes textes : tests/traduction.test.js).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
@@ -676,14 +676,14 @@ const TRADUCTION_ANGLAIS = {
   "Glisser vers la gauche : la colonne s'élargit, le plateau rétrécit (vers la droite : l'inverse)": "Drag left: the column widens, the board shrinks (right: the opposite)",
   "Les puzzles récoltés, dans un fichier KAA_PZL au format de KAAWA (Puzzles > Importer le reprend)": "The harvested puzzles, in a KAA_PZL file in KAAWA format (Puzzles > Import reads it)",
   "Depuis la position de départ de la partie affichée (chargez d'abord une variante pour en changer).": "From the starting position of the game shown (load a variant first to change it).",
-  "Ferme le tableau ; des retouches en orange pas encore validées : il demande d'abord de les valider": "Closes the table; changes in orange not yet confirmed: it first asks to confirm them",
+  "Ferme le tableau ; des retouches en orange pas encore validées : il demande d'abord de les valider ou de les abandonner": "Closes the table; changes in orange not yet confirmed: it first asks to confirm or discard them",
   "Bascule les courbes en pourcentage (chaque groupe dans le total des 4, signe oublié) ou en valeurs": "Switches the curves to percentages (each group in the total of the 4, sign ignored) or values",
   "Suspend la série après le coup en cours ; le même bouton (Reprendre) la relance là où elle en était": "Suspends the series after the current move; the same button (Resume) restarts it where it was",
   "Montre cette séquence dans le Graphique (au-dessus de la Séquence), en pointillé au bout de la partie": "Shows this sequence in the Chart (above the Sequence), dotted at the end of the game",
   "Auto : les machines jouent toutes seules ; Pas à pas : chacune attend « Coup IA » (les pendules aussi)": "Auto: the machines play by themselves; Step by step: each waits for « AI move » (the clocks too)",
   "Ferme la boîte sans rien arrêter : une série lancée continue, on rouvre le Banc d'essais pour la suivre": "Closes the box without stopping anything: a running series continues, reopen the Test bench to follow it",
   "Tapez un terme, ou sélectionnez un mot dans le texte (double-clic, appui long) : il est cherché aussitôt": "Type a term, or select a word in the text (double-click, long press): it is searched at once",
-  "Modes Entraînement et Ceinture : l'icône ceinture, sous Puzzles (rubrique « Entraînement et Ceintures »).": "Training and Belt modes: the belt icon, under Puzzles (section « Entraînement et Ceintures »).",
+  "Modes Entraînement et Ceinture : l'icône ceinture, sous Puzzles (rubrique « Entraînement et Ceintures »).": "Training and Belt modes: the belt icon, under Puzzles (section “Training and Belts”).",
   "Banc d'essais (LabAlone) : faire jouer des profils IA contre un profil de référence, résultats en tableau": "Test bench (LabAlone): make AI profiles play against a reference profile, results in a table",
   "Version 5 : par sumito 3 contre 2 possible (les siens comptent pour elle, ceux de l'adversaire contre elle)": "Version 5: per possible 3-against-2 sumito (its own count for it, the opponent's against it)",
   "Version 5 : par sumito 3 contre 1 possible (les siens comptent pour elle, ceux de l'adversaire contre elle)": "Version 5: per possible 3-against-1 sumito (its own count for it, the opponent's against it)",
@@ -725,6 +725,7 @@ const TRADUCTION_ANGLAIS = {
   "Pour s'exercer : on choisit la ceinture qu'on veut, un jeu parmi ceux proposés, et on joue. Rien ne se gagne ni ne se perd ; tout est noté dans l'historique.": "To practise: choose any belt, a game among those offered, and play. Nothing is won or lost; everything is recorded in the history.",
   "Ajout ep : jusqu'à combien de coups une case vide compte dans l'étendue (ec, ea), de 1 à 6 — 4 sans cet ajout ; 1 : seulement les cases voisines atteignables": "ep add-on: up to how many moves an empty cell counts in the reach (ec, ea), from 1 to 6 — 4 without this add-on; 1: only reachable neighbouring cells",
   "Pour monter de grade : on vise une ceinture et on réussit sa série ; une ceinture sautée se confirme ensuite. Les mêmes conditions de jeu qu'à l'Entraînement.": "To go up a grade: aim at a belt and pass its series; a skipped belt is confirmed afterwards. The same playing conditions as in Training.",
+  "Pas débutant ? Visez plus haut que la ceinture suivante : les ceintures sautées se confirment ensuite, plus vite qu'une série.": "Not a beginner? Aim higher than the next belt: the skipped belts are confirmed afterwards, faster than a series.",
   "Ajout Pga (version 4 et plus) : quand l'adversaire a déjà perdu 5 billes (la suivante finit la partie), chacune de ses billes piégées rapporte ce poids en plus": "Pga add-on (version 4 and up): when the opponent has already lost 5 marbles (the next one ends the game), each of its trapped marbles earns this weight extra",
   "Afficher/masquer le graphique : la part de chaque groupe de l'évaluation (Attaque, Compacité, Cohésion, Matériel) au fil des coups ; le plateau suit son curseur": "Show/hide the chart: the share of each evaluation group (Attack, Compactness, Cohesion, Material) move after move; the board follows its cursor",
   "En plus, pour chaque éjection déjà faite : la 2e prise rapporte une fois ce poids de plus que la 1re, la 3e deux fois… (en fin de partie, attaquer quand on mène)": "Extra, for each ejection already made: the 2nd earns this weight once more than the 1st, the 3rd twice… (at the end of the game, attack when leading)",
@@ -836,7 +837,7 @@ const TRADUCTION_ANGLAIS = {
   "l'essai aussi avec le livre": "the test profile with the book too",
   "Sur ordinateur, au survol d'une bille : ce qu'elle apporte à l'évaluation de la machine de son camp (la même valeur que le clic droit)": "On a computer, when hovering a marble: what it brings to the evaluation of its side's machine (the same value as the right click)",
   "Au survol : la valeur de la bille": "On hover: the marble's value",
-  "Fra / Eng : l'interface en français ou en anglais (la page se recharge)": "Fra / Eng: the interface in French or in English (the page reloads)",
+  "Fra / Eng / Esp : l'interface en français, en anglais ou en espagnol (la page se recharge)": "Fra / Eng / Esp: the interface in French, English or Spanish (the page reloads)",
   "Les": "The",
   "Cochez les jeux proposés ;": "Check the offered games;",
   "✓ : proposé ;": "✓: offered;",
@@ -886,8 +887,8 @@ const TRADUCTION_ANGLAIS = {
   "Sa Corbeille": "Its Trash",
   "Stockage plein": "Storage full",
   "Pas maintenant": "Not now",
-  "Vide Mes parties (sauf la partie en cours), les recherches gardées et la Corbeille ; tout est dans le fichier téléchargé": "Empties My games (except the current game), the kept searches and the Trash; everything is in the downloaded file",
-  "Ne vide rien : la partie ne s'enregistre plus tant qu'il n'y a pas de place": "Empties nothing: the game is no longer saved until there is room",
+  "Vide la Corbeille, les recherches gardées et les plus anciennes de Mes parties ; tout est dans le fichier téléchargé": "Empties the Trash, the kept searches and the oldest of My games; everything is in the downloaded file",
+  "Ne vide rien : rien de plus ne s'enregistre tant qu'il n'y a pas de place": "Empties nothing: nothing more is saved until there is room",
   "Ajoute les parties cochées à Mes parties": "Adds the checked games to My games",
   "Les fichiers exportés de KAAH (parties, réglages, sauvegardes…) vont dans les Téléchargements de l'appareil :": "Files exported from KAAH (games, settings, backups…) go to the device's Downloads:",
   "sur ordinateur, le dossier Téléchargements (ou celui choisi dans les réglages du navigateur) ; sur iPhone et iPad, l'app Fichiers, dossier Téléchargements (dans iCloud Drive ou Sur mon iPhone) ; sur Android, l'app Fichiers, dossier Téléchargements (Download).": "on a computer, the Downloads folder (or the one chosen in the browser's settings); on iPhone and iPad, the Files app, Downloads folder (in iCloud Drive or On My iPhone); on Android, the Files app, Downloads folder.",
@@ -918,116 +919,3 @@ const TRADUCTION_ANGLAIS = {
   "English": "English",
   "Français": "Français",
 };
-
-// Une taille : « quelques Mo », « 3,2 Mo ».
-const tailleEnAnglais = (taille) => taille.replace('quelques Mo', 'a few MB').replace(/(\d),(\d)/, '$1.$2').replace(' Mo', ' MB');
-// Une ceinture : « ceinture blanche » -> « white belt », « Noire, 1er Dan » -> « Black, 1st Dan ».
-function ceintureEnAnglais(nom) {
-  const enCeinture = /^ceinture (.+)$/.exec(nom);
-  if (enCeinture) return `${(TRADUCTION_ANGLAIS[enCeinture[1].replace(/^./, (lettre) => lettre.toUpperCase())] ?? enCeinture[1]).toLowerCase()} belt`;
-  return nom.split(', ').map((morceau) => TRADUCTION_ANGLAIS[morceau] ?? morceau).join(', ');
-}
-// L'etat hors ligne de l'Aide (interface/aide.js, etatHorsLigne).
-const ETATS_HORS_LIGNE_EN_ANGLAIS = {
-  'ouvert depuis un fichier, rien à installer (normal).': 'opened from a file, nothing to install (normal).',
-  'impossible dans ce navigateur. Utilisez Chrome.': 'impossible in this browser. Use Chrome.',
-  'pas encore installé : rouvrez KAAH avec internet.': 'not installed yet: reopen KAAH with internet.',
-  'installation en cours, gardez internet quelques secondes.': 'installing, keep internet for a few seconds.',
-  'prêt ✓ — une nouvelle version attend votre accord (proposée au lancement).': 'ready ✓ — a new version is waiting for your consent (offered at start).',
-  'prêt ✓ (KAAH marche sans internet sur cet appareil).': 'ready ✓ (KAAH works without internet on this device).',
-  'installé, actif à la prochaine ouverture de KAAH.': 'installed, active the next time KAAH opens.',
-  'vérification...': 'checking...',
-  'état inconnu.': 'unknown state.',
-};
-
-// Les messages qui portent un nombre ou un nom (la question d'installation, la nouvelle
-// version, l'en-tete de l'Aide) : [motif, remplacement] — $1, $2... reprennent ce qui
-// varie, ou une fonction (String.replace).
-const TRADUCTION_ANGLAIS_MOTIFS = [
-  // La question d'installation, en trois textes : la taille a part, en rouge (interface/confirmation.js,
-  // enRouge).
-  [
-    /^Installer KAAH sur cet appareil :\n\((.+)\),\npour y jouer ensuite même sans internet \?\nIl télécharge ses fichiers une seule fois$/,
-    (tout, version) => `Install KAAH on this device:\n(${version}),\nto play it afterwards even without internet?\nIt downloads its files only once`,
-  ],
-  [/^\((.+ Mo)\)$/, (tout, taille) => `(${tailleEnAnglais(taille)})`],
-  [
-    /^\.\n« Plus tard » : KAAH marche quand même,\navec internet, sans rien installer ;\nAide > Nouvelle version pour installer ensuite\.$/,
-    '.\n« Later »: KAAH still works,\nwith internet, without installing anything;\nHelp > New version to install it later.',
-  ],
-  [
-    /^Une nouvelle version de KAAH est disponible \((.+), vous avez (.+)\)\. La charger maintenant \? Il faut internet, (.+)\. Sinon, Aide > Nouvelle version la proposera de nouveau\.$/,
-    (tout, version, actuelle, taille) => `A new version of KAAH is available (${version}, you have ${actuelle}). Load it now? Internet is needed, ${tailleEnAnglais(taille)}. Otherwise, Help > New version will offer it again.`,
-  ],
-  [/^Vous avez la dernière version : (.+)\.$/, 'You have the latest version: $1.'],
-  [
-    /^Le site a (.+), cet appareil a (.+) et n'arrive pas à charger la nouvelle version tout seul\. Forcer le chargement \? Il faut internet, (.+)\. Vos parties, profils et réglages restent\.$/,
-    (tout, site, appareil, taille) => `The site has ${site}, this device has ${appareil} and cannot load the new version by itself. Force the loading? Internet is needed, ${tailleEnAnglais(taille)}. Your games, profiles and settings stay.`,
-  ],
-  [/^Vérification impossible : pas d'internet \? Vous avez (.+) ; réessayez avec internet\.$/, 'Check impossible: no internet? You have $1; try again with internet.'],
-  [
-    /^Chaque plateau a désormais son réglage : (.+) pour Abalone, (.+) pour le Grand Abalone\. Votre réglage (.+) reste dans Réglages, dans la liste des profils \(en haut de la boîte\) : choisi pendant une partie, il vaut pour le plateau de cette partie\.$/,
-    "Each board now has its own settings: $1 for Abalone, $2 for Grand Abalone. Your settings $3 stay in Settings, in the profile list (at the top of the box): chosen during a game, they apply to that game's board.",
-  ],
-  [/^Revenir à (.+) pour Abalone$/, 'Back to $1 for Abalone'],
-  [
-    /^Supprimer le profil « (.+) » \? Il disparaît pour les deux plateaux ; un plateau qui l'utilise reprend son réglage de départ \(Abalone : (.+), Grand Abalone : (.+)\)\.$/,
-    'Delete the profile « $1 »? It disappears for both boards; a board using it goes back to its starting settings (Abalone: $2, Grand Abalone: $3).',
-  ],
-  [
-    /^Supprime le profil « (.+) » \(celui choisi sur cette ligne, (.+)\) ; il disparaît pour les deux plateaux$/,
-    'Deletes the profile « $1 » (the one chosen on this line, $2); it disappears for both boards',
-  ],
-  [
-    /^Garder (.+) pour Abalone et (.+) pour le Grand Abalone\. Pour en changer : Réglages, pendant une partie du plateau voulu, puis un profil dans la liste du haut\.$/,
-    'Keep $1 for Abalone and $2 for Grand Abalone. To change: Settings, during a game on the board you want, then a profile in the list at the top.',
-  ],
-  [
-    /^Chaque plateau a désormais son réglage : (.+) pour Abalone, (.+) pour le Grand Abalone\. Un réglage choisi dans Réglages pendant une partie vaut pour le plateau de cette partie\.$/,
-    'Each board now has its own settings: $1 for Abalone, $2 for Grand Abalone. Settings chosen in Settings during a game apply to that game\'s board.',
-  ],
-  [/^Hors ligne : (.+)$/, (tout, etat) => `Offline: ${ETATS_HORS_LIGNE_EN_ANGLAIS[etat] ?? etat}`],
-  [/^Version : recherche\.\.\.$/, 'Version: looking up...'],
-  [/^Version : (.+) \(autre version en cache : (.+)\)$/, 'Version: $1 (other version in cache: $2)'],
-  [/^Version : (.+)$/, 'Version: $1'],
-  [/^Installer$/, 'Install'],
-  // Les rubriques des PZL (moteur/entrainement.js, TYPES_DE_PUZZLE), seules ou avec leur nombre.
-  [/^(Mini-PZL|PZL) (\d+) tours?( et plus)?( \(\d+\))?$/, (tout, sorte, tours, plus = '', nombre = '') => `${sorte} ${tours} turn${tours === '1' ? '' : 's'}${plus ? ' and more' : ''}${nombre}`],
-  // Un libelle suivi de son nombre : « Toutes (71) ».
-  [/^(.+) \((\d+)\)$/, (tout, libelle, nombre) => `${TRADUCTION_ANGLAIS[libelle] ?? libelle} (${nombre})`],
-  // Avec son volume : « Supprimer la sélection (3, 12k) » (moteur/compte-volume.js).
-  [/^(.+) \((\d+), ([\d,]+[kM])\)$/, (tout, libelle, nombre, volume) => `${TRADUCTION_ANGLAIS[libelle] ?? libelle} (${nombre}, ${volume.replace(',', '.')})`],
-  [/^Supprimer définitivement (\d+) éléments? \((.+)\) \? Cette action est irréversible\.$/, (tout, nombre, volume) => `Permanently delete ${nombre} item${nombre === '1' ? '' : 's'} (${volume.replace(',', '.')})? This cannot be undone.`],
-  [/^(Noir|Blanc) gagne en (\d+) tours?$/, (tout, camp, tours) => `${camp === 'Noir' ? 'Black' : 'White'} wins in ${tours} turn${tours === '1' ? '' : 's'}`],
-  // Le plateau : le tour, les pendules (moteur/pendules.js, libellePendule).
-  [/^Tour (\d+)$/, 'Turn $1'],
-  [/^(Bonus|Délai) \| (.+)$/, (tout, mode, termes) => `${mode === 'Délai' ? 'Delay' : 'Bonus'} | ${termes.replace(/Coup\+/g, 'Move+').replace(/Éject\+/g, 'Eject+')}`],
-  // L'icone de l'Entrainement (interface/entrainement-icone.js).
-  [/^Entraînement \/ Ceinture — (.+) : (.+) en Variantes, (.+) en PZL$/, (tout, nom, variantes, pzl) => `Training / Belt — ${nom}: ${ceintureEnAnglais(variantes)} in Variants, ${ceintureEnAnglais(pzl)} in PZL`],
-  // Le titre d'une partie pas encore jouee (le nom de la variante reste : saab donnera les noms anglais).
-  [/^Nouvelle partie \(pas encore jouée\) — (.+)$/, 'New game (not played yet) — $1'],
-  [/^Plus tard$/, 'Later'],
-  [/^Charger$/, 'Load'],
-  // Les noms demandes a la fin de la partie (interface/noms-fin-de-partie.js) : un seul nom tape sur deux.
-  [
-    /^Seul (Noir|Blanc) est nommé \((.+)\) : laisser (Noir|Blanc) en (.+) \?$/,
-    (tout, nomme, nom, laisse, defaut) => `Only ${nomme === 'Noir' ? 'Black' : 'White'} is named (${nom}): leave ${laisse === 'Noir' ? 'Black' : 'White'} as ${defaut.replace(/\bJoueur_(\d+)/g, 'Player_$1')}?`,
-  ],
-  [/^Laisser Joueur_(\d+)(\w*)$/, 'Keep Player_$1$2'],
-  // Une icone dont le groupe en cache d'autres (interface/choix-icones.js, signalerLesCachees) : son infobulle,
-  // puis les cachees.
-  [
-    /^([\s\S]+)\nCachées dans ce groupe : (.+) \(Réglages > Colonne d'icônes > Choix des icônes\)$/,
-    (tout, titre, noms) =>
-      `${TRADUCTION_ANGLAIS[titre] ?? titre}\nHidden in this group: ${noms.split(', ').map((nom) => TRADUCTION_ANGLAIS[nom] ?? nom).join(', ')} (Settings > Icon column > Choose the icons)`,
-  ],
-  [/^Nommer (Noir|Blanc)$/, (tout, camp) => `Name ${camp === 'Noir' ? 'Black' : 'White'}`],
-  // Le titre de la boite Aire : « Aire · Noir », « Plateau · Blanc ».
-  [/^(Aire|Plateau) · (Noir|Blanc)$/, (tout, quoi, camp) => `${quoi === 'Aire' ? 'Area' : 'Board'} · ${camp === 'Noir' ? 'Black' : 'White'}`],
-  // Les noms par defaut des joueurs (Joueur_1, Joueur_2), partout ou ils s'affichent — le
-  // nom enregistre reste Joueur_1 (les fichiers de KAAWA).
-  [/^.*\bJoueur_\d+\b.*$/s, (tout) => tout.replace(/\bJoueur_(\d+)\b/g, 'Player_$1')],
-  [/^quelques Mo$/, 'a few MB'],
-  // L'IA par defaut dans une liste de profils (interface/noms-profils-ia.js) : son nom reste.
-  [/^(.+) \(défaut\)$/, '$1 (default)'],
-];
