@@ -25,16 +25,31 @@ function estHorsDuCadre(dialogue, evenement) {
   );
 }
 
+// Le clavier d'un telephone ouvert (interface/clavier-ecran.js) : toucher dehors, ou le bouton Retour, le range seulement, la
+// boite reste (saab, 2026-12-05 : « si je supprime le clavier, la boite est bien visible mais se ferme tout de suite »).
+const clavierOuvert = () => document.body.classList.contains('clavier-ouvert');
+function rangerLeClavier() {
+  document.activeElement?.blur();
+}
+
 function fermerLesBoitesParClicExterieur() {
   for (const dialogue of document.querySelectorAll('dialog')) {
     let commenceDehors = false;
+    let clavierAuDebut = false;
     dialogue.addEventListener('pointerdown', (evenement) => {
       commenceDehors = estHorsDuCadre(dialogue, evenement);
+      clavierAuDebut = clavierOuvert();
     });
     dialogue.addEventListener('click', (evenement) => {
       if (!commenceDehors || !estHorsDuCadre(dialogue, evenement) || !dialogue.open) return;
       commenceDehors = false;
+      if (clavierAuDebut) return rangerLeClavier();
       if (dialogue.dispatchEvent(new Event('cancel', { cancelable: true }))) dialogue.close();
+    });
+    dialogue.addEventListener('cancel', (evenement) => {
+      if (!clavierOuvert()) return;
+      evenement.preventDefault();
+      rangerLeClavier();
     });
   }
 }

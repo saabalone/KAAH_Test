@@ -5802,14 +5802,16 @@ svg.dessin-aire {
 /* KAI choisi avec un profil recent (interface/choix-joueurs.js). */
 /* Le conseil de temps d'un niveau (interface/conseil-temps-ia.js) ; en orange
    quand la reflexion max est trop courte pour le finir. */
+/* Violet, bien lisible (saab, 2026-12-06 : « le temps estimé est en gris et on ne le voit pas bien mets une couleur qui contraste ») ;
+   trop court en rouge, l'orange etant celui de vos parties (.temps-de-vos-parties). */
 .conseil-temps-niveau {
   margin: 2px 0 4px;
   font-size: 12px;
-  color: #9a9a9a;
+  color: #c9a2ff;
 }
 
 .conseil-temps-niveau.conseil-trop-court {
-  color: #e0832a;
+  color: #ff6b6b;
 }
 
 /* La case devant chaque poids d'un profil IA (saab, 2026-10-07 ;
@@ -6104,6 +6106,11 @@ body:not(.version-de-travail) .aide-ajouts {
 .tableau-historique { border-collapse: collapse; width: 100%; font-size: 13px; }
 .tableau-historique th, .tableau-historique td { padding: 3px 6px; border-bottom: 1px solid #3a3a3a; text-align: right; }
 .tableau-historique th:first-child, .tableau-historique td:first-child { text-align: left; }
+/* Le temps mesure dans vos parties (interface/temps-des-machines.js), en couleur des qu'il y en a (saab, 2026-12-05 : « ça met en
+   couleur le nouveau tps ») : le meme orange que ce qui a change ailleurs (.reglage-modifie). */
+.tableau-historique td.temps-de-vos-parties { color: #cc6a00; font-weight: bold; }
+/* La meme couleur sous le temps de reflexion d'une machine (interface/conseil-temps-ia.js). */
+.conseil-temps-niveau.temps-de-vos-parties { color: #cc6a00; }
 .tableau-historique th { color: #9a9a9a; font-weight: normal; }
 .historique-records td { text-align: left; }
 .historique-joueur { cursor: pointer; height: var(--hauteur-ligne-liste); }
@@ -7098,6 +7105,14 @@ body.apercu-kaah-test .note-apercu-test { display: block; }
 #dialogue-nom-joueur[data-camp] { border: 2px solid var(--vert-demande); }
 #dialogue-nom-joueur[data-camp="blanc"] { background: #e8e8e8; color: #111111; }
 #dialogue-nom-joueur[data-camp="blanc"] .note-reglages { color: #333333; }
+/* Le temps estime sur ce fond clair (saab, 2026-12-06 : « le violet sur le Blanc est trop pâle ») : les memes couleurs, foncees. */
+.choix-joueur[data-camp="blanc"] .conseil-temps-niveau,
+#dialogue-nom-joueur[data-camp="blanc"] .conseil-temps-niveau { color: #5b1aa8; }
+.choix-joueur[data-camp="blanc"] .conseil-temps-niveau.temps-de-vos-parties,
+#dialogue-nom-joueur[data-camp="blanc"] .conseil-temps-niveau.temps-de-vos-parties,
+#dialogue-nom-joueur[data-camp="blanc"] .note-face-a-face-nom { color: #9a4a00; }
+.choix-joueur[data-camp="blanc"] .conseil-temps-niveau.conseil-trop-court,
+#dialogue-nom-joueur[data-camp="blanc"] .conseil-temps-niveau.conseil-trop-court { color: #c00000; }
 /* Et chaque bouton du choix : Humain, KAI++ et chaque niveau (saab, 2026-11-16 : « Mets aussi cadre vert pour Humain et KAI++ et
    chaque niveaux »). */
 .choix-joueur .bouton-filtre[data-role],
@@ -7593,4 +7608,15 @@ body.clavier-etroit #dialogue-nom-joueur > :is(.noms-connus, .machine-nom-joueur
 /* Le titre qui prend le curseur a l'ouverture, pour que le clavier du telephone ne vienne qu'en touchant un champ. */
 .dialogue h2[autofocus] {
   outline: none;
+}
+
+/* La note du nom en face-a-face (index.html, #dialogue-nom-joueur) : seulement dans ce mode. */
+.note-face-a-face-nom {
+  display: none;
+  margin: 4px 0;
+  color: #cc6a00;
+  font-size: 13px;
+}
+body.face-a-face .note-face-a-face-nom {
+  display: block;
 }

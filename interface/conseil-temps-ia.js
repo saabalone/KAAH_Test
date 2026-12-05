@@ -3,20 +3,17 @@
 // machine (interface/choix-joueurs.js) : combien de temps KAI++ met d'habitude a
 // finir ce niveau, et si la reflexion max choisie risque de l'arreter avant.
 //
-// Les temps : mesures le 2026-10-08 sur le PC de saab (16 coeurs, un seul utilise),
-// KAI++ avec Normal v4el (elagage 10) et Normal v4 (sans elagage), sur 23
-// positions de vraies parties (debut, milieu et fin) — [mediane, 80 %] en
-// secondes, une position apres l'autre ; Infinity : plus de 2 minutes (la mesure
-// s'arretait la). Les niveaux 9 et 10 (saab, 2026-11-02 : « ajouter aussi les niveau 9 et 10 ») : mesures le
-// 2026-11-02 sur le meme PC, KAI++ deux fois plus rapide (v37.17), avec Normal v5ElP5 (elagage 10), sur 24 positions
-// de parties contre AbaPro ; sans elagage, ils ne finissent pas.
+// Les temps : remesures le 2026-12-05 sur le PC de saab (un seul coeur), KAI++ avec l'IA par defaut (Normal v5el_v27, le P16,
+// elagage 10), puis sans elagage, sur 24 positions de 3 parties (coups 10 a 80) — [mediane, 80 %] en secondes, une position apres
+// l'autre (essais/outils-banc/chrono-aide.cjs ; la mediane est aussi dans le tableau de l'Aide, moteur/temps-des-machines.js).
+// Infinity : plus de 2 minutes ; sans elagage, les niveaux 8 a 10 ne finissent pas.
 // Un telephone est plusieurs fois plus lent ; KAI (JavaScript) aussi.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
 const TEMPS_DES_NIVEAUX_KAI_PLUS_S = {
-  avecElagage: { 1: [0, 0], 2: [0, 0.01], 3: [0.01, 0.01], 4: [0.03, 0.04], 5: [0.14, 0.17], 6: [0.38, 0.5], 7: [1.4, 2], 8: [3.44, 5.47], 9: [12, 18.4], 10: [38.7, 71.2] },
-  sansElagage: { 1: [0, 0], 2: [0, 0.01], 3: [0.02, 0.03], 4: [0.09, 0.11], 5: [0.96, 1.21], 6: [2.85, 6.62], 7: [32.1, 71.1], 8: [Infinity, Infinity], 9: [Infinity, Infinity], 10: [Infinity, Infinity] },
+  avecElagage: { 1: [0.02, 0.03], 2: [0.02, 0.03], 3: [0.04, 0.04], 4: [0.05, 0.06], 5: [0.16, 0.2], 6: [0.33, 0.47], 7: [1.77, 2.08], 8: [3.47, 5.92], 9: [13.07, 17.05], 10: [28.58, 55.79] },
+  sansElagage: { 1: [0, 0.01], 2: [0.01, 0.01], 3: [0.03, 0.04], 4: [0.1, 0.13], 5: [1.11, 1.65], 6: [3.19, 4.59], 7: [29.63, 49.1], 8: [Infinity, Infinity], 9: [Infinity, Infinity], 10: [Infinity, Infinity] },
 };
 // KAI (JavaScript) : 40 a 80 fois plus lent que KAI++ (Aide, « KAI et KAI++ »).
 const KAI_PLUS_LENT_QUE_KAI_PLUS = 50;
@@ -55,13 +52,19 @@ function conseilDeTemps({ moteur, niveau, elague, reflexionMax }) {
 function brancherConseilDeTemps(champReflexion, lireChoix) {
   const ligne = document.createElement('p');
   ligne.className = 'conseil-temps-niveau';
-  champReflexion.closest('label, .ligne-reglage, p, div').after(ligne);
+  // Dessous, le temps de ce niveau dans vos parties de la variante (interface/temps-des-machines.js ; saab, 2026-12-06 : « l'afficher
+  // dans la boite en fonction de la variante », « on saura tout de suite ») : la boite la donne dans data-variante.
+  const vosTemps = Object.assign(document.createElement('p'), { className: 'conseil-temps-niveau temps-de-vos-parties' });
+  champReflexion.closest('label, .ligne-reglage, p, div').after(ligne, vosTemps);
   const afficher = (reflexionMax) => {
-    const { role, niveau, elague } = lireChoix();
+    const choix = lireChoix();
+    const { role, niveau, elague } = choix;
     const conseil = role === 'kai' || role === 'kai++' ? conseilDeTemps({ moteur: role, niveau, elague, reflexionMax }) : null;
     ligne.hidden = !conseil;
     ligne.textContent = conseil?.texte ?? '';
     ligne.classList.toggle('conseil-trop-court', Boolean(conseil?.tropCourt));
+    vosTemps.textContent = texteDeVosTempsDansLaVariante(choix, champReflexion.closest('[data-variante]')?.dataset.variante ?? null);
+    vosTemps.hidden = !vosTemps.textContent;
   };
   champReflexion.addEventListener('input', () => afficher(Number(champReflexion.value)));
   return afficher;

@@ -36,7 +36,8 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURE_LA_PLUS_HAUTE
 // (moteur/entrainement.js) vient d'un fichier charge avant celui-ci ; placePourUnJeu
-// (moteur/entrainement-propositions.js, charge apres) n'est appele qu'a l'usage.
+// (moteur/entrainement-propositions.js, charge apres) n'est appele qu'a l'usage ; un essai (suiteDUnEssai, sensGagne, MANCHE_NEUVE) :
+// moteur/entrainement-essais.js ; la confirmation (resultatDeConfirmation, ceinturesAConfirmer...) : moteur/entrainement-confirmation.js.
 
 // Une victoire par jeu au depart (saab, 2026-10-11 : « pour le moment on met tout à 1
 // par défaut » ; plus, c'est un reglage).
@@ -106,17 +107,6 @@ function viserCeinture(parcours, cible) {
   return { ...parcours, cible, ...SERIE_A_ZERO, ...gardees[cible], seriesGardees: sansCle(gardees, String(cible)) };
 }
 
-// Les ceintures a confirmer encore : les sautees, ou celle d'en dessous.
-function ceinturesSauteesOuDessous({ ceinture, cible }) {
-  const toutes = cible === ceinture + 1 ? [ceinture] : Array.from({ length: cible - ceinture - 1 }, (_, i) => ceinture + 1 + i);
-  return toutes.filter((grade) => grade !== SANS_CEINTURE); // sans ceinture : rien en dessous
-}
-function ceinturesAConfirmer(parcours) {
-  const entier = complet(parcours);
-  const toutes = entier.aConfirmerCeintures.length > 0 ? entier.aConfirmerCeintures : ceinturesSauteesOuDessous(entier);
-  return toutes.filter((autre) => !entier.confirmees.includes(autre));
-}
-
 // Les ceintures dont un jeu compte maintenant : la visee, ou celles de la confirmation.
 function ceinturesJouables(parcours) {
   if (parcours.cible === null) return [];
@@ -176,53 +166,6 @@ function regressionApresUnePause(parcours, derniereDate, maintenant, jours) {
 
 const sansCle = (objet, cle) => Object.fromEntries(Object.entries(objet).filter(([autre]) => autre !== cle));
 
-// La suite d'un essai sur un jeu (saab, 2026-10-15 : « quand on fait Nulle, on ajoutera
-// une partie en fin de tentatives si on n'a pas réussi ; si c'est encore Nulle c'est
-// réussi ») : une nulle est un essai rate ; les essais finis, s'il y a eu au moins une
-// nulle (regle `rattrapageSurNulle`), une partie de plus est accordee, une seule —
-// gagnee ou nulle, ce sens est reussi ; perdue, le jeu repart de zero. Avec `nulleReussie`,
-// une nulle vaut une victoire, et le rattrapage n'a plus lieu d'etre. Les essais se comptent par `sens` (saab, 2026-12-05 :
-// « 3 essais par sens » ; « oui ecris le sens ») : `rates` = { aller, revanche }, et `echecs` / `sensRate` disent ceux du
-// dernier sens rate. Renvoie { jeu, issue : 'gagne' | 'essai rate' | 'rattrapage' | 'reinitialiser' }.
-function suiteDUnEssai(jeu, gagne, regles, sens) {
-  if (regles.nulleReussie && gagne === RESULTAT_NULLE) return { jeu, issue: 'gagne' };
-  const nulle = gagne === RESULTAT_NULLE;
-  if (jeu.rattrapage === 'accorde') return gagne === true || nulle ? { jeu: { ...jeu, rattrapage: 'joue' }, issue: 'gagne' } : { jeu, issue: 'reinitialiser' };
-  if (gagne === true) return { jeu, issue: 'gagne' };
-  const nulles = (jeu.nulles ?? 0) + (nulle ? 1 : 0);
-  // Un jeu d'avant le compte par sens : ses essais rates sont ceux du sens qu'on rejoue.
-  const rates = jeu.rates ?? (jeu.echecs > 0 ? { [sens]: jeu.echecs } : {});
-  const echecs = (rates[sens] ?? 0) + 1;
-  const essai = { ...jeu, rates: { ...rates, [sens]: echecs }, echecs, sensRate: sens, ...(nulles > 0 ? { nulles } : {}) };
-  if (essai.echecs < regles.essaisAvantReinitialisation) return { jeu: essai, issue: 'essai rate' };
-  if (regles.rattrapageSurNulle && nulles > 0 && jeu.rattrapage === undefined) return { jeu: { ...essai, rattrapage: 'accorde' }, issue: 'rattrapage' };
-  return { jeu: essai, issue: 'reinitialiser' };
-}
-
-// Le hasard de la machine pour un essai sur le jeu `nom` (saab, 2026-12-03 : « mettre le hasard sur les 2 parties suivantes
-// d'une variante, pas sur la 1ère ») : au premier essai, elle joue son meilleur coup ; apres un essai rate, elle varie ses coups
-// (moteur/hasard.js), pour que l'on ne puisse pas rejouer la meme partie. En % d'une bille ejectee ; 0 sans hasard.
-function hasardDeLEssai(parcours, nom, regles) {
-  const echecs = parcours?.enCours?.[nom]?.echecs ?? 0;
-  return regles.hasardDesEssais > 0 && echecs > 0 ? regles.hasardDesEssais : 0;
-}
-const MANCHE_NEUVE = Object.freeze({ aller: false, revanche: false, victoires: 0, echecs: 0 });
-
-// Un sens gagne : ses essais rates s'oublient, l'autre garde les siens (saab, 2026-12-05 : « 3 essais par sens » — la revanche
-// n'avait plus que ce que l'aller avait laisse). Sans les nulles ni la partie de rattrapage (suiteDUnEssai).
-function sensGagne(jeu, sens) {
-  const { nulles, rattrapage, rates = {}, sensRate, ...reste } = jeu;
-  const autre = sens === 'aller' ? 'revanche' : 'aller';
-  if (!rates[autre]) return { ...reste, [sens]: true, echecs: 0 };
-  return { ...reste, [sens]: true, rates: { [autre]: rates[autre] }, echecs: rates[autre], sensRate: autre };
-}
-
-// Le sens qui joue `camp` dans une partie (Noir a l'aller, Blanc a la revanche : moteur/entrainement.js, campDuSens).
-const sensDuCamp = (camp) => (camp === 'noir' ? 'aller' : 'revanche');
-
-// Le seul sens a jouer maintenant sur `ceinture` (la visee, ou une ceinture a confirmer), ou null : l'aller puis la revanche.
-const sensSeulEnCours = (parcours, ceinture, regles) => (parcours.aConfirmer ? regles.sensSeulDe?.(ceinture) : regles.sensSeul) ?? null;
-
 // Un jeu de la serie (ceinture visee).
 function resultatDeSerie(parcours, nom, sens, gagne, regles) {
   const avant = { ...MANCHE_NEUVE, ...parcours.enCours[nom] };
@@ -247,70 +190,6 @@ function resultatDeSerie(parcours, nom, sens, gagne, regles) {
   const confirmation = { ...suite, enCours: {}, aConfirmer: true, aConfirmerCeintures: aConfirmer, aFaireEnConfirmation, confirmees: confirmeesDOffice(aFaireEnConfirmation) };
   if (ceinturesAConfirmer(confirmation).length === 0) return ceintureObtenue(confirmation, gagnes, true);
   return { parcours: confirmation, evenement: 'confirmation' };
-}
-
-// Les jeux reussis au-dessus de `ceinture` (saab, 2026-10-23 : « ce qui est réussi au-dessus est
-// validé en dessous, ça reste logique et ça allège ») : a la visee, a une ceinture confirmee en
-// route, ou lors d'une tentative d'avant.
-const gagnesAuDessus = (gagnes, ceinture) => Object.entries(gagnes ?? {}).filter(([autre]) => Number(autre) > ceinture).flatMap(([, noms]) => noms);
-
-// Les jeux a gagner sur chaque ceinture a confirmer qui a des imposes (`regles.imposesDe(ceinture)`,
-// moteur/entrainement-lecture.js) : ceux qu'on n'a pas encore reussis au-dessus d'elle.
-function jeuxDesCeinturesAConfirmer({ cible }, aConfirmer, gagnes, regles) {
-  return Object.fromEntries(
-    aConfirmer
-      .filter((autre) => autre < cible && (regles.imposesDe?.(autre) ?? []).length > 0)
-      .map((autre) => [autre, regles.imposesDe(autre).filter((nom) => !gagnesAuDessus(gagnes, autre).includes(nom))])
-  );
-}
-// Ce qui reste a gagner pour confirmer `ceinture` (une ceinture a jeux imposes) : ni deja confirme
-// la, ni reussi au-dessus depuis ; null sans jeux imposes.
-function resteAConfirmer(parcours, ceinture) {
-  const entier = complet(parcours);
-  const aFaire = entier.aFaireEnConfirmation[ceinture];
-  if (!aFaire) return null;
-  const faits = [...(entier.jeuxConfirmes[ceinture] ?? []), ...gagnesAuDessus(entier.gagnes, ceinture)];
-  return aFaire.filter((nom) => !faits.includes(nom));
-}
-// Les jeux qu'on peut jouer pour confirmer `ceinture` : ceux qui restent a gagner sur une
-// ceinture a jeux imposes, sinon ses `proposes` (un seul gagne suffit).
-function jeuxDeConfirmation(parcours, ceinture, proposes) {
-  return resteAConfirmer(parcours, ceinture) ?? proposes;
-}
-
-// Une ceinture a confirmer dont tout est deja gagne : confirmee d'office.
-const confirmeesDOffice = (aFaire) => Object.entries(aFaire).filter(([, noms]) => noms.length === 0).map(([ceinture]) => Number(ceinture));
-
-// Un jeu de confirmation, sur `ceinture`. Une ceinture a un seul sens (`regles.sensSeulDe`) se confirme avec lui,
-// sans revanche (saab, 2026-12-02 : « si dans cette ceinture il n'y a qu'un camp à faire c'est donc validé »).
-function resultatDeConfirmation(parcours, ceinture, nom, sens, gagne, regles) {
-  const sensSeul = regles.sensSeulDe?.(ceinture) ?? null;
-  if (sensSeul && sens !== sensSeul) return null;
-  const avecRevanche = !sensSeul && (regles.revancheDeConfirmation ?? regles.revanche);
-  const cle = `${ceinture}|${nom}`;
-  const avant = { ...MANCHE_NEUVE, ...parcours.enConfirmation[cle] };
-  // Une ceinture a jeux imposes : seulement ceux qui restent a gagner.
-  const aFaire = parcours.aFaireEnConfirmation[ceinture];
-  const dejaConfirmes = parcours.jeuxConfirmes[ceinture] ?? [];
-  if (aFaire && !resteAConfirmer(parcours, ceinture).includes(nom)) return null;
-  if (avecRevanche && avant[sens]) return null;
-  const { jeu, issue } = suiteDUnEssai(avant, gagne, regles, sens);
-  if (issue === 'essai rate' || issue === 'rattrapage') return { parcours: { ...parcours, enConfirmation: { ...parcours.enConfirmation, [cle]: jeu } }, evenement: issue };
-  if (issue === 'reinitialiser') return reinitialiser(parcours, { confirmees: confirmeesDOffice(parcours.aFaireEnConfirmation), enConfirmation: {}, jeuxConfirmes: {} }, regles);
-  const manche = sensGagne(jeu, sens);
-  if (avecRevanche && !(manche.aller && manche.revanche)) return { parcours: { ...parcours, enConfirmation: { ...parcours.enConfirmation, [cle]: manche } }, evenement: 'reste la revanche' };
-  const gagnes = ajouterGagne(parcours.gagnes, ceinture, nom);
-  const jeuxConfirmes = aFaire ? { ...parcours.jeuxConfirmes, [ceinture]: [...dejaConfirmes, nom] } : parcours.jeuxConfirmes;
-  const avecLeJeu = { ...parcours, gagnes, jeuxConfirmes, enConfirmation: sansCle(parcours.enConfirmation, cle) };
-  // Confirmees maintenant : celle du jeu (sans imposes, un jeu gagne suffit ; sinon tous les siens),
-  // et celles du dessous dont tout est desormais reussi au-dessus.
-  const finie = (autre) => (autre === ceinture && !aFaire) || resteAConfirmer(avecLeJeu, autre)?.length === 0;
-  const nouvelles = ceinturesAConfirmer(avecLeJeu).filter(finie);
-  if (nouvelles.length === 0) return { parcours: avecLeJeu, evenement: 'jeu reussi' };
-  const enConfirmation = Object.fromEntries(Object.entries(avecLeJeu.enConfirmation).filter(([autre]) => !nouvelles.some((confirmee) => autre.startsWith(`${confirmee}|`))));
-  const suite = { ...avecLeJeu, enConfirmation, confirmees: [...parcours.confirmees, ...nouvelles] };
-  if (ceinturesAConfirmer(suite).length > 0) return { parcours: suite, evenement: 'ceinture confirmee' };
-  return ceintureObtenue(suite, gagnes, true);
 }
 
 // Le resultat d'un jeu de `ceinture` (`nom` : la variante ou le puzzle ; `sens` :

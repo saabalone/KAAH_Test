@@ -1468,6 +1468,24 @@
           Même sur un téléphone.</p>
         <p>Le temps proposé suit le niveau tant qu'on n'y touche pas.<br>
           Un temps choisi vaut pour cette partie seulement.</p>
+        <p>Sous le temps, le temps habituel d'un coup à ce niveau :<br>
+          – en <b>violet</b> : sur un ordinateur ;<br>
+          – en <b>orange</b> : dans vos parties de cette variante ;<br>
+          – en <b>rouge</b> : le temps choisi l'arrêtera souvent avant.</p>
+        <p>Tous les niveaux : voir « Combien de temps réfléchit la machine ? ».</p>
+      </details>
+      <details id="aide-temps-des-machines" class="aide-point">
+        <summary><span>Combien de temps réfléchit la machine ?</span></summary>
+        <!-- Saab, 2026-12-05 ; le tableau : interface/temps-des-machines.js, moteur/temps-des-machines.js. -->
+        <p>Le temps habituel d'un coup, niveau par niveau.<br>
+          C'est un ordre de grandeur : il change selon la position.</p>
+        <p><b>PC de référence</b> : mesuré sur un ordinateur.<br>
+          <b>Vos parties</b> : mesuré dans vos parties, sur cet appareil.<br>
+          Il apparaît en couleur dès que la machine a joué ce niveau.<br>
+          Un téléphone est souvent plusieurs fois plus lent.</p>
+        <p>Un temps maximum choisi arrête la machine plus tôt.<br>
+          KAIGA joue 2 coups par tour : c'est le temps d'un coup.</p>
+        <table id="tableau-temps-des-machines" class="tableau-historique"></table>
       </details>
       <details id="aide-quelle-force" class="aide-point">
         <summary><span>Quelle force ?</span></summary>
@@ -2841,6 +2859,14 @@
           <b>iPhone</b> : tournez le téléphone à la main.<br>
           Désactivez le verrouillage de rotation.</p>
       </details>
+      <details class="aide-point">
+        <summary><span>Écrire un nom</span></summary>
+        <p>Le clavier cache une partie de la boîte du nom.<br>
+          Touchez à côté de la boîte : le clavier se range.<br>
+          La boîte reste ouverte, avec le choix de l'IA.</p>
+        <p>Plus simple : quittez le Face-à-face pour écrire les noms.<br>
+          Puis revenez-y.</p>
+      </details>
     </details>
 
     <details>
@@ -4047,6 +4073,9 @@
     <input id="champ-nom-joueur" type="text" maxlength="30" autocomplete="off" />
     <!-- Les noms deja donnes, a toucher (interface/noms-connus.js). -->
     <div id="noms-connus-nom-joueur" class="noms-connus" hidden></div>
+    <!-- Saab, 2026-12-05 (« pour le nom en FàF peut être mettre une alerte pour dire de sortir et revenir ») : en face-a-face
+         seulement (styles.css), le clavier est mal tourne pour l'un des deux joueurs. -->
+    <p class="note-face-a-face-nom">Face-à-face : pour écrire un nom, plus simple de quitter le Face-à-face, puis d'y revenir.</p>
     <p id="message-nom-joueur" class="message-nom-obligatoire" hidden>Votre nom est obligatoire : touchez-en un ci-dessus ou tapez le vôtre (pas Joueur_1).</p>
     <!-- Phase 32 (saab) : pour une machine, Arret (elle joue tout de suite son
          meilleur coup si c'est son tour, puis s'arrete) ou Marche. -->
@@ -4526,22 +4555,29 @@
   <script src="./moteur/partie.js"></script>
   <script src="./moteur/position-calme.js"></script>
   <script src="./moteur/arbre.js"></script>
+  <script src="./moteur/arbre-branches.js"></script>
+  <script src="./moteur/arbre-marques.js"></script>
   <script src="./moteur/resume-sequence.js"></script>
   <script src="./moteur/bilan-sequence.js"></script>
   <script src="./moteur/historique-navigation.js"></script>
   <script src="./moteur/notation.js"></script>
+  <script src="./moteur/notation-coup.js"></script>
   <script src="./moteur/pendules.js"></script>
   <script src="./moteur/sauvegarde.js"></script>
+  <script src="./moteur/sauvegarde-lecture.js"></script>
   <script src="./moteur/nom-partie.js"></script>
   <script src="./moteur/filtre-parties.js"></script>
   <script src="./moteur/parties-exportees.js"></script>
   <script src="./moteur/creation-partie.js"></script>
+  <script src="./moteur/creation-partie-abapro.js"></script>
   <script src="./moteur/copie-sequence.js"></script>
   <script src="./moteur/kaiga.js"></script>
   <script src="./moteur/correspondance.js"></script>
+  <script src="./moteur/correspondance-reception.js"></script>
   <script src="./moteur/variantes.js"></script>
   <script src="./moteur/variantes-grand-abalone.js"></script>
   <script src="./moteur/permutations.js"></script>
+  <script src="./moteur/permutations-popup.js"></script>
   <script src="./moteur/next-move.js"></script>
   <script src="./moteur/bases-coups.js"></script>
   <script src="./moteur/nulle.js"></script>
@@ -4568,9 +4604,11 @@
   <script src="./moteur/noms-ia.js"></script>
   <script src="./moteur/historique-reglages.js"></script>
   <script src="./moteur/historique-profil-ia.js"></script>
+  <script src="./moteur/libelles-reglages-ia.js"></script>
   <script src="./moteur/profils-ia.js"></script>
   <script src="./moteur/profils-kaiga.js"></script>
   <script src="./moteur/niveaux-kaiga.js"></script>
+  <script src="./moteur/temps-des-machines.js"></script>
   <script src="./moteur/essai-kaiga.js"></script>
   <script src="./moteur/hasard.js"></script>
   <script src="./moteur/couleurs-profil-ia.js"></script>
@@ -4580,9 +4618,12 @@
   <script src="./moteur/bille-ia.js"></script>
   <script src="./moteur/aire-ia.js"></script>
   <script src="./moteur/puzzles.js"></script>
+  <script src="./moteur/puzzles-partie.js"></script>
   <script src="./moteur/historique-joueurs.js"></script>
   <script src="./moteur/entrainement.js"></script>
   <script src="./moteur/entrainement-serie.js"></script>
+  <script src="./moteur/entrainement-essais.js"></script>
+  <script src="./moteur/entrainement-confirmation.js"></script>
   <script src="./moteur/entrainement-propositions.js"></script>
   <script src="./moteur/entrainement-ia.js"></script>
   <script src="./moteur/sauvegarde-complete.js"></script>
@@ -4599,11 +4640,14 @@
   <script src="./moteur/compte-volume.js"></script>
   <script src="./moteur/ordre-groupes.js"></script>
   <script src="./moteur/positions-my.js"></script>
+  <script src="./moteur/positions-my-modifier.js"></script>
+  <script src="./moteur/positions-my-fichier.js"></script>
   <script src="./moteur/imports-my.js"></script>
   <script src="./moteur/occurrences.js"></script>
   <script src="./moteur/menaces.js"></script>
   <script src="./moteur/couleurs.js"></script>
   <script src="./moteur/reglages.js"></script>
+  <script src="./moteur/reglages-par-defaut.js"></script>
   <script src="./moteur/reglages-integres.js"></script>
   <script src="./donnees/kaa-variantes.js"></script>
   <script src="./donnees/kaa-next-move.js"></script>
@@ -4660,6 +4704,7 @@
   <script src="./interface/liste-profils-choix.js"></script>
   <script src="./interface/choix-kaiga.js"></script>
   <script src="./interface/conseil-temps-ia.js"></script>
+  <script src="./interface/temps-des-machines.js"></script>
   <script src="./interface/reflexion-machine.js"></script>
   <script src="./interface/niveaux-kaiga.js"></script>
   <script src="./interface/choix-joueurs.js"></script>
@@ -5073,6 +5118,8 @@
     // ou le PZL qu'elle joue (saab, 2026-10-15 : « ajouter le nom de la Variante/PZL avant
     // de démarrer la partie »).
     ecrireTitrePartie(donneesReprises ? nomDeFichierKAAWA(donneesReprises) : `Nouvelle partie (pas encore jouée) — ${variantName}`);
+    // La boite du nom dit le temps de la machine dans vos parties de cette variante (interface/conseil-temps-ia.js).
+    document.getElementById('dialogue-nom-joueur').dataset.variante = variantName;
 
     // Popup Permutations (phase 25, interface/permutations.js) : cree bien
     // plus bas (a besoin de `partie`), mais la position copiable (juste en
@@ -5398,6 +5445,7 @@
     );
     // Les niveaux de KAIGA, dans Comparer et dans l'Aide (interface/niveaux-kaiga.js).
     for (const id of ['tableau-niveaux-comparaison-kaiga', 'tableau-niveaux-aide-kaiga']) remplirTableauDesNiveauxKaiga(document.getElementById(id));
+    brancherLeTableauDesTempsDesMachines(document.getElementById('aide-temps-des-machines'), document.getElementById('tableau-temps-des-machines'));
     demarrerTableauDesNomsKaiga({
       bouton: document.getElementById('bouton-noms-profils-kaiga'),
       dialogue: document.getElementById('dialogue-noms-profils-kaiga'),

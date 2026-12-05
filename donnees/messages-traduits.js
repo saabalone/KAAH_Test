@@ -110,6 +110,14 @@ const MESSAGES_TRADUITS = [
   ["{1} tour[s] d'avance", "{1} {1|turn|turns} ahead", "{1} {1|turno|turnos} por adelantado"],
   ["KAIGA {1}, élagage {2}", "KAIGA {1}, pruning {2}", "KAIGA {1}, poda {2}"],
   ["KAIGA {1}, sans élagage", "KAIGA {1}, no pruning", "KAIGA {1}, sin poda"],
+  // La boite du nom en face-a-face (index.html)
+  ["Face-à-face : pour écrire un nom, plus simple de quitter le Face-à-face, puis d'y revenir.", "Face to face: to type a name, it is simpler to leave Face to face, then come back.", "Cara a cara: para escribir un nombre, es más sencillo salir del Cara a cara y luego volver."],
+  // Le tableau des temps de la machine, dans l'Aide (interface/temps-des-machines.js)
+  ["Machine", "Machine", "Máquina"],
+  ["Dans vos parties ({1}), sur cet appareil : d'habitude {2} par coup, {3} le plus souvent au plus ({4} coup[s]).", "In your games ({1}), on this device: usually {2} per move, {3} at most in most cases ({4} {4|move|moves}).", "En tus partidas ({1}), en este dispositivo: normalmente {2} por jugada, {3} como máximo casi siempre ({4} {4|jugada|jugadas})."],
+  ["Coups", "Moves", "Jugadas"],
+  ["PC de référence", "Reference PC", "PC de referencia"],
+  ["Vos parties", "Your games", "Tus partidas"],
   ["sans élagage", "no pruning", "sin poda"],
   ["Bouton", "Button", "Botón"],
   ["Réglage", "Setting", "Ajuste"],

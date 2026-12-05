@@ -211,7 +211,7 @@ function brancherChoixMachine(element, surChangement) {
     champReflexion.classList.toggle('valeur-par-defaut', Number(champReflexion.value) === reflexionProposeeDuChoix(choix));
   });
   // Le temps qu'il faut a ce niveau (interface/conseil-temps-ia.js).
-  const afficherConseil = brancherConseilDeTemps(champReflexion, () => ({ ...choix, elague: elagageDuChoix(choix) > 0 }));
+  const afficherConseil = brancherConseilDeTemps(champReflexion, () => ({ ...choix, elagage: elagageDuChoix(choix), elague: elagageDuChoix(choix) > 0 }));
 
   const changer = (retouche) => {
     choix = { ...choix, ...retouche };
@@ -336,8 +336,10 @@ function demarrerChoixJoueurs(section) {
   // Humain ; le choix du Grand Abalone n'est jamais retenu pour la partie suivante (celle d'Abalone garde le sien).
   let grandAbalone = false;
   const roleDuPlateau = (role) => (grandAbalone ? (role === MOTEUR_DU_GRAND_ABALONE ? role : ROLE_HUMAIN) : role === MOTEUR_DU_GRAND_ABALONE ? ROLE_HUMAIN : role);
-  function preparer(visible, auGrandAbalone = false) {
+  // `variante` : son nom, pour le temps de la machine dans vos parties de cette variante (interface/conseil-temps-ia.js).
+  function preparer(visible, auGrandAbalone = false, variante = null) {
     grandAbalone = auGrandAbalone;
+    section.dataset.variante = variante ?? '';
     section.classList.toggle('choix-ga', grandAbalone);
     section.hidden = !visible;
     for (const champ of section.querySelectorAll('.choix-nom-joueur')) champ.value = '';

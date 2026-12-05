@@ -12,6 +12,8 @@
 // convention » du moteur de KAAWA, qui dechiffre de toute facon `sol` et le
 // reecrit en clair au premier usage du puzzle.
 //
+// « Modifier » : moteur/positions-my-modifier.js ; importer et exporter le fichier My : moteur/positions-my-fichier.js.
+//
 // Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition, ecrirePosition,
 // SEPARATEUR_DES_CAMPS (moteur/notation.js), couleursDuPlateau,
 // formeDuPlateau (moteur/plateau.js), erreurDePosition
@@ -191,113 +193,4 @@ function entreePuzzleMy(formulaire) {
     admin: false,
     ...champDuPlateau(),
   };
-}
-
-// --- « Modifier » : le formulaire pre-rempli depuis un original ------------------
-
-function createurSaisi(entree) {
-  return (entree.creator ?? '').replaceAll(PREFIXE_CREATEUR, '');
-}
-
-// Ce que la boite ajoute au nom d'un puzzle (entreePuzzleMy) : le type, le niveau
-// et la date en tete, et la description `(-5-5)xtr3x1` — qu'on retrouve aussi au
-// milieu d'un nom deja copie une fois dans KAAWA, ou apres une virgule dans les
-// puzzles officiels (« Pzl_M_0018, (-5-3)xtr4y1 »).
-const EN_TETE_NOM_PUZZLE = /^(Mini_)?PZL_[EMH]_\d{10}_/i;
-const DESCRIPTION_NOM_PUZZLE = /\(-\d+-\d+\)xtr\d+[xy]\d*/g;
-const SEPARATEURS_EN_BORDURE = /^[\s,_]+|[\s,_]+$/g;
-
-// Decide avec saab : « Modifier » ne reprend que la partie LIBRE du nom (ce qui
-// avait ete tape), jamais ce que la boite y a ajoute — sinon le nouveau nom
-// l'empilerait une seconde fois, comme dans KAAWA. Une variante nommee par sa
-// seule date n'avait pas de nom : elle redonne un champ vide.
-function nomLibreDeVariante(entree) {
-  const nom = entree.variant_name
-    .replace(/^_\d+_/, '') // `_<ej. N>_` (handi score)
-    .replace(/\(\d+_\d+\)$/, '') // `(<N posees>_<B posees>)` (handi billes)
-    .replace(/ _\d+$/, ''); // ` _<ej. B>` (handi score)
-  return nom === entree.date ? '' : nom;
-}
-
-function nomLibreDePuzzle(nom) {
-  return nom
-    .replace(EN_TETE_NOM_PUZZLE, '')
-    .split(DESCRIPTION_NOM_PUZZLE)
-    .map((morceau) => morceau.replace(SEPARATEURS_EN_BORDURE, ''))
-    .filter((morceau) => morceau !== '')
-    .join(', ');
-}
-
-function formulaireVarianteDepuisEntree(entree) {
-  return {
-    nomSaisi: nomLibreDeVariante(entree),
-    createur: createurSaisi(entree),
-    position: entree.pos,
-    types: Object.entries(entree.Type ?? {}).filter(([, valeur]) => valeur === 'True').map(([cle]) => cle),
-    source: entree,
-  };
-}
-
-// Ecart assume avec KAAWA, qui remet type, niveau et gagnant a leurs valeurs par
-// defaut : ici ils sont relus. Tours et gagnant viennent du NOM (il fait
-// autorite, voir moteur/puzzles.js) ; le type et le niveau, du champ `type`.
-function formulairePuzzleDepuisEntree(entree) {
-  const objectif = lireNomPuzzle(entree.PZL_name);
-  const categorie = entree.type ?? '';
-  const separation = categorie.lastIndexOf('_');
-  return {
-    nomSaisi: nomLibreDePuzzle(entree.PZL_name),
-    createur: createurSaisi(entree),
-    position: entree.pos,
-    premierJoueur: 'noir',
-    gagnant: objectif?.campGagnant ?? 'noir',
-    typeDePuzzle: separation > 0 ? categorie.slice(0, separation) : 'PZL',
-    niveau: separation > 0 ? categorie.slice(separation + 1) : 'E',
-    toursMaximum: objectif ? String(objectif.toursMaximum) : entree['nb tour'] ?? '',
-    solutionsAuPremierCoup: entree['move1 sol '] ?? '',
-    debutsDeSolution: entree.sol_starts ?? '',
-  };
-}
-
-// --- Phase 26 : import d'un fichier My -------------------------------------------
-
-// Fusionne un fichier My importe (KAA_variants_my.json / KAA_PZL_my.json,
-// meme format que fichierPositionsMy ecrit) avec les entrees deja
-// enregistrees. `champNom` : 'variant_name' ou 'PZL_name'. Renvoie les
-// entrees fusionnees (les existantes d'abord, jamais touchees) et la liste
-// des renommages faits, pour que l'appelant (interface/positions-my.js)
-// puisse les annoncer. Ecart assume avec KAAWA (kaa_menus_ClO_Co.py,
-// _merge_json), qui ignore silencieusement un nom deja pris et PERD
-// l'entree importee : nomDisponible (moteur/corbeille.js) lui trouve un nom
-// libre a la place, decide avec saab (phase 26) — aucune importation ne doit
-// faire disparaitre une entree sans le dire.
-function fusionnerEntreesMy(existantes, importees, champNom) {
-  const nomsPris = existantes.map((entree) => entree[champNom]);
-  const renommees = [];
-  const ajoutees = importees.map((entree) => {
-    const nom = nomDisponible(entree[champNom], nomsPris);
-    nomsPris.push(nom);
-    if (nom === entree[champNom]) return entree;
-    renommees.push({ ancien: entree[champNom], nouveau: nom });
-    return { ...entree, [champNom]: nom };
-  });
-  return { fusionnees: [...existantes, ...ajoutees], renommees };
-}
-
-// --- Export -------------------------------------------------------------------------
-
-// JSON a la maniere de json.dumps de Python (separateurs ", " et ": ", caracteres
-// accentues laisses tels quels) : le fichier exporte est alors celui de KAAWA,
-// octet pour octet — une entree par ligne, comme json_dump_compact_list.
-function enJsonCommePython(valeur) {
-  if (valeur === null || typeof valeur !== 'object') return JSON.stringify(valeur);
-  const champs = Object.entries(valeur).map(([cle, contenu]) => `${JSON.stringify(cle)}: ${enJsonCommePython(contenu)}`);
-  return `{${champs.join(', ')}}`;
-}
-
-function fichierPositionsMy(entrees) {
-  // `importDe` ne sert qu'au rangement de la liste, sur cet appareil (moteur/imports-my.js).
-  const lignes = entrees.map(({ importDe, ...entree }) => `  ${enJsonCommePython(entree)}`);
-  const corps = lignes.length > 0 ? `${lignes.join(',\n')}\n` : '';
-  return `{"content": [\n${corps}]}\n`;
 }

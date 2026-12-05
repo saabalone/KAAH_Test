@@ -43,7 +43,7 @@ function changerDeLangue(langue) {
 }
 
 // Ce que le code ecrit dans l'Aide au fil du temps se traduit comme le reste de la page.
-const ECRIT_PAR_LE_CODE_DANS_L_AIDE = '.ou-trouver-les-fichiers, #aide-jeux-d-ajouts-a-soi, #tableau-niveaux-aide-kaiga, #glossaire-aide > summary';
+const ECRIT_PAR_LE_CODE_DANS_L_AIDE = '.ou-trouver-les-fichiers, #aide-jeux-d-ajouts-a-soi, #tableau-niveaux-aide-kaiga, #tableau-temps-des-machines, #glossaire-aide > summary';
 const horsTraduction = (element) => Boolean(element?.closest?.(ZONES_SANS_TRADUCTION)) && !element.closest(ECRIT_PAR_LE_CODE_DANS_L_AIDE);
 
 function traduireUnTexte(noeud) {
