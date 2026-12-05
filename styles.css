@@ -3652,6 +3652,14 @@ body.grand-abalone #liste-conseils {
   font-size: 4px;
 }
 
+/* Le nom des reglages actifs (Terre, Mars...) dans le cadre, en haut a droite (rendu/nom-reglages-plateau.js) : comme une
+   coordonnee, un peu plus petit, et jamais un obstacle au clic. */
+.nom-reglages-plateau {
+  font-size: 3.4px;
+  font-style: italic;
+  pointer-events: none;
+}
+
 /* Coordonnees EN COURS DE PARTIE, phase 19bis (rendu/coordonnees-jeu.js) :
    sur les billes du camp au trait (contraste inverse de la bille, comme
    .nom-joueur-noir/-blanc) et sur les cases de destination possibles (en

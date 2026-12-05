@@ -158,6 +158,7 @@ const FICHIERS_ESSENTIELS = [
   './rendu/cache-relief.js',
   './rendu/selection.js',
   './rendu/coordonnees-bord.js',
+  './rendu/nom-reglages-plateau.js',
   './rendu/coordonnees-jeu.js',
   './rendu/trous-simples.js',
   './rendu/orion.js',

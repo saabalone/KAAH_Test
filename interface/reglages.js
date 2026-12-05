@@ -206,6 +206,8 @@ function demarrerReglages(elements, svg, decorFige, demarrerRechargement, baseCo
     actualiserCouleursPlateau(svg, couleurVersHex(reglages.board.bg_color), couleurVersHex(reglages.board.hole_color), couleursBilles);
     decorFige?.forcerRedessin();
     appliquerApparenceReglages(svg, reglages);
+    // Un autre profil (Terre, Mars...) : son nom, dans le cadre du plateau (rendu/nom-reglages-plateau.js).
+    afficherNomDesReglages(svg, lireNomProfilActif());
     // Sans effet si c'est deja la base chargee (appele a chaque retouche).
     baseCoups.charger(reglages.nextmove.bdd_file);
     marquerModifies();

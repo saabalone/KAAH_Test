@@ -4664,6 +4664,7 @@
   <script src="./rendu/cache-relief.js"></script>
   <script src="./rendu/selection.js"></script>
   <script src="./rendu/coordonnees-bord.js"></script>
+  <script src="./rendu/nom-reglages-plateau.js"></script>
   <script src="./rendu/coordonnees-jeu.js"></script>
   <script src="./rendu/trous-simples.js"></script>
   <script src="./rendu/orion.js"></script>
@@ -5188,6 +5189,8 @@
     // rendu/coordonnees-bord.js), avant les pistes/pendules et le compteur
     // d'occurrences, pour rester la plus proche du plateau.
     dessinerCoordonneesBord(svg);
+    // Le nom des reglages actifs (Terre, Mars...) dans le cadre, en haut a droite (rendu/nom-reglages-plateau.js).
+    afficherNomDesReglages(svg, lireNomProfilActif());
     const pendulesHorizontales = reglages.kaah.horizontal_clocks;
     dessinerPistesEjection(svg, joueurs, plateauAfficheRetourne ? 'noir' : 'blanc', pendulesHorizontales);
     // Compteur Occ/Ref/Br_Occ/Br_Ref a la verticale, tout a gauche du
