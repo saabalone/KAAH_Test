@@ -17,37 +17,14 @@
 // demarrerReglagesEntrainement (interface/entrainement-reglages.js), htmlDeLAlerteDuProfil (interface/entrainement-alerte-profil.js),
 // choisirProfilEntrainementActif, profilEntrainementIntegre (interface/profils-entrainement.js),
 // reglagesDeLEntrainement (interface/profils-entrainement.js), parcoursDuJoueur,
-// enregistrerParcours, propositionsDeLaCeinture, dernierJeuDEntrainement
-// (interface/entrainement-partie.js), historiqueDEntrainement, bilanDeLaCeinture
+// enregistrerParcours, propositionsDeLaCeinture
+// (interface/entrainement-partie.js), bilanDeLaCeinture
 // (interface/entrainement-historique.js), ligneDeCeinture, descriptionDuGrade,
 // etatEnModeCeinture, htmlDesPropositions, etatsDesJeux, sensDuJeuChoisi,
 // consigneDeLaCeinture (interface/entrainement-ceintures.js),
-// colorerIconeEntrainement (interface/entrainement-icone.js), dessinerPlateau,
-// poserBille (rendu/plateau-svg.js), dessinerEjectionsApercu (rendu/ejections-apercu.js),
-// depuisNotation, avecLaForme, formeNommee (moteur/plateau.js) viennent de fichiers charges avant celui-ci.
-
-const CLE_JOUEUR_ENTRAINEMENT = 'kaah-entrainement-joueur';
-const TITRES_DES_MODES = {
-  entrainement: ['Entraînement', 'Choisissez une ceinture, un jeu, et jouez : pour vous exercer, sans rien perdre ni gagner.'],
-  ceinture: ['Ceinture', 'Visez une ceinture et réussissez sa série pour l’obtenir.'],
-};
-// Le nom : obligatoire en Ceinture, les ceintures proposees sont les siennes ; en Entrainement, il peut attendre la fin du
-// jeu (saab, 2026-11-06 : « faire comme pour les parties, càd le redemander à la fin » ; index.html,
-// nommerLeJoueurDEntrainement). Un jeu lance sans nom a le joueur JOUEUR_SANS_NOM.
-const JOUEUR_SANS_NOM = '';
-const NOM_SELON_LE_MODE = {
-  entrainement: { exemple: 'Votre nom (ou à la fin du jeu)', message: 'Sans nom, il vous sera demandé à la fin du jeu (laissé vide : la date).' },
-  ceinture: { exemple: 'Votre nom (obligatoire)', message: 'Donnez votre nom (pas Joueur_1) : chacun a ses ceintures.' },
-};
-
-// La boite s'ouvrira avec ce nom (le dernier joueur).
-function retenirJoueurDEntrainement(nom) {
-  try {
-    window.localStorage.setItem(CLE_JOUEUR_ENTRAINEMENT, nom);
-  } catch {
-    // le nom sera simplement a retaper
-  }
-}
+// colorerIconeEntrainement (interface/entrainement-icone.js), TITRES_DES_MODES, JOUEUR_SANS_NOM, NOM_SELON_LE_MODE,
+// retenirJoueurDEntrainement, lireJoueurDEntrainement, ouvertureDeLaBoiteEntrainement, dessinerApercuDeLEntrainement,
+// brancherLeTableauDesReglages, brancherLeChoixDuMode (interface/entrainement-boite.js) viennent de fichiers charges avant celui-ci.
 
 // `elements` : { bouton (l'icone), choix ({ dialogue, entrainement, ceinture, fermer } :
 // la boite du choix du mode), dialogue, titre, explication, champ, nomsConnus,
@@ -147,20 +124,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
       return ligneDeCeinture({ grade, description: descriptionDuGrade(reglages, grade, sorte, candidatsDe(grade, reglages).length) + signal, etat, compte, ouverte: estOuverte, propositions: html });
     });
     elements.tableau.innerHTML = `<table class="tableau-historique tableau-ceintures">${lignes.join('')}</table>`;
-    dessinerApercu();
-  }
-
-  // L'image du jeu touche (meme principe que les Variantes : un <svg> a part).
-  function dessinerApercu() {
-    const svg = elements.tableau.querySelector('#apercu-entrainement');
-    const jeu = tousLesJeux().find((autre) => autre.nom === choisi);
-    if (!svg || !jeu) return;
-    avecLaForme(formeNommee(jeu.plateau), () => {
-      dessinerPlateau(svg);
-      for (const [notation, bille] of Object.entries(jeu.position.plateau)) poserBille(svg, { id: `apercu-entr-${bille.id}`, ...depuisNotation(notation), couleur: bille.couleur });
-      dessinerEjectionsApercu(svg, jeu.position.billesEjecteesNoires, jeu.position.billesEjecteesBlanches);
-    });
-    svg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    dessinerApercuDeLEntrainement(elements.tableau, tousLesJeux().find((autre) => autre.nom === choisi));
   }
 
   function afficher() {
@@ -222,19 +186,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     definirProprietaire(elements.proprietaire.checked ? joueur() : null);
     afficher();
   });
-  elements.boutonTableau.addEventListener('click', () => {
-    tableauReglages.afficher();
-    elements.tableauReglages.dialogue.showModal();
-    // Le profil d'abord (saab, 2026-12-03 : « avec son focus à l'ouverture »).
-    elements.tableauReglages.corps.querySelector('[data-profil]').focus();
-  });
-  // Fermer (ou Echap) : jamais en laissant des retouches pas validees sans le dire.
-  const fermerLeTableau = () => tableauReglages.fermerSansRienOublier(() => elements.tableauReglages.dialogue.close());
-  elements.tableauReglages.fermer.addEventListener('click', fermerLeTableau);
-  elements.tableauReglages.dialogue.addEventListener('cancel', (evenement) => {
-    evenement.preventDefault();
-    fermerLeTableau();
-  });
+  brancherLeTableauDesReglages(elements.boutonTableau, elements.tableauReglages, tableauReglages);
   elements.boutonHistorique.addEventListener('click', () => historique.ouvrir(joueur()));
   elements.fermer.addEventListener('click', () => elements.dialogue.close());
   elements.dialogue.addEventListener('close', () => {
@@ -248,32 +200,15 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     mode = nouveauMode;
     plateau.auPlateauDeLaPartie();
     choisirPlateauDeLEntrainement(plateau.nom());
-    try {
-      elements.champ.value = window.localStorage.getItem(CLE_JOUEUR_ENTRAINEMENT) ?? '';
-    } catch {
-      elements.champ.value = '';
-    }
-    const dernier = dernierJeuDEntrainement();
-    const memeMode = dernier && (dernier.mode ?? 'ceinture') === mode && (dernier.plateau ?? FORME_ABALONE.nom) === plateau.nom();
-    if (memeMode) sorte = dernier.sorte;
-    const essaye = joueur() ? historiqueDEntrainement(joueur()).find((ligne) => ligne.mode === 'entrainement' && ligne.sorte === sorte) : null;
-    ouverte = memeMode ? dernier.ceinture : mode === 'entrainement' ? essaye?.ceinture ?? 0 : null;
-    choisi = memeMode ? dernier.nom : null;
+    elements.champ.value = lireJoueurDEntrainement();
+    ({ sorte, ouverte, choisi } = ouvertureDeLaBoiteEntrainement(mode, plateau.nom(), joueur(), sorte));
     tirages = new Map();
     afficherNomsConnus(elements.nomsConnus, elements.champ);
     afficher();
     elements.dialogue.showModal();
   }
 
-  // L'icone : le choix du mode, avec ce qui les distingue.
   colorerIconeEntrainement(elements.bouton);
-  elements.bouton.addEventListener('click', () => elements.choix.dialogue.showModal());
-  for (const choixDuMode of ['entrainement', 'ceinture']) {
-    elements.choix[choixDuMode].addEventListener('click', () => {
-      elements.choix.dialogue.close();
-      ouvrir(choixDuMode);
-    });
-  }
-  elements.choix.fermer.addEventListener('click', () => elements.choix.dialogue.close());
+  brancherLeChoixDuMode(elements.bouton, elements.choix, ouvrir);
   return { ouvrir };
 }

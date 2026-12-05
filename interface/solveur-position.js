@@ -14,9 +14,9 @@
 // effacait). Un worker a soi, cree a chaque recherche avec le temps maxi choisi (interface/solveur.js) ; Arreter le
 // coupe net.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : creerSolveur (interface/solveur.js), brancheCompacte,
-// fusionnerBranchesSolution (moteur/solveur.js), niveauDuPuzzle (moteur/banc-puzzles.js), sequenceNumerotee,
-// minutesConseilleesDuSolveur (moteur/solveur-position.js), rechercherAvecLeSolveur, NOM_DU_CAMP_DU_SOLVEUR, MILLISECONDES_PAR_SECONDE_DU_SOLVEUR
+// Pas d'import ni d'export (voir moteur/plateau.js) : creerSolveur (interface/solveur.js),
+// minutesConseilleesDuSolveur (moteur/solveur-position.js), rechercherAvecLeSolveur, lignesDuBilanDuSolveur,
+// formulaireDuPuzzleDuSolveur, NOM_DU_CAMP_DU_SOLVEUR, MILLISECONDES_PAR_SECONDE_DU_SOLVEUR
 // (interface/solveur-position-recherche.js),
 // rechercherLesCoupsQuiPerdent, lignesDuBilanDesPertes (interface/solveur-position-perd.js), lignesDuTableauDuSolveur
 // (interface/solveur-position-tableau.js), ecrirePosition (moteur/notation.js) viennent d'autres fichiers, appeles
@@ -92,21 +92,6 @@ function demarrerSolveurPosition(elements, rappels) {
     afficherChoix();
   });
 
-  // Le bilan, comme le « Sol: 32 (32 solution(s) + 17 sous-opt.) » du solveur de KAAWA.
-  function bilan() {
-    const { tours, nomDuGagnant, gagnantAuTrait, toutes, toutesJugees, lignes } = recherche;
-    const solutions = lignes.filter(({ verdict }) => verdict === 'valide');
-    const nomDuPerdant = NOM_DU_CAMP_DU_SOLVEUR[cherche.etat.joueurAuTrait];
-    const quoi = gagnantAuTrait ? 'solutions au 1er coup' : `meilleures défenses de ${nomDuPerdant} au 1er coup`;
-    let compte;
-    if (!toutes) compte = `${gagnantAuTrait ? '1re solution trouvée' : `1re meilleure défense de ${nomDuPerdant} trouvée`} (cochez « Chercher toutes les solutions » pour les compter)`;
-    else if (!toutesJugees) compte = `${quoi} : pas tous jugés à temps`;
-    else compte = `${quoi} : ${solutions.length}${gagnantAuTrait ? '' : ` (${lignes.length - solutions.length} perdent plus vite)`}`;
-    ajouterUneLigne(`${nomDuGagnant} gagne en ${tours} tour${tours > 1 ? 's' : ''} ; ${compte}.`);
-    const sequence = solutions.find(({ coups }) => coups)?.coups;
-    ajouterUneLigne(`Séquence : ${sequence ? sequenceNumerotee(sequence) : 'pas trouvée à temps'}`);
-  }
-
   // `genre` : null (le gain et ses solutions, ou les coups qui perdent), 'mini' ou 'une-solution' (interface/solveur-mini.js).
   async function chercher(genre = null) {
     // La position et le camp de CETTE recherche : le plateau peut bouger pendant qu'elle tourne.
@@ -168,7 +153,7 @@ function demarrerSolveurPosition(elements, rappels) {
         indetermine: `Pas jugé à temps à ${victoire.essayes} tours (limite ${limiteS / SECONDES_PAR_MINUTE_DU_SOLVEUR} min par recherche) : rien n'est prouvé.`,
       }[victoire.verdict] ?? 'Le solveur n’a pas pu juger cette position.';
       ajouterUneLigne(pourquoi);
-    } else bilan();
+    } else for (const ligne of lignesDuBilanDuSolveur(recherche, cherche.etat)) ajouterUneLigne(ligne);
     fini();
   }
 
@@ -187,28 +172,9 @@ function demarrerSolveurPosition(elements, rappels) {
     finir('Arrêté.');
   });
 
-  // La boite My deja remplie, dans le sens de la position cherchee : c'est elle qui inverse les camps a
-  // l'enregistrement si Blanc commence (moteur/positions-my.js, entreePuzzleMy). Le nombre de solutions seulement si
-  // toutes ont ete jugees (sinon « xtr4y », sans nombre, comme KAAWA) ; les debuts de solution : la sequence de chaque
-  // solution, au format de KAAWA.
+  // La boite My deja remplie (interface/solveur-position-recherche.js, formulaireDuPuzzleDuSolveur).
   elements.creerPzl.addEventListener('click', () => {
-    if (allegement) return rappels.creerPuzzleMy(formulaireDeLaPositionTrouvee(allegement, choisie));
-    const { tours, campGagnant, toutes, toutesJugees, lignes } = recherche;
-    const solutions = lignes.filter(({ verdict }) => verdict === 'valide');
-    const decalageDuGagnant = campGagnant === 'noir' ? 0 : 1;
-    rappels.creerPuzzleMy({
-      titre: 'Nouveau puzzle (My), trouvé par le solveur',
-      nomSaisi: '',
-      createur: '',
-      position: ecrirePosition(cherche.etat),
-      premierJoueur: cherche.etat.joueurAuTrait,
-      gagnant: cherche.gagnant,
-      typeDePuzzle: 'PZL',
-      niveau: niveauDuPuzzle(tours),
-      toursMaximum: String(tours),
-      solutionsAuPremierCoup: toutes && toutesJugees ? String(solutions.length) : '',
-      debutsDeSolution: fusionnerBranchesSolution('', solutions.map(({ coup, coups }) => brancheCompacte(coups ?? [coup], decalageDuGagnant))),
-    });
+    rappels.creerPuzzleMy(allegement ? formulaireDeLaPositionTrouvee(allegement, choisie) : formulaireDuPuzzleDuSolveur(recherche, cherche));
   });
 
   function montrer(ouvert) {

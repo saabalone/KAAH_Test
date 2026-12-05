@@ -4237,6 +4237,12 @@ mark.aide-trouve.aide-trouve-courant {
 .dialogue-retourne {
   transform: rotate(180deg);
 }
+/* Mais le clavier d'un telephone ne se retourne jamais : tant qu'il est ouvert (interface/clavier-ecran.js), la boite suit le
+   clavier, en haut de ce qui reste visible (saab, 2026-12-05 : « le clavier n'est pas bien orienté dans le sens du joueur 2 et il
+   cache le nom ... orienter tjs dans le sens du clavier mais le joueur 2 aura le clavier à l'envers »). */
+body.clavier-ouvert .dialogue-retourne {
+  transform: none;
+}
 
 /* Fin de partie : Options (interface/fin-de-partie.js) : un bouton par choix, son
    explication dessous. */

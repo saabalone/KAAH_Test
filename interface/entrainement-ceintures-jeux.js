@@ -10,15 +10,11 @@
 // liste impose dans la serie. Un jeu de plusieurs types apparait dans chacun (ses cases
 // suivent). Le HTML et l'image d'un jeu : interface/entrainement-ceintures-jeux-tableau.js.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES, TYPES_DE_PUZZLE,
-// typesDuJeu, ceintureDuPuzzle, puzzlesDuGrade, puzzlesProposables, prereglageDesPuzzles,
-// estPuzzleDouteux
-// (moteur/entrainement.js), KAA_PZL_SOLUTIONS (donnees/kaa-puzzles-solutions.js),
-// TYPES_DE_VARIANTE (moteur/classement.js), lireListeDeJeux, ecrireListeDeJeux,
-// placesImposees (moteur/entrainement-lecture.js), reglagesDeLEntrainement
-// (interface/profils-entrainement.js), SANS_TYPE, detailDuPuzzleDeListe
-// (interface/entrainement-listes.js), htmlDuTableauCeinturesJeux, montrerOuCacherLImageDuJeu, bornerLesNombresImposes,
-// filtrerLesJeuxDesCeintures (interface/entrainement-ceintures-jeux-tableau.js),
+// Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES, TYPES_DE_PUZZLE, prereglageDesPuzzles (moteur/entrainement.js),
+// TYPES_DE_VARIANTE (moteur/classement.js), lireListeDeJeux, ecrireListeDeJeux, placesImposees (moteur/entrainement-lecture.js),
+// reglagesDeLEntrainement (interface/profils-entrainement.js), SANS_TYPE (interface/entrainement-listes.js),
+// htmlDuTableauCeinturesJeux, montrerOuCacherLImageDuJeu, bornerLesNombresImposes, filtrerLesJeuxDesCeintures,
+// jeuxDesCeinturesJeux, mettreLesCeinturesJeuxEnLectureSeule (interface/entrainement-ceintures-jeux-tableau.js),
 // lireLesJeuxVus, retenirLeJeuVu, colorerLeJeu (interface/jeux-vus.js), creerColonnesDesCeintures, brancherClicMajusculeDesCeintures
 // (interface/entrainement-ceintures-jeux-colonnes.js) viennent de fichiers charges avant.
 
@@ -42,19 +38,6 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau, confirmer) {
   // La case d'une ligne pour `grade` : la colonne d'apres celle du nom.
   const caseDe = (rangee, grade, quoi) => rangee.cells[grade + 1].querySelector(`[data-${quoi}]`);
   const typesDe = (nom) => jeux.find((jeu) => jeu.nom === nom)?.types ?? [];
-  const pzlUniquesSeulement = () => reglagesDeLEntrainement().options.pzlSolutionUnique;
-
-  // Les jeux de `sorte` ; les PZL dans l'ordre de leur ceinture (les cases « de leur
-  // grade » dessinent une diagonale), avec les grades ou ils sont proposes d'eux-memes.
-  function jeuxDe(nouvelleSorte) {
-    const { variantes, puzzles } = jeuxDuPlateau();
-    if (nouvelleSorte === 'variantes') return variantes.map((variante) => ({ nom: variante.nom, types: typesDuJeu('variantes', variante), detail: '', proposable: true, position: variante.position, grades }));
-    const parGrade = grades.map((grade) => puzzlesDuGrade(puzzles, grade).map((puzzle) => puzzle.nom));
-    const proposables = puzzlesProposables(puzzles, pzlUniquesSeulement(), KAA_PZL_SOLUTIONS);
-    return [...puzzles]
-      .sort((a, b) => ceintureDuPuzzle(a) - ceintureDuPuzzle(b))
-      .map((puzzle) => ({ nom: puzzle.nom, types: typesDuJeu('pzl', puzzle), detail: detailDuPuzzleDeListe(puzzle), douteux: estPuzzleDouteux(puzzle), proposable: proposables.includes(puzzle), position: puzzle.position, grades: grades.filter((grade) => parGrade[grade].includes(puzzle.nom)) }));
-  }
 
   // Ce qu'un grade propose de lui-meme (sa liste decochee) : toutes les variantes, ou ses
   // PZL (a solution unique si la regle le veut, jamais les douteux).
@@ -128,7 +111,7 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau, confirmer) {
 
   function ouvrir(nouvelleSorte, listes, nouveauxJeuxParSerie, lectureSeule) {
     sorte = nouvelleSorte;
-    jeux = jeuxDe(sorte);
+    jeux = jeuxDesCeinturesJeux(sorte, jeuxDuPlateau(), grades, reglagesDeLEntrainement().options.pzlSolutionUnique);
     jeuxParSerie = nouveauxJeuxParSerie;
     initiales = [];
     const lues = listes.map((valeur, grade) => (valeur === undefined ? { candidats: proposesParDefaut(grade), imposes: [], quotas: {} } : lireListeDeJeux(valeur)));
@@ -141,11 +124,7 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau, confirmer) {
     colorer();
     verifier();
     initiales = grades.map((grade) => ecrireListeDeJeux(listeDe(grade)));
-    for (const element of elements.corps.querySelectorAll('input, button')) element.disabled = lectureSeule;
-    elements.valider.hidden = lectureSeule;
-    elements.prereglage.hidden = lectureSeule || sorte !== 'pzl';
-    // Pour les joueurs, seulement ce qui dit quoi faire (styles.css, .lecture-seule).
-    elements.dialogue.classList.toggle('lecture-seule', lectureSeule);
+    mettreLesCeinturesJeuxEnLectureSeule(elements, lectureSeule, sorte);
     colonnes.remettre();
     elements.dialogue.showModal();
     // La ligne « Imposés / série » se fige juste sous l'en-tete (styles.css) : sa hauteur

@@ -5,8 +5,10 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : REGLE_ENTRAINEMENT,
 // valeursProfilEntrainement (moteur/entrainement-profil.js), CEINTURES (moteur/entrainement.js),
-// SECONDES_PAR_MINUTE_AFFICHEE (interface/entrainement-tableau.js) viennent de fichiers
-// charges avant celui-ci.
+// SECONDES_PAR_MINUTE_AFFICHEE, htmlDuTableauDesReglages, htmlDeLaBarreDesReglages (interface/entrainement-tableau.js),
+// htmlDeLAlerteDuProfil (interface/entrainement-alerte-profil.js), poserCouleurIA (interface/couleurs-ia.js),
+// couleurLaPlusForte (moteur/historique-reglages.js) viennent de fichiers charges avant celui-ci. En fin de fichier : le
+// contenu de la boite, ses couleurs, et la lecture seule de KAAH_Test.
 
 // Les valeurs telles qu'affichees dans `conteneur` : une case decochee enleve la regle.
 function lireLesChampsDesReglages(conteneur) {
@@ -75,4 +77,31 @@ function retenirLesGradesEnColonnes(enColonnes) {
   } catch {
     // le sens ne survivra pas au rechargement
   }
+}
+
+// Tout le contenu de la boite du tableau des reglages : la barre, l'alerte du profil, Supprimer, le tableau, l'Historique
+// (extrait d'interface/entrainement-reglages.js, afficher). `valeurs` : le brouillon, ou le profil.
+function htmlDesReglagesEntrainement({ options, integre, brouillon, exporte, lectureSeule, valeurs, enColonnes, texteDeRegle }) {
+  return `${lectureSeule ? '<p class="note-reglages">Les réglages tels que saab les a fixés : on les lit, on ne les change pas ici.</p>' : ''}
+${htmlDeLaBarreDesReglages({ options, integre, brouillon, exporte, lectureSeule })}
+${lectureSeule ? '' : htmlDeLAlerteDuProfil()}
+${integre ? '<p class="note-reglages">Profil intégré : valider une retouche crée un nouveau profil.</p>' : '<button class="bouton-dialogue" type="button" data-supprimer title="Envoie ce profil et toutes ses versions à la corbeille (bouton Corbeille, en bas), d’où il se restaure">Supprimer ce profil</button>'}
+${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
+<details class="groupe-regles historique-entrainement-regles"><summary>Historique</summary><div class="historique-regles"></div></details>`;
+}
+
+// Les couleurs de chaque regle (`couleurs` : { cle: couleur }), remontees au nom du grade (comme les profils IA).
+function colorerLesReglagesEtLeursGrades(conteneur, couleurs) {
+  for (const [cle, couleur] of Object.entries(couleurs)) poserCouleurIA(conteneur.querySelector(`[data-ligne="${cle}"]`), couleur);
+  for (const nom of conteneur.querySelectorAll('[data-nom-grade]')) {
+    const siennes = [...conteneur.querySelectorAll(`[data-du-grade="${nom.dataset.nomGrade}"]`)].map((element) => couleurs[element.dataset.ligne]);
+    poserCouleurIA(nom, couleurLaPlusForte(siennes));
+  }
+}
+
+// KAAH_Test : tout se lit, rien ne change (les listes s'ouvrent, pour les voir).
+function mettreEnLectureSeule(conteneur, lectureSeule) {
+  conteneur.classList.toggle('lecture-seule', lectureSeule); // styles.css, .lecture-seule
+  if (!lectureSeule) return;
+  for (const element of conteneur.querySelectorAll('input, select, button:not([data-liste], [data-transposer], [data-ceintures-jeux])')) element.disabled = true;
 }

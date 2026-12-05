@@ -7,7 +7,9 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES (moteur/entrainement.js),
 // classesDeLaCeinture (interface/entrainement-ceintures.js), dessinerPlateau, poserBille
 // (rendu/plateau-svg.js), dessinerEjectionsApercu (rendu/ejections-apercu.js),
-// plateauDeLEntrainement (interface/profils-entrainement.js), depuisNotation, formeNommee, avecLaForme (moteur/plateau.js) viennent de fichiers charges avant celui-ci.
+// plateauDeLEntrainement (interface/profils-entrainement.js), depuisNotation, formeNommee, avecLaForme (moteur/plateau.js),
+// typesDuJeu, ceintureDuPuzzle, puzzlesDuGrade, puzzlesProposables, estPuzzleDouteux (moteur/entrainement.js), KAA_PZL_SOLUTIONS
+// (donnees/kaa-puzzles-solutions.js), detailDuPuzzleDeListe (interface/entrainement-listes.js) viennent d'autres fichiers du jeu.
 
 const echapperCeinturesJeux = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
@@ -99,4 +101,24 @@ function bornerLesNombresImposes(corps, coches) {
     const maximum = coches(champ.dataset.quota, Number(champ.dataset.grade));
     if (Number(champ.value) > maximum) champ.value = maximum;
   }
+}
+
+// Les jeux de `sorte` (`jeuxDuPlateau` : { variantes, puzzles }) ; les PZL dans l'ordre de leur ceinture (les cases « de
+// leur grade » dessinent une diagonale), avec les grades ou ils sont proposes d'eux-memes (a solution unique si
+// `pzlUniquesSeulement`, jamais les douteux).
+function jeuxDesCeinturesJeux(sorte, { variantes, puzzles }, grades, pzlUniquesSeulement) {
+  if (sorte === 'variantes') return variantes.map((variante) => ({ nom: variante.nom, types: typesDuJeu('variantes', variante), detail: '', proposable: true, position: variante.position, grades }));
+  const parGrade = grades.map((grade) => puzzlesDuGrade(puzzles, grade).map((puzzle) => puzzle.nom));
+  const proposables = puzzlesProposables(puzzles, pzlUniquesSeulement, KAA_PZL_SOLUTIONS);
+  return [...puzzles]
+    .sort((a, b) => ceintureDuPuzzle(a) - ceintureDuPuzzle(b))
+    .map((puzzle) => ({ nom: puzzle.nom, types: typesDuJeu('pzl', puzzle), detail: detailDuPuzzleDeListe(puzzle), douteux: estPuzzleDouteux(puzzle), proposable: proposables.includes(puzzle), position: puzzle.position, grades: grades.filter((grade) => parGrade[grade].includes(puzzle.nom)) }));
+}
+
+// Pour les joueurs, seulement ce qui dit quoi faire (styles.css, .lecture-seule) ; le Prereglage, en PZL seulement.
+function mettreLesCeinturesJeuxEnLectureSeule(elements, lectureSeule, sorte) {
+  for (const element of elements.corps.querySelectorAll('input, button')) element.disabled = lectureSeule;
+  elements.valider.hidden = lectureSeule;
+  elements.prereglage.hidden = lectureSeule || sorte !== 'pzl';
+  elements.dialogue.classList.toggle('lecture-seule', lectureSeule);
 }

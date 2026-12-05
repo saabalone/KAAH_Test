@@ -11,17 +11,18 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : DESCRIPTION_PROFIL_ENTRAINEMENT,
 // texteRegleEntrainement (moteur/entrainement-profil.js), memesReglages,
-// demarrerHistorique, validerVersion, choisirVersion, lignesHistorique,
-// couleursDesReglages, couleurLaPlusForte (moteur/historique-reglages.js),
+// choisirVersion, lignesHistorique,
+// couleursDesReglages (moteur/historique-reglages.js), htmlDesReglagesEntrainement, colorerLesReglagesEtLeursGrades,
+// mettreEnLectureSeule (interface/entrainement-reglages-champs.js),
 // listerProfilsEntrainement, estProfilEntrainementIntegre, profilEntrainementActif, profilEntrainementIntegre,
 // choisirProfilEntrainementActif, enregistrerProfilEntrainement,
-// supprimerProfilEntrainement (interface/profils-entrainement.js), htmlDuTableauDesReglages,
-// optionsDesProfilsEntrainement, htmlDeLAlerteDuProfil (interface/entrainement-alerte-profil.js),
+// supprimerProfilEntrainement (interface/profils-entrainement.js),
+// optionsDesProfilsEntrainement (interface/entrainement-alerte-profil.js),
 // direLesNiveauxDeKaiga (interface/entrainement-tableau.js), entrainementAuGrandAbalone (interface/profils-entrainement.js),
-// exporterProfilPourKAAHTest, sauverLesRetouchesEnFichier, enregistrerOuFaireDeLaPlace,
+// exporterProfilPourKAAHTest, validerLeBrouillonDuProfil, enregistrerOuFaireDeLaPlace,
 // importerUnProfilEntrainement (interface/entrainement-reglages-fichiers.js),
-// poserCouleurIA (interface/couleurs-ia.js), afficherHistorique
-// (interface/historique-ia.js), formaterDateKAAWA (interface/sauvegarde.js),
+// afficherHistorique
+// (interface/historique-ia.js),
 // creerAnnulerRetablirDesReglages, brancherCtrlZEtCtrlY
 // (interface/entrainement-reglages-annuler.js), lireLesChampsDesReglages,
 // editerUneListeDeReglage, editerLesJeuxDesCeinturesDuTableau, lireLesGradesEnColonnes,
@@ -49,27 +50,12 @@ function demarrerReglagesEntrainement(conteneur, surChangement, { lectureSeule =
     const valeurs = brouillon ?? profil;
     const integre = estProfilEntrainementIntegre(profil.nom);
     const options = optionsDesProfilsEntrainement(listerProfilsEntrainement(), profil.nom);
-    conteneur.innerHTML = `${lectureSeule ? '<p class="note-reglages">Les réglages tels que saab les a fixés : on les lit, on ne les change pas ici.</p>' : ''}
-${htmlDeLaBarreDesReglages({ options, integre, brouillon, exporte, lectureSeule })}
-${lectureSeule ? '' : htmlDeLAlerteDuProfil()}
-${integre ? '<p class="note-reglages">Profil intégré : valider une retouche crée un nouveau profil.</p>' : '<button class="bouton-dialogue" type="button" data-supprimer title="Envoie ce profil et toutes ses versions à la corbeille (bouton Corbeille, en bas), d’où il se restaure">Supprimer ce profil</button>'}
-${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
-<details class="groupe-regles historique-entrainement-regles"><summary>Historique</summary><div class="historique-regles"></div></details>`;
+    conteneur.innerHTML = htmlDesReglagesEntrainement({ options, integre, brouillon, exporte, lectureSeule, valeurs, enColonnes, texteDeRegle });
     conteneur.classList.toggle('reglages-grand-abalone', entrainementAuGrandAbalone());
     if (entrainementAuGrandAbalone()) direLesNiveauxDeKaiga(conteneur);
-    // Les couleurs de chaque regle, remontees au nom du grade (comme les profils IA).
-    const couleurs = couleursDesReglages(descriptionDuProfil, profil, brouillon);
-    for (const [cle, couleur] of Object.entries(couleurs)) poserCouleurIA(conteneur.querySelector(`[data-ligne="${cle}"]`), couleur);
-    for (const nom of conteneur.querySelectorAll('[data-nom-grade]')) {
-      const siennes = [...conteneur.querySelectorAll(`[data-du-grade="${nom.dataset.nomGrade}"]`)].map((element) => couleurs[element.dataset.ligne]);
-      poserCouleurIA(nom, couleurLaPlusForte(siennes));
-    }
+    colorerLesReglagesEtLeursGrades(conteneur, couleursDesReglages(descriptionDuProfil, profil, brouillon));
     afficherHistorique(conteneur.querySelector('.historique-regles'), lignesHistorique(descriptionDuProfil, profil), revenirALaVersion);
-    // KAAH_Test : tout se lit, rien ne change (les listes s'ouvrent, pour les voir).
-    conteneur.classList.toggle('lecture-seule', lectureSeule); // styles.css, .lecture-seule
-    if (lectureSeule) {
-      for (const element of conteneur.querySelectorAll('input, select, button:not([data-liste], [data-transposer], [data-ceintures-jeux])')) element.disabled = true;
-    }
+    mettreEnLectureSeule(conteneur, lectureSeule);
   }
 
   const lireLesChamps = () => lireLesChampsDesReglages(conteneur);
@@ -134,26 +120,12 @@ ${htmlDuTableauDesReglages(valeurs, enColonnes, texteDeRegle)}
     afficher();
   }
 
-  // `ensuite()` : une fois enregistre. Sinon (stockage plein), rien ne se perd : les
-  // retouches restent en orange, et partent dans une copie de secours (saab, 2026-10-15 :
-  // « profil non validé et disparu !! »).
+  // `ensuite()` : une fois enregistre (interface/entrainement-reglages-fichiers.js, validerLeBrouillonDuProfil).
   function validerLeBrouillon(ensuite = () => {}) {
-    const date = formaterDateKAAWA(new Date());
-    let profil = profilEntrainementActif();
-    // Le profil integre ne change jamais : sa retouche validee en devient un nouveau.
-    if (estProfilEntrainementIntegre(profil.nom)) profil = demarrerHistorique(descriptionDuProfil, { ...profil }, date, `depuis ${profil.nom}`);
-    const ancien = profil.nom;
-    const valide = validerVersion(descriptionDuProfil, profil, brouillon, date);
-    const regles = brouillon.regles;
-    enregistrerOuFaireDeLaPlace(
-      () => enregistrerProfilEntrainement(ancien, valide),
-      faireDeLaPlace,
-      (nom) => {
-        devenirActif(nom);
-        ensuite();
-      },
-      () => sauverLesRetouchesEnFichier(regles, ancien)
-    );
+    validerLeBrouillonDuProfil(descriptionDuProfil, brouillon, faireDeLaPlace, (nom) => {
+      devenirActif(nom);
+      ensuite();
+    });
   }
 
   // Abandonner s'annule aussi (Ctrl+Z ramene les retouches).

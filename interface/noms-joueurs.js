@@ -10,7 +10,7 @@
 //
 // En face-a-face, la boite de Blanc est retournee de 180 degres : il la lit
 // depuis son cote (classe `dialogue-retourne`, styles.css) — c'est lui qui
-// ecrit son nom.
+// ecrit son nom. Sauf clavier d'un telephone ouvert : il ne se retourne jamais, la boite le suit alors (styles.css).
 //
 // Seuls lettres, chiffres et "_" (saab ; la regle : moteur/nom-partie.js,
 // nomJoueurAutorise), corriges PENDANT la frappe pour que le joueur voie tout de

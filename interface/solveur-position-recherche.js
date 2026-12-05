@@ -16,8 +16,10 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : lireReponseSolveur, lireSequenceDuSolveur (moteur/solveur.js),
 // entreeDuPuzzleRecolte, toursDeLaVictoire (moteur/banc-puzzles.js), coupsEcritsDuCamp (interface/banc-essais-puzzles.js),
 // toursDeLaVictoireForcee, jugerLesPremiersCoups (moteur/solveur-position.js), coupsDesPositions, textesDeLaSequence
-// (moteur/ia.js), lirePosition (moteur/notation.js), formaterDateKAAWA (interface/sauvegarde.js) viennent d'autres
-// fichiers, appeles seulement a l'usage.
+// (moteur/ia.js), lirePosition, ecrirePosition (moteur/notation.js), formaterDateKAAWA (interface/sauvegarde.js),
+// brancheCompacte, fusionnerBranchesSolution (moteur/solveur.js), niveauDuPuzzle (moteur/banc-puzzles.js),
+// sequenceNumerotee (moteur/solveur-position.js) viennent d'autres fichiers, appeles seulement a l'usage.
+// En fin de fichier, le bilan d'un gain prouve et la boite My qu'il remplit (extraits d'interface/solveur-position.js).
 
 const NOM_DU_CAMP_DU_SOLVEUR = { noir: 'Noir', blanc: 'Blanc' };
 const MILLISECONDES_PAR_SECONDE_DU_SOLVEUR = 1000;
@@ -95,4 +97,40 @@ async function rechercherAvecLeSolveur(cherche, { toursMax, toutes }, solveur, r
   recherche.fini = true;
   rappels.montrerLeTableau(recherche);
   return recherche;
+}
+
+// Le bilan d'un gain prouve, comme le « Sol: 32 (32 solution(s) + 17 sous-opt.) » du solveur de KAAWA : deux lignes.
+// `etatCherche` : la position cherchee.
+function lignesDuBilanDuSolveur({ tours, nomDuGagnant, gagnantAuTrait, toutes, toutesJugees, lignes }, etatCherche) {
+  const solutions = lignes.filter(({ verdict }) => verdict === 'valide');
+  const nomDuPerdant = NOM_DU_CAMP_DU_SOLVEUR[etatCherche.joueurAuTrait];
+  const quoi = gagnantAuTrait ? 'solutions au 1er coup' : `meilleures défenses de ${nomDuPerdant} au 1er coup`;
+  let compte;
+  if (!toutes) compte = `${gagnantAuTrait ? '1re solution trouvée' : `1re meilleure défense de ${nomDuPerdant} trouvée`} (cochez « Chercher toutes les solutions » pour les compter)`;
+  else if (!toutesJugees) compte = `${quoi} : pas tous jugés à temps`;
+  else compte = `${quoi} : ${solutions.length}${gagnantAuTrait ? '' : ` (${lignes.length - solutions.length} perdent plus vite)`}`;
+  const sequence = solutions.find(({ coups }) => coups)?.coups;
+  return [`${nomDuGagnant} gagne en ${tours} tour${tours > 1 ? 's' : ''} ; ${compte}.`, `Séquence : ${sequence ? sequenceNumerotee(sequence) : 'pas trouvée à temps'}`];
+}
+
+// La boite My deja remplie, dans le sens de la position cherchee (`cherche` : { etat, gagnant }) : c'est elle qui inverse
+// les camps a l'enregistrement si Blanc commence (moteur/positions-my.js, entreePuzzleMy). Le nombre de solutions
+// seulement si toutes ont ete jugees (sinon « xtr4y », sans nombre, comme KAAWA) ; les debuts de solution : la sequence
+// de chaque solution, au format de KAAWA.
+function formulaireDuPuzzleDuSolveur({ tours, campGagnant, toutes, toutesJugees, lignes }, cherche) {
+  const solutions = lignes.filter(({ verdict }) => verdict === 'valide');
+  const decalageDuGagnant = campGagnant === 'noir' ? 0 : 1;
+  return {
+    titre: 'Nouveau puzzle (My), trouvé par le solveur',
+    nomSaisi: '',
+    createur: '',
+    position: ecrirePosition(cherche.etat),
+    premierJoueur: cherche.etat.joueurAuTrait,
+    gagnant: cherche.gagnant,
+    typeDePuzzle: 'PZL',
+    niveau: niveauDuPuzzle(tours),
+    toursMaximum: String(tours),
+    solutionsAuPremierCoup: toutes && toutesJugees ? String(solutions.length) : '',
+    debutsDeSolution: fusionnerBranchesSolution('', solutions.map(({ coup, coups }) => brancheCompacte(coups ?? [coup], decalageDuGagnant))),
+  };
 }

@@ -10,7 +10,9 @@
 // valeursProfilEntrainement (moteur/entrainement-profil.js), ajouterProfilEntrainement, profilEntrainementIntegre,
 // entrainementAuGrandAbalone (interface/profils-entrainement.js), telechargerTexte, choisirFichiersTexte
 // (interface/fichiers.js), formaterDateKAAWA (interface/sauvegarde.js),
-// occupationDuStockage, exportAutomatiqueActif (interface/sauvegarde-complete.js) viennent de fichiers charges
+// occupationDuStockage, exportAutomatiqueActif (interface/sauvegarde-complete.js), profilEntrainementActif,
+// estProfilEntrainementIntegre, enregistrerProfilEntrainement (interface/profils-entrainement.js), demarrerHistorique,
+// validerVersion (moteur/historique-reglages.js) viennent de fichiers charges
 // avant celui-ci.
 
 
@@ -77,4 +79,17 @@ function importerUnProfilEntrainement(faireDeLaPlace, surImporte) {
     const brut = { nom: String(contenu.depuis ?? contenu.nom ?? 'Profil importé'), regles: contenu.regles };
     enregistrerOuFaireDeLaPlace(() => ajouterProfilEntrainement(brut), faireDeLaPlace, surImporte);
   });
+}
+
+// Valide `brouillon` (les retouches en orange) dans une nouvelle version du profil actif, puis `surEnregistre(nom)`. Sinon
+// (stockage plein), rien ne se perd : les retouches restent en orange, et partent dans une copie de secours (saab,
+// 2026-10-15 : « profil non validé et disparu !! »).
+function validerLeBrouillonDuProfil(description, brouillon, faireDeLaPlace, surEnregistre) {
+  const date = formaterDateKAAWA(new Date());
+  let profil = profilEntrainementActif();
+  // Le profil integre ne change jamais : sa retouche validee en devient un nouveau.
+  if (estProfilEntrainementIntegre(profil.nom)) profil = demarrerHistorique(description, { ...profil }, date, `depuis ${profil.nom}`);
+  const ancien = profil.nom;
+  const valide = validerVersion(description, profil, brouillon, date);
+  enregistrerOuFaireDeLaPlace(() => enregistrerProfilEntrainement(ancien, valide), faireDeLaPlace, surEnregistre, () => sauverLesRetouchesEnFichier(brouillon.regles, ancien));
 }
