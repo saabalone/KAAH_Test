@@ -1,4 +1,4 @@
-// Les profils de KAIGA de l'utilisateur, ranges sur CET appareil a cote des trois profils integres (moteur/profils-kaiga.js),
+// Les profils de KAIGA de l'utilisateur, ranges sur CET appareil a cote des profils integres (moteur/profils-kaiga.js),
 // comme ceux de KAI++ (interface/profils-ia.js) : un stockage indisponible ne fait jamais planter, il laisse les integres.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : PROFILS_KAIGA_INTEGRES, NOM_PROFIL_KAIGA_PAR_DEFAUT, lireProfilKaiga,
@@ -7,8 +7,6 @@
 // (moteur/corbeille.js) viennent de fichiers charges avant celui-ci ou ne servent qu'une fois la page chargee.
 
 const CLE_PROFILS_KAIGA = 'kaah-profils-kaiga';
-// Le profil que montre Reglages > Machine > KAIGA : le dernier choisi la, ou celui de la machine regardee dans la boite du nom.
-const CLE_PROFIL_KAIGA_MONTRE = 'kaah-profil-kaiga-montre';
 // Les poids de KAIGA d'avant ses profils (v52 a v53.4, Reglages > Machine > KAIGA) : jamais effaces ; s'ils differaient de
 // ceux par defaut, ils deviennent une fois un profil a soi, pour ne rien perdre.
 const CLE_ANCIENS_POIDS_KAIGA = 'kaah-poids-kaiga';
@@ -55,24 +53,18 @@ function supprimerProfilKaiga(nom) {
   return ecrireProfilsKaigaPerso(lireProfilsKaigaPerso().filter((profil) => profil.nom !== nom));
 }
 
-function lireProfilKaigaMontre() {
-  try {
-    const nom = window.localStorage.getItem(CLE_PROFIL_KAIGA_MONTRE);
-    return nom && trouverProfilKaiga(nom) ? nom : NOM_PROFIL_KAIGA_PAR_DEFAUT;
-  } catch {
-    return NOM_PROFIL_KAIGA_PAR_DEFAUT;
-  }
-}
+// Le profil que montre Reglages > Machine > KAIGA : le dernier choisi la, ou celui de la machine regardee dans la boite du nom.
+// Retenu le temps de la page seulement : a chaque chargement, le Normal par defaut (saab, 2026-12-07 : « affiche tjs le Nor
+// défaut au chargement »).
+let profilKaigaMontre = null;
+
+const lireProfilKaigaMontre = () => (profilKaigaMontre && trouverProfilKaiga(profilKaigaMontre) ? profilKaigaMontre : NOM_PROFIL_KAIGA_PAR_DEFAUT);
 
 function retenirProfilKaigaMontre(nom) {
-  try {
-    window.localStorage.setItem(CLE_PROFIL_KAIGA_MONTRE, nom);
-  } catch {
-    // Tant pis : Reglages montrera le Normal v1.
-  }
+  profilKaigaMontre = nom;
 }
 
-// Une fois : les poids d'avant les profils, s'ils differaient de ceux par defaut, en profil a soi « Normal v2 » (ou le
+// Une fois : les poids d'avant les profils, s'ils differaient de ceux par defaut, en profil a soi « Normal v3 » (ou le
 // suivant), son historique « poids d'avant les profils ». `date` : formaterDateKAAWA.
 function reprendreLesAnciensPoidsKaiga(date) {
   try {

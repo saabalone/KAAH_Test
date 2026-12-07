@@ -25,8 +25,8 @@
 // additionnes.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition,
-// lireCoupNacre, designentLeMemeCoup, ecrireCoupNacreSansAmbiguite
-// (notation.js), couleursDuPlateau (partie.js), coupsDepuis (regles.js),
+// lireCoupNacre, designentLeMemeCoup, ecrireCoupNacreSansAmbiguite,
+// casesDuCoupNacre (notation.js, notation-coup.js), couleursDuPlateau (partie.js), coupsDepuis (regles.js),
 // casesTriees, permuterCase, transformer, NOMBRE_DE_PERMUTATIONS
 // (permutations.js), lireLigneCsv, SEPARATEUR_LIGNE_CSV (next-move.js) viennent
 // de fichiers charges avant celui-ci.
@@ -77,7 +77,7 @@ function coupLegalIdentique(couleurs, camp, image) {
 function lignesAdditionnees(position, entrees, symetries) {
   const couleurs = couleursDuPlateau(lirePosition(position).plateau);
   const lus = entrees.map((entree) => {
-    const camp = couleurs[entree.coup.slice(0, 2)];
+    const camp = couleurs[casesDuCoupNacre(entree.coup)?.[0]];
     return { ...entree, camp, coupLu: camp ? lireCoupNacre(couleurs, camp, entree.coup) : null };
   });
   const memeCoup = (entree, coup) => entree.coupLu !== null && designentLeMemeCoup(entree.coupLu, coup);

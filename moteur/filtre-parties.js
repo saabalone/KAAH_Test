@@ -125,3 +125,12 @@ function partieCorrespond(elements, filtre) {
   }
   return true;
 }
+
+// Rechercher (saab, 2026-12-07 : « pour trouver une ou des parties ») : un seul champ, sur le nom entier de la partie. Chaque
+// mot tape doit s'y trouver, dans n'importe quel ordre, sans casse ni accents (« coreenne » trouve « Coréenne »).
+const sansCasseNiAccents = (texte) => texte.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+function nomCorrespondALaRecherche(nom, recherche) {
+  const texte = sansCasseNiAccents(nom);
+  return sansCasseNiAccents(recherche).split(/\s+/).filter((mot) => mot !== '').every((mot) => texte.includes(mot));
+}

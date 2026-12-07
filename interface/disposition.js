@@ -79,7 +79,7 @@ function demarrerDispositionNavigation(navigation, barreAnnuler, colonnePrincipa
   // saab, 2026-10-06 : une seule barre, « ca fait doublon ») : celle de
   // Reflexion IA n'y sert plus (styles.css la cache). En face-a-face, comme
   // avant : la barre au bas de la Sequence, celle de Reflexion IA dans la
-  // colonne. Sur telephone, celle de Reflexion IA sous ses tableaux.
+  // colonne. Sur telephone, celle de Reflexion IA juste sous elle, visible meme repliee.
   const navigationReflexion = reflexionIA.querySelector('.navigation-reflexion-ia');
   function placer() {
     if (SEUIL_ORDINATEUR.matches) {
@@ -131,7 +131,9 @@ function demarrerDispositionNavigation(navigation, barreAnnuler, colonnePrincipa
     } else {
       colonnePrincipale.prepend(enteteJeu); // au-dessus du plateau, sa place d'origine
       colonneDroite.prepend(reflexionIA);
-      reflexionIA.append(navigationReflexion);
+      // Juste SOUS Reflexion IA, pas dedans : repliee, elle cachait la barre, et celle du plateau est dans la Sequence,
+      // souvent fermee (saab, 2026-12-07 : « qd Reflexion est replié, la barre de navig ne s'affiche pas sur tél »).
+      reflexionIA.after(navigationReflexion);
       colonnePrincipale.appendChild(barreAnnuler);
       barreAnnuler.after(messageDemarrage);
       arbrePanneau.prepend(navigation);

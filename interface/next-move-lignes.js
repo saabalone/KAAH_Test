@@ -9,6 +9,8 @@
 // defaites ou nulles, celle qui l'emporte donne sa couleur ; une egalite
 // (y compris 0-0-0, aucune partie jouee depuis ce coup) reste neutre.
 function classeDominanceConseil(conseil) {
+  // Le livre du Grand Abalone, sans resultat (moteur/next-move.js, conseilsSansResultat) : violet, un coup seulement joue.
+  if (conseil.jouees !== undefined) return 'jouee';
   const { victoires, defaites, nulles } = conseil;
   if (victoires > defaites && victoires > nulles) return 'victoire';
   if (defaites > victoires && defaites > nulles) return 'defaite';
@@ -32,9 +34,13 @@ function ligneDeConseil(conseil, previsualise, surClic) {
   texte.textContent = conseil.coup;
   ligne.appendChild(texte);
 
-  ligne.appendChild(creerValeur(conseil.victoires, 'valeur-gagne'));
-  ligne.appendChild(creerValeur(conseil.nulles, 'valeur-nul'));
-  ligne.appendChild(creerValeur(conseil.defaites, 'valeur-perdu'));
+  // Sans resultat (le livre du Grand Abalone) : combien de fois il a ete joue, a la place de Gagne, Nul, Perdu.
+  if (conseil.jouees !== undefined) ligne.appendChild(creerValeur(conseil.jouees, 'valeur-jouee'));
+  else {
+    ligne.appendChild(creerValeur(conseil.victoires, 'valeur-gagne'));
+    ligne.appendChild(creerValeur(conseil.nulles, 'valeur-nul'));
+    ligne.appendChild(creerValeur(conseil.defaites, 'valeur-perdu'));
+  }
 
   ligne.addEventListener('click', surClic);
   return ligne;
@@ -53,12 +59,14 @@ function flechesDesConseils(conseils, previsualise) {
   const fleches = [];
   const maxVictoires = Math.max(0, ...conseils.map((c) => c.victoires));
   const maxDefaites = Math.max(0, ...conseils.map((c) => c.defaites));
+  // Sans resultat : la plus epaisse est la plus jouee.
+  const maxJouees = Math.max(0, ...conseils.map((c) => c.jouees ?? 0));
   for (const conseil of conseils) {
     if (conseil === previsualise) continue; // celle-la se dessine a part, opaque, plus bas
     fleches.push({
       coup: conseil.coup,
       classe: classeDominanceConseil(conseil),
-      dominante: (conseil.victoires === maxVictoires && maxVictoires > 0) || (conseil.defaites === maxDefaites && maxDefaites > 0),
+      dominante: (conseil.victoires === maxVictoires && maxVictoires > 0) || (conseil.defaites === maxDefaites && maxDefaites > 0) || (conseil.jouees === maxJouees && maxJouees > 0),
       translucide: true,
     });
   }

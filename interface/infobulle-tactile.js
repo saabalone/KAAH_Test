@@ -5,7 +5,10 @@
 // prochain toucher, ou toute seule apres quelques secondes. Pour toute la page d'un coup.
 //
 // Jamais sur le plateau ni les petits plateaux (<svg> : on y joue) ni sur un bouton dont
-// l'appui prolonge fait deja autre chose (interface/appui-prolonge.js, les pas − / +).
+// l'appui prolonge fait deja autre chose (interface/appui-prolonge.js, les pas − / +) — sauf
+// les boutons dessines sur le plateau (role="button" : Abandonner, Nulle, Tourner le plateau),
+// dont le texte est dans leur <title> (saab, 2026-12-07 : « Sur tél il n'y a pas le survole des
+// btn, donc ce serait possible qu'un appui long affiche la fonction? »).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
@@ -13,6 +16,15 @@ const DUREE_APPUI_INFOBULLE_MS = 550;
 const DUREE_AFFICHAGE_INFOBULLE_MS = 5000;
 const DEPLACEMENT_MAX_APPUI_PX = 10; // au-dela, le doigt fait defiler : pas d'infobulle
 const MARGE_INFOBULLE_PX = 8;
+
+// Le texte a montrer pour un appui sur `cible`, ou '' : le `title` d'un element hors du plateau,
+// ou le <title> d'un bouton dessine sur le plateau.
+function texteDInfobulle(cible) {
+  const element = cible.closest?.('[title]');
+  if (element && !element.closest('svg') && !element.closest('[data-appui-prolonge]')) return element.title.trim();
+  const boutonDuPlateau = cible.closest?.('svg [role="button"]');
+  return boutonDuPlateau?.querySelector(':scope > title')?.textContent.trim() ?? '';
+}
 
 function demarrerInfobullesTactiles() {
   const bulle = document.createElement('div');
@@ -47,12 +59,12 @@ function demarrerInfobullesTactiles() {
       clearTimeout(attente);
       mangerLeClic = false;
       if (evenement.pointerType === 'mouse') return;
-      const element = evenement.target.closest?.('[title]');
-      if (!element || element.closest('svg') || element.closest('[data-appui-prolonge]') || !element.title.trim()) return;
+      const texte = texteDInfobulle(evenement.target);
+      if (!texte) return;
       depart = { x: evenement.clientX, y: evenement.clientY };
       attente = setTimeout(() => {
         mangerLeClic = true;
-        montrer(element.title, depart.x, depart.y);
+        montrer(texte, depart.x, depart.y);
       }, DUREE_APPUI_INFOBULLE_MS);
     },
     true

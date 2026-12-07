@@ -10,7 +10,7 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : DIRECTIONS, depuisNotation, versNotation
 // (plateau.js), tousLesCoupsLegaux (regles.js), appliquerCoup, couleursDuPlateau (partie.js),
-// lirePosition, ecrirePosition, ecrireCoupNacreSansAmbiguite (notation.js), positionCanonique,
+// lirePosition, ecrirePosition, ecrireCoupNacreSansAmbiguite, lireCoupNacre (notation.js, notation-coup.js), positionCanonique,
 // permuterCoupNacre (permutations.js), lireLigneCsv, ENTETE (next-move.js) viennent de fichiers
 // charges avant celui-ci.
 
@@ -65,19 +65,24 @@ function lireCoupAbaPro(etat, texte) {
   return null;
 }
 
+// Un coup note en Nacre, comme KAAH ecrit les siens (les parties du livre du Grand Abalone, saab, 2026-12-06 : « se servir
+// des parties KAIGA10 pour créer un livre GA »), ou null.
+const lireCoupNacreDeLaPartie = (etat, texte) => lireCoupNacre(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, texte);
+
 // Une ligne d'un fichier de parties (donnees/parties) : « position <tab> N|B|=|? <tab> coups ».
 function lirePartieDeBase(ligne) {
   const [depart = '', resultat = '', coups = ''] = ligne.trim().split('\t');
   return { depart, resultat, coups: coups.split(' ').filter(Boolean) };
 }
 
-// Les positions et les coups d'une partie, jusqu'au premier coup illisible ou a la fin.
-function rejouerLaPartie(partie) {
+// Les positions et les coups d'une partie, jusqu'au premier coup illisible ou a la fin. `lireCoup(etat, texte)` : comme
+// AbaPro (lireCoupAbaPro), ou en Nacre (lireCoupNacreDeLaPartie).
+function rejouerLaPartie(partie, lireCoup) {
   let etat = lirePosition(partie.depart);
   const joues = [];
   for (const texte of partie.coups) {
     if (etat.vainqueur) break;
-    const coup = lireCoupAbaPro(etat, texte);
+    const coup = lireCoup(etat, texte);
     if (!coup) return { joues, fin: etat, illisible: texte };
     joues.push({ etat, coup });
     etat = appliquerCoup(etat, coup).etat;
@@ -104,9 +109,9 @@ function compterDansLaBase(stats, position, coup, champ, nombre = 1) {
 // Range chaque coup de `partie` dans `stats` (cle -> { position, coup, victoires, defaites,
 // nulles }). Renvoie { coups : combien ont ete ranges, illisible : le coup qui a arrete la
 // partie, ou null, cles : [{ cle, camp }] coup apres coup, pour la selection Multi }. Une
-// partie « ? » sans 6e bille ejectee ne range rien.
-function ajouterPartieALaBase(stats, partie) {
-  const { joues, fin, illisible } = rejouerLaPartie(partie);
+// partie « ? » sans 6e bille ejectee ne range rien. Ses coups notes comme AbaPro, sauf `lireCoup` (rejouerLaPartie).
+function ajouterPartieALaBase(stats, partie, lireCoup = lireCoupAbaPro) {
+  const { joues, fin, illisible } = rejouerLaPartie(partie, lireCoup);
   const resultat = partie.resultat === '?' ? resultatRejoue(fin) : partie.resultat;
   const champ = RESULTATS_DES_PARTIES[resultat];
   if (!champ) return { coups: 0, illisible, cles: [] };

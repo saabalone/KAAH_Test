@@ -127,6 +127,8 @@ function demarrerFiltreParties(panneau, surChangement) {
       cases[champ].checked = false;
       saisies[champ].value = '';
     }
+    // Le champ Rechercher, en tete du panneau (index.html, interface/mes-parties.js), se vide avec le reste.
+    for (const recherche of panneau.querySelectorAll('input[type="search"]')) recherche.value = '';
   }
 
   return { valeur, estActif, reinitialiser };

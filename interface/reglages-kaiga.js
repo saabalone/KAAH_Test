@@ -20,6 +20,7 @@ function creerBoutonPas(sens, texte, etiquette) {
 }
 
 // Les poids encore a l'essai : caches hors d'une version de travail (styles.css, poids-ajout), comme les ajouts de KAI++.
+// Finale et Piege n'en sont plus depuis qu'ils font Normal v2 (2026-12-07) : on doit voir ce qui le distingue de Normal v1.
 const POIDS_KAIGA_DE_TRAVAIL = ['elagage'];
 
 // Une ligne par poids, groupe apres groupe, chacun sous son titre et de sa couleur, comme KAI++. Renvoie { lignes, champs }.
@@ -39,7 +40,8 @@ function creerLesChampsDesPoidsKaiga(conteneur, retoucher) {
     const plus = creerBoutonPas(1, '+', 'Plus');
     const nombre = Object.assign(document.createElement('span'), { className: 'nombre-avec-boutons' });
     nombre.append(moins, champ, plus);
-    ligne.append(`${libelle} `, nombre);
+    // Son abreviation, celle du nom de la machine (Fi, Pg...), comme KAI++ : un texte a part, que la traduction laisse tel quel.
+    ligne.append(`${libelle} `, `(${CODES_DES_POIDS_KAIGA[cle]}) `, nombre);
     conteneur.append(ligne);
     lignes[cle] = ligne;
     champs[cle] = champ;

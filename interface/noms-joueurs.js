@@ -34,7 +34,7 @@
 // poserCouleurIA (interface/couleurs-ia.js), nomColoreDeLaMachine (interface/nom-machine-couleurs.js), groupeDuReglage
 // (moteur/ia-groupes.js), groupesQuiCommencent, colorerSelonLeGroupe, ligneDeTitreDeGroupe
 // (interface/groupes-ia.js),
-// brancherChoixMachine, machineDuChoix, lireDerniersJoueurs, livreDuProfil, profilDuChoix,
+// brancherChoixMachine, machineDuChoix, lireDerniersJoueurs, livreDuProfil, livreParDefaut, profilDuChoix,
 // valeurDuProfilDeLaMachine (interface/liste-profils-choix.js),
 // ROLE_HUMAIN, reflexionDuChoix (interface/choix-joueurs.js), afficherNomsConnus, retenirNomConnu
 // (interface/noms-connus.js) viennent de fichiers charges avant celui-ci,
@@ -268,7 +268,7 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
     // moteur choisi peut etre KAI++, qui ne joue pas sur ce plateau ; son niveau d'Abalone (en coups) chercherait trop
     // longtemps en tours, d'ou celui des Conseils (interface/conseil-ia.js).
     const auGrandAbalone = formeDuPlateau() !== FORME_ABALONE && role !== MOTEUR_DU_GRAND_ABALONE;
-    commandeMachines.suggerer(machineDuChoix(auGrandAbalone ? { ...choix, role: MOTEUR_DU_GRAND_ABALONE, niveau: RANG_CONSEIL_KAIGA_PAR_DEFAUT } : { ...choix, role }));
+    commandeMachines.suggerer(machineDuChoix(auGrandAbalone ? { ...choix, role: MOTEUR_DU_GRAND_ABALONE, niveau: RANG_CONSEIL_KAIGA_PAR_DEFAUT, livre: livreParDefaut() } : { ...choix, role }));
     elements.dialogue.close();
   });
 

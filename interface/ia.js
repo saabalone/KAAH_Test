@@ -55,7 +55,7 @@
 // une autre position) : la surveillance relance une reflexion neuve.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : textesDeLaSequence,
-// nomDeLaMachine (moteur/ia.js), commentaireDeReflexion
+// nomDeLaMachine, coupDuLivre (moteur/ia.js), commentaireDeReflexion
 // (moteur/sequence-prevue.js), reflechirAvecKai,
 // reflechirAvecKaiPlus, MILLISECONDES_PAR_SECONDE, ATTENTE_SUSPENSION_MS
 // (interface/ia-reflexion.js), creerKaiPlus (interface/kai-plus.js),
@@ -349,9 +349,14 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       });
       return;
     }
-    // KAIGA (phase 37) : la machine du Grand Abalone, a part — ni livre, ni phases, ni solveur en fin. Ses 2 coups du tour :
-    // la surveillance plus bas la relance tant que son camp a le trait.
-    if (auGrandAbalone) return chercherAvecKaiga();
+    // KAIGA (phase 37) : la machine du Grand Abalone, a part — ni phases, ni solveur en fin. Ses 2 coups du tour : la
+    // surveillance plus bas la relance tant que son camp a le trait. Son livre d'ouvertures d'abord, comme KAI++ (saab, 2026-12-06 :
+    // « Ok fais le livre ») : `livre`, la base du plateau en cours, celle du Grand Abalone (index.html, baseDuPlateau).
+    if (auGrandAbalone) {
+      const duLivre = coupDuLivre(livre, etat, Math.random);
+      if (duLivre) return jouer({ texte: duLivre.texte, source: 'livre', profondeur: 0, evaluation: null, noeuds: 0, sequence: [duLivre.texte] });
+      return chercherAvecKaiga();
+    }
     // L'ajout So (moteur/solveur-en-fin.js) : en partie, quand la derniere bille adverse est piegee, le solveur d'abord ; rien de lui
     // (pas de gain dans ses tours, ou trop long) : KAI++ cherche, comme avant.
     const toursDuSolveur = genre === 'jeu' && !aide ? toursDuSolveurEnFin(machine, etat) : 0;

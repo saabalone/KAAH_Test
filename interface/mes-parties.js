@@ -76,7 +76,7 @@
 // listerPartiesEnregistrees, obtenirIdPartieActive, definirIdPartieActive,
 // oublierPartieActive, supprimerPartieNommee, definirRepriseDejaConfirmee
 // (interface/sauvegarde.js), nomDeFichierKAAWA, possedeUneBranche
-// (moteur/nom-partie.js), donneesVersArbre (moteur/sauvegarde.js), noeudA
+// (moteur/nom-partie.js), nomCorrespondALaRecherche (moteur/filtre-parties.js), donneesVersArbre (moteur/sauvegarde.js), noeudA
 // (moteur/arbre.js), dessinerPlateau, poserBille (rendu/plateau-svg.js),
 // dessinerEjectionsApercu (rendu/ejections-apercu.js), depuisNotation
 // (moteur/plateau.js), envoyerALaCorbeille (interface/corbeille.js,
@@ -143,7 +143,7 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
     // meme raison que la selection.
     filtre.reinitialiser();
     elements.panneauFiltre.hidden = true;
-    elements.boutonFiltre.textContent = '▶';
+    elements.boutonFiltre.textContent = 'Rechercher ▶';
     afficherMessage(null);
     rafraichir();
     elements.dialogue.showModal();
@@ -164,13 +164,17 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
     demarrerRechargement();
   }
 
+  elements.recherche.addEventListener('input', () => rafraichir());
+  const rechercheActive = () => elements.recherche.value.trim() !== '';
+
   // Les entrees affichees (et que `caseTout` coche) : celles qui
-  // correspondent au filtre. Une entree illisible (fichier corrompu a la
+  // correspondent au filtre et a la recherche. Une entree illisible (fichier corrompu a la
   // main) ne reste visible que sans filtre, comme nomAffiche plus bas.
   function partiesFiltrees() {
     const valeur = filtre.valeur();
     const exportees = lirePartiesExportees();
     return listerPartiesEnregistrees().filter((entree) => {
+      if (!nomCorrespondALaRecherche(nomAffiche(entree.donnees), elements.recherche.value)) return false;
       try {
         return partieCorrespond(elementsDuTitre(entree.donnees), valeur) && exportCorrespond(etatDExport(exportees, entree.id, entree.donnees), valeur.exports);
       } catch {
@@ -193,7 +197,7 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
   // (rendu/arbre-ligne.js) pour deplier/replier.
   elements.boutonFiltre.addEventListener('click', () => {
     elements.panneauFiltre.hidden = !elements.panneauFiltre.hidden;
-    elements.boutonFiltre.textContent = elements.panneauFiltre.hidden ? '▶' : '▼';
+    elements.boutonFiltre.textContent = elements.panneauFiltre.hidden ? 'Rechercher ▶' : 'Rechercher ▼';
   });
 
   elements.supprimer.addEventListener('click', () => {
@@ -299,11 +303,11 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
     const idsAffiches = new Set(parties.map((entree) => entree.id));
     idsSelectionnes = new Set([...idsSelectionnes].filter((id) => idsAffiches.has(id)));
     // Le bouton ▶/▼ passe en orange tant qu'un filtre cache des parties.
-    elements.boutonFiltre.classList.toggle('filtre-actif', filtre.estActif());
+    elements.boutonFiltre.classList.toggle('filtre-actif', filtre.estActif() || rechercheActive());
     actualiserBarre();
     if (parties.length === 0) {
       const vide = document.createElement('p');
-      vide.textContent = filtre.estActif() ? 'Aucune partie ne correspond au filtre.' : "Aucune partie jouée pour l'instant.";
+      vide.textContent = filtre.estActif() || rechercheActive() ? 'Aucune partie ne correspond au filtre.' : "Aucune partie jouée pour l'instant.";
       elements.liste.appendChild(vide);
       return;
     }
@@ -515,5 +519,5 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
     return true;
   }
 
-  return { ouvrirPourConfirmationReprise, positionDeDepartPrevisualisee, chargerPartie };
+  return { ouvrirPourConfirmationReprise, positionDeDepartPrevisualisee, chargerPartie, rafraichir };
 }

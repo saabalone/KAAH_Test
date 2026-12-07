@@ -25,6 +25,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body>
+  <!-- Taille normale (saab, 2026-12-07 ; interface/taille-normale.js) : visible seulement quand la page est zoomee. -->
+  <button id="bouton-taille-normale" class="bouton-taille-normale" type="button" hidden title="Remet la page à sa taille d'origine, après un zoom à deux doigts">Taille normale</button>
   <!-- Le fond d'Orion, derriere toute la page (rendu/orion.js, rendu/apparence-reglages.js ; saab, 2026-11-30). -->
   <div id="fond-orion" hidden></div>
   <!-- Colonne de gauche : sur ordinateur, reservee pour de futurs boutons
@@ -478,10 +480,10 @@
           id="bouton-filtre-selection-parties"
           class="bouton-repli-parties"
           type="button"
-          title="Choisir quel type de partie sélectionner"
-          aria-label="Choisir quel type de partie sélectionner"
+          title="Rechercher des parties : des mots de leur nom, ou champ par champ"
+          aria-label="Rechercher des parties : des mots de leur nom, ou champ par champ"
         >
-          ▶
+          Rechercher ▶
         </button>
       </span>
       <button id="bouton-exporter-parties" class="bouton-dialogue" type="button" disabled title="Un fichier par partie cochée (le format de KAAWA), à garder ou à envoyer">Exporter</button>
@@ -496,12 +498,23 @@
         <input id="champ-seuil-jauge-parties" type="number" min="0" step="1" />
         parties
       </label>
+      <!-- Garder n parties finies (saab, 2026-12-07 ; interface/parties-a-garder.js) : vide = tout garder. -->
+      <label class="ligne-seuil-jauge" title="Vide : tout garder. Un nombre : seules les n dernières parties finies restent, les plus anciennes s'effacent pour de bon (ni Corbeille, ni fichier). Les parties en cours restent toujours.">
+        Garder
+        <input id="champ-parties-finies-a-garder" type="number" min="0" step="1" placeholder="tout" />
+        parties finies
+      </label>
       <!-- Saab, 2026-10-24 : la place prise sur l'appareil (moteur/place-stockage.js) — plein, plus rien ne s'enregistre. -->
       <p id="place-stockage-parties" class="note-reglages"></p>
     </div>
     <!-- Rempli par interface/filtre-parties.js : un champ a cocher et remplir
          par element du titre des parties (demande de saab). -->
-    <div id="panneau-filtre-selection-parties" class="panneau-filtre-selection" hidden></div>
+    <!-- Rechercher (saab, 2026-12-07 : « pour trouver une ou des parties » ; « mets le btn Rechercher ▶ au lieu de ▶ ») : en
+         tete du panneau, les mots tapes, tous dans le nom de la partie (moteur/filtre-parties.js, nomCorrespondALaRecherche) ;
+         ils s'ajoutent aux champs du filtre. -->
+    <div id="panneau-filtre-selection-parties" class="panneau-filtre-selection" hidden>
+      <input id="recherche-parties" class="recherche-parties" type="search" placeholder="Rechercher une partie (mots du nom)" aria-label="Rechercher une partie" autocomplete="off" />
+    </div>
     <div id="liste-parties" class="liste-dialogue"></div>
     <!-- Creer une partie (phase 23, interface/creation-partie.js) : ici plutot
          que dans la colonne de gauche (saab), depuis la position de depart de la
@@ -992,6 +1005,13 @@
           Seul le joueur qui a la main peut abandonner.<br>
           Chacun peut proposer nulle.<br>
           Le cadre orange <b>Tour n</b> dit à qui de jouer.</p>
+      </details>
+      <details id="aide-tourner-le-plateau" class="aide-point">
+        <summary><span>Tourner le plateau</span></summary>
+        <p>Le bouton ⟲, au-dessus des billes éjectées du bas.<br>
+          Il tourne le plateau d'un demi-tour.<br>
+          Pratique pour recopier une partie vue plateau inversé.<br>
+          La partie s'en souvient.</p>
       </details>
       <details id="aide-partie-terminee-options" class="aide-point">
         <summary><span>Partie terminée : Options</span></summary>
@@ -1590,6 +1610,11 @@
           – à 2 points au plus du meilleur pourcentage.</p>
         <p>Décochée, elle réfléchit dès le premier coup.<br>
           La base est celle choisie dans Réglages.</p>
+        <p>Au Grand Abalone, KAIGA a son livre à lui.<br>
+          Les ouvertures de KAIGA10 contre lui-même, sur 20 coups.<br>
+          Sans résultat : en violet, combien de fois chaque coup a été joué.<br>
+          KAIGA y prend un des plus joués, au moins la moitié du premier.<br>
+          Les Conseils le montrent aussi.</p>
       </details>
       <details class="aide-point">
         <summary><span>Varier les premiers coups</span></summary>
@@ -3963,7 +3988,7 @@
             Élagage (El)
             <input class="choix-elagage" type="number" min="0" max="99" step="1" />
           </label>
-          <label class="ligne-choix-machine reglage-kai" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
+          <label class="ligne-choix-machine" title="Tant que la position est dans la base de coups (Réglages ; au Grand Abalone, son livre à lui), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
           <label class="ligne-choix-machine reglage-kai" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
         </div>
       </div>
@@ -3995,7 +4020,7 @@
             Élagage (El)
             <input class="choix-elagage" type="number" min="0" max="99" step="1" />
           </label>
-          <label class="ligne-choix-machine reglage-kai" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
+          <label class="ligne-choix-machine" title="Tant que la position est dans la base de coups (Réglages ; au Grand Abalone, son livre à lui), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
           <label class="ligne-choix-machine reglage-kai" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
         </div>
       </div>
@@ -4116,7 +4141,7 @@
             Élagage (El)
             <input class="choix-elagage" type="number" min="0" max="99" step="1" />
           </label>
-          <label class="ligne-choix-machine reglage-kai" title="Tant que la position est dans la base de coups (Réglages), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
+          <label class="ligne-choix-machine" title="Tant que la position est dans la base de coups (Réglages ; au Grand Abalone, son livre à lui), la machine y prend un coup gagnant au hasard, sans réfléchir"><input class="choix-livre" type="checkbox" /> Livre d'ouvertures</label>
           <label class="ligne-choix-machine reglage-kai" title="Ses 3 premiers coups tirés au hasard parmi les 3 meilleurs du livre : la machine ne rejoue pas toujours la même partie. À décocher pour une partie de mesure"><input class="choix-coups-varies" type="checkbox" /> Varier les premiers coups</label>
           <p id="description-machine-nom" class="note-reglages"></p>
           <!-- Saab, 2026-12-01 : « un btn Réglage dans la boite Nom au lieu d'aller rechercher dans l'icone » : Reglages > Machine,
@@ -4192,6 +4217,9 @@
            bien enregistree ; mis a jour a chaque coup/navigation par
            index.html, voir plus bas (`actualiserEtatSauvegarde`). -->
       <div id="etat-sauvegarde"></div>
+      <!-- La largeur de la colonne, ordinateur seulement (saab, 2026-12-06 : « ajouter les poignées latérales où elles n'y
+           sont pas dans la fenêtre de droite (pos, titre, navig) »). -->
+      <div class="poignee-largeur-panneau" title="Glisser vers la gauche : la colonne s'élargit, le plateau rétrécit (vers la droite : l'inverse)"></div>
     </div>
     <!-- Tableau de reflexion de la machine (phase 32, saab : « depliable,
          ne s'affichant que sur une partie utilisant l'IA », deplie par defaut) :
@@ -4302,6 +4330,8 @@
     <button id="nav-annuler" title="Annuler le dernier coup">Annuler</button>
   </div>
   <div id="navigation">
+    <!-- La largeur de la colonne, comme l'en-tete de la partie, plus haut. -->
+    <div class="poignee-largeur-panneau" title="Glisser vers la gauche : la colonne s'élargit, le plateau rétrécit (vers la droite : l'inverse)"></div>
     <button id="nav-debut" title="Revenir au début">|&lt;&lt;</button>
     <button id="nav-precedent" title="Coup précédent">&lt;&lt;</button>
     <button id="nav-lecture" title="Lecture : jouer la séquence coup après coup">▶&#xFE0E;</button>
@@ -4474,7 +4504,7 @@
         <button id="bouton-conseil-ia" class="bouton-dialogue" type="button" title="KAI++ réfléchit sur cette position, même si elle est dans le livre : sa réponse et sa séquence dans Réflexion IA (toucher une séquence la montre sur un petit plateau et dans le Graphique)">Réfléchir</button>
       </div>
       <div class="ligne-liste ligne-conseil ligne-conseil-entete">
-        <span>Coup</span><span>G</span><span>N</span><span>P</span>
+        <span>Coup</span><span class="entete-resultat">G</span><span class="entete-resultat">N</span><span class="entete-resultat">P</span><span class="entete-jouee">Joués</span>
       </div>
       <div id="liste-conseils" class="liste-dialogue"></div>
       <div class="poignee-hauteur-panneau" title="Glisser pour changer la hauteur des Conseils"></div>
@@ -4573,6 +4603,7 @@
   <script src="./moteur/copie-sequence.js"></script>
   <script src="./moteur/kaiga.js"></script>
   <script src="./moteur/correspondance.js"></script>
+  <script src="./moteur/parties-finies-en-trop.js"></script>
   <script src="./moteur/correspondance-reception.js"></script>
   <script src="./moteur/variantes.js"></script>
   <script src="./moteur/variantes-grand-abalone.js"></script>
@@ -4651,6 +4682,7 @@
   <script src="./moteur/reglages-integres.js"></script>
   <script src="./donnees/kaa-variantes.js"></script>
   <script src="./donnees/kaa-next-move.js"></script>
+  <script src="./donnees/kaa-next-move-ga.js"></script>
   <script src="./donnees/kaa-puzzles.js"></script>
   <script src="./donnees/kaa-puzzles-machine.js"></script>
   <script src="./donnees/kaa-puzzles-ga.js"></script>
@@ -4677,6 +4709,7 @@
   <script src="./rendu/boutons-fin-piste.js"></script>
   <script src="./rendu/evaluation.js"></script>
   <script src="./rendu/pistes-triangle.js"></script>
+  <script src="./rendu/bouton-tourner-plateau.js"></script>
   <script src="./rendu/ejections-apercu.js"></script>
   <script src="./rendu/pendule.js"></script>
   <script src="./rendu/pendule-horizontale.js"></script>
@@ -4795,6 +4828,7 @@
   <script src="./interface/appui-prolonge.js"></script>
   <script src="./interface/reglages-kaiga.js"></script>
   <script src="./interface/infobulle-tactile.js"></script>
+  <script src="./interface/taille-normale.js"></script>
   <script src="./interface/banc-essais-champs.js"></script>
   <script src="./interface/banc-essais-jeux.js"></script>
   <script src="./interface/banc-essais-reglage.js"></script>
@@ -4845,6 +4879,7 @@
   <script src="./interface/fin-de-partie.js"></script>
   <script src="./interface/position-copiable.js"></script>
   <script src="./interface/jauge-mes-parties.js"></script>
+  <script src="./interface/parties-a-garder.js"></script>
   <script src="./interface/reglages-profils.js"></script>
   <script src="./interface/arrivee-plateau.js"></script>
   <script src="./interface/deplacable.js"></script>
@@ -5146,6 +5181,8 @@
     // face-a-face ; partout depuis le 2026-09-25 (saab : "pour la Revanche rien n'a
     // tourne, cordes et camps sont tjs noir en bas blanc en haut").
     const plateauAfficheRetourne = plateauRetourne;
+    // Ce que la partie retiendra (PlateauRetourne) : le bouton Tourner le plateau l'inverse, puis la partie se rouvre.
+    let plateauRetourneVoulu = plateauRetourne;
     orienterPlateau(plateauAfficheRetourne);
     // Grand Abalone (phase 37) : ni machine, ni Suggestion, ni Next Move (styles.css, body.grand-abalone) — ils ne connaissent
     // que le plateau d'Abalone. Permutations reste (saab, 2026-11-29 : « on garde Permutation »).
@@ -5339,6 +5376,15 @@
     // d'etre analysee en arriere-plan — voir interface/bases-coups.js. Declaree
     // ici, avant les Reglages qui peuvent en changer.
     let baseNextMove = new Map();
+    // Le livre d'ouvertures du Grand Abalone (donnees/kaa-next-move-ga.js, generer-livre-ga.js ; saab, 2026-12-06 : « Ok fais le
+    // livre ») : sa base a lui, la seule, analysee en arriere-plan comme l'autre. Les Conseils et les machines prennent celle du
+    // plateau en cours (baseDuPlateau).
+    let baseNextMoveGA = new Map();
+    setTimeout(() => {
+      baseNextMoveGA = analyserBaseNextMove(KAA_NEXT_MOVE_GA_CSV);
+      conseils?.actualiser();
+    }, 0);
+    const baseDuPlateau = () => (formeDuPlateau() === FORME_GRAND_ABALONE ? baseNextMoveGA : baseNextMove);
     const basesCoups = demarrerBasesCoups(
       {
         select: document.getElementById('select-base-coups'),
@@ -6228,7 +6274,7 @@
         // sauvegarde, jamais les reglages d'avant le changement (moteur/pendules.js).
         reglagesPendules: reglagesDesPendulesEnCours(reglagesPendules, partie.obtenirPendulesActuelles()),
         finDePartie,
-        plateauRetourne,
+        plateauRetourne: plateauRetourneVoulu,
         // Les deux compteurs EN DIRECT, ecrits dans `Chrono` (voir
         // moteur.arbreVersDonnees) : c'est ce que `pendulesReprises`
         // plus haut relit au prochain demarrage, pour ne plus jamais
@@ -6360,6 +6406,8 @@
       if (rechargementImminent) return;
       const donnees = arbreVersDonnees(arbre, metadonneesActuelles(perteAuTemps));
       actualiserEtatSauvegarde(sauvegarderPartieActive(donnees), donnees);
+      // Garder n parties finies (interface/parties-a-garder.js) : rien sans reglage.
+      effacerLesPartiesFiniesEnTrop();
       noterPartieDansLHistorique(obtenirIdPartieActive(), donnees); // phase 35
       suivreEntrainement(arbre, donnees); // phase 36
       // Une partie neuve qui vient de recevoir son tout premier coup ajoute
@@ -6368,6 +6416,16 @@
       // des parties par correspondance en cours (une partie qui se termine).
       actualiserCompteursDeParties();
     }
+
+    // Tourner le plateau (rendu/bouton-tourner-plateau.js ; saab, 2026-12-07 : « pouvoir tourner le plateau qd on veut ») :
+    // tout le dessin depend de son sens (orienterPlateau), donc la partie s'enregistre retournee et se rouvre, sans confirmation.
+    svg.addEventListener('click', (evenement) => {
+      if (!evenement.target.closest('.bouton-tourner-plateau')) return;
+      plateauRetourneVoulu = !plateauRetourneVoulu;
+      sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
+      definirRepriseDejaConfirmee();
+      demarrerRechargement();
+    });
 
     demarrerDispositionNavigation(
       document.getElementById('navigation'),
@@ -6652,6 +6710,8 @@
 
     // Les infobulles au doigt : un appui long les montre (interface/infobulle-tactile.js).
     demarrerInfobullesTactiles();
+    // Apres un zoom a deux doigts, revenir a la taille d'origine (interface/taille-normale.js).
+    demarrerTailleNormale(document.getElementById('bouton-taille-normale'));
 
     // Un PZL : le camp qui doit perdre, en petites billes des le depart (saab, 2026-10-17),
     // sauf pour qui prefere les billes a leur taille (son bouton, sous le bandeau du PZL).
@@ -6830,6 +6890,7 @@
         caseTout: document.getElementById('case-tout-parties'),
         boutonFiltre: document.getElementById('bouton-filtre-selection-parties'),
         panneauFiltre: document.getElementById('panneau-filtre-selection-parties'),
+        recherche: document.getElementById('recherche-parties'),
         supprimer: document.getElementById('bouton-supprimer-parties'),
         exporter: document.getElementById('bouton-exporter-parties'),
       },
@@ -6837,6 +6898,10 @@
       confirmation.demander,
       actualiserCompteursDeParties
     );
+    demarrerReglagePartiesAGarder(document.getElementById('champ-parties-finies-a-garder'), confirmation.demander, () => {
+      listeParties.rafraichir();
+      actualiserCompteursDeParties();
+    });
     demarrerHistoriqueJoueurs(
       {
         bouton: document.getElementById('bouton-historique-joueurs'),
@@ -7013,6 +7078,12 @@
     for (const id of ['panneau-conseils', 'panneau-solveur-position', 'panneau-occurrences']) {
       const panneau = document.getElementById(id);
       activerRedimensionnementHauteur(panneau, panneau.querySelector('.poignee-hauteur-panneau'));
+      activerRedimensionnementLargeur(panneau, panneau.querySelector('.poignee-largeur-panneau'));
+    }
+    // La position, le titre et la navigation (saab, 2026-12-06 : « ajouter les poignées latérales où elles n'y sont pas
+    // dans la fenêtre de droite (pos, titre, navig) ») : la largeur seulement, leur hauteur est celle de leur contenu.
+    for (const id of ['entete-partie', 'navigation']) {
+      const panneau = document.getElementById(id);
       activerRedimensionnementLargeur(panneau, panneau.querySelector('.poignee-largeur-panneau'));
     }
 
@@ -7342,7 +7413,7 @@
         liste: document.getElementById('liste-conseils'),
         fermer: document.getElementById('bouton-fermer-conseils'),
       },
-      () => baseNextMove,
+      baseDuPlateau,
       () => {
         // Le camp au trait autant que la position : la position compressee
         // ne dit pas a qui c'est de jouer, et la base contient des coups
@@ -7448,7 +7519,7 @@
         // L'Entrainement : la pause de la machine (toucher sa pendule, interface/ia.js).
         pauseDeLaMachine: Boolean(entrainementEnCours),
         toujoursEnvisager: essai,
-        obtenirBase: () => baseNextMove,
+        obtenirBase: baseDuPlateau,
         svg,
         reflexion: demarrerReflexionIA(
           document.getElementById('reflexion-ia'),

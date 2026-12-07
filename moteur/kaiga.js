@@ -23,7 +23,9 @@ const toursDeLaProfondeur = (coups, coupsRestants) => (coups > 0 ? (coups - coup
 // adverse qu'il peut pousser, dans chaque direction ; la fourchette, le bord adverse, le score et les billes hors du groupe
 // principal : comme KAI++ ; l'ouverture : tant que moins de seuilOuverture billes sont sorties en tout (0 : sans), son
 // centre et sa compacite sont ceux de l'ouverture ; la menace au trait : au bout de sa recherche, ce que vaut une ejection que
-// le camp au trait peut jouer tout de suite ; l'elagage : comme KAI++, ses N meilleurs coups seulement a chaque position (0 : tous).
+// le camp au trait peut jouer tout de suite ; l'elagage : comme KAI++, ses N meilleurs coups seulement a chaque position (0 : tous) ;
+// la finale : les N dernieres billes avant la victoire comptent double (0 : sans) ; le piege : parmi ses coups a moins de N du meilleur,
+// il prefere celui qui commence un tour qui sort une bille qu'aucune reponse adverse ne sauve (0 : sans).
 const POIDS_KAIGA_PAR_DEFAUT = Object.freeze({
   ejection: 1000,
   centre: 100,
@@ -47,6 +49,8 @@ const POIDS_KAIGA_PAR_DEFAUT = Object.freeze({
   compaciteOuverture: 0,
   menaceAuTrait: 0,
   elagage: 0,
+  finale: 0,
+  piege: 0,
 });
 const CLES_DES_POIDS_KAIGA = Object.keys(POIDS_KAIGA_PAR_DEFAUT);
 
@@ -57,7 +61,7 @@ const CODES_DES_POIDS_KAIGA = Object.freeze({
   ejection: 'Ej', centre: 'Ce', voisine: 'Vo', bord: 'Bo', attaque: 'At', lignes: 'Li', isolees: 'Is', calme: 'Ca',
   largeurDuCalme: 'Lc', calmePartout: 'Cp', compacite: 'Co', sumito: 'Su', fourchette: 'Fo', bordAdverse: 'Ba',
   gainScore: 'Gs', perteScore: 'Ps', horsGroupe: 'Hg', seuilOuverture: 'Ou', centreOuverture: 'OCe',
-  compaciteOuverture: 'OCo', menaceAuTrait: 'Mt', elagage: 'El',
+  compaciteOuverture: 'OCo', menaceAuTrait: 'Mt', elagage: 'El', finale: 'Fi', piege: 'Pg',
 });
 
 // Ses LIBELLES, a l'ecran et dans l'historique de ses profils (moteur/profils-kaiga.js) : [libelle, explication, pas des boutons − et +]
@@ -83,6 +87,8 @@ const LIBELLES_DES_POIDS_KAIGA = {
   centreOuverture: ['Centre à l’ouverture', 'Le Centre, pendant l’ouverture', 1],
   compaciteOuverture: ['Compacité à l’ouverture', 'La Compacité, pendant l’ouverture', 5],
   elagage: ['Élagage', 'Comme KAI++ : à chaque position, il ne cherche que ses N meilleurs coups (et ceux de l’adversaire), selon la valeur de la position juste après ; bien plus rapide, il voit plus loin dans le même temps (au banc, KAIGA 4 El20 bat KAIGA 3 sans élagage 12-4). 0 : tous', 5],
+  finale: ['Finale (billes)', 'Les dernières billes avant la victoire comptent double, pour les deux camps : il les éjecte au lieu de se regrouper, et garde les siennes (2 : la 9e). 0 : sans', 1],
+  piege: ['Piège (marge)', 'Parmi ses coups à moins de cette marge du meilleur, il préfère celui qui commence un tour qui sort une bille qu’aucune réponse de l’adversaire ne sauve (ensuite, il peut encore sortir une bille, et l’adversaire n’en a pas sorti plus que lui). 0 : sans', 50],
   menaceAuTrait: ['Menace au trait', 'Au bout de sa recherche, si le camp au trait peut éjecter tout de suite, la position vaut ce poids de plus pour lui (ce que le Calme ailleurs apporte, sans chercher plus loin)', 50],
 };
 
@@ -91,7 +97,7 @@ const LIBELLES_DES_POIDS_KAIGA = {
 // l'Attaque, les billes hors du groupe avec la Compacite, le bord et les voisines avec la Cohesion, le centre avec le Materiel ; le
 // calme et le seuil de l'ouverture reglent la recherche. L'ordre des listes a l'ecran ; celui que lit kaiga_poids ne change pas.
 const POIDS_KAIGA_DES_GROUPES = Object.freeze({
-  attaque: ['ejection', 'gainScore', 'perteScore', 'attaque', 'sumito', 'fourchette', 'lignes', 'menaceAuTrait'],
+  attaque: ['ejection', 'gainScore', 'perteScore', 'attaque', 'sumito', 'fourchette', 'lignes', 'menaceAuTrait', 'finale', 'piege'],
   compacite: ['compacite', 'compaciteOuverture', 'horsGroupe'],
   cohesion: ['voisine', 'isolees', 'bord', 'bordAdverse'],
   materiel: ['centre', 'centreOuverture'],
@@ -105,7 +111,7 @@ const groupeDuPoidsKaiga = (cle) =>
 // LES TERMES de son evaluation (solveur/kaiga.cpp, kaiga_termes ; saab, 2026-12-02 : le Graphique des groupes au Grand Abalone,
 // « fais tout comme KAI++ ») : ce qu'apporte chacun, dans l'ordre du C++. Ils portent le nom de leur poids : leur groupe est le
 // sien (groupeDuPoidsKaiga) ; le centre et la compacite de l'ouverture comptent dans le centre et la compacite.
-const TERMES_KAIGA = ['ejection', 'centre', 'voisine', 'bord', 'attaque', 'lignes', 'isolees', 'compacite', 'horsGroupe', 'sumito', 'fourchette', 'bordAdverse', 'gainScore', 'perteScore'];
+const TERMES_KAIGA = ['ejection', 'centre', 'voisine', 'bord', 'attaque', 'lignes', 'isolees', 'compacite', 'horsGroupe', 'sumito', 'fourchette', 'bordAdverse', 'gainScore', 'perteScore', 'finale'];
 
 // `texte` : une ligne par position (kaiga_termes). Renvoie, par position, { <terme> : ce qu'il apporte, valeur : leur somme (ce que
 // la recherche lui donne) }, ou null (illisible).

@@ -48,7 +48,7 @@
 // (position canonique, retraduction du coup) reste verifie a l'identique.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition vient de
-// notation.js, positionCanonique et permuterCoupNacreInverse de
+// notation.js, casesDuCoupNacre de notation-coup.js, formeDuPlateau, FORME_ABALONE et FORME_GRAND_ABALONE de plateau.js, positionCanonique et permuterCoupNacreInverse de
 // permutations.js — tous charges avant celui-ci dans index.html.
 
 const SEPARATEUR_LIGNE_CSV = ',';
@@ -90,8 +90,10 @@ function analyserBaseNextMove(texteCsv) {
 // Les deux filtres de KAAWA, voir l'en-tete du fichier. `plateau` est celui
 // de la VRAIE position jouee (jamais la position canonique).
 function coupCoherentAvecLePlateau(coup, plateau, joueurAuTrait) {
-  const depart = coup.slice(0, 2);
-  const arrivee = coup.slice(2);
+  // Les deux cases, jamais par leur longueur : 3 caracteres au Grand Abalone (« k11h8 »).
+  const cases = casesDuCoupNacre(coup);
+  if (!cases) return false;
+  const [depart, arrivee] = cases;
 
   // Filtre 1 : une bille, n'importe laquelle, doit occuper la case de depart.
   const camp = plateau[depart]?.couleur;
@@ -103,8 +105,10 @@ function coupCoherentAvecLePlateau(coup, plateau, joueurAuTrait) {
   // legal, cliquer dessus ne ferait rien du tout.
   if (camp !== joueurAuTrait) return false;
 
-  // Filtre 2 : broadside sur la meme colonne, a plus d'une case d'ecart.
-  if (depart[0] === arrivee[0]) {
+  // Filtre 2 : broadside sur la meme colonne, a plus d'une case d'ecart. Celui de KAAWA, garde a l'Abalone pour lui
+  // ressembler ; il tait pourtant des coups legaux, un groupe qui avance le long de sa rangee (« a1a3 » depuis la Marguerite
+  // Belge). Pas au Grand Abalone, que KAAWA ne connait pas : la plupart de ses premiers coups le sont (« f11f8 », « b1b4 »).
+  if (formeDuPlateau() === FORME_ABALONE && depart[0] === arrivee[0]) {
     const ecart = Math.abs(Number(depart.slice(1)) - Number(arrivee.slice(1)));
     if (ecart > 1 && plateau[arrivee]?.couleur !== camp) return false;
   }
@@ -141,6 +145,16 @@ function obtenirConseils(base, texteBrutPosition, joueurAuTrait) {
   }
 }
 
+// Le livre du GRAND ABALONE n'a aucun resultat (saab, 2026-12-06 : « pour ne pas fausser le gain d'ouverture il suffirait de
+// mettre tout en violet ..., ce qui montrerait seulement des coups possibles », « violet ») : ses parties, KAIGA10 contre
+// lui-meme, s'arretent a la fin de l'ouverture (generer-livre-ga.js). Rangees en nulles, le format des bases ne change pas ;
+// un conseil y dit seulement combien de fois il a ete joue (`jouees`), le plus joue d'abord, sans gagne, nul ni perdu.
+const livreSansResultat = () => formeDuPlateau() === FORME_GRAND_ABALONE;
+function conseilsSansResultat(conseils) {
+  const joues = conseils.map(({ coup, victoires, defaites, nulles }) => ({ coup, jouees: victoires + defaites + nulles, victoires: 0, defaites: 0, nulles: 0 }));
+  return joues.sort((a, b) => b.jouees - a.jouees);
+}
+
 // Les conseils VUS DU CAMP AU TRAIT (saab, 2026-10-22 : « dans le banc tu tirais aussi des coups
 // perdants d'ouverture, il vaudrait mieux choisir les verts et gris, pas les rouges ») : la base
 // compte les parties gagnees par Noir (nb_W) et par Blanc (nb_L), comme KAAWA (mesure sur ses coups
@@ -150,6 +164,7 @@ function obtenirConseils(base, texteBrutPosition, joueurAuTrait) {
 // machines (moteur/ia.js) et le banc (moteur/banc-essais.js) les lisent ainsi.
 function conseilsDuCampAuTrait(base, texteBrutPosition, joueurAuTrait) {
   const conseils = obtenirConseils(base, texteBrutPosition, joueurAuTrait);
+  if (livreSansResultat()) return conseilsSansResultat(conseils);
   const vus = joueurAuTrait === 'blanc' ? conseils.map((conseil) => ({ ...conseil, victoires: conseil.defaites, defaites: conseil.victoires })) : conseils;
   return [...vus].sort((a, b) => b.victoires - a.victoires);
 }

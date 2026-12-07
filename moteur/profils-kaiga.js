@@ -1,6 +1,6 @@
 // Les PROFILS DE KAIGA, la machine du Grand Abalone (saab, 2026-12-01 : « en fait il faut reprendre ce qui existe dans KAI »,
 // « pourquoi faire différent de KAI ? », « mettre un nom plus court càd remplacer les poids par ex. v1 et ajouter Nor et faire
-// Agr et Def »). Comme ceux de KAI++ (moteur/profils-ia.js) : trois profils integres, un par style, jamais modifies ; ceux de
+// Agr et Def »). Comme ceux de KAI++ (moteur/profils-ia.js) : des profils integres (un par style, plus Normal v2), jamais modifies ; ceux de
 // l'utilisateur ont un historique, le moteur des versions commun aux profils IA et d'Entrainement (moteur/historique-reglages.js).
 // Leur nom : le style et le numero de son jeu de poids, « Normal v2 » ; celui de leur machine, KAIGA3_Nor_20s_v2 (moteur/ia.js).
 // Pur.
@@ -36,17 +36,31 @@ const DESCRIPTIONS_STYLES_KAIGA = {
 
 const nomDuProfilKaiga = (style, numeroDePoids) => `${NOMS_STYLES_IA[style]} v${numeroDePoids}`;
 
-const PROFILS_KAIGA_INTEGRES = STYLES_KAIGA.map((style) =>
-  Object.freeze({
-    nom: nomDuProfilKaiga(style, PREMIER_JEU_DE_POIDS_KAIGA),
-    style,
-    poids: POIDS_KAIGA_DES_STYLES[style],
-    numeroDePoids: PREMIER_JEU_DE_POIDS_KAIGA,
-    description: DESCRIPTIONS_STYLES_KAIGA[style],
-    ...(ANCIENS_NOMS_KAIGA[style] ? { ancienNom: ANCIENS_NOMS_KAIGA[style] } : {}),
-  })
-);
-const NOM_PROFIL_KAIGA_PAR_DEFAUT = nomDuProfilKaiga(STYLE_KAIGA_PAR_DEFAUT, PREMIER_JEU_DE_POIDS_KAIGA);
+// Normal v2 (saab, 2026-12-07 : « Donc on peut l'adopter » ; « Nouveau Normal v2 », « Normal seulement ») : Normal v1 qui voit
+// la fin de partie. Finale 2 : ses deux dernieres billes a sortir comptent double ; Piege 300 : parmi les coups proches du
+// meilleur, il prend un tour qui sort une bille qu'aucune reponse ne sauve. Au banc, 3 tours sans elagage, 64 parties :
+// 41-23 contre Normal v1. Le profil par defaut ; Normal v1 reste, pour comparer.
+const NORMAL_V2_KAIGA = Object.freeze({
+  nom: nomDuProfilKaiga('normal', PREMIER_JEU_DE_POIDS_KAIGA + 1),
+  style: 'normal',
+  poids: Object.freeze({ ...POIDS_KAIGA_DES_STYLES.normal, finale: 2, piege: 300 }),
+  numeroDePoids: PREMIER_JEU_DE_POIDS_KAIGA + 1,
+  description: 'Normal v1 qui voit la fin de partie : ses deux dernières billes à sortir comptent double (Finale 2), et il préfère sortir une bille qu’aucune réponse ne sauve (Piège 300).',
+});
+const PROFILS_KAIGA_INTEGRES = [
+  ...STYLES_KAIGA.map((style) =>
+    Object.freeze({
+      nom: nomDuProfilKaiga(style, PREMIER_JEU_DE_POIDS_KAIGA),
+      style,
+      poids: POIDS_KAIGA_DES_STYLES[style],
+      numeroDePoids: PREMIER_JEU_DE_POIDS_KAIGA,
+      description: DESCRIPTIONS_STYLES_KAIGA[style],
+      ...(ANCIENS_NOMS_KAIGA[style] ? { ancienNom: ANCIENS_NOMS_KAIGA[style] } : {}),
+    })
+  ),
+  NORMAL_V2_KAIGA,
+];
+const NOM_PROFIL_KAIGA_PAR_DEFAUT = NORMAL_V2_KAIGA.nom;
 const estProfilKaigaIntegre = (nom) => PROFILS_KAIGA_INTEGRES.some((profil) => profil.nom === nom);
 
 // Ce qu'une version de ses profils retient, pour le moteur commun des versions : son style, puis ses poids groupe apres groupe.
@@ -105,12 +119,14 @@ function profilKaigaASaVersion(profil, numero) {
 // La machine qui joue avec `profil` (moteur/ia.js, lireMachine) : ses poids partent avec la partie ; son nom dit son style,
 // son jeu de poids et sa version d'historique (KAIGA3_Nor_20s_v2_h3). `niveau` : ses tours ; `elagage` : celui de son niveau
 // (moteur/niveaux-kaiga.js), a part des poids du profil.
-function machineDuProfilKaiga(profil, { niveau, elagage = 0, reflexionMax }) {
+function machineDuProfilKaiga(profil, { niveau, elagage = 0, reflexionMax, livre = true }) {
   return lireMachine({
     moteur: MOTEUR_DU_GRAND_ABALONE,
     niveau,
     elagage,
     reflexionMax,
+    // Son livre d'ouvertures (le livre du Grand Abalone, donnees/kaa-next-move-ga.js), comme KAI++ : la case de la boite.
+    livre,
     style: profil.style,
     profil: profil.nom,
     numeroDePoids: profil.numeroDePoids ?? PREMIER_JEU_DE_POIDS_KAIGA,

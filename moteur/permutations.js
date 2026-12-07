@@ -32,7 +32,7 @@
 //
 // Pas d'import ni d'export (voir plateau.js) : depuisNotation et
 // versNotation viennent de plateau.js, lirePosition et comprimer de
-// notation.js — tous charges avant celui-ci dans index.html.
+// notation.js, casesDuCoupNacre de notation-coup.js — tous charges avant celui-ci dans index.html.
 
 // Les 6 rotations, puis les 6 memes apres un miroir.
 const NOMBRE_DE_PERMUTATIONS = 12;
@@ -81,18 +81,18 @@ function permuterCaseInverse(notation, indexPermutation) {
   return permuterCase(notation, permutationInverse(indexPermutation % NOMBRE_DE_PERMUTATIONS));
 }
 
-// Un coup Nacre est deux cases collees : on permute chacune.
+// Un coup Nacre est deux cases collees : on permute chacune (casesDuCoupNacre, moteur/notation-coup.js : 2 ou 3
+// caracteres chacune au Grand Abalone).
 function permuterCoupNacre(coup, indexPermutation) {
-  if (coup.length !== LONGUEUR_COUP_NACRE) return coup;
-  return permuterCase(coup.slice(0, 2), indexPermutation) + permuterCase(coup.slice(2), indexPermutation);
+  const cases = casesDuCoupNacre(coup);
+  if (!cases) return coup;
+  return cases.map((notation) => permuterCase(notation, indexPermutation)).join('');
 }
 
 function permuterCoupNacreInverse(coup, indexPermutation) {
-  if (coup.length !== LONGUEUR_COUP_NACRE) return coup;
-  return (
-    permuterCaseInverse(coup.slice(0, 2), indexPermutation) +
-    permuterCaseInverse(coup.slice(2), indexPermutation)
-  );
+  const cases = casesDuCoupNacre(coup);
+  if (!cases) return coup;
+  return cases.map((notation) => permuterCaseInverse(notation, indexPermutation)).join('');
 }
 
 // ---------------------------------------------------------------------

@@ -200,17 +200,15 @@ button,
 }
 /* Grand Abalone (phase 37) : sa machine est KAIGA, cachee en Abalone ; dans un
    choix de Grand Abalone (interface/choix-joueurs.js, .choix-ga), KAI++ et ses
-   reglages propres (profil, elagage, livre) se cachent — reste le niveau et le
-   temps. Pendant la partie (index.html, body.grand-abalone) : Conseils n'a que son « Réfléchir », avec KAIGA
-   (interface/conseil-ia.js ; saab, 2026-12-02 : « Il faut faire tout GA comme Abalone ») — pas de base de coups au
-   Grand Abalone ; la Suggestion de la boite du nom fait reflechir KAIGA. Le choix de KAIGA reste dans la boite du nom
-   d'une machine (saab, 2026-11-30 : « je ne peux pas choisir un autre KAIGA dans le nom »). */
+   reglages propres (profil, elagage) se cachent — reste le niveau, le temps et le
+   livre (saab, 2026-12-06 : son livre d'ouvertures a lui, donnees/kaa-next-move-ga.js). Pendant la partie, Conseils
+   montre ce livre et son « Réfléchir », avec KAIGA (interface/conseil-ia.js ; saab, 2026-12-02 : « Il faut faire tout GA
+   comme Abalone »). Le choix de KAIGA reste dans la boite du nom d'une machine (saab, 2026-11-30 : « je ne peux pas
+   choisir un autre KAIGA dans le nom »). */
 [data-role="kaiga"],
 .choix-ga [data-role="kai++"],
 .choix-ga [data-role="kai"],
-.choix-ga .reglage-kai,
-body.grand-abalone .ligne-conseil-entete,
-body.grand-abalone #liste-conseils {
+.choix-ga .reglage-kai {
   display: none !important;
 }
 .choix-ga [data-role="kaiga"] {
@@ -1880,6 +1878,14 @@ body.grand-abalone #liste-conseils {
 .texte-conseil-defaite { color: #e04040; }
 .texte-conseil-nulle { color: #4aa8ff; }
 .texte-conseil-egalite { color: #9a9a9a; }
+/* Le livre du Grand Abalone, sans resultat (saab, 2026-12-06 : « mettre tout en violet ») : un violet que les resultats
+   n'ont pas ; une seule colonne, combien de fois le coup a ete joue, et un coup de 6 caracteres possible (« f10k11 »). */
+.texte-conseil-jouee { color: #b77cff; }
+.valeur-jouee { color: #b77cff; font-variant-numeric: tabular-nums; }
+.entete-jouee,
+body.grand-abalone .entete-resultat { display: none; }
+body.grand-abalone .entete-jouee { display: inline; }
+body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
 
 /* Memes couleurs que les fleches de Conseils, reglables avec elles
    (saab, 2026-09-27 : le tableau et les fleches doivent dire la meme chose). */
@@ -1923,6 +1929,7 @@ body.grand-abalone #liste-conseils {
 .fleche-conseil-defaite, .fleche-conseil-pointe-defaite { stroke: var(--couleur-fleche-conseil-defaite, #e04040); fill: var(--couleur-fleche-conseil-defaite, #e04040); }
 .fleche-conseil-nulle, .fleche-conseil-pointe-nulle { stroke: var(--couleur-fleche-conseil-nulle, #4aa8ff); fill: var(--couleur-fleche-conseil-nulle, #4aa8ff); }
 .fleche-conseil-egalite, .fleche-conseil-pointe-egalite { stroke: var(--couleur-fleche-conseil-egalite, #9a9a9a); fill: var(--couleur-fleche-conseil-egalite, #9a9a9a); }
+.fleche-conseil-jouee, .fleche-conseil-pointe-jouee { stroke: #b77cff; fill: #b77cff; }
 
 /* Fleches de menaces (phase 19, rendu/menaces.js) : les "traits fins ...
    pour les sumitos/ejections" deja annonces dans le commentaire de
@@ -2487,7 +2494,9 @@ body.grand-abalone #liste-conseils {
      gauche du panneau, comme celles de la Sequence et de Reflexion IA : visible au survol, ou quand on la tient. */
   #panneau-conseils,
   #panneau-solveur-position,
-  #panneau-occurrences {
+  #panneau-occurrences,
+  #entete-partie,
+  #navigation {
     position: relative;
   }
   body:not(.face-a-face) .poignee-largeur-panneau {
@@ -3453,6 +3462,23 @@ body.grand-abalone #liste-conseils {
 }
 
 .bouton-fin-piste-dessin {
+  fill: #ffffff;
+  pointer-events: none;
+}
+
+/* Tourner le plateau (rendu/bouton-tourner-plateau.js) : le meme carre gris, son dessin en blanc. */
+.bouton-tourner-plateau {
+  cursor: pointer;
+}
+
+.bouton-tourner-plateau-fond {
+  fill: #828282;
+  /* Entoure de vert (saab) : le meme vert que le bouton Rechercher ▶ de Mes parties. */
+  stroke: #3fcf7a;
+  stroke-width: 0.8;
+}
+
+.bouton-tourner-plateau-dessin {
   fill: #ffffff;
   pointer-events: none;
 }
@@ -5741,9 +5767,16 @@ svg.dessin-aire {
   position: static;
 }
 
-#reflexion-ia[hidden] ~ .navigation-reflexion-ia,
-#reflexion-ia:not([open]) ~ .navigation-reflexion-ia {
+#reflexion-ia[hidden] ~ .navigation-reflexion-ia {
   display: none;
+}
+
+/* Repliee, Reflexion IA ne cache sa barre que sur ordinateur : sur telephone, c'est la seule barre a portee quand la
+   Sequence est fermee (saab, 2026-12-07 ; interface/disposition.js). */
+@media (min-width: 700px) {
+  #reflexion-ia:not([open]) ~ .navigation-reflexion-ia {
+    display: none;
+  }
 }
 
 /* Sur ordinateur hors face-a-face, une seule barre (saab, 2026-10-06 : « ca fait
@@ -7627,4 +7660,26 @@ body.clavier-etroit #dialogue-nom-joueur > :is(.noms-connus, .machine-nom-joueur
 }
 body.face-a-face .note-face-a-face-nom {
   display: block;
+}
+
+/* Taille normale (interface/taille-normale.js) : en haut a gauche de la partie VISIBLE de l'ecran, sa taille a l'ecran gardee
+   quel que soit le zoom (le script pose translate + scale). Vert : un geste attendu (bouton-a-faire). */
+.bouton-taille-normale {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  margin: 8px;
+  min-height: var(--hauteur-commande);
+  padding: 0 12px;
+  transform-origin: 0 0;
+  border: 2px solid #3fcf7a;
+  border-radius: 6px;
+  background: #1e1e1e;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.bouton-taille-normale[hidden] {
+  display: none;
 }

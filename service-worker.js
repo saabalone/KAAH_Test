@@ -171,6 +171,9 @@ const FICHIERS_ESSENTIELS = [
   './rendu/boutons-fin-piste.js',
   './rendu/evaluation.js',
   './rendu/pistes-triangle.js',
+  './rendu/bouton-tourner-plateau.js',
+  './moteur/parties-finies-en-trop.js',
+  './interface/parties-a-garder.js',
   './rendu/ejections-apercu.js',
   './rendu/pendule.js',
   './rendu/pendule-horizontale.js',
@@ -287,6 +290,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/appui-prolonge.js',
   './interface/reglages-kaiga.js',
   './interface/infobulle-tactile.js',
+  './interface/taille-normale.js',
   './interface/clic-majuscule.js',
   './interface/banc-essais-champs.js',
   './interface/banc-essais-jeux.js',
@@ -397,6 +401,7 @@ const FICHIERS_ESSENTIELS = [
 // installation qui echoue entierement a cause d'eux.
 const FICHIERS_SECONDAIRES = [
   './donnees/kaa-next-move.js',
+  './donnees/kaa-next-move-ga.js',
   './solveur/kaa-solveur.js',
   './solveur/kaa-solveur-ga.js',
   './sons/move.wav',

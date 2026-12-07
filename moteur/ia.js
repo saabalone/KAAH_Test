@@ -30,8 +30,10 @@ const ECART_DE_POURCENTAGE_LIVRE = 2;
 const partiesDuConseil = ({ victoires, defaites, nulles }) => victoires + defaites + nulles;
 const pourcentageDeVictoires = (conseil) => (100 * conseil.victoires) / partiesDuConseil(conseil);
 
-// Les conseils (tries par victoires) que le livre peut tirer.
+// Les conseils (tries par victoires) que le livre peut tirer. Sans resultat (le livre du Grand Abalone, moteur/next-move.js,
+// conseilsSansResultat : tries par parties jouees), les plus joues : au moins la meme fraction des parties du premier.
 function conseilsTiresParLeLivre(conseils) {
+  if (conseils[0]?.jouees !== undefined) return conseils.filter((conseil) => conseil.jouees >= conseils[0].jouees * FRACTION_DES_VICTOIRES_LIVRE);
   const meilleur = conseils[0]?.victoires ?? 0;
   const parVictoires = conseils.filter((conseil) => conseil.victoires > 0 && conseil.victoires >= meilleur * FRACTION_DES_VICTOIRES_LIVRE);
   const assezJoues = parVictoires.filter((conseil) => partiesDuConseil(conseil) >= PARTIES_MINIMUM_LIVRE);

@@ -82,6 +82,10 @@ function livreDuProfil(nom) {
   return livreParDefaut() && (profilDuChoix(nom)?.livre ?? true);
 }
 
+// Celui d'un choix : KAIGA n'a pas de profil de KAI++ (celui par defaut, sans livre, le lui otait) ; le sien suit Reglages
+// (saab, 2026-12-07 : « mettre le livre par défaut au moins pour les niveaux hauts »).
+const livreProposeDuChoix = (choix) => (choix.role === MOTEUR_DU_GRAND_ABALONE ? livreParDefaut() : livreDuProfil(choix.profil));
+
 // Un profil retenu qui etait l'IA par defaut suit l'IA par defaut quand elle change (saab,
 // 2026-10-22 : « au chargement elles ne sont pas par défaut dans les champs des boites, il faut
 // aller les chercher ») ; un choix retenu avant ce reglage aussi, une fois. Un autre profil reste.
@@ -224,7 +228,7 @@ function brancherChoixMachine(element, surChangement) {
   for (const bouton of element.querySelectorAll('[data-role]')) {
     bouton.addEventListener('click', () => {
       const versKaiga = bouton.dataset.role === MOTEUR_DU_GRAND_ABALONE && choix.role !== MOTEUR_DU_GRAND_ABALONE;
-      changer({ role: bouton.dataset.role, ...(versKaiga ? { niveau: RANG_PROPOSE_KAIGA, reflexionMax: null } : {}) });
+      changer({ role: bouton.dataset.role, ...(versKaiga ? { niveau: RANG_PROPOSE_KAIGA, reflexionMax: null, livre: livreParDefaut() } : {}) });
     });
   }
   for (const bouton of element.querySelectorAll('[data-niveau]')) {
@@ -310,7 +314,7 @@ function machineDuChoix(choix) {
   if (choix.role === MOTEUR_DU_GRAND_ABALONE) {
     const profilKaiga = profilKaigaDuChoix(choix.profilKaiga) ?? trouverProfilKaiga(NOM_PROFIL_KAIGA_PAR_DEFAUT);
     const { tours, elagage } = niveauKaigaDuRang(choix.niveau);
-    return machineDuProfilKaiga(profilKaiga, { niveau: tours, elagage, reflexionMax: reflexionDuChoix(choix) });
+    return machineDuProfilKaiga(profilKaiga, { niveau: tours, elagage, reflexionMax: reflexionDuChoix(choix), livre: choix.livre });
   }
   const profil = profilDuChoix(choix.profil) ?? trouverProfilIA(nomDuProfilIAParDefaut());
   const machine = machineDuProfil(profil, { niveau: choix.niveau, reflexionMax: reflexionDuChoix(choix), moteur: choix.role, livre: choix.livre, premiersCoupsVaries: choix.premiersCoupsVaries });
@@ -353,7 +357,8 @@ function demarrerChoixJoueurs(section) {
     }
     const choix = lireDerniersJoueurs();
     for (const camp of CAMPS_JOUEURS) {
-      blocs[camp].definir({ ...choix[camp], role: roleDuPlateau(choix[camp].role), livre: livreDuProfil(choix[camp].profil) });
+      const role = roleDuPlateau(choix[camp].role);
+      blocs[camp].definir({ ...choix[camp], role, livre: livreProposeDuChoix({ ...choix[camp], role }) });
     }
   }
 

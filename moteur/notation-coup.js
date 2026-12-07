@@ -11,7 +11,6 @@
 // la premiere bille du groupe, puis la case d'arrivee. Au Grand Abalone, une
 // rangee peut avoir 2 chiffres (« f10k11 ») : chaque case commence par sa
 // lettre, le texte se coupe donc toujours d'une seule facon.
-const LONGUEUR_COUP_NACRE = 4;
 
 const CASES_DU_COUP_NACRE = /^([a-k](?:1[01]|[1-9]))([a-k](?:1[01]|[1-9]))$/;
 
@@ -97,6 +96,13 @@ function ecrireCoupNacreAlternatif(coup) {
   const candidatA = `${premiere}${caseDansLaDirection(derniere, coup.direction)}`;
   const candidatB = `${derniere}${caseDansLaDirection(premiere, coup.direction)}`;
   return texteChoisi === candidatA ? candidatB : candidatA;
+}
+
+// Les deux cases d'un coup Nacre, [depart, arrivee], ou null : jamais par leur longueur, une case du Grand Abalone pouvant
+// avoir 2 chiffres (« k11h8 » ; saab, 2026-12-06, son livre d'ouvertures passe par la base de coups).
+function casesDuCoupNacre(texte) {
+  const cases = CASES_DU_COUP_NACRE.exec(String(texte));
+  return cases ? [cases[1], cases[2]] : null;
 }
 
 // Relit un coup Nacre. `plateau` est au meme format que pour

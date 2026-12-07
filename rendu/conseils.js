@@ -10,7 +10,7 @@
 // classes passer).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : depuisNotation vient
-// de moteur/plateau.js, positionEcran et creerElementSVG de
+// de moteur/plateau.js, casesDuCoupNacre de moteur/notation-coup.js, positionEcran et creerElementSVG de
 // rendu/plateau-svg.js — tous charges avant celui-ci dans index.html.
 
 // Une pointe par classe de couleur : un <marker> SVG ne peut pas reprendre
@@ -19,7 +19,8 @@
 // Safari/iOS, la cible de reference de KAAH) — plus simple et plus sur de
 // preparer une pointe par classe, avec sa propre couleur fixee dans
 // styles.css.
-const CLASSES_FLECHE_CONSEIL = ['victoire', 'defaite', 'nulle', 'egalite'];
+// 'jouee' : un coup du livre du Grand Abalone, sans resultat (violet, interface/next-move-lignes.js).
+const CLASSES_FLECHE_CONSEIL = ['victoire', 'defaite', 'nulle', 'egalite', 'jouee'];
 
 function assurerMarqueursFlechesConseils(svg) {
   if (svg.querySelector('#marqueurs-fleches-conseils')) return;
@@ -67,8 +68,8 @@ function dessinerFlechesConseils(svg, fleches) {
 
   const groupe = creerElementSVG('g', { id: 'fleches-conseils' });
   for (const { coup, classe, dominante, translucide } of fleches) {
-    const depart = depuisNotation(coup.slice(0, 2));
-    const arrivee = depuisNotation(coup.slice(2));
+    // Les deux cases, 3 caracteres possibles au Grand Abalone (« k11h8 ») : casesDuCoupNacre, jamais leur longueur.
+    const [depart, arrivee] = (casesDuCoupNacre(coup) ?? []).map(depuisNotation);
     if (!depart || !arrivee) continue; // coup illisible : on l'ignore plutot que de planter tout l'affichage
 
     const p1 = positionEcran(depart.q, depart.r);
