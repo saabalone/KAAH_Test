@@ -30,6 +30,15 @@ function ecrirePartiesFiniesAGarder(valeur) {
   }
 }
 
+// Les boutons − et + (saab, 2026-12-07 : « monter /descendre des chiffres plutôt que d'utiliser le clavier du tél ») : de palier
+// en palier ; au-dessus du dernier, tout garder (null), et − depuis « tout » : le dernier palier.
+const PALIERS_DE_PARTIES_A_GARDER = [0, 1, 5, 10, 20, 50, 100, 200, 500];
+function palierVoisinAGarder(garder, sens) {
+  const valeur = garder ?? Infinity;
+  if (sens > 0) return PALIERS_DE_PARTIES_A_GARDER.find((palier) => palier > valeur) ?? null;
+  return PALIERS_DE_PARTIES_A_GARDER.findLast((palier) => palier < valeur) ?? PALIERS_DE_PARTIES_A_GARDER[0];
+}
+
 const partiesFiniesAEffacer = (garder) => partiesFiniesEnTrop(listerPartiesEnregistrees(), garder, obtenirIdPartieActive());
 
 // Efface pour de bon les parties finies en trop selon le reglage ; renvoie combien.
@@ -62,4 +71,12 @@ function demarrerReglagePartiesAGarder(champ, demanderConfirmation, apres) {
     if (nombre === 0) return valider();
     demanderConfirmation(`Parties finies gardées : ${garder} au plus. À effacer pour de bon (ni Corbeille, ni fichier) : ${nombre}. Les parties en cours restent.`, valider, 'Effacer', { surRefus: afficher });
   });
+  // Comme une valeur tapee : la meme confirmation s'il faut effacer.
+  for (const bouton of champ.parentElement.querySelectorAll('[data-pas]')) {
+    bouton.addEventListener('click', () => {
+      const garder = palierVoisinAGarder(lirePartiesFiniesAGarder(), Number(bouton.dataset.pas));
+      champ.value = garder === null ? '' : String(garder);
+      champ.dispatchEvent(new Event('change'));
+    });
+  }
 }

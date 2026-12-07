@@ -342,7 +342,7 @@ const TRADUCTION_ANGLAIS = {
   'Profil KAIGA': 'KAIGA profile',
   'Historique KAIGA': 'KAIGA history',
   'ses poids du début de partie': 'its weights from the start of the game',
-  'Le profil de KAIGA par défaut (Normal v1)': 'The default KAIGA profile (Normal v1)',
+  'Le profil de KAIGA par défaut (Normal v2)': 'The default KAIGA profile (Normal v2)',
   "N'afficher que les profils de KAIGA de ce style de base": 'Show only the KAIGA profiles of this base style',
   'Crée un profil KAIGA à partir des réglages affichés': 'Creates a KAIGA profile from the settings shown',
   'Supprime le profil KAIGA choisi (pas les profils intégrés)': 'Deletes the chosen KAIGA profile (not the built-in ones)',

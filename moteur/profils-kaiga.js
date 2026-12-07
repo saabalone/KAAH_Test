@@ -36,17 +36,17 @@ const DESCRIPTIONS_STYLES_KAIGA = {
 
 const nomDuProfilKaiga = (style, numeroDePoids) => `${NOMS_STYLES_IA[style]} v${numeroDePoids}`;
 
-// Normal v2 (saab, 2026-12-07 : « Donc on peut l'adopter » ; « Nouveau Normal v2 », « Normal seulement ») : Normal v1 qui voit
-// la fin de partie. Finale 2 : ses deux dernieres billes a sortir comptent double ; Piege 300 : parmi les coups proches du
-// meilleur, il prend un tour qui sort une bille qu'aucune reponse ne sauve. Au banc, 3 tours sans elagage, 64 parties :
-// 41-23 contre Normal v1. Le profil par defaut ; Normal v1 reste, pour comparer.
-const NORMAL_V2_KAIGA = Object.freeze({
-  nom: nomDuProfilKaiga('normal', PREMIER_JEU_DE_POIDS_KAIGA + 1),
-  style: 'normal',
-  poids: Object.freeze({ ...POIDS_KAIGA_DES_STYLES.normal, finale: 2, piege: 300 }),
-  numeroDePoids: PREMIER_JEU_DE_POIDS_KAIGA + 1,
-  description: 'Normal v1 qui voit la fin de partie : ses deux dernières billes à sortir comptent double (Finale 2), et il préfère sortir une bille qu’aucune réponse ne sauve (Piège 300).',
-});
+// Les v2 (saab, 2026-12-07 : « Donc on peut l'adopter » pour le Normal ; « on peut mettre Agr et Def v2, on changera si
+// besoin ») : chaque v1 qui voit la fin de partie. Finale 2 : ses deux dernieres billes a sortir comptent double ; Piege 300 :
+// parmi les coups proches du meilleur, il prend un tour qui sort une bille qu'aucune reponse ne sauve. Au banc, 3 tours sans
+// elagage, 64 parties contre leur v1 : Normal 41-23, Agressif 53-10, Defensif 41-18. Normal v2 est le profil par defaut ;
+// les v1 restent, pour comparer.
+const FIN_DE_PARTIE_DES_V2_KAIGA = Object.freeze({ finale: 2, piege: 300 });
+const DESCRIPTIONS_V2_KAIGA = {
+  agressif: 'Agressif v1 qui voit la fin de partie : ses deux dernières billes à sortir comptent double (Finale 2), et il préfère sortir une bille qu’aucune réponse ne sauve (Piège 300).',
+  normal: 'Normal v1 qui voit la fin de partie : ses deux dernières billes à sortir comptent double (Finale 2), et il préfère sortir une bille qu’aucune réponse ne sauve (Piège 300).',
+  defensif: 'Défensif v1 qui voit la fin de partie : ses deux dernières billes à sortir comptent double (Finale 2), et il préfère sortir une bille qu’aucune réponse ne sauve (Piège 300).',
+};
 const PROFILS_KAIGA_INTEGRES = [
   ...STYLES_KAIGA.map((style) =>
     Object.freeze({
@@ -58,9 +58,17 @@ const PROFILS_KAIGA_INTEGRES = [
       ...(ANCIENS_NOMS_KAIGA[style] ? { ancienNom: ANCIENS_NOMS_KAIGA[style] } : {}),
     })
   ),
-  NORMAL_V2_KAIGA,
+  ...STYLES_KAIGA.map((style) =>
+    Object.freeze({
+      nom: nomDuProfilKaiga(style, PREMIER_JEU_DE_POIDS_KAIGA + 1),
+      style,
+      poids: Object.freeze({ ...POIDS_KAIGA_DES_STYLES[style], ...FIN_DE_PARTIE_DES_V2_KAIGA }),
+      numeroDePoids: PREMIER_JEU_DE_POIDS_KAIGA + 1,
+      description: DESCRIPTIONS_V2_KAIGA[style],
+    })
+  ),
 ];
-const NOM_PROFIL_KAIGA_PAR_DEFAUT = NORMAL_V2_KAIGA.nom;
+const NOM_PROFIL_KAIGA_PAR_DEFAUT = nomDuProfilKaiga(STYLE_KAIGA_PAR_DEFAUT, PREMIER_JEU_DE_POIDS_KAIGA + 1);
 const estProfilKaigaIntegre = (nom) => PROFILS_KAIGA_INTEGRES.some((profil) => profil.nom === nom);
 
 // Ce qu'une version de ses profils retient, pour le moteur commun des versions : son style, puis ses poids groupe apres groupe.

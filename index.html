@@ -501,7 +501,7 @@
       <!-- Garder n parties finies (saab, 2026-12-07 ; interface/parties-a-garder.js) : vide = tout garder. -->
       <label class="ligne-seuil-jauge" title="Vide : tout garder. Un nombre : seules les n dernières parties finies restent, les plus anciennes s'effacent pour de bon (ni Corbeille, ni fichier). Les parties en cours restent toujours.">
         Garder
-        <input id="champ-parties-finies-a-garder" type="number" min="0" step="1" placeholder="tout" />
+        <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="champ-parties-finies-a-garder" type="number" min="0" step="1" placeholder="tout" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
         parties finies
       </label>
       <!-- Saab, 2026-10-24 : la place prise sur l'appareil (moteur/place-stockage.js) — plein, plus rien ne s'enregistre. -->
@@ -3493,7 +3493,7 @@
              remplis par interface/reglages-kaiga.js. -->
         <details class="machine-reglages" data-machine="kaiga">
           <summary>KAIGA (Grand Abalone)</summary>
-          <label class="ligne-couleur" title="Lire le nom d'un profil de KAIGA, ex. « Normal v2 » : Normal = le style ; v2 = son 2e jeu de poids dans ce style. Dans le nom d'une machine, ex. KAIGA3_Nor_20s_v2_h3 : niveau 3 (en tours), réflexion 20 s, son profil v2, et _h3 : la version 3 de son historique, pour un profil retouché.">Profil KAIGA <select id="select-profil-kaiga" aria-label="Profil KAIGA"></select> <button id="bouton-defaut-profil-kaiga" class="bouton-dialogue" type="button" title="Le profil de KAIGA par défaut (Normal v1)">Défaut</button></label>
+          <label class="ligne-couleur" title="Lire le nom d'un profil de KAIGA, ex. « Normal v2 » : Normal = le style ; v2 = son 2e jeu de poids dans ce style. Dans le nom d'une machine, ex. KAIGA3_Nor_20s_v2_h3 : niveau 3 (en tours), réflexion 20 s, son profil v2, et _h3 : la version 3 de son historique, pour un profil retouché.">Profil KAIGA <select id="select-profil-kaiga" aria-label="Profil KAIGA"></select> <button id="bouton-defaut-profil-kaiga" class="bouton-dialogue" type="button" title="Le profil de KAIGA par défaut (Normal v2)">Défaut</button></label>
           <label class="ligne-description-profil-ia">Ce qu'il cherche <textarea id="description-profil-kaiga" rows="2" maxlength="400" placeholder="Ce que ce profil cherche à faire (se grouper au centre, attaquer le bord…)"></textarea></label>
           <div class="boutons-dialogue-cote-a-cote">
             <button id="bouton-nouveau-profil-kaiga" class="bouton-dialogue" type="button" title="Crée un profil KAIGA à partir des réglages affichés">Nouveau</button>
@@ -3978,7 +3978,7 @@
           <label class="ligne-choix-machine reglage-kai">Profil IA <select class="choix-style-ia" title="N'afficher que les profils de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-ia"></select> <button class="bouton-filtre choix-profil-ia-defaut" type="button" title="L'IA par défaut">Défaut</button></label>
           <p class="note-reglages description-choix-profil reglage-kai"></p>
           <!-- KAIGA, au Grand Abalone (styles.css, .reglage-ga) : ses profils, comme ceux de KAI++ (interface/choix-kaiga.js). -->
-          <label class="ligne-choix-machine reglage-ga">Profil KAIGA <select class="choix-style-kaiga" title="N'afficher que les profils de KAIGA de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-kaiga" aria-label="Profil KAIGA"></select> <button class="bouton-filtre choix-profil-kaiga-defaut" type="button" title="Le profil de KAIGA par défaut (Normal v1)">Défaut</button></label>
+          <label class="ligne-choix-machine reglage-ga">Profil KAIGA <select class="choix-style-kaiga" title="N'afficher que les profils de KAIGA de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-kaiga" aria-label="Profil KAIGA"></select> <button class="bouton-filtre choix-profil-kaiga-defaut" type="button" title="Le profil de KAIGA par défaut (Normal v2)">Défaut</button></label>
           <p class="note-reglages description-choix-kaiga reglage-ga"></p>
           <label class="ligne-nombre-pendule">
             Réflexion max (s)
@@ -4010,7 +4010,7 @@
           <label class="ligne-choix-machine reglage-kai">Profil IA <select class="choix-style-ia" title="N'afficher que les profils de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-ia"></select> <button class="bouton-filtre choix-profil-ia-defaut" type="button" title="L'IA par défaut">Défaut</button></label>
           <p class="note-reglages description-choix-profil reglage-kai"></p>
           <!-- KAIGA, au Grand Abalone (styles.css, .reglage-ga) : ses profils, comme ceux de KAI++ (interface/choix-kaiga.js). -->
-          <label class="ligne-choix-machine reglage-ga">Profil KAIGA <select class="choix-style-kaiga" title="N'afficher que les profils de KAIGA de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-kaiga" aria-label="Profil KAIGA"></select> <button class="bouton-filtre choix-profil-kaiga-defaut" type="button" title="Le profil de KAIGA par défaut (Normal v1)">Défaut</button></label>
+          <label class="ligne-choix-machine reglage-ga">Profil KAIGA <select class="choix-style-kaiga" title="N'afficher que les profils de KAIGA de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-kaiga" aria-label="Profil KAIGA"></select> <button class="bouton-filtre choix-profil-kaiga-defaut" type="button" title="Le profil de KAIGA par défaut (Normal v2)">Défaut</button></label>
           <p class="note-reglages description-choix-kaiga reglage-ga"></p>
           <label class="ligne-nombre-pendule">
             Réflexion max (s)
@@ -4131,7 +4131,7 @@
           <label class="ligne-choix-machine reglage-kai">Profil IA <select class="choix-style-ia" title="N'afficher que les profils de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-ia"></select> <button class="bouton-filtre choix-profil-ia-defaut" type="button" title="L'IA par défaut">Défaut</button></label>
           <p class="note-reglages description-choix-profil reglage-kai"></p>
           <!-- KAIGA, au Grand Abalone (styles.css, .reglage-ga) : ses profils, comme ceux de KAI++ (interface/choix-kaiga.js). -->
-          <label class="ligne-choix-machine reglage-ga">Profil KAIGA <select class="choix-style-kaiga" title="N'afficher que les profils de KAIGA de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-kaiga" aria-label="Profil KAIGA"></select> <button class="bouton-filtre choix-profil-kaiga-defaut" type="button" title="Le profil de KAIGA par défaut (Normal v1)">Défaut</button></label>
+          <label class="ligne-choix-machine reglage-ga">Profil KAIGA <select class="choix-style-kaiga" title="N'afficher que les profils de KAIGA de ce style de base" aria-label="Style de base"><option value="">Tous</option><option value="agressif">Agr</option><option value="normal">Nor</option><option value="defensif">Déf</option></select> <select class="choix-profil-kaiga" aria-label="Profil KAIGA"></select> <button class="bouton-filtre choix-profil-kaiga-defaut" type="button" title="Le profil de KAIGA par défaut (Normal v2)">Défaut</button></label>
           <p class="note-reglages description-choix-kaiga reglage-ga"></p>
           <label class="ligne-nombre-pendule">
             Réflexion max (s)

@@ -12,7 +12,8 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
-const DUREE_APPUI_INFOBULLE_MS = 550;
+// 400 ms, plus 550 (saab, 2026-12-07 : « un peu lent à venir ») : comme l'appui long d'Android.
+const DUREE_APPUI_INFOBULLE_MS = 400;
 const DUREE_AFFICHAGE_INFOBULLE_MS = 5000;
 const DEPLACEMENT_MAX_APPUI_PX = 10; // au-dela, le doigt fait defiler : pas d'infobulle
 const MARGE_INFOBULLE_PX = 8;

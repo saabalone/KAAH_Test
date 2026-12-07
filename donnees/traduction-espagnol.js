@@ -336,7 +336,7 @@ const TRADUCTION_ESPAGNOL = {
   "Profil KAIGA": "Perfil KAIGA",
   "Historique KAIGA": "Historial KAIGA",
   "ses poids du début de partie": "sus pesos del inicio de la partida",
-  "Le profil de KAIGA par défaut (Normal v1)": "El perfil de KAIGA predeterminado (Normal v1)",
+  "Le profil de KAIGA par défaut (Normal v2)": "El perfil de KAIGA predeterminado (Normal v2)",
   "N'afficher que les profils de KAIGA de ce style de base": "Mostrar solo los perfiles de KAIGA de este estilo base",
   "Crée un profil KAIGA à partir des réglages affichés": "Crea un perfil KAIGA a partir de los ajustes mostrados",
   "Supprime le profil KAIGA choisi (pas les profils intégrés)": "Elimina el perfil KAIGA elegido (no los perfiles integrados)",
