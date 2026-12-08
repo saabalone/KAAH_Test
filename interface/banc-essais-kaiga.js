@@ -7,7 +7,7 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : moteur/banc-kaiga.js, partiesDuBanc, hasardDuBanc, resumeDuBanc
 // (moteur/banc-essais.js), nomDuFichierDuBanc (moteur/banc-noms.js), avecLaForme, FORME_GRAND_ABALONE (moteur/plateau.js),
 // lirePosition, ecrirePosition, ecrireCoupNacreSansAmbiguite (moteur/notation.js), appliquerCoup, couleursDuPlateau
-// (moteur/partie.js), profondeurDeKaiga, texteDesPoidsKaiga, lireReponseKaiga, COUPS_PAR_TOUR_KAIGA (moteur/kaiga.js),
+// (moteur/partie.js), coupDuLivre (moteur/ia.js), profondeurDeKaiga, texteDesPoidsKaiga, lireReponseKaiga, COUPS_PAR_TOUR_KAIGA (moteur/kaiga.js),
 // machineDuProfilKaiga (moteur/profils-kaiga.js), rangDuNiveauKaiga, rechercheKaigaDuBanc (moteur/niveaux-kaiga.js), nomDeLaMachine, MOTEUR_DU_GRAND_ABALONE (moteur/ia.js), margeDuHasard (moteur/hasard.js), creerKaiga (interface/kaiga.js),
 // dureeDeReflexionDuBancMs, scoreDuBanc, MILLISECONDES_PAR_SECONDE_BANC, GRAINE_MAX_BANC (interface/banc-essais-partie.js), contenuDuBancKaiga
 // (interface/banc-essais-kaiga-page.js) viennent de fichiers charges avant celui-ci ou ne servent qu'une fois la page chargee.
@@ -78,13 +78,15 @@ function nomDeMachineKaigaDuBanc(profil) {
   return `${machine}${variation}`;
 }
 
-// Une partie : la reference contre l'essai. `parametres.coupsAuHasard` : les coups tires au hasard au depart. Renvoie la partie
+// Une partie : la reference contre l'essai. `parametres.coupsAuHasard` : les coups tires au depart (du livre `parametres.livreGa` s'il les connait). Renvoie la partie
 // (`tache` et { fin, coups (Nacre), camps (le camp de chaque coup), coupsAuHasard (les premiers, tires au hasard), occurrences, tours, score,
 // secondesEssai }) ou null si elle a ete arretee. `suivi` : comme celui des parties de KAI++ (interface/banc-essais-suivi.js).
 async function jouerUnePartieKaigaDuBanc(tache, reference, essai, parametres, kaiga, controle, suivi = () => {}) {
   const hasard = hasardDuBanc(tache.graine);
   const depart = enGrandAbalone(() => lirePosition(tache.position));
-  const debut = enGrandAbalone(() => ouvertureDuBancKaiga(depart, parametres.coupsAuHasard, hasard));
+  // Ses premiers coups : ceux du livre du Grand Abalone tant qu'il les connait (`parametres.livreGa`, la base ; moteur/ia.js, coupDuLivre).
+  const duLivre = (etat) => coupDuLivre(parametres.livreGa, etat, hasard)?.coup ?? null;
+  const debut = enGrandAbalone(() => ouvertureDuBancKaiga(depart, parametres.coupsAuHasard, hasard, duLivre));
   const coups = enGrandAbalone(() => {
     let courant = depart;
     return debut.coups.map((coup) => {
@@ -184,7 +186,7 @@ function serieDePartiesKaigaDuBanc(essais, reference, parametres, banc) {
   const recolte = banc.viderLaRecolte();
   const solveurGa = active ? creerSolveurGa() : null;
   const jouer = async (tache, kaiga, suivi) => {
-    const partie = await jouerUnePartieKaigaDuBanc(tache, reference, essais[tache.essai], parametres, kaiga, banc.controle(), suivi);
+    const partie = await jouerUnePartieKaigaDuBanc(tache, reference, essais[tache.essai], { ...parametres, livreGa: banc.base(true) }, kaiga, banc.controle(), suivi);
     if (!partie) return;
     const trouve = active ? await puzzleDeLaPartieKaiga(partie, solveurGa, parametres.recolte, suivi, recolte.date) : null;
     // Arretee pendant la recolte : sa reponse n'est pas sure. Une position deja recoltee : une fois.
@@ -193,7 +195,7 @@ function serieDePartiesKaigaDuBanc(essais, reference, parametres, banc) {
     parties.push(partie);
   };
   const rendu = () => contenuDuBancKaiga({ reference, essais, parties, resume: resumeDuBanc(parties, essais.length), parametres }) + (active ? recolteHtml(recolte.entrees, parametres.recolte) : '');
-  const libelle = (tache) => `Partie ${tache.numero}/${taches.length} — ${tache.essai + 1}. ${essais[tache.essai].nom} en ${tache.referenceNoir ? 'Blanc' : 'Noir'}, ${tache.variante ?? ''} ouverture ${tache.ouverture}`;
+  const libelle = (tache) => `Partie ${tache.numero}/${taches.length} — ${tache.essai + 1}. ${nomDeMachineKaigaDuBanc(essais[tache.essai])} en ${tache.referenceNoir ? 'Blanc' : 'Noir'}, ${tache.variante ?? ''} ouverture ${tache.ouverture}`;
   const nomDuFichier = (date) => {
     const resume = resumeDuBanc(parties, essais.length);
     return nomDuFichierDuBanc({ date, reference: nomDeMachineKaigaDuBanc(reference), partiesParEssai: taches.length / essais.length, essais: essais.map((essai, rang) => ({ machine: nomDeMachineKaigaDuBanc(essai), ...resume[rang] })), recolte: active });
@@ -214,8 +216,9 @@ function serieDePartiesKaigaDuBanc(essais, reference, parametres, banc) {
   const partieARegarder = (numero) => {
     const p = parties.find((partie) => partie.numero === numero);
     if (!p) return p;
-    const [essai, adverse] = [essais[p.essai].nom, reference.nom];
+    // Le nom de chaque machine (KAIGA7_Nor_v2), pas seulement son profil (saab, 2026-12-08 : « tu n'indiques pas KAIGA7 ni KAIGA10 »).
+    const [essai, adverse] = [nomDeMachineKaigaDuBanc(essais[p.essai]), nomDeMachineKaigaDuBanc(reference)];
     return { numero, position: p.position, coups: p.coups, forme: FORME_GRAND_ABALONE, titre: `Partie ${numero} — ${p.essai + 1}. ${essai} en ${p.referenceNoir ? 'Blanc' : 'Noir'}, ${p.fin}, ${p.score}`, joueurs: p.referenceNoir ? { noir: adverse, blanc: essai } : { noir: essai, blanc: adverse } };
   };
-  return { taches, jouer, rendu, fait: () => parties.length, unite: 'parties', libelle, nomDuFichier, donnees, partieARegarder, nomDeLEssai: (tache) => essais[tache.essai].nom, nomDeLAdversaire: () => reference.nom, forme: FORME_GRAND_ABALONE, creerMachine: creerKaiga };
+  return { taches, jouer, rendu, fait: () => parties.length, unite: 'parties', libelle, nomDuFichier, donnees, partieARegarder, nomDeLEssai: (tache) => nomDeMachineKaigaDuBanc(essais[tache.essai]), nomDeLAdversaire: () => nomDeMachineKaigaDuBanc(reference), forme: FORME_GRAND_ABALONE, creerMachine: creerKaiga };
 }

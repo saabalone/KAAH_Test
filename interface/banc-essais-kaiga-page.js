@@ -71,7 +71,7 @@ function partiesHtmlDuBancKaiga(essais, parties) {
 function contenuDuBancKaiga({ reference, essais, parties, resume, parametres }) {
   const { ouvertures, revanche, coupsAuHasard } = parametres;
   const variantes = parametres.variantes.map((variante) => variante.nom).join(', ');
-  return `<p class="note-reglages">KAIGA, Grand Abalone (niveau, tours, élagage et réflexion de chacun dans les réglages complets), ${echapperBanc(variantes)}, ${ouvertures} ouvertures${revanche ? ' × revanche' : ''} ; chaque ouverture : ${coupsAuHasard} coups tirés au hasard au départ (en gris), les mêmes pour l'aller et la revanche.${noteDuHasardDuBanc(parametres)}</p>
+  return `<p class="note-reglages">KAIGA, Grand Abalone (niveau, tours, élagage et réflexion de chacun dans les réglages complets), ${echapperBanc(variantes)}, ${ouvertures} ouvertures${revanche ? ' × revanche' : ''} ; chaque ouverture : ${coupsAuHasard} premiers coups au plus (en gris), tirés dans le livre du Grand Abalone, les mêmes pour l'aller et la revanche ; dès que le livre ne connaît plus la position, les machines cherchent elles-mêmes.${noteDuHasardDuBanc(parametres)}</p>
 <h3>Les réglages complets (en orange : ce qui diffère de la référence)</h3>${reglagesCompletsDuBancKaiga(reference, essais)}
 <h3>Résumé</h3>${resumeHtmlDuBanc(essais, resume, parametres)}
 <h3>Les parties</h3><p class="note-reglages">L'essai en Blanc : la ligne en blanc ; en Noir : en gris. Dans KAAH, toucher une partie la montre sur le petit plateau (orange : regardée ; violet : déjà vue). Chaque tour : Noir, puis « | » et Blanc. En <span class="banc-occ">bleu</span> un coup qui redonne une position déjà vue, avec son Occ (${SEUIL_NULLE_PAR_DEFAUT} : nulle).</p>${partiesHtmlDuBancKaiga(essais, parties)}`;

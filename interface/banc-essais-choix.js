@@ -18,10 +18,10 @@
 // (interface/banc-essais-champs.js), puzzlesDuBanc (moteur/banc-puzzles.js),
 // lirePuzzlesDuBanc (interface/banc-essais-puzzles.js), creerChoixDesJeuxDuBanc
 // (interface/banc-essais-jeux.js), creerReglageDeLEssai (interface/banc-essais-reglage.js),
-// dessinerLesProfilsDuBanc, afficherLesOriginesDuBanc (interface/banc-essais-profils.js)
+// dessinerLesProfilsDuBanc, afficherLesOriginesDuBanc (interface/banc-essais-profils.js), nomDuProfilIAParDefaut
+// (interface/profils-ia.js)
 // viennent de fichiers charges avant celui-ci.
 
-const REFERENCE_PROPOSEE_BANC = 'Normal v4el';
 const COEURS_LAISSES_AU_RESTE = 1;
 // Les tours de la recolte : TOURS_MAXI_RECOLTE_PROPOSES, TOURS_MAXI_RECOLTE_LIMITE (moteur/banc-puzzles.js).
 const TOURS_MIN_RECOLTE_BANC = 3; // au-dessous, des puzzles de 1 ou 2 tours seulement
@@ -181,7 +181,8 @@ function creerChoixDuBanc(elements, obtenirJeux) {
     referenceVoulue = null;
     if (grandAbalone) remplirLaReferenceKaigaDuBanc(elements.reference, voulue);
     else {
-      const actuelle = voulue ?? (elements.reference.value || REFERENCE_PROPOSEE_BANC);
+      // Au chargement, l'IA par defaut (saab, 2026-12-08 : « le profil Référence doit être sur defaut au chargement »).
+      const actuelle = voulue ?? (elements.reference.value || nomDuProfilIAParDefaut());
       elements.reference.replaceChildren(
         ...listerProfilsIADansLOrdre().map((profil) => {
           const option = new Option(libelleProfilIA(profil), profil.nom);

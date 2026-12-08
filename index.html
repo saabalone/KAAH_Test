@@ -3635,7 +3635,7 @@
           <label class="ligne-reglage">Ouvertures <input id="banc-ouvertures" type="number" min="1" max="100" value="20" /></label>
           <label class="ligne-reglage"><input id="banc-revanche" type="checkbox" checked /> Revanche (chaque ouverture jouée des deux couleurs)</label>
           <label class="ligne-reglage banc-abalone-seul">Coups au hasard dans le livre (référence) <input id="banc-hasard" type="number" min="0" max="20" value="6" /></label>
-          <label class="ligne-reglage banc-seulement-ga" title="Au départ de chaque ouverture, ces coups sont tirés au hasard (les mêmes pour l'aller et la revanche), pour varier les parties ; ensuite KAIGA joue les deux camps">Coups au hasard au départ <input id="banc-hasard-ga" type="number" min="0" max="20" value="3" /></label>
+          <label class="ligne-reglage banc-seulement-ga" title="Au départ de chaque ouverture, ces coups sont tirés dans le livre du Grand Abalone (les mêmes pour l'aller et la revanche), pour varier les parties ; dès que le livre ne connaît plus la position, ou après eux, KAIGA joue les deux camps">Coups du livre au départ <input id="banc-hasard-ga" type="number" min="0" max="20" value="3" /></label>
           <!-- Le hasard des machines, comme le bouton Hasard en partie (saab, 2026-12-02 : « On peut mettre aussi le hasard dans LabAlone ») :
                interface/banc-essais-partie.js et banc-essais-kaiga.js. -->
           <label class="ligne-reglage" title="Chaque profil essayé peut jouer un coup qui vaut jusqu'à ce pourcentage d'une bille de moins que son meilleur, pendant toute la partie — comme le bouton Hasard ; la référence jamais, elle reste le repère. Seulement le coup joué : la recherche reste exacte. 0 : sans hasard">Hasard : marge (% d'une bille, 0 : sans) <input id="banc-marge-hasard" type="number" min="0" max="50" value="0" /></label>
@@ -5593,7 +5593,8 @@
         fermer: document.getElementById('bouton-fermer-banc'),
         petitPlateau: document.getElementById('dialogue-sequence-prevue'),
       },
-      () => baseNextMove,
+      // Le livre du Grand Abalone pour les ouvertures de KAIGA (interface/banc-essais-kaiga.js).
+      (grandAbalone = false) => (grandAbalone ? baseNextMoveGA : baseNextMove),
       // Les ceintures des IA : ce qui existe, lu au moment du lancement.
       () => ({ variantes: variantesDisponibles, puzzles: puzzlesDisponibles, base: baseNextMove }),
       // Revoir une partie d'un fichier du banc : une partie de Mes parties, ouverte (Voir) ou

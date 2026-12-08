@@ -11,16 +11,20 @@
 // (celle de solveur/banc-kaiga.mjs, en ligne de commande).
 const COUPS_MAX_BANC_KAIGA = 400;
 
-// Les `nombre` premiers coups, legaux, tires par `hasard` (moteur/banc-essais.js, hasardDuBanc) depuis `etat` : { etat (apres
-// eux), coups, camps (le camp de chacun) }.
-function ouvertureDuBancKaiga(etat, nombre, hasard) {
+// Les `nombre` premiers coups depuis `etat` : { etat (apres eux), coups, camps (le camp de chacun) }. Avec `livre(etat)` (le coup du
+// livre d'ouvertures, ou null), seulement les siens, et l'ouverture s'arrete des qu'il ne connait plus la position : les machines
+// cherchent ensuite (saab, 2026-12-08 : « les 1er coups sembles n'importe quoi » ; « on ne fait que des coup du livre ça fera tjs
+// des parties différentes, et dès que ça sort il réfléchit »). Sans livre, des coups legaux tires par `hasard` (moteur/banc-essais.js,
+// hasardDuBanc).
+function ouvertureDuBancKaiga(etat, nombre, hasard, livre = null) {
   const coups = [];
   const camps = [];
   let courant = etat;
   for (let rang = 0; rang < nombre && !courant.vainqueur; rang++) {
     const legaux = tousLesCoupsLegaux(couleursDuPlateau(courant.plateau), courant.joueurAuTrait);
     if (legaux.length === 0) break;
-    const coup = legaux[Math.floor(hasard() * legaux.length)];
+    const coup = livre ? livre(courant) : legaux[Math.floor(hasard() * legaux.length)];
+    if (!coup) break;
     coups.push(coup);
     camps.push(courant.joueurAuTrait);
     courant = appliquerCoup(courant, coup).etat;
