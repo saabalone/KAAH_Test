@@ -143,11 +143,48 @@ function preparerLEnteteQuiSeReplie(dialogue, lignesGardees, bouton) {
 // Le dessin de chaque icone nommee (saab, 2026-10-27 : « Ce serait bien de mettre les icones dans Aide plutot
 // que seulement leur nom ») : devant chaque nom marque data-icone="<id du bouton de la colonne>", la copie de
 // son icone (interface/choix-icones.js, dessinDeLIcone).
+// Et partout ou l'Aide parle d'un bouton (saab, 2026-12-09 : « Pourquoi dans Aide tu ne mets pas les vrais btn/icone » —
+// « oui tout ») : un titre ou un paragraphe marque data-icones="<id> <id>..." recoit ces icones en tete, sans toucher a son
+// texte (donc a ses traductions, interface/aide-traduction.js) ; « plateau:<selecteur> » copie un bouton dessine sur le
+// plateau (Tourner, Inverser les camps, Abandonner, Nulle).
 function illustrerLesIcones(corps) {
   for (const nom of corps.querySelectorAll('[data-icone]')) {
     const icone = document.getElementById(nom.dataset.icone);
     if (icone) nom.before(dessinDeLIcone(icone));
   }
+  for (const element of corps.querySelectorAll('[data-icones]')) {
+    const dessins = element.dataset.icones.split(' ').map(dessinDUnBouton).filter(Boolean);
+    const cible = element.matches('summary') ? (element.querySelector(':scope > span') ?? element) : element;
+    cible.prepend(...dessins);
+  }
+}
+
+const PREFIXE_BOUTON_DU_PLATEAU = 'plateau:';
+function dessinDUnBouton(nom) {
+  if (nom.startsWith(PREFIXE_BOUTON_DU_PLATEAU)) return dessinDUnBoutonDuPlateau(nom.slice(PREFIXE_BOUTON_DU_PLATEAU.length));
+  const icone = document.getElementById(nom);
+  return icone ? dessinDeLIcone(icone) : null;
+}
+
+// Un bouton dessine sur le plateau : sa copie dans un petit <svg> cadre sur son carre de fond.
+function dessinDUnBoutonDuPlateau(selecteur) {
+  const bouton = document.querySelector(`#plateau ${selecteur}`);
+  const fond = bouton?.querySelector('rect');
+  if (!fond) return null;
+  const cadre = ['x', 'y', 'width', 'height'].map((attribut) => fond.getAttribute(attribut)).join(' ');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', cadre);
+  svg.setAttribute('class', 'icone-bouton');
+  const copie = bouton.cloneNode(true);
+  copie.removeAttribute('style');
+  copie.classList.remove('bouton-fin-piste-inactif');
+  copie.querySelector('title')?.remove();
+  svg.append(copie);
+  const dessin = document.createElement('span');
+  dessin.className = 'dessin-icone dessin-icone-plateau';
+  dessin.setAttribute('aria-hidden', 'true');
+  dessin.append(svg);
+  return dessin;
 }
 
 function demarrerAide(elements) {

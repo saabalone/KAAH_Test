@@ -158,7 +158,7 @@ const AIDE_TRADUITE = [
   ["Celui qui jouait Noir joue Blanc, et inversement.", "Whoever played Black plays White, and the other way round.", "Quien jugaba Negro juega Blanco, y al revés."],
   ["Le plateau ne tourne pas : seule la corde change de côté.", "The board does not turn: only the rope changes sides.", "El tablero no gira: solo la cuerda cambia de lado."],
   ["Chacun garde son nom, sa machine et son temps.", "Each keeps their name, machine and time.", "Cada uno conserva su nombre, su máquina y su tiempo."],
-  ["Par exemple contre un débutant : peut-il gagner la fin ?", "For example against a beginner: can they win the ending?", "Por ejemplo contra un principiante: ¿puede ganar el final?"],
+  ["À quoi ça sert : donner à un débutant l'occasion de gagner, en lui laissant le camp qui gagne.", "What it is for: giving a beginner the chance to win, by handing them the winning side.", "Para qué sirve: dar a un principiante la ocasión de ganar, dejándole el bando que gana."],
   ["On peut inverser plusieurs fois.", "You can swap several times.", "Se puede invertir varias veces."],
   ["Chaque inversion est notée en Commentaire du coup.", "Each swap is noted in the move's Comment.", "Cada inversión se anota en el Comentario de la jugada."],
   ["La partie compte pour les joueurs de la fin.", "The game counts for the players at the end.", "La partida cuenta para los jugadores del final."],

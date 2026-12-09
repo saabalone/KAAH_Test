@@ -8,7 +8,8 @@
 // COTE_BOUTON_TOURNER_PLATEAU, TAILLE_DESSIN_TOURNER_PLATEAU (rendu/bouton-tourner-plateau.js), RAYON_COIN_BOUTON_FIN_PISTE
 // (rendu/boutons-fin-piste.js) viennent de fichiers charges avant celui-ci.
 
-const TITRE_BOUTON_INVERSER_CAMPS = 'Inverser les camps : Noir joue Blanc et Blanc joue Noir, le plateau ne tourne pas';
+// Son utilite aussi (saab, 2026-12-09 : « Donner l'opportunité à un débutant de gagner » ; « aussi au survole »).
+const TITRE_BOUTON_INVERSER_CAMPS = 'Inverser les camps : Noir joue Blanc et Blanc joue Noir, le plateau ne tourne pas. Par ex. donner à un débutant l’occasion de gagner';
 // Les deux fleches cote a cote, chacune au quart du carre.
 const QUART_DU_BOUTON_INVERSER_CAMPS = COTE_BOUTON_TOURNER_PLATEAU / 4;
 // Un peu au-dessus du milieu (saab : « remonte les un peu ») : leur dessin tombe sous le milieu de la ligne de texte.
