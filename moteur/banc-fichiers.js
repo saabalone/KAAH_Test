@@ -5,7 +5,7 @@
 // exportee porte les donnees de ses parties dans un bloc JSON ; un fichier exporte avant
 // se relit dans son tableau des parties (toutes depuis la Marguerite belge). Pur.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js).
+// Pas d'import ni d'export (voir moteur/plateau.js) : toursDuBancKaiga (moteur/banc-kaiga.js), seulement a l'usage.
 
 const ID_DONNEES_LABALONE = 'donnees-labalone';
 const NOM_DE_FICHIER_LABALONE = /^(LabAl[A-Za-z]*)_(\d{10})/;
@@ -122,3 +122,9 @@ const nomDuFichierDesParties = (nomDesResultats) => `${nomDesResultats}${SUFFIXE
 // exporter les parties qu'on veut ») : le nom du fichier ouvert, puis _choix et la date — le prefixe
 // et la date d'origine restent en tete, les parties gardent leur numero, donc leur titre.
 const nomDuFichierDuChoix = (nomDuFichierOuvert, date) => `${nomDuFichierOuvert}_choix${date}`;
+
+// Les TOURS d'une partie d'un fichier revu (saab, 2026-12-09 : « Revoir un fichier, il faudrait mettre Tours à la place de
+// Coups ») : deux coups par tour, ou, avec le camp de chaque coup (le Grand Abalone), comme le banc (moteur/banc-kaiga.js).
+function toursDeLaPartieDuFichier(partie) {
+  return partie.camps ? toursDuBancKaiga(partie.camps) : Math.ceil(partie.coups.length / 2);
+}

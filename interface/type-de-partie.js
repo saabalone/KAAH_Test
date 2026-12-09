@@ -5,13 +5,15 @@
 // mode de pendule, montree seulement par ceux qui la demandent (Nouvelle partie, Variantes, PZL, Pendule) ; une autre,
 // la meme, dans Creer une partie (interface/creation-partie.js).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js).
+// Pas d'import ni d'export (voir moteur/plateau.js) : EVENEMENT_DU_MODE (interface/entrainement-partie.js) n'est lu qu'au jeu.
 
 // Ce qu'une nouvelle partie repropose : le type de la partie en cours (une serie de Test reste en Test), sauf celui
-// d'une partie qui ne commence jamais par cette boite — la Correspondance, une partie revue du banc (LabAl…).
+// d'une partie qui ne commence jamais par cette boite — la Correspondance, une partie revue du banc (LabAl…), une partie de
+// Ceinture ou d'Entrainement (saab, 2026-12-09 : apres les Ceintures, une partie hors ceinture ne doit plus dire Ceinture).
 function typeDePartieAReproposer(evenement) {
   const texte = evenementDeLaPartie(evenement);
-  return texte === EVENEMENT_CORRESPONDANCE || texte.startsWith(PREFIXE_LABALONE) ? EVENEMENT_AMICAL : texte;
+  const jamaisParCetteBoite = texte === EVENEMENT_CORRESPONDANCE || texte.startsWith(PREFIXE_LABALONE) || Object.values(EVENEMENT_DU_MODE).includes(texte);
+  return jamaisParCetteBoite ? EVENEMENT_AMICAL : texte;
 }
 
 // `elements` : { ligne, champ, rapides (les boutons Amical et Test, leur data-type), chrono (facultatif : le bouton

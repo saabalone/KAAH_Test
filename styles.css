@@ -1399,6 +1399,11 @@ button,
   display: block;
 }
 
+/* L'appui long des telephones (interface/infobulle-tactile.js) : orange, pour trancher sur le vert du bandeau. */
+.ligne-rappel.ligne-appui-long {
+  color: #cc6a00;
+}
+
 .ligne-partie-label {
   flex: 0 0 auto;
   color: #cc6a00;
@@ -1683,6 +1688,8 @@ button,
 #commentaires-barre,
 #sequence-barre {
   display: flex;
+  /* Les boutons passent a la ligne au lieu de sortir du panneau (saab, 2026-12-09), comme dans Graphique. */
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px 0;
   flex: 0 0 auto;
@@ -1695,7 +1702,8 @@ button,
 
 #commentaires-recherche {
   flex: 1 1 auto;
-  min-width: 0;
+  /* Assez large pour taper : sinon, avec le passage a la ligne, elle se reduirait a rien plutot que de laisser passer un bouton. */
+  min-width: 90px;
   min-height: 24px;
   padding: 0 6px;
   background: #2b2b2b;
@@ -3001,6 +3009,13 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
   font-size: 13px;
 }
 
+/* La branche principale d'une partie Amical (rendu/arbre-ligne.js) : le ✕ ou le ▲ grise, qui explique au toucher. */
+.arbre-repli.arbre-bloque,
+.arbre-supprimer.arbre-bloque {
+  color: #8a8a8a;
+  opacity: 0.45;
+}
+
 /* Garde sa place dans la grille (voir l'en-tete du fichier) sans se voir
    ni reagir au clic. */
 .invisible {
@@ -3481,6 +3496,24 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
 .bouton-tourner-plateau-dessin {
   fill: #ffffff;
   pointer-events: none;
+}
+
+/* Inverser les camps (rendu/bouton-inverser-camps.js) : le meme carre, une fleche noire vers le haut, une blanche vers le bas. */
+.bouton-inverser-camps {
+  cursor: pointer;
+}
+
+.bouton-inverser-camps-fleche {
+  pointer-events: none;
+  font-weight: bold;
+}
+
+.bouton-inverser-camps-noir { fill: #000000; }
+.bouton-inverser-camps-blanc { fill: #ffffff; }
+
+/* Ni puzzle, ni Entrainement, ni correspondance (index.html). */
+body.sans-inversion-des-camps .bouton-inverser-camps {
+  display: none;
 }
 
 .bouton-fin-piste-inactif {
@@ -7459,6 +7492,28 @@ body:not(.face-a-face) .message-demarrage.attente-orion {
 .banc-choix-plateau {
   gap: 6px;
 }
+/* Le handicap des parties (interface/banc-essais-handicap.js) : Noir / Blanc fixes par couleur, Essai / Reference quand il suit
+   l'essai ; le petit plateau ou l'on touche les billes a enlever (.bille-a-retirer, comme dans la partie). */
+.dialogue-banc-essais:not(.banc-handicap-par-profil) .banc-handicap-profil,
+.dialogue-banc-essais.banc-handicap-par-profil .banc-handicap-couleur {
+  display: none;
+}
+.banc-ligne-handicap {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.banc-ligne-handicap input[type='number'] {
+  width: 3.5em;
+}
+#banc-plateau-retrait {
+  display: block;
+  width: 220px;
+  height: 220px;
+  margin: 4px 0;
+  background: #2b2b2b;
+  border-radius: 6px;
+  cursor: pointer;
+}
 .banc-ouverture {
   color: #7a7a7a;
 }
@@ -7681,5 +7736,32 @@ body.face-a-face .note-face-a-face-nom {
 }
 
 .bouton-taille-normale[hidden] {
+  display: none;
+}
+
+/* Retirer des billes au depart (interface/retrait-billes.js, saab 2026-12-08) : la bille touchee s'efface a moitie (retouchee, elle
+   revient) ; la barre de Terminer / Annuler reste en haut de l'ecran, au-dessus du plateau. */
+.bille.bille-a-retirer {
+  opacity: 0.25;
+}
+.barre-retrait-billes {
+  position: fixed;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #1e1e1e;
+  border: 1px solid #cc6a00;
+  border-radius: 6px;
+  max-width: 90vw;
+  font-size: 13px;
+}
+.barre-retrait-billes[hidden] {
   display: none;
 }

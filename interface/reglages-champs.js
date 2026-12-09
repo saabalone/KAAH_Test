@@ -86,6 +86,7 @@ const CHAMPS_REGLAGES = [
   ['nombre-taille-billes-perdantes', 'taille', 'kaah', 'loser_ball_scale'],
   ['case-livre-ia', 'case', 'kaah', 'ia_book'],
   ['case-fond-orion', 'case', 'kaah', 'orion_background'],
+  ['case-arrivee-orion', 'case', 'kaah', 'board_arrival'],
   ['nombre-duree-arrivee', 'taille', 'kaah', 'arrival_sec'],
   ['nombre-marge-hasard', 'taille', 'kaah', 'random_margin_pct'],
 ];

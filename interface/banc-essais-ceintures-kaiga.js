@@ -18,13 +18,14 @@ const machineKaigaDuPassage = (rang, reflexion) => profilKaigaDuBanc(trouverProf
 // Une variante du grade, comme jouerLaVarianteDuPassage (interface/banc-essais-ceintures.js), mais KAIGA n'a pas de livre pour
 // varier ses debuts : `hasard` (moteur/entrainement-serie.js, hasardDeLEssai), celui que la serie donne a la machine d'un joueur
 // apres un essai rate — sans lui, les essais d'un meme jeu rejoueraient la meme partie.
-async function jouerLaVarianteKaigaDuPassage(jeu, variante, candidat, grade, hasard, kaiga, controle, suivi) {
+// `reprise` : comme jouerLaVarianteDuPassage.
+async function jouerLaVarianteKaigaDuPassage(jeu, variante, candidat, grade, hasard, kaiga, controle, suivi, { depart = null, garder = () => {} } = {}) {
   const campDeLIA = jeu.sens === 'aller' ? 'noir' : 'blanc';
   const machine = machineKaigaDuPassage(grade.niveau, grade.ia.reflexion);
   const position = avecLaForme(FORME_GRAND_ABALONE, () => positionAvecHandicap(variante.texteBrut, campDeLIA, grade.handicap));
-  const tache = { referenceNoir: campDeLIA === 'blanc', graine: Math.floor(Math.random() * GRAINE_MAX_BANC), position };
+  const tache = { referenceNoir: campDeLIA === 'blanc', graine: depart?.graine ?? Math.floor(Math.random() * GRAINE_MAX_BANC), position };
   suivi({ partie: { position, forme: FORME_GRAND_ABALONE, essaiNoir: campDeLIA === 'noir', adversaire: `machine ${CEINTURES[jeu.ceinture].nom.toLowerCase()} (niv. ${nomDuRangKaiga(grade.niveau)})`, titre: `${CEINTURES[jeu.ceinture].nom}, ${variante.nom} (${jeu.sens})` } });
-  const partie = await jouerUnePartieKaigaDuBanc(tache, machine, candidat, { coupsAuHasard: 0, margeHasard: 0, margeHasardReference: hasard }, kaiga, controle, suivi);
+  const partie = await jouerUnePartieKaigaDuBanc(tache, machine, candidat, { coupsAuHasard: 0, margeHasard: 0, margeHasardReference: hasard }, kaiga, controle, suivi, { depart, garder: (point) => garder({ ...point, graine: tache.graine }) });
   if (!partie) return null;
   const reussi = partie.fin.startsWith(DEBUT_D_UNE_NULLE_DU_BANC) ? RESULTAT_NULLE : partie.fin === campDeLIA;
   return { reussi, issue: `${partie.fin} ${partie.score}, ${partie.tours} tours` };
@@ -33,7 +34,7 @@ async function jouerLaVarianteKaigaDuPassage(jeu, variante, candidat, grade, has
 // Un PZL du grade, comme jouerLePuzzleDuPassage (interface/banc-essais-ceintures.js) : l'IA attaque a l'aller et defend a la
 // revanche ; chacune ne cherche que les tours qui restent, l'IA sans elagage. La machine est le solveur,
 // comme contre un joueur ; KAIGA, selon l'option des PZL, s'il ne trouve rien.
-async function jouerLePuzzleKaigaDuPassage(jeu, puzzle, candidat, options, kaiga, controle, suivi) {
+async function jouerLePuzzleKaigaDuPassage(jeu, puzzle, candidat, options, kaiga, controle, suivi, reprise = {}) {
   const forme = formeDesPuzzlesKaiga();
   const campDeLIA = campDansLePuzzle(jeu.sens, puzzle.campGagnant);
   const machine = machineKaigaDuPassage(1, options.reflexionPzl); // ses tours viennent du PZL, pas de son niveau
@@ -46,7 +47,7 @@ async function jouerLePuzzleKaigaDuPassage(jeu, puzzle, candidat, options, kaiga
     if (camp !== campDeLIA) return { nom: 'machine', solveur, temps: machine.temps, tours: toursUtiles, poids: { ...machine.poids, elagage: options.pzlSansElagage ? 0 : ELAGAGE_DES_PUZZLES_AVEC_ELAGAGE } };
     return { nom: 'essai', temps: candidat.temps, tours: Math.min(rechercheKaigaDuBanc(candidat).tours, toursUtiles), poids: { ...candidat.poids, elagage: 0 } };
   };
-  const ligne = await deroulerLePuzzleKaiga(puzzleAvecSesFins, reglageDe, kaiga, controle, suivi);
+  const ligne = await deroulerLePuzzleKaiga(puzzleAvecSesFins, reglageDe, kaiga, controle, suivi, reprise);
   solveur.arreter();
   if (!ligne) return null;
   if (!ligne.suite) return { reussi: ligne.campBloque !== null && ligne.campBloque !== campDeLIA, issue: 'plus de coup' };

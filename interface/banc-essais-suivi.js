@@ -20,7 +20,7 @@ const dureeDuBanc = (millisecondes) => {
 
 // `element` : la zone ou ecrire ; `estEnPause()`. Renvoie { commencer(machine,
 // libelle, partie) — « Partie 3/40 — 1. Normal v5el en Noir, ouverture 2 », ou un puzzle ;
-// `partie` : { numero, position, essaiNoir, nomDuProfil } d'une partie, qu'on peut alors regarder (touchee, sa
+// `partie` : { numero, position, essaiNoir, nomDuProfil, nomDeLaMachine } d'une partie, qu'on peut alors regarder (touchee, sa
 // ligne porte data-machine-banc) —, enCours(machine) : { numero, position, coups, titre },
 // suivi(machine) -> la fonction a passer a jouerUnePartieDuBanc (ou a un puzzle,
 // ou a la recolte : { etape }), finir(machine), arreter() }.
@@ -97,7 +97,9 @@ function creerSuiviDuBanc(element, estEnPause, apresAffichage = () => {}) {
     enCours(machine) {
       const partie = parties.get(machine);
       if (!partie) return partie;
-      const { nomDuProfil: essai, nomAdverse: adverse } = partie;
+      // Le petit plateau : le nom complet de la machine quand la serie le donne (les ceintures), sinon celui du profil.
+      const { nomDuProfil, nomDeLaMachine, nomAdverse: adverse } = partie;
+      const essai = nomDeLaMachine ?? nomDuProfil;
       const joueurs = essai && adverse ? (partie.essaiNoir ? { noir: essai, blanc: adverse } : { noir: adverse, blanc: essai }) : null;
       // Sans le libelle (deja dans le titre) : « tour 3 (-0-0), essai : profondeur 6 finie (-27), 1 s ».
       const { avant, camp, apres } = ligne(partie);

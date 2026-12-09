@@ -14,6 +14,7 @@
 // reglagesDeLEntrainement, avecLePlateauDeLEntrainement (interface/profils-entrainement.js), duPlateau (moteur/variantes.js), avecLaForme (moteur/plateau.js), campDuCoup (moteur/arbre.js), COUPS_MAX_BANC_KAIGA
 // (moteur/banc-kaiga.js), nomDuPlateauDuPassage (interface/banc-essais-ceintures-passage.js) ; au Grand Abalone, creerKaiga
 // (interface/kaiga.js), nomDeMachineKaigaDuBanc (interface/banc-essais-kaiga.js), nomDuRangKaiga (interface/niveaux-kaiga.js) ;
+// partiesDesJeuxJoues, pointsDeReprise (moteur/banc-reprise.js), formeNommee, formeAvecLePremierTour (moteur/plateau.js),
 // formaterDateKAAWA (interface/sauvegarde.js), nomDuFichierDesCeintures
 // (moteur/banc-noms.js), nomDeMachineDuBanc (interface/banc-essais-choix.js), PREMIERS_COUPS_VARIES,
 // MARGE_DES_COUPS_VARIES (moteur/banc-essais.js), COUPS_DU_LIVRE_POUR_VARIER (moteur/coups-varies.js), marqueDuResultatDuPassage (interface/banc-essais-ceintures.js)
@@ -95,8 +96,9 @@ function champsDeLaForme(forme, coups) {
 // `essais` : les profils coches ; `sortes` : ['variantes', 'pzl'] ; `jeux` : { variantes,
 // puzzles } ; `obtenirControle()` : { arret, pause, reprendre } ; `cibleDeDepart` : la
 // ceinture visee d'abord (null : la suivante) ; `toutTester` : la serie de chaque grade,
-// de la visee jusqu'a la blanche (interface/banc-essais-ceintures-passage.js).
-function serieDesCeinturesDesIA(essais, sortes, jeuxDesPlateaux, obtenirControle, cibleDeDepart = null, toutTester = false) {
+// de la visee jusqu'a la blanche (interface/banc-essais-ceintures-passage.js). `reprise` : un banc exporte qu'on reprend
+// (moteur/banc-reprise.js, lireRepriseDuBanc ; ses essais, sortes, cible et toutTester sont passes ici), ou null.
+function serieDesCeinturesDesIA(essais, sortes, jeuxDesPlateaux, obtenirControle, cibleDeDepart = null, toutTester = false, reprise = null) {
   const grandAbalone = Boolean(essais[0].kaiga); // tous du meme plateau : celui du banc
   const nomDuPlateau = nomDuPlateauDuPassage(essais[0]);
   const jeux = { ...jeuxDesPlateaux, variantes: duPlateau(jeuxDesPlateaux.variantes, nomDuPlateau), puzzles: duPlateau(jeuxDesPlateaux.puzzles, nomDuPlateau) };
@@ -116,6 +118,31 @@ function serieDesCeinturesDesIA(essais, sortes, jeuxDesPlateaux, obtenirControle
   // clic la partie ceinture en test en mini plateau » ; interface/banc-essais-regarder.js) :
   // numero -> { numero, position, coups, titre, joueurs }.
   const parties = new Map();
+  // Celles d'un banc repris (sa forme relue par son nom : moteur/plateau.js).
+  for (const partie of reprise?.parties ?? []) {
+    const forme = partie.forme && formeAvecLePremierTour(formeNommee(partie.forme.nom), partie.forme.coupsAuPremierTour);
+    parties.set(partie.numero, { ...partie, ...(forme ? { forme } : {}) });
+  }
+  // REPRENDRE le banc depuis son fichier exporte (saab, 2026-12-08 : « il suffit de l'exporter puis de l'importer qd on veut le
+  // continuer ») : l'etat de chaque tache apres son dernier jeu (interface/banc-essais-ceintures-passage.js, depart), ou son
+  // resultat une fois finie — cle -> { etat, fini }.
+  const cleDeTache = (tache) => `${tache.essai}|${tache.sorte}|${tache.grade ?? ''}`;
+  const reprises = new Map((reprise?.taches ?? []).map(({ cle, etat, fini }) => [cle, { etat, fini }]));
+  const etatsDesTaches = new Map(reprises);
+  // Et la partie en cours de chaque jeu, ou elle en etait (saab : « Ce n'est pas possible de la stocker pour la reprendre ? ») :
+  // « tache#jeu » -> son point (moteur/banc-reprise.js, pointsDeReprise).
+  const points = pointsDeReprise(reprise, (cle) => cle);
+  const pointsDeLaTache = (cle) => ({ de: (jeu) => points.de(`${cle}#${jeu}`), oublier: (jeu) => points.oublier(`${cle}#${jeu}`) });
+  serie.reprise = () => ({
+    sorte: 'ceintures',
+    essais,
+    sortes,
+    cibleDeDepart,
+    toutTester,
+    taches: [...etatsDesTaches].map(([cle, { etat = null, fini = null }]) => ({ cle, etat, fini })),
+    parties: partiesDesJeuxJoues([...parties.values()], passages.map((passage) => passage.journal)),
+    enCours: points.liste(),
+  });
   serie.partieARegarder = (numero) => parties.get(numero) ?? null;
   // Et pour le fichier des parties (interface/banc-essais.js, Exporter ; saab, 2026-10-23 : « on ne
   // peut pas revoir les parties ») : l'issue de son jeu, au journal — une partie nulle rejouee, ou
@@ -142,13 +169,16 @@ function serieDesCeinturesDesIA(essais, sortes, jeuxDesPlateaux, obtenirControle
       }
       const { position, essaiNoir, adversaire, titre, forme } = nouveau.partie;
       const nom = essais[tache.essai].nom;
-      numeroEnCours = parties.size + 1;
-      parties.set(numeroEnCours, { numero: numeroEnCours, position, coups: [], titre: `${nom} — ${titre}`, joueurs: essaiNoir ? { noir: nom, blanc: adversaire } : { noir: adversaire, blanc: nom }, jeu: titre, essai: nomDeLaMachineDuPassage(essais[tache.essai]), adversaire, essaiNoir, ...(forme ? { forme } : {}) });
+      // Le nom complet de la machine (niveau, reflexion, ajouts) sur le petit plateau et ses joueurs (saab, 2026-12-08 : « Le nom
+      // du profile essai est tjs incomplet dans les parties et mini plateau ») ; le profil seul reste sur la ligne en cours.
+      const machine = nomDeLaMachineDuPassage(essais[tache.essai]);
+      numeroEnCours = Math.max(0, ...parties.keys()) + 1; // un banc repris peut avoir des trous (les parties coupees)
+      parties.set(numeroEnCours, { numero: numeroEnCours, position, coups: [], titre: `${machine} — ${titre}`, joueurs: essaiNoir ? { noir: machine, blanc: adversaire } : { noir: adversaire, blanc: machine }, jeu: titre, essai: machine, adversaire, essaiNoir, ...(forme ? { forme } : {}) });
       // Rien de la partie d'avant sur sa ligne : ni son dernier coup, ni « jeu fini » (interface/banc-essais-ceintures-passage.js).
       // Et le jeu en clair (saab, 2026-11-06 : « On ne sait plus sur quelle la variante ou le PZL l'essai est en cours ») :
       // « Normal v5ElP6Ph2 — Variantes, Marron, Catcheurs (aller) ».
       const libelle = `${nom} — ${LIBELLES_SORTES_DU_PASSAGE[tache.sorte]}, ${titre}`;
-      return suiviDuBanc({ numero: numeroEnCours, position, essaiNoir, nomDuProfil: nom, nomAdverse: adversaire, titreDeLaPartie: `${nom} — ${titre}`, libelle, coupsJoues: [], coup: null, tour: null, score: null, etape: null, ...(forme ? { forme } : {}) });
+      return suiviDuBanc({ numero: numeroEnCours, position, essaiNoir, nomDuProfil: nom, nomDeLaMachine: machine, nomAdverse: adversaire, titreDeLaPartie: `${machine} — ${titre}`, libelle, coupsJoues: [], coup: null, tour: null, score: null, etape: null, ...(forme ? { forme } : {}) });
     };
     suivi.numero = () => numeroEnCours;
     return suivi;
@@ -164,28 +194,45 @@ function serieDesCeinturesDesIA(essais, sortes, jeuxDesPlateaux, obtenirControle
   serie.jouer = async (tache, kai, suiviDuBanc, renfortDuBanc = null) => {
     const passage = passageDe(tache);
     passage.commence = true;
+    const cle = cleDeTache(tache);
+    const { etat: depart = null, fini = null } = reprises.get(cle) ?? {};
     const suivi = suiviDUneLigne(tache, suiviDuBanc);
     const renfort = renfortDuBanc && { machine: renfortDuBanc.machine, suivi: (texte) => suiviDUneLigne(tache, renfortDuBanc.suivi(texte)), finir: renfortDuBanc.finir };
     const candidat = essais[tache.essai];
     if (!toutTester) {
-      const surJeu = (etat) => {
+      const afficher = (etat) => {
         Object.assign(passage, etat);
         serie.surProgres?.();
       };
-      Object.assign(passage, await passerLesCeintures(candidat, tache.sorte, jeux, kai, obtenirControle(), suivi, surJeu, cibleDeDepart, renfort));
+      const surJeu = (etat) => {
+        afficher(etat);
+        etatsDesTaches.set(cle, { etat });
+      };
+      if (depart) afficher(depart);
+      // Une tache finie avant l'export : son resultat, sans rien rejouer (sa ceinture, deja retenue alors).
+      const resultat = fini ?? (await passerLesCeintures(candidat, tache.sorte, jeux, kai, obtenirControle(), suivi, surJeu, cibleDeDepart, renfort, depart, pointsDeLaTache(cle)));
+      Object.assign(passage, resultat);
       finies.add(tache);
-      if (passage.raison !== 'arrêté') retenirLaCeintureDeLIA(candidat, tache.sorte, passage.ceinture);
+      if (passage.raison === 'arrêté') return;
+      etatsDesTaches.set(cle, { fini: resultat });
+      if (!fini) retenirLaCeintureDeLIA(candidat, tache.sorte, passage.ceinture);
       return;
     }
     if (!parGrade.has(passage)) parGrade.set(passage, new Map());
-    const surJeu = (etat) => {
+    const afficher = (etat) => {
       parGrade.get(passage).set(tache.grade, etat);
       reunirLesGrades(passage);
       serie.surProgres?.();
     };
-    const resultat = await testerLesCeintures(candidat, tache.sorte, jeux, kai, obtenirControle(), suivi, surJeu, tache.grade, tache.grade, renfort);
-    surJeu(resultat);
+    const surJeu = (etat) => {
+      afficher(etat);
+      etatsDesTaches.set(cle, { etat });
+    };
+    if (depart) afficher(depart);
+    const resultat = fini ?? (await testerLesCeintures(candidat, tache.sorte, jeux, kai, obtenirControle(), suivi, surJeu, tache.grade, tache.grade, renfort, depart, pointsDeLaTache(cle)));
+    afficher(resultat);
     finies.add(tache);
+    if (resultat.raison !== 'arrêté') etatsDesTaches.set(cle, { fini: resultat });
     // Le passage fini : tous ses grades testes (ou arretes).
     const siennes = taches.filter((autre) => autre.essai === tache.essai && autre.sorte === tache.sorte);
     if (resultat.raison === 'arrêté') passage.raison = 'arrêté';

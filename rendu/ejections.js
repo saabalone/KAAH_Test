@@ -107,6 +107,7 @@ function dessinerPistesEjection(svg, noms = NOMS_PAR_DEFAUT, campDuHaut = 'blanc
   dessinerPisteTriangle(svg, campDuHaut, dispositionBas);
   dessinerBoutonsFinPiste(svg, campDuBas, dispositionBas.compte, false);
   dessinerBoutonTournerPlateau(svg, dispositionBas.cases, limites, coteHautGauche(cadre));
+  dessinerBoutonInverserCamps(svg, dispositionBas.cases, limites, coteHautGauche(cadre));
   dessinerCadreEvaluation(svg, campDuBas, dispositionBas.compte, false, limites);
   dessinerNomJoueur(svg, campDuBas, yNomBas, noms[campDuBas], false);
 

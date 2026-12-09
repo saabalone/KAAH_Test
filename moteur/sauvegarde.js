@@ -210,6 +210,9 @@ function arbreVersDonnees(arbre, metadonnees) {
     // Champ propre a KAAH (comme NullesRefusees, KAAWA l'ignore) : la Revanche en
     // face-a-face retourne le plateau de 180 degres (moteur/revanche.js).
     PlateauRetourne: metadonnees.plateauRetourne ?? false,
+    // Champ propre a KAAH, ecrit seulement s'il est vrai : les camps inverses en cours de partie (moteur/inversion-camps.js) —
+    // la corde et ce qui entoure le plateau changent de cote, pas le plateau.
+    ...(metadonnees.campsInverses ? { CampsInverses: true } : {}),
     // Grand Abalone (phase 37) : champ propre a KAAH, ecrit seulement pour une
     // autre forme qu'Abalone — un fichier d'Abalone reste celui d'avant.
     ...(formeDuPlateau() !== FORME_ABALONE ? { Plateau: formeDuPlateau().nom, CoupsAuPremierTour: arbre.racine.etat.coupsRestantsAuTrait } : {}),

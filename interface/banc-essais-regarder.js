@@ -49,7 +49,9 @@ function brancherLeRegardDesParties(elements, parties, montrerUnePartie, montrer
   }
 
   function regarder(partie, machine = null) {
-    if (!partie || partie.coups.length === 0) return;
+    // Une partie en cours se suit des son depart, meme quand l'essai cherche son premier coup (saab, 2026-12-08 : « qd essai
+    // réfléchit parfois je ne peux pas clic pour avoir mini plateau ») ; une partie finie sans coup n'a rien a montrer.
+    if (!partie || (machine === null && partie.coups.length === 0)) return;
     suivie = machine === null ? null : { machine, coups: partie.coups.length };
     if (regardee !== null) vues.add(regardee);
     regardee = partie.numero;

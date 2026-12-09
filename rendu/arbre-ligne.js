@@ -13,8 +13,8 @@
 // taille — invisible (`.invisible`, cache mais garde sa place) quand
 // l'action ne s'applique pas, jamais absent.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : peutSupprimerNoeud
-// vient de moteur/arbre.js, charge avant celui-ci dans index.html.
+// Pas d'import ni d'export (voir moteur/plateau.js) : peutSupprimerNoeud, noeudA
+// viennent de moteur/arbre.js et moteur/arbre-branches.js, charges avant celui-ci dans index.html.
 
 function cheminEgal(a, b) {
   return a.length === b.length && a.every((valeur, index) => valeur === b[index]);
@@ -115,11 +115,29 @@ function creerEtiquetteVide() {
 // invisible sinon, mais toujours present (voir l'en-tete du fichier). La
 // confirmation elle-meme (« vraiment supprimer ? ») est demandee par
 // l'appelant (interface/saisie.js), pas ici.
+// Le dire (saab, 2026-12-09 : « Avec type Amical il faut indiquer que la Br principale ne peut pas être supprimée si
+// d'autres Br ni descendue ») : sur la branche principale d'une partie qui n'est pas Test, un ✕ grise qui l'explique au
+// toucher ; le meme texte sur le ▲ grise de Choisir une branche (interface/embranchement.js).
+const MESSAGE_BRANCHE_PRINCIPALE_PROTEGEE = 'Partie Amical : la branche principale (verte), celle de la partie jouée, ne se supprime pas et ne descend pas sous une autre branche. En Test, si : changez le type de la partie dans la boîte Pendule.';
+
+function boutonBranchePrincipaleProtegee(bouton) {
+  bouton.classList.add('arbre-bloque');
+  bouton.title = MESSAGE_BRANCHE_PRINCIPALE_PROTEGEE;
+  bouton.addEventListener('click', (evenement) => {
+    evenement.stopPropagation();
+    window.alert(MESSAGE_BRANCHE_PRINCIPALE_PROTEGEE);
+  });
+  return bouton;
+}
+
 function creerBoutonSupprimer(chemin, arbre, rappels) {
   const bouton = document.createElement('button');
   bouton.type = 'button';
   bouton.className = 'arbre-supprimer';
   bouton.textContent = '✕';
+  if (chemin?.length && !arbre.lignePrincipaleLibre && noeudA(arbre, chemin).estOrigine && !peutSupprimerNoeud(arbre, chemin)) {
+    return boutonBranchePrincipaleProtegee(bouton);
+  }
   if (!chemin || !peutSupprimerNoeud(arbre, chemin)) {
     bouton.classList.add('invisible');
     bouton.disabled = true;

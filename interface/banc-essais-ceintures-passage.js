@@ -21,12 +21,17 @@ const nomDuPlateauDuPassage = (candidat) => (candidat.kaiga ? FORME_GRAND_ABALON
 
 // Le jeu lui-meme : KAI++ ou, au Grand Abalone, KAIGA (interface/banc-essais-ceintures-kaiga.js). `hasard` : celui de la machine de
 // KAIGA pour cet essai ; KAI++ varie ses debuts avec son livre.
-function jouerLeJeuDuPassage(sorte, jeu, position, candidat, reglages, base, hasard, machine, controle, suivi) {
+// `reprise` : { depart, garder } (une partie coupee par l'export d'un banc repris).
+function jouerLeJeuDuPassage(sorte, jeu, position, candidat, reglages, base, hasard, machine, controle, suivi, reprise) {
   const grade = reglages.ceintures[jeu.ceinture];
-  if (sorte === 'pzl') return (candidat.kaiga ? jouerLePuzzleKaigaDuPassage : jouerLePuzzleDuPassage)(jeu, position, candidat, reglages.options, machine, controle, suivi);
-  if (candidat.kaiga) return jouerLaVarianteKaigaDuPassage(jeu, position, candidat, grade, hasard, machine, controle, suivi);
-  return jouerLaVarianteDuPassage(jeu, position, candidat, grade, base, machine, controle, suivi);
+  if (sorte === 'pzl') return (candidat.kaiga ? jouerLePuzzleKaigaDuPassage : jouerLePuzzleDuPassage)(jeu, position, candidat, reglages.options, machine, controle, suivi, reprise);
+  if (candidat.kaiga) return jouerLaVarianteKaigaDuPassage(jeu, position, candidat, grade, hasard, machine, controle, suivi, reprise);
+  return jouerLaVarianteDuPassage(jeu, position, candidat, grade, base, machine, controle, suivi, reprise);
 }
+
+// La cle d'un jeu dans le carnet des parties en cours (moteur/banc-reprise.js, pointsDeReprise) : apres une reprise, le passage
+// propose le meme jeu (memes tirages), qui retrouve ainsi sa partie.
+const cleDuJeuDuPassage = (jeu) => `${jeu.ceinture}|${jeu.nom}|${jeu.sens}`;
 
 // Ce qui joue les jeux d'une IA dans `sorte` : `jeux` = { variantes, puzzles, base (le
 // livre d'ouvertures) }. Renvoie jouerLeSuivant(parcours) : le jeu que l'IA choisit
@@ -38,12 +43,15 @@ function jouerLeJeuDuPassage(sorte, jeu, position, candidat, reglages, base, has
 // lui, l'aller et la revanche d'un meme jeu se jouent en meme temps (saab, 2026-10-23 : « il ne
 // fait qu'une partie à la fois ? C'est long ») : deux etapes, rangees dans l'ordre ; la revanche
 // ne compte que si elle compte encore apres l'aller (sinon elle est oubliee).
-function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort = null) {
+// `tiragesDeDepart` : les jeux proposes par grade d'un banc repris ([[grade, noms]], interface/banc-essais-ceintures-page.js) :
+// les memes qu'avant l'export, dans le meme ordre. La fonction rendue donne les siens par `tirages()`.
+// `points` : le carnet des parties en cours de ce passage ({ de(cle), oublier(cle) }, moteur/banc-reprise.js), ou null.
+function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort = null, tiragesDeDepart = [], points = null) {
   // Celles du plateau du banc, quelle que soit la partie d'Entrainement en cours.
   const reglages = avecLePlateauDeLEntrainement(nomDuPlateauDuPassage(candidat), reglagesDeLEntrainement);
   const tous = sorte === 'variantes' ? jeux.variantes : jeux.puzzles;
   const typesDe = (nom) => typesDuJeu(sorte, tous.find((jeu) => jeu.nom === nom) ?? { nom });
-  const tirages = new Map();
+  const tirages = new Map(tiragesDeDepart);
   // Ce qu'un grade propose sur cet appareil (moteur/entrainement-lecture.js).
   const proposablesDe = (grade) => nomsProposablesDuGrade(reglages, grade, sorte, tous, KAA_PZL_SOLUTIONS);
   const propositions = (grade) => {
@@ -58,7 +66,7 @@ function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort
   // (interface/banc-essais-ceintures-page.js) ; null : arrete.
   async function jouerUnJeu(jeu, hasard, machine, suiviDuJeu) {
     const position = tous.find((autre) => autre.nom === jeu.nom);
-    const joue = await jouerLeJeuDuPassage(sorte, jeu, position, candidat, reglages, jeux.base ?? null, hasard, machine, controle, suiviDuJeu);
+    const joue = await jouerLeJeuDuPassage(sorte, jeu, position, candidat, reglages, jeux.base ?? null, hasard, machine, controle, suiviDuJeu, points?.de(cleDuJeuDuPassage(jeu)) ?? {});
     // Fini avant l'autre sens (le renfort : les deux se rangent ensemble) : sa ligne le dit et son temps
     // s'arrete (saab, 2026-11-05 : « elle est en mini plateau à -4-6 tr 87 mais le temps tourne tjs »).
     if (joue) suiviDuJeu({ etape: `jeu fini, ${marqueDuResultatDuPassage(joue.reussi)} ${joue.issue} ; attend l'autre sens` });
@@ -79,7 +87,7 @@ function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort
     const siens = enConfirmation ? parcours.enConfirmation?.[`${jeu.ceinture}|${jeu.nom}`] : parcours.enCours?.[jeu.nom];
     return avecRevanche && jeu.sens === 'aller' && !siens?.revanche ? { ...jeu, sens: 'revanche' } : null;
   }
-  return async function jouerLeSuivant(parcours) {
+  async function jouerLeSuivant(parcours) {
     const regles = reglesDu(parcours);
     const jeu = prochainJeuDuParcours(parcours, propositions, regles);
     if (!jeu) return 'aucun';
@@ -87,15 +95,21 @@ function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort
     const revanche = renfort ? revancheAJouer(parcours, jeu, regles) : null;
     if (!revanche) {
       const joue = await jouerUnJeu(jeu, hasard, kai, suivi);
+      if (joue) points?.oublier(cleDuJeuDuPassage(jeu));
       return joue && { etapes: [ranger(parcours, jeu, joue)] };
     }
     const [aller, retour] = await Promise.all([jouerUnJeu(jeu, hasard, kai, suivi), jouerUnJeu(revanche, hasard, renfort.machine(), renfort.suivi(`${candidat.nom} — revanche`))]);
     renfort.finir();
     if (aller === null || retour === null) return null;
+    // Rangees ensemble : un sens fini avant l'arret garde son point (il se rejoue depuis son dernier coup).
+    points?.oublier(cleDuJeuDuPassage(jeu));
+    points?.oublier(cleDuJeuDuPassage(revanche));
     const premiere = ranger(parcours, jeu, aller);
     const seconde = ranger(premiere.apres, revanche, retour);
     return { etapes: seconde.ligne.evenement === 'refuse' ? [premiere] : [premiere, seconde] };
-  };
+  }
+  jouerLeSuivant.tirages = () => [...tirages];
+  return jouerLeSuivant;
 }
 
 // Le passage d'une IA dans `sorte` : de la blanche jusqu'a sa premiere regression.
@@ -107,11 +121,14 @@ function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort
 // échoue qq part il redescendra pour faire les manquantes ») en gardant ses jeux reussis — ce qui
 // est reussi au-dessus vaut en dessous (moteur/entrainement-serie.js) ; la premiere ceinture
 // obtenue ainsi est la sienne.
-async function passerLesCeintures(candidat, sorte, jeux, kai, controle, suivi, surJeu, cibleDeDepart = null, renfort = null) {
-  const jouerLeSuivant = joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort);
-  let parcours = cibleDeDepart === null ? parcoursNeuf() : viserCeinture(parcoursNeuf(), cibleDeDepart);
-  const journal = [];
-  let redescendu = false;
+// Pour reprendre un banc exporte (moteur/banc-reprise.js) : `surJeu` recoit aussi { parcours, redescendu, tirages } — de quoi
+// repartir apres ce jeu —, et `depart` (ce meme objet, ou null) fait repartir de la ; `points` : joueurDesCeintures.
+async function passerLesCeintures(candidat, sorte, jeux, kai, controle, suivi, surJeuDuBanc, cibleDeDepart = null, renfort = null, depart = null, points = null) {
+  const jouerLeSuivant = joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort, depart?.tirages, points);
+  let parcours = depart?.parcours ?? (cibleDeDepart === null ? parcoursNeuf() : viserCeinture(parcoursNeuf(), cibleDeDepart));
+  const journal = [...(depart?.journal ?? [])];
+  let redescendu = depart?.redescendu ?? false;
+  const surJeu = (etat) => surJeuDuBanc({ ...etat, parcours, redescendu, tirages: jouerLeSuivant.tirages() });
   while (journal.length < JEUX_MAX_DU_PASSAGE) {
     const joue = await jouerLeSuivant(parcours);
     if (joue === null) return { ceinture: parcours.ceinture, raison: 'arrêté', journal };
@@ -139,13 +156,21 @@ async function passerLesCeintures(candidat, sorte, jeux, kai, controle, suivi, s
 // chaque jeu. Renvoie { ceinture (la plus haute reussie, SANS_CEINTURE sinon), raison,
 // journal, grades ([{ grade, issue : 'réussie' | 'ratée' | 'pas de jeu' }]) }.
 // `gradeLePlusBas` : pour ne tester qu'une partie des grades (plusieurs calculs a la fois).
-async function testerLesCeintures(candidat, sorte, jeux, kai, controle, suivi, surJeu, gradeLePlusHaut, gradeLePlusBas = 0, renfort = null) {
-  const jouerLeSuivant = joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort);
-  const journal = [];
-  const grades = [];
+// Pour reprendre un banc exporte, comme passerLesCeintures : `surJeu` recoit aussi { grade (en cours), parcours, gradesFinis,
+// tirages }, et
+// `depart` (cet objet, ou null) fait repartir de la.
+async function testerLesCeintures(candidat, sorte, jeux, kai, controle, suivi, surJeuDuBanc, gradeLePlusHaut, gradeLePlusBas = 0, renfort = null, depart = null, points = null) {
+  const jouerLeSuivant = joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort, depart?.tirages, points);
+  const journal = [...(depart?.journal ?? [])];
+  const grades = [...(depart?.gradesFinis ?? [])];
   const plusHaute = () => Math.max(SANS_CEINTURE, ...grades.filter(({ issue }) => issue === 'réussie').map(({ grade }) => grade));
-  for (let grade = gradeLePlusHaut; grade >= gradeLePlusBas; grade--) {
-    let parcours = parcoursPourTester(grade);
+  let parcours = null;
+  let gradeEnCours = null;
+  // `grades` montre aussi celui en cours ; une reprise ne garde que les finis.
+  const surJeu = (etat) => surJeuDuBanc({ ...etat, grade: gradeEnCours, parcours, gradesFinis: [...grades], tirages: jouerLeSuivant.tirages() });
+  for (let grade = depart?.grade ?? gradeLePlusHaut; grade >= gradeLePlusBas; grade--) {
+    gradeEnCours = grade;
+    parcours = (depart && grade === depart.grade ? depart.parcours : null) ?? parcoursPourTester(grade);
     let issue = null;
     for (let joues = 0; issue === null && joues < JEUX_MAX_DU_PASSAGE; joues++) {
       const joue = await jouerLeSuivant(parcours);
@@ -162,6 +187,9 @@ async function testerLesCeintures(candidat, sorte, jeux, kai, controle, suivi, s
       }
     }
     grades.push({ grade, issue: issue ?? 'trop de jeux' });
+    // Ce grade fini : une reprise part du suivant.
+    gradeEnCours = grade - 1;
+    parcours = null;
     surJeu({ ceinture: plusHaute(), journal, grades });
   }
   return { ceinture: plusHaute(), raison: 'tout testé', journal, grades };

@@ -136,15 +136,27 @@ function aMoinsDeBillesQuUnJeuComplet(position) {
 // Le nom decrit ces handicaps : `_<ej. N>_<nom> _<ej. B>`, puis `(<N posees>_<B posees>)`.
 // `source` : l'original quand on « Modifie » (jamais touche, voir PLAN.md) ;
 // equilibre et handicaps restent vrais s'ils l'etaient.
-function entreeVarianteMy({ nomSaisi, createur, date, position, types, source }) {
-  const { noiresPosees, blanchesPosees, ejectionsNoires, ejectionsBlanches } = billesParCamp(position);
+function handicapsDeLaPosition(position) {
+  const billes = billesParCamp(position);
+  const { noiresPosees, blanchesPosees, ejectionsNoires, ejectionsBlanches } = billes;
   const handiScore = ejectionsNoires !== 0 || ejectionsBlanches !== 0;
   const handiBilles =
     noiresPosees + ejectionsNoires !== formeDuPlateau().billesParCamp || blanchesPosees + ejectionsBlanches !== formeDuPlateau().billesParCamp;
+  return { ...billes, handiScore, handiBilles };
+}
 
-  let nom = nomSaisi || date;
-  if (handiScore) nom = `_${ejectionsNoires}_${nom} _${ejectionsBlanches}`;
-  if (handiBilles) nom += `(${noiresPosees}_${blanchesPosees})`;
+// `nom` decore des handicaps de `position`, comme KAAWA les ecrit (le handicap de la boite du nom aussi : moteur/handicap.js).
+function nomAvecLesHandicaps(nom, position) {
+  const { noiresPosees, blanchesPosees, ejectionsNoires, ejectionsBlanches, handiScore, handiBilles } = handicapsDeLaPosition(position);
+  let decore = nom;
+  if (handiScore) decore = `_${ejectionsNoires}_${decore} _${ejectionsBlanches}`;
+  if (handiBilles) decore += `(${noiresPosees}_${blanchesPosees})`;
+  return decore;
+}
+
+function entreeVarianteMy({ nomSaisi, createur, date, position, types, source }) {
+  const { handiScore, handiBilles } = handicapsDeLaPosition(position);
+  const nom = nomAvecLesHandicaps(nomSaisi || date, position);
 
   return {
     variant_name: nom,

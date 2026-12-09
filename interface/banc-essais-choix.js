@@ -99,6 +99,8 @@ function creerChoixDuBanc(elements, obtenirJeux) {
     const choisies = choixVariantes.choisis();
     return variantesDuPlateau().filter((variante) => choisies.includes(variante.nom)).map((variante) => ({ nom: variante.nom, position: variante.texteBrut }));
   };
+  // Le handicap et les billes enlevees des parties (interface/banc-essais-handicap.js).
+  const handicapDesParties = brancherLeHandicapDuBanc(elements.handicap, variantesChoisies, () => grandAbalone);
 
   const parametres = () => ({
     grandAbalone,
@@ -117,6 +119,7 @@ function creerChoixDuBanc(elements, obtenirJeux) {
       toursMaxi: entierEntre(elements.recolteToursMax.value, TOURS_MIN_RECOLTE_BANC, TOURS_MAXI_RECOLTE_LIMITE, TOURS_MAXI_RECOLTE_PROPOSES),
     },
     variantes: variantesChoisies(),
+    handicap: handicapDesParties.handicap(),
     toursMin: entierEntre(elements.puzzlesToursMin.value, 1, 99, 1),
     toursMax: entierEntre(elements.puzzlesToursMax.value, 1, 99, 99),
     defenseComplete: elements.defenseComplete.checked,

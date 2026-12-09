@@ -76,6 +76,9 @@ const REGLAGES_PAR_DEFAUT = {
     // [...] en 4 ou 5 s (à régler si on veut + ou -) ») : sa duree en secondes, 0 sans arrivee
     // (interface/arrivee-plateau.js) ; et le fond d'Orion derriere toute la page (rendu/orion.js), qui reste.
     arrival_sec: 4.5,
+    // La case Orion (saab, 2026-12-09 : « coche Orion, qui supprime l'effet du plateau qui arrive, coché par défaut = effet ») :
+    // decochee, le plateau est la tout de suite, sans toucher a sa duree.
+    board_arrival: true,
     orion_background: true,
     // La machine joue l'ouverture dans la base de coups (son livre) : le choix
     // propose par defaut a chaque machine (saab, 2026-10-01, interface/choix-joueurs.js).

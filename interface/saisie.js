@@ -93,7 +93,8 @@
 // peutSupprimerNoeud, peutRemonterNoeud, remonterNoeud, marquerStatutFin, marquerPendulesSnapshot,
 // marquerCommentaire, marquerReflexionIA, etatCourant, noeudCourant, poserBille,
 // mettreEnEvidence, synchroniserBilles, animerDeplacements,
-// actualiserPistesEjection, actualiserTrait, actualiserCoordonneesBilles,
+// actualiserPistesEjection, actualiserTrait, texteDuTour (rendu/ligne-joueur.js), coupDuTourAMontrer
+// (moteur/arbre-marques.js), actualiserCoordonneesBilles,
 // actualiserCoordonneesDestinations, actualiserBillesSelectionnables
 // (rendu/coordonnees-jeu.js),
 // informationFlecheDernierCoup (moteur/fleche-dernier-coup.js),
@@ -286,7 +287,7 @@ function demarrerPartie(
 
   // Les replis et les branches de branche, PARTAGES par la Sequence et les Commentaires (saab, 2026-11-08 : « il faudrait
   // avoir les même Br ouvertes que je regarde dans Séquence et Commentaire ») : un changement d'un cote redessine l'autre.
-  const affichageArbre = { cheminsReplies: new Set(), masquerBrDeBr: false, resume: false };
+  const affichageArbre = { cheminsReplies: new Set(), masquerBrDeBr: false, resume: false, commentes: false };
   const sequence = demarrerAffichageSequence(
     elementsArbre,
     texteEnTete,
@@ -968,7 +969,7 @@ function demarrerPartie(
     // Le tour du coup A JOUER (le suivant), pas celui du coup qui vient d'etre joue
     // (saab, 2026-10-10 : « Tour 1 pour Noir, Tour 1 pour Blanc, et encore Tour 1
     // pour Noir au lieu de Tour 2 »).
-    actualiserTrait(svg, joueurAuTrait, numeroDeTour(arbre.chemin.length + 1), gagnant, estPointVivant() && !sansSuite(), optionsDeFinDisponibles(arbre) || optionARefaire(), finPermise);
+    actualiserTrait(svg, joueurAuTrait, texteDuTour(numeroDeTour(arbre.chemin.length + 1), coupDuTourAMontrer(arbre.chemin.length + 1)), gagnant, estPointVivant() && !sansSuite(), optionsDeFinDisponibles(arbre) || optionARefaire(), finPermise);
     actualiserPistesEjection(svg, etat.billesEjecteesNoires, etat.billesEjecteesBlanches);
     // Coordonnees sur les billes du camp au trait (phase 19bis) : `null`
     // une fois la partie terminee, `.bille-null` ne correspond alors a

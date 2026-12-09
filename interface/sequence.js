@@ -21,12 +21,12 @@
 // variantes nommees, phase 13). `rappels` : { surClicNoeud(chemin),
 // surClicSupprimer(chemin) }, tous deux fournis par interface/saisie.js
 // (seul endroit qui possede `arbre`).
-// `affichage` : { cheminsReplies, masquerBrDeBr, resume }, PARTAGE avec Commentaires
+// `affichage` : { cheminsReplies, masquerBrDeBr, resume, commentes }, PARTAGE avec Commentaires
 // (interface/saisie.js) : les memes branches ouvertes des deux cotes (saab,
 // 2026-11-08 : « il faudrait avoir les même Br ouvertes que je regarde dans
 // Séquence et Commentaire ») ; `rappels.surAffichageChange()` les redessine.
 // Renvoie { actualiser(arbre), enregistrerDate(chemin) }.
-function demarrerAffichageSequence(elementsArbre, texteEnTete, rappels, affichage = { cheminsReplies: new Set(), masquerBrDeBr: false, resume: false }) {
+function demarrerAffichageSequence(elementsArbre, texteEnTete, rappels, affichage = { cheminsReplies: new Set(), masquerBrDeBr: false, resume: false, commentes: false }) {
   const { cheminsReplies } = affichage;
   const datesParChemin = new Map();
   let dernierArbre = null;
@@ -36,6 +36,7 @@ function demarrerAffichageSequence(elementsArbre, texteEnTete, rappels, affichag
   // deplier, orange pour replier, comme les triangles.
   function marquerBoutons() {
     elementsArbre.boutonResume?.classList.toggle('bouton-actif', affichage.resume);
+    elementsArbre.boutonCommentes?.classList.toggle('bouton-actif', affichage.commentes);
     const bouton = elementsArbre.boutonBrDeBr;
     if (!bouton) return;
     bouton.textContent = affichage.masquerBrDeBr ? '▶ Br de Br' : '▼ Br de Br';
@@ -45,6 +46,12 @@ function demarrerAffichageSequence(elementsArbre, texteEnTete, rappels, affichag
   }
   elementsArbre.boutonResume?.addEventListener('click', () => {
     affichage.resume = !affichage.resume;
+    if (dernierArbre) actualiser(dernierArbre);
+    rappels.surAffichageChange?.();
+  });
+  // Seulement les coups commentes (saab, 2026-12-09), le meme bouton que dans les Commentaires.
+  elementsArbre.boutonCommentes?.addEventListener('click', () => {
+    affichage.commentes = !affichage.commentes;
     if (dernierArbre) actualiser(dernierArbre);
     rappels.surAffichageChange?.();
   });
@@ -87,7 +94,7 @@ function demarrerAffichageSequence(elementsArbre, texteEnTete, rappels, affichag
           rappels.surAffichageChange?.();
         },
       },
-      { resume: affichage.resume, masquerBrDeBr: affichage.masquerBrDeBr }
+      { resume: affichage.resume, masquerBrDeBr: affichage.masquerBrDeBr, commentes: affichage.commentes }
     );
 
     garderNoeudActifVisible(elementsArbre.conteneur);

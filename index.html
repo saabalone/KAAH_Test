@@ -1052,6 +1052,19 @@
           On sait ainsi toujours qui a commencé.</p>
       </details>
       <details class="aide-point">
+        <summary><span>Inverser les camps</span></summary>
+        <p>C'est le bouton aux deux flèches, en haut à gauche du plateau.<br>
+          Celui qui jouait Noir joue Blanc, et inversement.<br>
+          Le plateau ne tourne pas : seule la corde change de côté.<br>
+          Chacun garde son nom, sa machine et son temps.</p>
+        <p>Par exemple contre un débutant : peut-il gagner la fin ?<br>
+          On peut inverser plusieurs fois.<br>
+          Chaque inversion est notée en Commentaire du coup.<br>
+          La partie compte pour les joueurs de la fin.<br>
+          La Revanche, elle, part des couleurs du départ.</p>
+        <p>Seulement en partie en cours : ni puzzle, ni Entraînement, ni correspondance.</p>
+      </details>
+      <details class="aide-point">
         <summary><span>La position en bleu</span></summary>
         <p>C'est le texte au-dessus du nom de la partie.<br>
           Il donne la position en notation compressée.<br>
@@ -2606,7 +2619,7 @@
       </details>
       <details class="aide-point">
         <summary><span>Exporter et revoir</span></summary>
-        <p><b>Exporter</b> télécharge deux fichiers :<br>
+        <p><b>Exporter</b> enregistre deux fichiers :<br>
           – <code>LabAl_….html</code> : le tableau ;<br>
           – <code>LabAl_…_parties.html</code> : les parties.</p>
         <p>Le premier s'ouvre dans le navigateur.<br>
@@ -2614,7 +2627,10 @@
           Toucher une partie la montre sur le petit plateau.<br>
           <b>Voir</b> l'ouvre sur le grand plateau.<br>
           Vous pouvez le supprimer sans toucher aux résultats.</p>
-        <p>Le navigateur peut demander s'il accepte plusieurs téléchargements.</p>
+        <p>Au premier export, le navigateur demande le dossier.<br>
+          Ensuite, chaque export y remplace les fichiers du même nom.<br>
+          Un banc pas fini finit par <code>_en_cours</code>, et garde son nom quand on le reprend.<br>
+          Sans choix de dossier possible : un téléchargement, qui ne remplace rien.</p>
       </details>
       <details class="aide-point">
         <summary><span>Récolter les puzzles des parties</span></summary>
@@ -3145,6 +3161,12 @@
         <label class="ligne-couleur">Fond de la fenêtre <input id="couleur-fond-fenetre" type="color" /></label>
         <label class="ligne-couleur">Fond eject <input id="couleur-fond-eject" type="color" /></label>
         <label class="ligne-couleur">Fond Occ <input id="couleur-fond-occ" type="color" /></label>
+        <!-- Saab, 2026-12-09 : la case Orion et la duree de l'arrivee du plateau, ensemble. -->
+        <label class="ligne-reglage" title="Coché : le plateau arrive de l'espace devant Orion. Décoché : il est là tout de suite">
+          <input id="case-arrivee-orion" type="checkbox" />
+          Orion
+        </label>
+        <label class="ligne-couleur" title="À l'ouverture de KAAH et à chaque changement de plateau (Abalone, Grand Abalone) : touchez Orion, le plateau arrive en ce temps-là ; un autre toucher l'amène tout de suite. 0 : pas d'arrivée">Arrivée du plateau (s) <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="nombre-duree-arrivee" class="nombre-reglage" type="number" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
       </details>
 
       <details class="rubrique-reglages" data-rubrique="coordonnees">
@@ -3219,7 +3241,6 @@
           <input id="case-fond-orion" type="checkbox" />
           Fond d'Orion
         </label>
-        <label class="ligne-couleur" title="À l'ouverture de KAAH et à chaque changement de plateau (Abalone, Grand Abalone) : touchez Orion, le plateau arrive en ce temps-là ; un autre toucher l'amène tout de suite. 0 : pas d'arrivée">Arrivée du plateau (s) <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="nombre-duree-arrivee" class="nombre-reglage" type="number" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
       </details>
 
       <!-- Ordre des groupes d'icones (interface/ordre-colonne.js) : a part des
@@ -3632,6 +3653,24 @@
           <p class="banc-titre">Les parties</p>
           <!-- Les variantes des parties (interface/banc-essais-jeux.js). -->
           <div id="banc-choix-variantes"></div>
+          <!-- Le handicap et les billes enlevees, pour toutes les variantes cochees (saab, 2026-12-08) : interface/banc-essais-handicap.js. -->
+          <div class="ligne-reglage banc-ligne-handicap" title="Billes éjectées au départ de chaque partie, pour toutes les variantes cochées, écrites dans le nom de la variante. Fixé par couleur : Noir et Blanc, quel que soit le profil qui les joue ; suit l'essai : l'essai et la référence gardent le leur dans la revanche">Handicap
+            <label><span class="banc-handicap-couleur">Noir</span><span class="banc-handicap-profil">Essai</span> <input id="banc-handicap-1" type="number" min="0" max="5" value="0" /></label>
+            <label><span class="banc-handicap-couleur">Blanc</span><span class="banc-handicap-profil">Référence</span> <input id="banc-handicap-2" type="number" min="0" max="5" value="0" /></label>
+            <select id="banc-handicap-suit"><option value="couleur">fixé par couleur</option><option value="profil">suit l'essai</option></select>
+          </div>
+          <div class="ligne-reglage banc-ligne-handicap">
+            <button id="bouton-banc-enlever-billes" class="bouton-dialogue" type="button" title="Montre une variante cochée (au choix) : touchez ses billes à enlever au départ de chaque partie (retouchée, une bille revient) ; chaque variante garde les siennes">Enlever des billes…</button>
+            <label title="Cochée : chaque bille retirée compte aussi comme éjectée pour son camp (5 au plus), comme un handicap"><input id="banc-enlever-ejectees" type="checkbox" checked /> Compter comme éjectées</label>
+            <span class="note-reglages" hidden>Enlevées : <span id="banc-billes-enlevees"></span></span>
+          </div>
+          <div id="banc-zone-retrait" class="banc-zone-retrait" hidden>
+            <p class="note-reglages">Touchez les billes à enlever (retouchée, une bille revient).<span class="banc-handicap-profil"> Comme si l'essai jouait Noir : quand il joue Blanc, elles passent de son côté par la symétrie de la variante.</span></p>
+            <select id="banc-variante-retrait" aria-label="Variante"></select>
+            <svg id="banc-plateau-retrait"></svg>
+            <button id="bouton-banc-terminer-retrait" class="bouton-dialogue bouton-a-faire" type="button">Terminer</button>
+            <button id="bouton-banc-annuler-retrait" class="bouton-dialogue" type="button">Annuler</button>
+          </div>
           <label class="ligne-reglage">Ouvertures <input id="banc-ouvertures" type="number" min="1" max="100" value="20" /></label>
           <label class="ligne-reglage"><input id="banc-revanche" type="checkbox" checked /> Revanche (chaque ouverture jouée des deux couleurs)</label>
           <label class="ligne-reglage banc-abalone-seul">Coups au hasard dans le livre (référence) <input id="banc-hasard" type="number" min="0" max="20" value="6" /></label>
@@ -3702,6 +3741,9 @@
       <!-- La validation automatique de l'essai retouche (interface/banc-essais-reglage.js). -->
       <p id="banc-validation-auto" class="note-reglages banc-validation-auto" hidden></p>
       <button id="bouton-revoir-banc" class="bouton-dialogue" type="button" title="Ouvre un fichier exporté par le Banc d'essais (LabAl_…_parties.html, ou un ancien LabAl_…html) et liste ses parties : Voir en ouvre une sur le plateau ; ✓ celles déjà vues">Revoir un fichier LabAl…</button>
+      <!-- Reprendre un banc exporte, Parties, PZL ou Ceintures (saab, 2026-12-08 : « il suffit de l'exporter puis de l'importer ») :
+           interface/banc-essais-reprise.js. -->
+      <button id="bouton-reprendre-banc" class="bouton-dialogue" type="button" title="Ouvre le fichier des résultats d'un banc exporté (Parties, PZL ou Ceintures ; pas celui des parties) et le relance où il en était : les jeux déjà joués gardent leur résultat, une partie en cours à l'export reprend où elle en était">Reprendre un banc…</button>
       <button id="bouton-cacher-resultats-banc" class="bouton-dialogue" type="button" disabled title="Cacher le tableau des résultats pour préparer une nouvelle série (il revient au prochain Lancer, Exporter le garde)">Cacher les résultats</button>
       <button id="bouton-fermer-banc" class="bouton-dialogue" type="button" title="Ferme la boîte sans rien arrêter : une série lancée continue, on rouvre le Banc d'essais pour la suivre">Fermer</button>
     </div>
@@ -4101,6 +4143,17 @@
     <!-- Saab, 2026-12-05 (« pour le nom en FàF peut être mettre une alerte pour dire de sortir et revenir ») : en face-a-face
          seulement (styles.css), le clavier est mal tourne pour l'un des deux joueurs. -->
     <p class="note-face-a-face-nom">Face-à-face : pour écrire un nom, plus simple de quitter le Face-à-face, puis d'y revenir.</p>
+    <!-- Le handicap du camp (saab, 2026-12-08 : « ajouter des btn Handicap pour Noir et Blanc ») : ses billes deja ejectees au
+         depart, avant le 1er coup seulement (interface/handicap-nom.js). -->
+    <div id="ligne-handicap-nom" class="ligne-handicap-nom">
+      <label class="ligne-nombre-pendule" title="Billes de ce camp déjà éjectées au départ (0 à 5). Valider recommence la partie avec ce handicap, écrit dans le nom de la variante">
+        Handicap (billes éjectées)
+        <input id="champ-handicap-nom" type="number" min="0" step="1" />
+      </label>
+      <!-- Et retirer des billes du depart (saab, 2026-12-08), en les touchant sur le plateau : interface/retrait-billes.js. -->
+      <button id="bouton-retirer-billes" class="bouton-dialogue" type="button" title="Ferme cette fenêtre : touchez sur le plateau les billes à retirer (retouchée, une bille revient), puis Terminer recommence la partie sans elles">Retirer des billes</button>
+      <p id="note-handicap-nom" class="note-reglages" hidden>Partie commencée : le handicap se règle avant le 1er coup (Nouvelle partie, ou Same en fin de partie).</p>
+    </div>
     <p id="message-nom-joueur" class="message-nom-obligatoire" hidden>Votre nom est obligatoire : touchez-en un ci-dessus ou tapez le vôtre (pas Joueur_1).</p>
     <!-- Phase 32 (saab) : pour une machine, Arret (elle joue tout de suite son
          meilleur coup si c'est son tour, puis s'arrete) ou Marche. -->
@@ -4161,6 +4214,14 @@
       </div>
     </div>
   </dialog>
+
+  <!-- Le retrait des billes en cours (interface/retrait-billes.js) : ce qu'il faut faire, Terminer et Annuler. -->
+  <div id="barre-retrait-billes" class="barre-retrait-billes" hidden>
+    <span>Touchez les billes à retirer (retouchée, une bille revient).</span>
+    <label title="Cochée : chaque bille retirée compte aussi comme éjectée pour son camp (5 au plus), comme un handicap"><input id="case-ejecter-retrait" type="checkbox" checked /> Compter comme éjectées</label>
+    <button id="bouton-terminer-retrait" class="bouton-dialogue bouton-a-faire" type="button" title="Recommence la partie sans les billes touchées">Terminer</button>
+    <button id="bouton-annuler-retrait" class="bouton-dialogue" type="button" title="Ne retire aucune bille">Annuler</button>
+  </div>
 
   <!-- La sequence prevue par la machine sur un petit plateau (saab,
        2026-09-30), ouverte d'un clic dans le tableau de reflexion :
@@ -4304,6 +4365,9 @@
       <span class="ligne-rappel">Touchez une pendule pour démarrer ou mettre en pause la partie.</span>
       <span class="ligne-rappel">À deux autour d'une table : passez en Face-à-face.</span>
       <span class="ligne-rappel">Pendules debout ou couchées : Réglages &gt; Affichage.</span>
+      <!-- Saab, 2026-12-09 : « il faudrait l'indiquer peut être dans le bandeau d'ouverture car sinon on pourrait ne jamais le
+           savoir (en marron/orange pour contraster du vert) » (interface/infobulle-tactile.js). -->
+      <span class="ligne-rappel ligne-appui-long">Sur téléphone, un appui long sur un bouton dit ce qu'il fait.</span>
     </p>
     <svg id="plateau" role="img" aria-label="Plateau d'Abalone"></svg>
     <!-- Poignee de hauteur du plateau, TELEPHONE SEULEMENT (phase 18) :
@@ -4465,6 +4529,7 @@
         <button id="copie-sequence-abapro" type="button" title="Copier la suite des coups en notation AbaPro">Copie séquence AP</button>
         <!-- Le resume et les branches de branche (saab, 2026-11-10 ; interface/sequence.js, moteur/resume-sequence.js). -->
         <button id="sequence-resume" type="button" title="Résumé : seulement les coups qui portent le nom d'une IA, les débuts de branche et les fins — le nom de l'IA en vert si elle gagne, rouge si elle perd, bleu nulle, violet si ses branches finissent différemment">Résumé</button>
+        <button id="sequence-commentes" type="button" title="Seulement les coups qui ont un commentaire (le même bouton que dans les Commentaires)">Commentés</button>
         <button id="sequence-br-de-br" type="button" class="arbre-repli-replier" title="Replier les branches ouvertes à l'intérieur d'une branche">▼ Br de Br</button>
       </div>
       <div id="arbre"></div>
@@ -4666,11 +4731,13 @@
   <script src="./moteur/solveur.js"></script>
   <script src="./moteur/solveur-en-fin.js"></script>
   <script src="./moteur/revanche.js"></script>
+  <script src="./moteur/inversion-camps.js"></script>
   <script src="./moteur/classement.js"></script>
   <script src="./moteur/corbeille.js"></script>
   <script src="./moteur/compte-volume.js"></script>
   <script src="./moteur/ordre-groupes.js"></script>
   <script src="./moteur/positions-my.js"></script>
+  <script src="./moteur/handicap.js"></script>
   <script src="./moteur/positions-my-modifier.js"></script>
   <script src="./moteur/positions-my-fichier.js"></script>
   <script src="./moteur/imports-my.js"></script>
@@ -4710,6 +4777,7 @@
   <script src="./rendu/evaluation.js"></script>
   <script src="./rendu/pistes-triangle.js"></script>
   <script src="./rendu/bouton-tourner-plateau.js"></script>
+  <script src="./rendu/bouton-inverser-camps.js"></script>
   <script src="./rendu/ejections-apercu.js"></script>
   <script src="./rendu/pendule.js"></script>
   <script src="./rendu/pendule-horizontale.js"></script>
@@ -4816,6 +4884,7 @@
   <script src="./moteur/machine-puzzle-kaiga.js"></script>
   <script src="./moteur/banc-noms.js"></script>
   <script src="./moteur/banc-fichiers.js"></script>
+  <script src="./moteur/banc-reprise.js"></script>
   <script src="./moteur/banc-puzzles.js"></script>
   <script src="./moteur/solveur-position.js"></script>
   <script src="./moteur/solutions-distinctes.js"></script>
@@ -4833,6 +4902,8 @@
   <script src="./interface/banc-essais-jeux.js"></script>
   <script src="./interface/banc-essais-reglage.js"></script>
   <script src="./interface/banc-essais-profils.js"></script>
+  <script src="./interface/banc-essais-handicap.js"></script>
+  <script src="./interface/banc-essais-dossier.js"></script>
   <script src="./interface/banc-essais-choix.js"></script>
   <script src="./interface/banc-essais-mes-parties.js"></script>
   <script src="./interface/banc-essais-ceintures.js"></script>
@@ -4845,6 +4916,7 @@
   <script src="./interface/banc-essais-kaiga-puzzles.js"></script>
   <script src="./interface/banc-essais-ceintures-kaiga.js"></script>
   <script src="./interface/banc-essais-revoir.js"></script>
+  <script src="./interface/banc-essais-reprise.js"></script>
   <script src="./interface/banc-essais-regarder.js"></script>
   <script src="./interface/banc-essais.js"></script>
   <script src="./interface/verification-puzzle.js"></script>
@@ -4871,6 +4943,7 @@
   <script src="./interface/retour-toucher.js"></script>
   <script src="./interface/aide-texte.js"></script>
   <script src="./interface/aide.js"></script>
+  <script src="./interface/panneaux-rouverts.js"></script>
   <script src="./interface/aide-recherche.js"></script>
   <script src="./interface/aide-glossaire.js"></script>
   <script src="./interface/mise-a-jour.js"></script>
@@ -4907,6 +4980,8 @@
   <script src="./interface/reglages-ia.js"></script>
   <script src="./interface/reglages.js"></script>
   <script src="./interface/noms-joueurs.js"></script>
+  <script src="./interface/handicap-nom.js"></script>
+  <script src="./interface/retrait-billes.js"></script>
   <script src="./interface/noms-fin-de-partie.js"></script>
   <script src="./interface/commentaires.js"></script>
   <script src="./interface/occurrences.js"></script>
@@ -5020,6 +5095,8 @@
       const arbreDepart = donneesReprises ? donneesVersArbre(donneesReprises) : undefined;
       // Plateau retourne de 180 degres (Revanche en face-a-face, phase 20bis, moteur/revanche.js).
       const plateauRetourne = donneesReprises ? Boolean(donneesReprises.PlateauRetourne) : Boolean(positionChoisie?.plateauRetourne);
+      // Camps inverses en cours de partie (moteur/inversion-camps.js) : jamais au debut d'une partie neuve.
+      const campsInverses = Boolean(donneesReprises?.CampsInverses);
       // Contre la machine (phases 29 et 32, moteur/ia.js) : champ Machines du
       // fichier (ou l'ancien Adversaire), ou celles choisies au debut de la
       // partie ; null entre humains. Une partie neuve donne a chaque camp tenu
@@ -5037,7 +5114,7 @@
       const essai = donneesReprises?.Essai === true;
       // Partie recue : le prefixe de son expediteur (saab, 2026-10-06), voir l'import.
       const prefixe = typeof donneesReprises?.Prefixe === 'string' ? donneesReprises.Prefixe : '';
-      return { positionChoisie, dateDebut, evenement, variantName, joueurs, reglagesPendules, pendulesReprises, arbreDepart, plateauRetourne, machines: machines ?? { noir: null, blanc: null }, essai, prefixe };
+      return { positionChoisie, dateDebut, evenement, variantName, joueurs, reglagesPendules, pendulesReprises, arbreDepart, plateauRetourne, campsInverses, machines: machines ?? { noir: null, blanc: null }, essai, prefixe };
     }
 
     let donneesReprises = chargerPartieActive();
@@ -5053,7 +5130,7 @@
       donneesReprises = null;
       etatDepart = construireDonneesDepart(null);
     }
-    const { positionChoisie, dateDebut, variantName, joueurs, reglagesPendules, pendulesReprises, arbreDepart, plateauRetourne, machines, essai, prefixe } =
+    const { positionChoisie, dateDebut, variantName, joueurs, reglagesPendules, pendulesReprises, arbreDepart, plateauRetourne, campsInverses, machines, essai, prefixe } =
       etatDepart;
     // Le nom et la machine qui ont joue une partie finie, quand on change ensuite de machine ou de nom (moteur/revanche.js).
     let identiteGardee = RIEN_DE_GARDE;
@@ -5184,6 +5261,10 @@
     // Ce que la partie retiendra (PlateauRetourne) : le bouton Tourner le plateau l'inverse, puis la partie se rouvre.
     let plateauRetourneVoulu = plateauRetourne;
     orienterPlateau(plateauAfficheRetourne);
+    // Le camp assis en haut : celui du plateau, sauf camps inverses (moteur/inversion-camps.js) — alors la corde, les pistes,
+    // les noms et les pendules changent de cote, pas le plateau.
+    const campDuHautAutour = plateauAfficheRetourne !== campsInverses ? 'noir' : 'blanc';
+    document.body.classList.toggle('camps-inverses', campsInverses);
     // Grand Abalone (phase 37) : ni machine, ni Suggestion, ni Next Move (styles.css, body.grand-abalone) — ils ne connaissent
     // que le plateau d'Abalone. Permutations reste (saab, 2026-11-29 : « on garde Permutation »).
     document.body.classList.toggle('grand-abalone', formeDuPlateau() !== FORME_ABALONE);
@@ -5229,7 +5310,7 @@
     // Le nom des reglages actifs (Terre, Mars...) dans le cadre, en haut a droite (rendu/nom-reglages-plateau.js).
     afficherNomDesReglages(svg, lireNomProfilActif());
     const pendulesHorizontales = reglages.kaah.horizontal_clocks;
-    dessinerPistesEjection(svg, joueurs, plateauAfficheRetourne ? 'noir' : 'blanc', pendulesHorizontales);
+    dessinerPistesEjection(svg, joueurs, campDuHautAutour, pendulesHorizontales);
     // Compteur Occ/Ref/Br_Occ/Br_Ref a la verticale, tout a gauche du
     // plateau (phase 18, correctif) — comme dessinerPistesEjection,
     // agrandit le viewBox : doit donc aussi passer AVANT
@@ -5247,7 +5328,9 @@
     // le viewBox (voir rendu/plateau-svg.js, fixerProportionsPlateau).
     fixerProportionsPlateau(svg);
     // L'arrivee du plateau devant Orion (interface/arrivee-plateau.js), a l'ouverture et a chaque changement de plateau.
-    preparerLArriveeDuPlateau(svg, bornerReglages(reglages).kaah.arrival_sec, document.getElementById('message-demarrage-pendules'));
+    // La case Orion decochee : pas d'arrivee, quelle que soit sa duree.
+    const reglagesArrivee = bornerReglages(reglages).kaah;
+    preparerLArriveeDuPlateau(svg, reglagesArrivee.board_arrival ? reglagesArrivee.arrival_sec : 0, document.getElementById('message-demarrage-pendules'));
     // La corde autour du plateau et de ses groupes (rendu/corde.js) : mesuree
     // sur ce qui est dessine, donc une fois tout pose et le viewBox definitif.
     // PUREMENT decorative : un `try` autour (saab a signale un plateau sans
@@ -5257,7 +5340,7 @@
     // script AVANT d'avoir branche le moindre bouton) : jamais au prix de
     // pouvoir jouer.
     try {
-      dessinerCorde(svg, hexFondPlateau);
+      dessinerCorde(svg, hexFondPlateau, campDuHautAutour);
     } catch (erreur) {
       console.error('La corde autour du plateau n\'a pas pu se dessiner (jeu inchange) :', erreur);
     }
@@ -5543,6 +5626,20 @@
         total: document.getElementById('banc-total'),
         ouvertures: document.getElementById('banc-ouvertures'),
         revanche: document.getElementById('banc-revanche'),
+        handicap: {
+          dialogue: document.getElementById('dialogue-banc-essais'),
+          premier: document.getElementById('banc-handicap-1'),
+          second: document.getElementById('banc-handicap-2'),
+          suit: document.getElementById('banc-handicap-suit'),
+          enlever: document.getElementById('bouton-banc-enlever-billes'),
+          ejectees: document.getElementById('banc-enlever-ejectees'),
+          billes: document.getElementById('banc-billes-enlevees'),
+          zone: document.getElementById('banc-zone-retrait'),
+          variante: document.getElementById('banc-variante-retrait'),
+          plateau: document.getElementById('banc-plateau-retrait'),
+          terminer: document.getElementById('bouton-banc-terminer-retrait'),
+          annuler: document.getElementById('bouton-banc-annuler-retrait'),
+        },
         hasard: document.getElementById('banc-hasard'),
         hasardGrandAbalone: document.getElementById('banc-hasard-ga'),
         margeHasard: document.getElementById('banc-marge-hasard'),
@@ -5562,6 +5659,7 @@
         exporter: document.getElementById('bouton-exporter-banc'),
         cacherResultats: document.getElementById('bouton-cacher-resultats-banc'),
         revoir: document.getElementById('bouton-revoir-banc'),
+        reprendre: document.getElementById('bouton-reprendre-banc'),
         exporterRecolte: document.getElementById('bouton-exporter-recolte-banc'),
         ajouterRecolte: document.getElementById('bouton-ajouter-recolte-banc'),
         ceinturesDesIA: {
@@ -5762,7 +5860,8 @@
         // personne n'y a encore joue (moteur/revanche.js, choixDeLOptionModifiable).
         suivante: (choix) => {
           const refaite = !optionsDeFinDisponibles(partie.obtenirArbre()) && optionAModifier();
-          const finie = refaite ? optionsPrecedentes : { joueurs, plateauRetourne, machines };
+          // Camps inverses : la Revanche part des camps du depart, le plateau dans son sens (moteur/inversion-camps.js).
+          const finie = refaite ? optionsPrecedentes : { joueurs: campsDuDepart(joueurs, campsInverses), plateauRetourne, machines: campsDuDepart(machines, campsInverses) };
           const suite = partieSuivante(choix, finie);
           // Un PZL qu'on refait : une autre orientation si sa case est cochee (interface/puzzles-permutations.js).
           const depart = ecrirePosition(partie.obtenirArbre().racine.etat);
@@ -5867,6 +5966,7 @@
         poigneeLargeur: document.getElementById('arbre-poignee-largeur'),
         barreCopie: document.getElementById('sequence-barre'),
         boutonResume: document.getElementById('sequence-resume'),
+        boutonCommentes: document.getElementById('sequence-commentes'),
         boutonBrDeBr: document.getElementById('sequence-br-de-br'),
       },
       {
@@ -6276,6 +6376,7 @@
         reglagesPendules: reglagesDesPendulesEnCours(reglagesPendules, partie.obtenirPendulesActuelles()),
         finDePartie,
         plateauRetourne: plateauRetourneVoulu,
+        campsInverses,
         // Les deux compteurs EN DIRECT, ecrits dans `Chrono` (voir
         // moteur.arbreVersDonnees) : c'est ce que `pendulesReprises`
         // plus haut relit au prochain demarrage, pour ne plus jamais
@@ -6399,13 +6500,14 @@
       setTimeout(() => finEntrainement?.montrer(messageDEntrainement(resultat, enCours), suivant), DELAI_MESSAGE_ENTRAINEMENT_MS);
     }
 
-    function sauvegarderMaintenant(arbre, perteAuTemps) {
+    // `metadonnees` : celles du moment, sauf Inverser les camps, qui enregistre celles d'apres (moteur/inversion-camps.js).
+    function sauvegarderMaintenant(arbre, perteAuTemps, metadonnees = metadonneesActuelles(perteAuTemps)) {
       // Plus rien n'est ecrit une fois un rechargement decide : l'id actif
       // designe deja une AUTRE partie (une copie « Es_ » qu'un coup de la
       // machine, joue juste avant le rechargement, ecrasait avec la partie
       // d'origine — saab, 2026-10-01).
       if (rechargementImminent) return;
-      const donnees = arbreVersDonnees(arbre, metadonneesActuelles(perteAuTemps));
+      const donnees = arbreVersDonnees(arbre, metadonnees);
       actualiserEtatSauvegarde(sauvegarderPartieActive(donnees), donnees);
       // Garder n parties finies (interface/parties-a-garder.js) : rien sans reglage.
       effacerLesPartiesFiniesEnTrop();
@@ -6425,6 +6527,25 @@
       plateauRetourneVoulu = !plateauRetourneVoulu;
       sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
       definirRepriseDejaConfirmee();
+      retenirLesPanneauxOuverts();
+      demarrerRechargement();
+    });
+
+    // Inverser les camps (rendu/bouton-inverser-camps.js, moteur/inversion-camps.js ; saab, 2026-12-09) : chacun garde son nom,
+    // sa machine et son temps, en changeant de couleur ; le coup regarde le note en commentaire ; la partie se rouvre ainsi.
+    // Seulement en partie ordinaire en cours : ni puzzle, ni Entrainement (ses resultats comptent), ni correspondance.
+    document.body.classList.toggle('sans-inversion-des-camps', Boolean(puzzleOriginal || entrainementEnCours || correspondanceActive));
+    svg.addEventListener('click', (evenement) => {
+      if (!evenement.target.closest('.bouton-inverser-camps')) return;
+      if (finDeLaPartie(partie.obtenirArbre()) !== null) {
+        window.alert('La partie est finie : les camps ne s’inversent qu’en cours de partie.');
+        return;
+      }
+      const perteAuTemps = partie.obtenirPerteAuTemps();
+      const apres = metadonneesApresInversion(metadonneesActuelles(perteAuTemps));
+      sauvegarderMaintenant(arbreAvecLInversion(partie.obtenirArbre(), apres.joueurs), perteAuTemps, apres);
+      definirRepriseDejaConfirmee();
+      retenirLesPanneauxOuverts();
       demarrerRechargement();
     });
 
@@ -6823,6 +6944,54 @@
         if (partieQuiGardeSonIdentite()) identiteGardee = garderLeNomDeLaPartieFinie(identiteGardee, camp, ancienNom, machines[camp]);
       }
     );
+    // Le handicap dans la boite du nom (saab, 2026-12-08), avant le 1er coup : la meme partie recommence, comme Same (memes
+    // joueurs, machines, pendules, type), sur la position a handicap et avec le nom de variante qui le dit. Pas dans un PZL ni
+    // dans l'Entrainement (ses jeux ont leur position). La partie vide d'avant reste dans Mes parties, comme « Recommencer ».
+    const departDeLaPartie = {
+      depart: () => ecrirePosition(partie.obtenirArbre().racine.etat),
+      nom: () => variantName,
+      coupsJoues: () => partie.obtenirArbre().racine.enfants.length,
+      permis: () => !puzzleEnCours && !optionsEntrainement,
+      recommencer: (position, nom) => {
+        definirPositionDepartSuivante(position, nom, {
+          joueurs,
+          reglagesPendules: reglagesDesPendulesEnCours(reglagesPendules, partie.obtenirPendulesActuelles()),
+          plateauRetourne,
+          machines,
+          evenement,
+          plateau: formeDuPlateau().nom,
+          // Au Grand Abalone, le 1er tour de Noir reste celui de la variante (1 coup), handicap ou non.
+          coupsAuPremierTour: formeDuPlateau().coupsAuPremierTour,
+        });
+        oublierPartieActive();
+        demarrerRechargement();
+      },
+    };
+    brancherLeHandicapDuNom(
+      {
+        dialogue: document.getElementById('dialogue-nom-joueur'),
+        ligne: document.getElementById('ligne-handicap-nom'),
+        champ: document.getElementById('champ-handicap-nom'),
+        note: document.getElementById('note-handicap-nom'),
+        valider: document.getElementById('bouton-valider-nom-joueur'),
+        champNom: document.getElementById('champ-nom-joueur'),
+      },
+      departDeLaPartie
+    );
+    // Retirer des billes du depart (saab, 2026-12-08), dans la meme ligne de la boite du nom.
+    brancherLeRetraitDesBilles(
+      {
+        svg,
+        bouton: document.getElementById('bouton-retirer-billes'),
+        dialogue: document.getElementById('dialogue-nom-joueur'),
+        barre: document.getElementById('barre-retrait-billes'),
+        terminer: document.getElementById('bouton-terminer-retrait'),
+        annuler: document.getElementById('bouton-annuler-retrait'),
+        ejecter: document.getElementById('case-ejecter-retrait'),
+      },
+      departDeLaPartie
+    );
+
     // Les noms, demandes a la FIN de la partie (saab, 2026-10-27 : « L'obligation de mettre les noms en
     // début de partie est gênant, on va le demander en fin de partie, avec btn vert donnant la possibilité
     // de ne pas nommer les joueurs ») — avant, toucher le plateau ouvrait d'office la boite du nom. Une
@@ -7888,6 +8057,9 @@
       if (document.visibilityState === 'visible') verifierSansRienDemander();
     });
     document.getElementById('bouton-aide').addEventListener('click', verifierSansRienDemander);
+    // Les panneaux de droite ouverts avant Tourner le plateau ou Inverser les camps (interface/panneaux-rouverts.js) : tout
+    // est branche ici.
+    rouvrirLesPanneauxRetenus();
   </script>
 </body>
 </html>

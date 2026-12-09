@@ -11,7 +11,8 @@
 // appliquerCoup (partie.js), ecrirePosition (notation.js), lireCoupNacre
 // (notation.js), obtenirConseils, conseilsDuCampAuTrait, coupGagnantOuEgal (next-move.js), SEUIL_NULLE_PAR_DEFAUT,
 // compterOccurrences (nulle.js), coupDuLivre (ia.js), CLES_CASES_IA_V3 (ia-evaluation-v3.js), GROUPES_DE_L_EVALUATION_IA,
-// multiplierUnGroupe (ia-groupes.js), lirePosition (notation.js), billesHorsDuGroupePrincipal (ia-groupe-principal.js)
+// multiplierUnGroupe (ia-groupes.js), lirePosition (notation.js), billesHorsDuGroupePrincipal (ia-groupe-principal.js), avecLeHandicap,
+// sansLesBilles, symetrieQuiEchangeLesCamps (handicap.js), permuterCase (permutations.js)
 // viennent de fichiers charges avant celui-ci.
 
 // 150 tours : au-dela, nulle (une partie entre machines qui tourne en rond).
@@ -91,17 +92,46 @@ function variantesDuBanc(profils, variations) {
 // graine, d'un essai et d'une variante a l'autre : on compare sur les memes debuts.
 // `variantes` : [{ nom, position }] (saab, 2026-10-14 : « pouvoir choisir une ou
 // plusieurs ou toutes Variantes/PZL dans les tests entre IA »).
-function partiesDuBanc(nombreDEssais, { ouvertures, revanche, variantes = [null] }) {
+// `handicap` (facultatif) : les billes ejectees au depart, pour toutes les variantes (varianteAvecLeHandicapDuBanc).
+function partiesDuBanc(nombreDEssais, { ouvertures, revanche, variantes = [null], handicap = null }) {
   const parties = [];
   for (let essai = 0; essai < nombreDEssais; essai++) {
     for (const variante of variantes.length ? variantes : [null]) {
       for (let ouverture = 1; ouverture <= ouvertures; ouverture++) {
         const graine = GRAINE_PREMIERE_OUVERTURE + (ouverture - 1) * PAS_DES_GRAINES;
-        for (const referenceNoir of revanche ? [true, false] : [true]) parties.push({ numero: parties.length + 1, essai, variante: variante?.nom ?? null, position: variante?.position, ouverture, graine, referenceNoir });
+        for (const referenceNoir of revanche ? [true, false] : [true]) {
+          const { nom, position } = varianteAvecLeHandicapDuBanc(variante, handicap, referenceNoir);
+          parties.push({ numero: parties.length + 1, essai, variante: nom, position, ouverture, graine, referenceNoir });
+        }
       }
     }
   }
   return parties;
+}
+
+// Le HANDICAP des parties du banc (saab, 2026-12-08 : « Dans le Banc/Les parties il faudrait pouvoir créer une variante handicap
+// comme on vient de faire », « au choix : Suivre l'essai / Fixé par couleur ») : les billes ejectees au depart, ecrites dans le
+// nom de la variante comme dans la boite du nom (moteur/handicap.js). `handicap` : { suit: 'couleur', noir, blanc } ou
+// { suit: 'profil', essai, reference } (le camp de chacun change avec la revanche). Un 0 laisse le camp comme sa variante l'a.
+// Puis les billes ENLEVEES (saab, meme jour : « Il faut aussi pouvoir choisir d'enlever des billes ») : celles de sa variante,
+// `handicap.enlevees[nom]` (le lendemain : « il ne faut pas enlever sur chaque variantes car il peut y avoir une bille noire
+// enlevée dans une variante qui est blanche dans une autre »), comptees ejectees si `handicap.ejectees` (moteur/handicap.js, sansLesBilles) ; quand le handicap suit le profil, elles sont
+// touchees comme si l'essai jouait Noir, et passent de l'autre cote par la symetrie de la variante qui echange les camps quand il
+// joue Blanc (« Oui, par symétrie » ; sans symetrie, telles quelles).
+// Renvoie { nom (ou null), position (ou undefined : la position de depart du banc) }.
+function varianteAvecLeHandicapDuBanc(variante, handicap, referenceNoir) {
+  let nom = variante?.nom ?? null;
+  let position = variante?.position;
+  if (!handicap || position === undefined) return { nom, position };
+  const parCouleur = handicap.suit === 'couleur' ? handicap : { noir: referenceNoir ? handicap.reference : handicap.essai, blanc: referenceNoir ? handicap.essai : handicap.reference };
+  for (const camp of ['noir', 'blanc']) {
+    if (parCouleur[camp] > 0) ({ nom, position } = avecLeHandicap(position, nom, camp, parCouleur[camp]));
+  }
+  const cases = handicap.enlevees?.[variante.nom] ?? [];
+  if (cases.length === 0) return { nom, position };
+  const symetrie = handicap.suit === 'profil' && referenceNoir ? symetrieQuiEchangeLesCamps(position) : null;
+  const enlevees = symetrie === null ? cases : cases.map((notation) => permuterCase(notation, symetrie));
+  return sansLesBilles(position, nom, enlevees, { ejectees: handicap.ejectees === true });
 }
 
 // Un hasard reproductible (le meme a chaque lancement) : [0, 1[.

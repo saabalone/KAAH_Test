@@ -12,30 +12,37 @@
 // contenuDuBanc (interface/banc-essais-page.js), resumeDesPuzzles, entreeDuPuzzleRecolte
 // (moteur/banc-puzzles.js), jouerUnPuzzleDuBanc, puzzleDeLaPartie, verifierParLeSolveur
 // (interface/banc-essais-puzzles.js), creerSolveur (interface/solveur.js),
-// contenuDesPuzzles (interface/banc-essais-page-puzzles.js) viennent de fichiers charges
-// avant celui-ci.
+// contenuDesPuzzles (interface/banc-essais-page-puzzles.js), tachesDejaFaites, cleDeTacheDuBanc
+// (moteur/banc-reprise.js) viennent de fichiers charges avant celui-ci.
+//
+// `reprise` : un banc exporte a reprendre (interface/banc-essais-reprise.js) ; ses taches, ses resultats
+// (et sa recolte) repartent tels quels, et seules les taches sans resultat se jouent.
 
 const CREATEUR_DES_RECOLTES = "KAI++ (banc d'essais)";
 
 // Une serie de parties (et sa recolte de puzzles, si demandee).
-function serieDePartiesDuBanc(essais, reference, parametres, banc) {
-  const taches = partiesDuBanc(essais.length, parametres);
-  const parties = [];
+function serieDePartiesDuBanc(essais, reference, parametres, banc, reprise = null) {
+  const taches = reprise?.taches ?? partiesDuBanc(essais.length, parametres);
+  const parties = [...(reprise?.resultats ?? [])];
+  const faites = tachesDejaFaites(parties);
+  const points = pointsDeReprise(reprise);
   const { active } = parametres.recolte;
   // Le livre de chacun, dans le nom des machines (La / Ls) comme dans leurs reglages.
   const livreDeLaReference = parametres.livre !== false;
   const livreDesEssais = parametres.livreEssai === true;
   const recolte = banc.viderLaRecolte();
+  recolte.entrees.push(...(reprise?.recolte ?? []));
   const solveur = active ? creerSolveur() : null; // un seul pour tout le banc (128 Mo)
   const fabriquer = (partie) => (etat, tours) => entreeDuPuzzleRecolte({ etat, gagnant: partie.fin, tours, numero: partie.numero, date: recolte.date, createur: CREATEUR_DES_RECOLTES });
   const jouer = async (tache, kai, suivi) => {
-    const partie = await jouerUnePartieDuBanc(tache, reference, essais[tache.essai], parametres, kai, banc.base(), banc.controle(), suivi);
+    const partie = await jouerUnePartieDuBanc(tache, reference, essais[tache.essai], parametres, kai, banc.base(), banc.controle(), suivi, points.de(tache));
     if (!partie) return;
     const trouve = active ? await puzzleDeLaPartie(partie, solveur, parametres.recolte, suivi, fabriquer(partie)) : null;
     // Arretee pendant la recolte : sa reponse n'est pas sure. Une position deja recoltee : une fois.
     if (trouve && !banc.controle().arret && !recolte.entrees.some((deja) => deja.entree.pos === trouve.entree.pos)) recolte.entrees.push({ ...trouve, numero: partie.numero });
     delete partie.etats; // les positions ne servaient qu'a la recolte
     parties.push(partie);
+    points.oublier(tache);
   };
   const rendu = () => contenuDuBanc({ reference, essais, parties, resume: resumeDuBanc(parties, essais.length), parametres, recoltes: active ? recolte : null });
   const libelle = (tache) => `Partie ${tache.numero}/${taches.length} — ${tache.essai + 1}. ${essais[tache.essai].nom} en ${tache.referenceNoir ? 'Blanc' : 'Noir'}, ouverture ${tache.ouverture}`;
@@ -58,21 +65,25 @@ function serieDePartiesDuBanc(essais, reference, parametres, banc) {
     const [essai, adverse] = [essais[p.essai].nom, reference.nom];
     return { numero, position: p.position ?? POSITION_DEPART_BANC, coups: p.coups, titre: `Partie ${numero} — ${p.essai + 1}. ${essai} en ${p.referenceNoir ? 'Blanc' : 'Noir'}, ${p.fin}, ${p.score}`, joueurs: p.referenceNoir ? { noir: adverse, blanc: essai } : { noir: essai, blanc: adverse } };
   };
-  return { taches, jouer, rendu, fait: () => parties.length, unite: 'parties', libelle, nomDuFichier, donnees, essaisRetouches, partieARegarder, nomDeLEssai: (tache) => essais[tache.essai].nom, nomDeLAdversaire: () => reference.nom };
+  // De quoi le reprendre (saab, 2026-12-08 : « il suffit de l'exporter puis de l'importer qd on veut le continuer »).
+  const reprendre = () => ({ sorte: 'parties', essais, reference, parametres, taches, resultats: parties, recolte: recolte.entrees, enCours: points.liste() });
+  return { taches, jouer, rendu, fait: () => parties.length, unite: 'parties', libelle, nomDuFichier, donnees, essaisRetouches, partieARegarder, nomDeLEssai: (tache) => essais[tache.essai].nom, nomDeLAdversaire: () => reference.nom, reprise: reprendre, dejaFaite: (tache) => faites.has(cleDeTacheDuBanc(tache)) };
 }
 
 // Une serie de puzzles : chaque essai attaque chaque puzzle, la reference defend.
-function serieDePuzzlesDuBanc(essais, reference, parametres, banc, puzzles) {
+function serieDePuzzlesDuBanc(essais, reference, parametres, banc, puzzles, reprise = null) {
   if (puzzles.length === 0) {
     window.alert('Aucun puzzle entre ces tours : changez les tours mini et maxi, ou cochez KAAWA ou My.');
     return null;
   }
-  const taches = essais.flatMap((_, essai) => puzzles.map((puzzle) => ({ essai, puzzle })));
-  const resultats = [];
+  const taches = reprise?.taches ?? essais.flatMap((_, essai) => puzzles.map((puzzle) => ({ essai, puzzle })));
+  const resultats = [...(reprise?.resultats ?? [])];
+  const faites = tachesDejaFaites(resultats);
+  const points = pointsDeReprise(reprise);
   // UN solveur pour tout le banc (il reserve 128 Mo) : les verifications passent une par une.
   const solveur = parametres.solveur ? creerSolveur() : null;
   const jouer = async (tache, kai, suivi) => {
-    const resultat = await jouerUnPuzzleDuBanc(tache, essais[tache.essai], reference, kai, banc.controle(), suivi, parametres.defenseComplete);
+    const resultat = await jouerUnPuzzleDuBanc(tache, essais[tache.essai], reference, kai, banc.controle(), suivi, parametres.defenseComplete, points.de(tache));
     if (!resultat) return;
     if (solveur && resultat.resolu) {
       suivi({ etape: 'vérification par le solveur…' });
@@ -80,8 +91,10 @@ function serieDePuzzlesDuBanc(essais, reference, parametres, banc, puzzles) {
       resultat.resolu = resultat.verdict === 'valide'; // ne compte que « Bravo »
     }
     resultats.push(resultat);
+    points.oublier(tache);
   };
   const rendu = () => contenuDesPuzzles({ reference, essais, resultats, resume: resumeDesPuzzles(resultats, essais.length), parametres: { ...parametres, nombreDePuzzles: puzzles.length } });
   const libelle = (tache, numero) => `Puzzle ${numero}/${taches.length} — ${tache.essai + 1}. ${essais[tache.essai].nom} : ${tache.puzzle.nom}`;
-  return { taches, jouer, rendu, fait: () => resultats.length, unite: 'puzzles', libelle };
+  const reprendre = () => ({ sorte: 'puzzles', essais, reference, parametres, taches, resultats, enCours: points.liste() });
+  return { taches, jouer, rendu, fait: () => resultats.length, unite: 'puzzles', libelle, reprise: reprendre, dejaFaite: (tache) => faites.has(cleDeTacheDuBanc(tache)) };
 }

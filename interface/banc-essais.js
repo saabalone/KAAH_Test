@@ -25,7 +25,9 @@
 // (interface/banc-essais-revoir.js), contenuDuFichierDesParties (interface/banc-essais-revoir.js),
 // donneesDuBancEnHtml, nomDuFichierDesParties (moteur/banc-fichiers.js),
 // brancherValidationDuProfil (interface/banc-essais-reglage.js), brancherLeRegardDesParties
-// (interface/banc-essais-regarder.js) viennent de fichiers charges avant celui-ci.
+// (interface/banc-essais-regarder.js), repriseDuBancEnHtml, nomDuBancExporte (moteur/banc-reprise.js), exporterDansLeDossierDuBanc
+// (interface/banc-essais-dossier.js), brancherLaRepriseDuBanc
+// (interface/banc-essais-reprise.js) viennent de fichiers charges avant celui-ci.
 
 
 // `elements` : les champs de la boite (index.html, #dialogue-banc-essais) ;
@@ -43,6 +45,10 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
   let dernier = null; // le tableau du dernier banc (html), pour l'exporter
   let nomDuDernier = null; // nomDuDernier(date) : le nom de son fichier (sans « .html »)
   let donneesDuDernier = null; // donneesDuDernier() : ses parties, pour les revoir
+  let repriseDuDernier = null; // repriseDuDernier() : de quoi le reprendre (moteur/banc-reprise.js) ; pas Mes parties
+  // La date de son nom, celle du premier export (saab, 2026-12-09 : « Qd on Reprend et qu'on arrête de nouveau il faut garder la
+  // date d'origine ») : un banc repris garde celle de son fichier.
+  let dateDuDernier = null;
   let exporte = false; // le dernier banc a ete exporte
   let exporteEnCours = false; // la serie qui tourne a deja ete exportee une fois
   let recolte = { entrees: [], date: '', ajoutee: false }; // les puzzles recoltes
@@ -133,7 +139,8 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
     const serie = serieDonnee ?? serieDesChoix();
     if (!serie) return;
     const { taches, jouer, rendu, fait, unite, libelle } = serie;
-    [nomDuDernier, donneesDuDernier, exporte, exporteEnCours] = [serie.nomDuFichier ?? null, serie.donnees ?? null, false, false];
+    [nomDuDernier, donneesDuDernier, repriseDuDernier, exporte, exporteEnCours] = [serie.nomDuFichier ?? null, serie.donnees ?? null, serie.reprise ?? null, false, false];
+    dateDuDernier = serie.dateDOrigine ?? null;
     serieAffichee = serie;
     regard.oublierTout();
     // Une serie longue (les ceintures des IA) redessine son tableau apres chaque jeu.
@@ -143,7 +150,7 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
     enCours = { arret: false, pause: false, reprendre: null, machines: Array.from({ length: nombre }, creerMachine) };
     boutonsPendant(true);
     cacherLesResultats(false);
-    afficher(rendu(), 0, taches.length, unite);
+    afficher(rendu(), fait(), taches.length, unite); // un banc repris a deja ses resultats
     const suivi = creerSuiviDuBanc(elements.enCours, () => enCours?.pause, () => regard.marquer());
     suiviActif = suivi;
     let prochaine = 0;
@@ -166,6 +173,7 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
       const renfort = renfortDe(rang);
       while (prochaine < taches.length && !enCours.arret) {
         const tache = taches[prochaine++];
+        if (serie.dejaFaite?.(tache)) continue; // jouee avant l'export du banc repris
         suivi.commencer(rang, libelle(tache, prochaine), serie.partieARegarder && tache.numero !== undefined ? { numero: tache.numero, position: tache.position ?? POSITION_DEPART_BANC, essaiNoir: !tache.referenceNoir, nomDuProfil: serie.nomDeLEssai?.(tache), nomAdverse: serie.nomDeLAdversaire?.(tache), ...(serie.forme ? { forme: serie.forme } : {}) } : {});
         await jouer(tache, kai, suivi.suivi(rang), renfort);
         suivi.finir(rang);
@@ -216,7 +224,7 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
   };
   elements.arreter.addEventListener('click', () => {
     if (!enCours) return;
-    demanderConfirmation('Arrêter la série ? Les parties en cours sont perdues et la série ne pourra pas reprendre. Les résultats déjà affichés restent, à exporter.', arreter, 'Arrêter');
+    demanderConfirmation('Arrêter la série ? Pour la reprendre plus tard, exportez-la d’abord (Reprendre un banc… repart du fichier, les parties en cours comprises). Les résultats déjà affichés restent, à exporter.', arreter, 'Arrêter');
   });
   // Le fichier porte un nom qui dit l'essai (moteur/banc-noms.js) ; Exporter reste orange.
   elements.exporter.addEventListener('click', () => {
@@ -227,15 +235,29 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
     // Apres l'affichage de l'orange : la page se fabrique d'un bloc et figerait l'ecran avant.
     requestAnimationFrame(() =>
       setTimeout(() => {
-        const date = formaterDateKAAWA(new Date());
-        const nom = nomDuDernier?.(date) ?? `LabAl_${date}`;
-        telechargerTexte(pageDuBanc(dernier, `LabAlone, banc d'essais du ${new Date().toLocaleString('fr-FR')} — ${nom}`), `${nom}.html`, 'text/html');
+        dateDuDernier ??= formaterDateKAAWA(new Date());
+        // Pas fini : « _en_cours » (moteur/banc-reprise.js, nomDuBancExporte).
+        const fini = !serieAffichee || serieAffichee.fait() >= serieAffichee.taches.length;
+        const nom = nomDuBancExporte(nomDuDernier?.(dateDuDernier) ?? `LabAl_${dateDuDernier}`, fini);
+        // Et de quoi le reprendre plus tard, ou il en est (saab, 2026-12-08 : « il suffit de l'exporter puis de l'importer ») :
+        // « Reprendre un banc… » (interface/banc-essais-reprise.js).
+        const reprise = repriseDuDernier ? repriseDuBancEnHtml({ ...repriseDuDernier(), date: dateDuDernier }) : '';
+        const fichiers = [{ texte: pageDuBanc(dernier, `LabAlone, banc d'essais du ${new Date().toLocaleString('fr-FR')} — ${nom}`, reprise), nom: `${nom}.html`, type: 'text/html' }];
         // Ses parties dans un fichier a part, pour les revoir (moteur/banc-fichiers.js, nomDuFichierDesParties).
         const donnees = donneesDuDernier?.() ?? null;
-        if (donnees?.parties.length) telechargerTexte(pageDuBanc(contenuDuFichierDesParties(donnees), `LabAlone, les parties — ${nom}`, donneesDuBancEnHtml(donnees)), `${nomDuFichierDesParties(nom)}.html`, 'text/html');
+        if (donnees?.parties.length) fichiers.push({ texte: pageDuBanc(contenuDuFichierDesParties(donnees), `LabAlone, les parties — ${nom}`, donneesDuBancEnHtml(donnees)), nom: `${nomDuFichierDesParties(nom)}.html`, type: 'text/html' });
+        // Dans le dossier choisi au premier export, en remplacant ceux du meme nom (interface/banc-essais-dossier.js) ; la fenetre
+        // fermee sans dossier : rien n'est exporte, Exporter reprend sa couleur.
+        exporterDansLeDossierDuBanc(fichiers).then((fait) => {
+          if (fait) return;
+          exporte = false;
+          couleursDExporter(Boolean(enCours));
+        });
       })
     );
   });
+  // Reprendre un banc exporte (interface/banc-essais-reprise.js).
+  brancherLaRepriseDuBanc(elements.reprendre, { lancer, jeux: obtenirJeux, controle: () => enCours, base: obtenirBase, viderLaRecolte });
   // La recolte : exportee ou ajoutee a My (interface/banc-essais-puzzles.js).
   brancherLaRecolteDuBanc(elements, () => recolte);
   const ouvrir = () => {

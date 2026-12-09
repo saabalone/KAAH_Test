@@ -9,7 +9,7 @@
 // (moteur/banc-kaiga.js), rechercheKaigaDuBanc (moteur/niveaux-kaiga.js), resumeDesPuzzles (moteur/banc-puzzles.js), creerKaiga (interface/kaiga.js), creerSolveurGa
 // (interface/solveur-ga.js), contenuDesPuzzles (interface/banc-essais-page-puzzles.js), dureeDeReflexionDuBancMs,
 // MILLISECONDES_PAR_SECONDE_BANC (interface/banc-essais-partie.js), TEMPS_SANS_LIMITE_BANC (interface/banc-essais-champs.js),
-// REPONSE_SANS_COUP_KAIGA (interface/banc-essais-kaiga.js) ne servent qu'une fois la page chargee.
+// REPONSE_SANS_COUP_KAIGA (interface/banc-essais-kaiga.js), etatsDesCoupsDuBanc (moteur/banc-reprise.js) ne servent qu'une fois la page chargee.
 
 // La forme d'un PZL du Grand Abalone : Noir joue ses 2 coups des le depart.
 const formeDesPuzzlesKaiga = () => formeAvecLePremierTour(FORME_GRAND_ABALONE, COUPS_PAR_TOUR_KAIGA);
@@ -20,16 +20,21 @@ const LIMITE_DU_SOLVEUR_GA_AU_BANC_S = 120;
 
 // Un PZL joue jusqu'au bout. `reglageDe(camp, nombreDeCoupsJoues)` : comment `camp` cherche son coup, { nom (dans le suivi), temps (s),
 // tours, poids, solveur (facultatif : interface/machine-puzzle-kaiga.js, qui joue avant KAIGA) }. Renvoie { coups, suite (moteur/puzzles.js, etatDuPuzzle ; null si la partie s'est arretee avant), campBloque (le camp
-// qui ne pouvait plus jouer, ou null), secondes ({ noir, blanc }) }, ou null si on l'a arrete.
-async function deroulerLePuzzleKaiga(puzzle, reglageDe, kaiga, controle, suivi) {
+// qui ne pouvait plus jouer, ou null), secondes ({ noir, blanc }) }, ou null si on l'a arrete. `reprise` : comme une partie
+// (interface/banc-essais-partie.js, jouerUnePartieDuBanc) ; le point : { coups, secondes }.
+async function deroulerLePuzzleKaiga(puzzle, reglageDe, kaiga, controle, suivi, reprise = {}) {
+  const { garder = () => {} } = reprise;
   const forme = formeDesPuzzlesKaiga();
   const dansSaForme = (faire) => avecLaForme(forme, faire);
   const depart = dansSaForme(() => lirePosition(puzzle.texteBrut));
-  let etat = depart;
-  const historique = [dansSaForme(() => ecrirePosition(etat))];
-  const coups = [];
-  const secondes = { noir: 0, blanc: 0 };
-  let avantLeTour = '';
+  const rejoues = reprise.depart ? dansSaForme(() => etatsDesCoupsDuBanc(depart, reprise.depart.coups)) : null;
+  let etat = rejoues?.at(-1) ?? depart;
+  const historique = dansSaForme(() => (rejoues ?? [depart]).map(ecrirePosition));
+  const coups = rejoues ? [...reprise.depart.coups] : [];
+  const secondes = rejoues ? { ...reprise.depart.secondes } : { noir: 0, blanc: 0 };
+  // Au 2e coup d'un tour : la position d'avant le tour, qu'il ne redonne jamais.
+  let avantLeTour = rejoues && rejoues.length > 1 && rejoues.at(-1).joueurAuTrait === rejoues.at(-2).joueurAuTrait ? historique.at(-2) : '';
+  if (coups.length > 0) suivi({ coupsJoues: [...coups] });
   const arreteeAvantLaFin = (campBloque) => ({ coups, suite: null, campBloque, secondes });
   while (coups.length < coupsMaxDuPuzzleKaiga(puzzle)) {
     if (controle.arret) return null;
@@ -64,13 +69,14 @@ async function deroulerLePuzzleKaiga(puzzle, reglageDe, kaiga, controle, suivi) 
     const ejectionsDuGagnant = puzzle.campGagnant === 'noir' ? etat.billesEjecteesBlanches : etat.billesEjecteesNoires;
     const suite = dansSaForme(() => etatDuPuzzle(puzzle, { coupsJoues: coups, ejectionsDuGagnant, vainqueur: etat.vainqueur }));
     if (suite.resultat !== 'en cours') return { coups, suite, campBloque: null, secondes };
+    garder({ coups: [...coups], secondes: { ...secondes } });
   }
   return arreteeAvantLaFin(null);
 }
 
 // Un PZL des Puzzles : `essai` attaque, `defense` (la reference) defend, chacun a son niveau (moteur/niveaux-kaiga.js) et sa reflexion.
-// Renvoie { ...tache, tours, resolu, coups, secondes (celles de l'essai) }, ou null si on l'a arrete.
-async function jouerUnPuzzleKaigaDuBanc(tache, essai, defense, kaiga, controle, suivi = () => {}, defenseComplete = false) {
+// Renvoie { ...tache, tours, resolu, coups, secondes (celles de l'essai) }, ou null si on l'a arrete. `reprise` : deroulerLePuzzleKaiga.
+async function jouerUnPuzzleKaigaDuBanc(tache, essai, defense, kaiga, controle, suivi = () => {}, defenseComplete = false, reprise = {}) {
   const { puzzle } = tache;
   const reglageDe = (camp) => {
     if (camp === puzzle.campGagnant) return { nom: 'essai', temps: essai.temps, ...rechercheKaigaDuBanc(essai) };
@@ -78,7 +84,7 @@ async function jouerUnPuzzleKaigaDuBanc(tache, essai, defense, kaiga, controle, 
     if (defenseComplete) return { nom: 'défense', temps: TEMPS_SANS_LIMITE_BANC, tours: puzzle.toursMaximum + 1, poids: { ...defense.poids, elagage: 0 } };
     return { nom: 'défense', temps: defense.temps, ...rechercheKaigaDuBanc(defense) };
   };
-  const ligne = await deroulerLePuzzleKaiga(puzzle, reglageDe, kaiga, controle, suivi);
+  const ligne = await deroulerLePuzzleKaiga(puzzle, reglageDe, kaiga, controle, suivi, reprise);
   if (!ligne) return null;
   const { coups, suite, campBloque, secondes } = ligne;
   // Le defenseur qui ne peut plus jouer a perdu.
@@ -100,16 +106,19 @@ async function verifierParLeSolveurGa(solveurGa, resultat) {
 }
 
 // Une serie de PZL du Grand Abalone (interface/banc-essais.js la lance), comme serieDePuzzlesDuBanc (interface/banc-essais-series.js).
-function serieDePuzzlesKaigaDuBanc(essais, reference, parametres, banc, puzzles) {
+// `reprise` : un banc exporte a reprendre, comme la-bas.
+function serieDePuzzlesKaigaDuBanc(essais, reference, parametres, banc, puzzles, reprise = null) {
   if (puzzles.length === 0) {
     window.alert('Aucun PZL du Grand Abalone entre ces tours : récoltez-en dans les parties (Récolter des puzzles), ou changez les tours mini et maxi.');
     return null;
   }
-  const taches = essais.flatMap((_, essai) => puzzles.map((puzzle) => ({ essai, puzzle })));
-  const resultats = [];
+  const taches = reprise?.taches ?? essais.flatMap((_, essai) => puzzles.map((puzzle) => ({ essai, puzzle })));
+  const resultats = [...(reprise?.resultats ?? [])];
+  const faites = tachesDejaFaites(resultats);
+  const points = pointsDeReprise(reprise);
   const solveurGa = parametres.solveur ? creerSolveurGa() : null;
   const jouer = async (tache, kaiga, suivi) => {
-    const resultat = await jouerUnPuzzleKaigaDuBanc(tache, essais[tache.essai], reference, kaiga, banc.controle(), suivi, parametres.defenseComplete);
+    const resultat = await jouerUnPuzzleKaigaDuBanc(tache, essais[tache.essai], reference, kaiga, banc.controle(), suivi, parametres.defenseComplete, points.de(tache));
     if (!resultat) return;
     if (solveurGa && resultat.resolu) {
       suivi({ etape: 'vérification par le solveur du Grand Abalone…' });
@@ -117,8 +126,10 @@ function serieDePuzzlesKaigaDuBanc(essais, reference, parametres, banc, puzzles)
       resultat.resolu = resultat.verdict === 'valide';
     }
     resultats.push(resultat);
+    points.oublier(tache);
   };
   const rendu = () => contenuDesPuzzles({ reference, essais, resultats, resume: resumeDesPuzzles(resultats, essais.length), parametres: { ...parametres, nombreDePuzzles: puzzles.length } });
   const libelle = (tache, numero) => `Puzzle ${numero}/${taches.length} — ${tache.essai + 1}. ${essais[tache.essai].nom} : ${tache.puzzle.nom}`;
-  return { taches, jouer, rendu, fait: () => resultats.length, unite: 'puzzles', libelle, creerMachine: creerKaiga };
+  const reprendre = () => ({ sorte: 'puzzles', essais, reference, parametres, taches, resultats, enCours: points.liste() });
+  return { taches, jouer, rendu, fait: () => resultats.length, unite: 'puzzles', libelle, creerMachine: creerKaiga, reprise: reprendre, dejaFaite: (tache) => faites.has(cleDeTacheDuBanc(tache)) };
 }

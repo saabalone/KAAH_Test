@@ -9,7 +9,7 @@
 // demiCoupsDuPuzzle, recolteDeLaPartie, premiersCoupsGagnants, entreeAvecSolutions,
 // entreeDuPuzzleRecolte, estReversible, nomReversible (moteur/banc-puzzles.js), lirePosition, couleursDuPlateau,
 // ecrireCoupNacreSansAmbiguite (moteur/notation.js), tousLesCoupsLegaux (moteur/regles.js),
-// MILLISECONDES_PAR_SECONDE_BANC (interface/banc-essais-partie.js) viennent de
+// MILLISECONDES_PAR_SECONDE_BANC (interface/banc-essais-partie.js), etatsDesCoupsDuBanc (moteur/banc-reprise.js) viennent de
 // fichiers charges avant celui-ci ; telechargerTexte (interface/fichiers.js), fichierPositionsMy
 // (moteur/positions-my.js), importerEntreesMy (interface/positions-my.js) servent une fois
 // la page chargee.
@@ -40,14 +40,17 @@ const enAttente = (controle) => (controle.pause ? new Promise((resoudre) => (con
 // (la reference) defend — jusqu'a la fin du puzzle et sans limite de temps si
 // `defenseComplete` (saab, 2026-10-08 : exacte partout, au prix du temps).
 // `tache` : { essai, puzzle }. Renvoie { ...tache, tours, resolu, coups,
-// secondes (celles de l'essai) }, ou null si on l'a arrete.
-async function jouerUnPuzzleDuBanc(tache, essai, defense, kai, controle, suivi = () => {}, defenseComplete = false) {
+// secondes (celles de l'essai) }, ou null si on l'a arrete. `reprise` : comme une partie (interface/banc-essais-partie.js,
+// jouerUnePartieDuBanc) ; le point : { coups, secondes }.
+async function jouerUnPuzzleDuBanc(tache, essai, defense, kai, controle, suivi = () => {}, defenseComplete = false, { depart = null, garder = () => {} } = {}) {
   const { puzzle } = tache;
   const demiCoups = demiCoupsDuPuzzle(puzzle);
-  let etat = puzzle.position;
-  const historique = [ecrirePosition(etat)];
-  const coups = [];
-  let secondes = 0;
+  const rejoues = depart ? etatsDesCoupsDuBanc(puzzle.position, depart.coups) : null;
+  let etat = rejoues?.at(-1) ?? puzzle.position;
+  const historique = (rejoues ?? [etat]).map(ecrirePosition);
+  const coups = rejoues ? [...depart.coups] : [];
+  let secondes = rejoues ? depart.secondes : 0;
+  if (coups.length > 0) suivi({ coupsJoues: [...coups] });
   const fin = (resolu) => ({ ...tache, tours: puzzle.toursMaximum, resolu, coups, secondes });
   while (coups.length < demiCoups) {
     if (controle.arret) return null;
@@ -84,6 +87,7 @@ async function jouerUnPuzzleDuBanc(tache, essai, defense, kai, controle, suivi =
     const ejectionsDuGagnant = puzzle.campGagnant === 'noir' ? etat.billesEjecteesBlanches : etat.billesEjecteesNoires;
     const suite = etatDuPuzzle(puzzle, { coupsJoues: coups, ejectionsDuGagnant, vainqueur: etat.vainqueur });
     if (suite.resultat !== 'en cours') return fin(suite.resultat === 'resolu');
+    garder({ coups: [...coups], secondes });
   }
   return fin(false);
 }

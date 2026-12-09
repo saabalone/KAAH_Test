@@ -224,6 +224,13 @@ function actualiserNomJoueur(svg, camp, nombreEjecteesDeCeCamp) {
 // "Nulle".
 // `actionnable` : la partie est vivante sur la position regardee (les boutons d'abandon
 // et de nulle sont alors utilisables).
+// « Tour 3² » : au Grand Abalone, le petit chiffre dit le coup du demi-tour a jouer (moteur/arbre-marques.js,
+// coupDuTourAMontrer ; saab, 2026-12-09) ; `coup` null : le numero seul.
+const PETITS_CHIFFRES_DU_COUP = { 1: '¹', 2: '²' };
+function texteDuTour(tour, coup) {
+  return `${tour}${PETITS_CHIFFRES_DU_COUP[coup] ?? ''}`;
+}
+
 function actualiserTrait(svg, joueurAuTrait, tour, gagnant, actionnable = false, optionsFin = false, finPermise = () => true) {
   for (const camp of ['noir', 'blanc']) {
     const groupe = svg.querySelector(`#nom-${camp}`);

@@ -73,6 +73,9 @@ function demarrerEmbranchement(elements) {
           coupRemonte = branche.coup;
           surRemonter(index);
         });
+      } else if (index === 1 && branches[0].estOrigine) {
+        // Sous la ligne jouee d'une partie qui n'est pas Test : grise, il explique pourquoi (rendu/arbre-ligne.js).
+        boutonBranchePrincipaleProtegee(remonter);
       } else {
         remonter.classList.add('invisible');
         remonter.disabled = true;

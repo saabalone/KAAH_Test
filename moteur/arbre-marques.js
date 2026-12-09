@@ -173,6 +173,14 @@ function rangDansLeDemiTour(rang) {
   return place;
 }
 
+// Le petit 1 ou 2 du Tour sur le plateau (saab, 2026-12-09 : « pour savoir sur quel coup on est en train de jouer ») : la
+// place du coup numero `rang` dans son demi-tour, quand ce demi-tour a plusieurs coups ; null en Abalone et pour un coup
+// seul (Noir au premier tour du Grand Abalone).
+function coupDuTourAMontrer(rang) {
+  const seul = rangDansLeDemiTour(rang) === 1 && campDuCoup(rang + 1) !== campDuCoup(rang);
+  return seul ? null : rangDansLeDemiTour(rang);
+}
+
 function campDuCoup(rang) {
   const forme = formeDuPlateau();
   const decalage = forme.coupsParTour - forme.coupsAuPremierTour;

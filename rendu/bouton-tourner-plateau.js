@@ -23,11 +23,16 @@ const DECALAGE_HAUT_TOURNER_PLATEAU = RAYON_PISTE;
 // pres (rendu/compteur-occurrences.js). `cote` : le cote haut-gauche de l'hexagone (coteHautGauche), dont le cote bas-gauche,
 // celui de la corde ici, est le reflet. Centre entre la barre et la corde, a la hauteur de son haut, la ou elles sont le
 // plus proches (saab : « il touche Occ donc décale qu'il soit bien centré dans cet espace vide »).
-function dessinerBoutonTournerPlateau(svg, casesDuBas, limites, cote) {
+// Renvoie le coin haut-gauche du carre : { xGauche, yHaut }. Inverser les camps (rendu/bouton-inverser-camps.js) en prend le reflet.
+function placeDuBoutonTournerPlateau(casesDuBas, limites, cote) {
   const yHaut = Math.min(...casesDuBas.map(({ y }) => y)) - RAYON_PISTE - JEU_PISTE - DECALAGE_HAUT_TOURNER_PLATEAU - COTE_BOUTON_TOURNER_PLATEAU;
   const xBarreOcc = limites.xMin - MARGE_VIEWBOX_CADRE;
   const xCorde = (cote.exterieur + DEBORD_DU_TRAIT_DE_LA_CORDE + cote.normale.y * yHaut) / cote.normale.x;
-  const xGauche = (xBarreOcc + xCorde - COTE_BOUTON_TOURNER_PLATEAU) / 2;
+  return { xGauche: (xBarreOcc + xCorde - COTE_BOUTON_TOURNER_PLATEAU) / 2, yHaut };
+}
+
+function dessinerBoutonTournerPlateau(svg, casesDuBas, limites, cote) {
+  const { xGauche, yHaut } = placeDuBoutonTournerPlateau(casesDuBas, limites, cote);
   const bouton = creerElementSVG('g', { class: 'bouton-tourner-plateau', role: 'button', 'aria-label': TITRE_BOUTON_TOURNER_PLATEAU });
   const titre = creerElementSVG('title', {});
   titre.textContent = TITRE_BOUTON_TOURNER_PLATEAU;

@@ -42,8 +42,8 @@
 // creerEtiquetteVide, creerBoutonSupprimer, creerBoutonRepli, creerNumero,
 // creerSuffixes, creerSuffixesVide et texteDuCoup viennent de
 // rendu/arbre-ligne.js ; nomsDesMachines, resultatDeLaMachine, campDeLaMachine,
-// gardeDansLeResume et estUneBrancheDeBranche de moteur/resume-sequence.js —
-// tous charges avant celui-ci dans index.html.
+// gardeDansLeResume et estUneBrancheDeBranche de moteur/resume-sequence.js,
+// cheminsEgaux de moteur/arbre.js — tous charges avant celui-ci dans index.html.
 
 // `arbre` : voir moteur/arbre.js. `cheminsReplies` : un Set de chemins
 // (chaque chemin encode en texte, ex. "0.1") dont la branche ne doit pas
@@ -131,7 +131,10 @@ function ajouterNomsDesMachines(conteneur, arbre, coups) {
 // ligne sans rien a garder n'est pas dessinee, mais sa suite l'est ; un coup
 // replie l'est toujours (son triangle reste a portee).
 function dessinerTour(conteneur, enfantsNoirs, etatParentDesNoirs, cheminParent, numeroTour, arbre, cheminsReplies, datesParChemin, rappels, options) {
-  const garde = (noeud, freres, chemin, replie) => !options.resume || replie || gardeDansLeResume(noeud, freres, chemin, arbre.chemin);
+  // Commentes seulement (options.commentes, saab 2026-12-09) : un coup du demi-tour a un commentaire, ou c'est le coup regarde.
+  const commente = (demiTour, chemin) => demiTour.some(({ noeud }) => noeud.commentaire?.trim()) || cheminsEgaux(chemin, arbre.chemin);
+  const garde = (demiTour, freres, chemin, replie) =>
+    replie || ((!options.resume || gardeDansLeResume(demiTour.at(-1).noeud, freres, chemin, arbre.chemin)) && (!options.commentes || commente(demiTour, chemin)));
   const dejaMontres = new Set(); // les coups noirs deja ecrits, quand deux demi-tours commencent par le meme
   for (const demiTourNoir of demiToursDepuis(enfantsNoirs, cheminParent, etatParentDesNoirs)) {
     const dernierNoir = demiTourNoir.at(-1);
@@ -143,7 +146,7 @@ function dessinerTour(conteneur, enfantsNoirs, etatParentDesNoirs, cheminParent,
     // qui suit) : independant du repli de chaque reponse blanche, qui ne
     // masque que sa propre suite (voir plus bas).
     const replieNoir = enfantsBlancs.length > 0 && cheminsReplies.has(cleNoir);
-    const gardeNoir = garde(noeudNoir, dernierNoir.freres, cheminNoir, replieNoir);
+    const gardeNoir = garde(demiTourNoir, dernierNoir.freres, cheminNoir, replieNoir);
     const segmentNoir = {
       cheminRepli: cleNoir,
       aDesEnfantsPourRepli: enfantsBlancs.length > 0,
@@ -171,7 +174,7 @@ function dessinerTour(conteneur, enfantsNoirs, etatParentDesNoirs, cheminParent,
       const replieeBlanc = noeudBlanc.enfants.length > 0 && cheminsReplies.has(cheminBlanc.join('.'));
       const noirSurLaLigne = indexBlanc === 0;
 
-      if (garde(noeudBlanc, freres, cheminBlanc, replieeBlanc) || (noirSurLaLigne && gardeNoir)) {
+      if (garde(demiTourBlanc, freres, cheminBlanc, replieeBlanc) || (noirSurLaLigne && gardeNoir)) {
         ajouterSegment(conteneur, noirSurLaLigne ? segmentNoir : null, arbre, rappels, datesParChemin);
         ajouterSegment(
           conteneur,

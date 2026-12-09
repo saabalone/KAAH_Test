@@ -42,14 +42,13 @@
 // boutonCopier, boutonSeulementCommentes }. `rappels` : { surClicNoeud(chemin),
 // surCommentaireModifie(chemin, texte), surAffichageChange() } — fournis par
 // interface/saisie.js (voir la meme convention que interface/sequence.js).
-// `affichage` : { cheminsReplies, masquerBrDeBr, resume }, PARTAGE avec la Sequence
+// `affichage` : { cheminsReplies, masquerBrDeBr, resume, commentes }, PARTAGE avec la Sequence
 // (interface/sequence.js) : les memes branches ouvertes, et le meme resume, des deux
 // cotes (saab, 2026-11-11 : « il faut que Commentaire et Séquence soient repliés pareil »).
-function demarrerAffichageCommentaires(elements, rappels, affichage = { cheminsReplies: new Set(), masquerBrDeBr: false, resume: false }) {
+function demarrerAffichageCommentaires(elements, rappels, affichage = { cheminsReplies: new Set(), masquerBrDeBr: false, resume: false, commentes: false }) {
   const { cheminsReplies } = affichage;
   const cheminsDeplies = new Set();
   let filtreTexte = '';
-  let seulementCommentes = false;
   let touteReplie = false;
   let dernierArbre = null;
 
@@ -59,11 +58,11 @@ function demarrerAffichageCommentaires(elements, rappels, affichage = { cheminsR
   });
 
   // Les coups commentes seulement (saab, 2026-11-10 : « rechercher tous les coups qui ont un commentaire ») : orange
-  // quand c'est actif.
+  // quand c'est actif. Partage avec la Sequence, comme le resume (saab, 2026-12-09 : « tu peux le rajouter dans Séquence »).
   elements.boutonSeulementCommentes?.addEventListener('click', () => {
-    seulementCommentes = !seulementCommentes;
-    elements.boutonSeulementCommentes.classList.toggle('bouton-actif', seulementCommentes);
+    affichage.commentes = !affichage.commentes;
     if (dernierArbre) rafraichir(dernierArbre);
+    rappels.surAffichageChange?.();
   });
 
   // Le resume, le meme que celui de la Sequence (rendu/commentaires-html.js) : orange quand il est actif.
@@ -105,11 +104,12 @@ function demarrerAffichageCommentaires(elements, rappels, affichage = { cheminsR
 
   function rafraichir(arbre) {
     elements.boutonResume?.classList.toggle('bouton-actif', affichage.resume);
+    elements.boutonSeulementCommentes?.classList.toggle('bouton-actif', affichage.commentes);
     const etat = {
       cheminsReplies,
       cheminsDeplies,
       filtreTexte,
-      seulementCommentes,
+      seulementCommentes: affichage.commentes,
       masquerBrDeBr: affichage.masquerBrDeBr,
       resume: affichage.resume,
       etiquettesOccurrences: calculerEtiquettesOccurrences(arbre),

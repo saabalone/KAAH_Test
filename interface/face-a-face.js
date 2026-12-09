@@ -111,7 +111,9 @@ function verrouillerPaysage(verrouiller) {
 // garde le dernier camp connu.
 function signalerCampAuTrait(joueurAuTrait) {
   if (!joueurAuTrait) return;
-  const campDuHaut = document.body.classList.contains('plateau-retourne') ? 'noir' : 'blanc';
+  // Camps inverses (moteur/inversion-camps.js) : les joueurs ont change de couleur, pas de place.
+  const enHautNoir = document.body.classList.contains('plateau-retourne') !== document.body.classList.contains('camps-inverses');
+  const campDuHaut = enHautNoir ? 'noir' : 'blanc';
   document.body.classList.toggle('trait-en-haut', joueurAuTrait === campDuHaut);
 }
 

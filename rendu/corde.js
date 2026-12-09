@@ -195,7 +195,9 @@ function pouliesDemiCorde(svg, enHaut) {
 // `hexFond` : la couleur du plateau (board.bg_color) ; il la suit ensuite en
 // direct avec le plateau (rendu/cadre-plateau.js, actualiserCouleurCadrePlateau).
 // Rien si le plateau n'est pas affiche (aucune position mesurable).
-function dessinerCorde(svg, hexFond) {
+// `campHaut` : le camp assis en haut — Blanc, sauf plateau retourne ou camps inverses (moteur/inversion-camps.js : seule la
+// corde change de cote, pas le plateau).
+function dessinerCorde(svg, hexFond, campHaut) {
   if (!svg.getScreenCTM() || svg.getBoundingClientRect().width === 0) return;
   const haut = cheminDeCourroie(tracerCourroie(pouliesDemiCorde(svg, true)));
   const bas = cheminDeCourroie(tracerCourroie(pouliesDemiCorde(svg, false)), true);
@@ -205,8 +207,6 @@ function dessinerCorde(svg, hexFond) {
   const premier = svg.querySelector('.decor-fige') ?? svg.querySelector('.fond-plateau');
   svg.insertBefore(fond, premier);
 
-  // Le camp du haut : Blanc, sauf plateau retourne.
-  const campHaut = sensDuPlateau === 1 ? 'blanc' : 'noir';
   const campBas = campHaut === 'blanc' ? 'noir' : 'blanc';
   const cordes = creerElementSVG('g', { class: 'cordes' });
   // Le lisere gris (saab, 2026-11-01 : « une petite ligne grise autour de la corde pour voir le coté noir sur fond

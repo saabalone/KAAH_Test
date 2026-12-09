@@ -10,7 +10,7 @@
 // (moteur/coups-varies.js), margeDuHasard (moteur/hasard.js),
 // reglageDeLaPhase (moteur/ia-phase.js), tousLesCoupsLegaux (moteur/regles.js), couleursDuPlateau (moteur/partie.js), lireCoupNacre
 // (moteur/notation.js), toursDuSolveurEnFin, questionAuSolveurEnFin, coupDuSolveurEnFin (moteur/solveur-en-fin.js), cleDeSolution,
-// solutionsDeLaSequence, solutionsDeLAdversaire (moteur/sequence-prevue.js) viennent de fichiers charges avant celui-ci ; RECHERCHE_SANS_LIMITE_MS (interface/banc-essais-puzzles.js), seulement a l'usage.
+// solutionsDeLaSequence, solutionsDeLAdversaire (moteur/sequence-prevue.js), hasardQuiCompte, etatsDesCoupsDuBanc (moteur/banc-reprise.js) viennent de fichiers charges avant celui-ci ; RECHERCHE_SANS_LIMITE_MS (interface/banc-essais-puzzles.js), seulement a l'usage.
 
 const POSITION_DEPART_BANC = '0a12b123c23g78h789i89_0a45b456c56g45h456i56'; // la Marguerite belge
 const GRAINE_MAX_BANC = 1e9;
@@ -32,18 +32,25 @@ const scoreDuBanc = (etat) => `-${etat.billesEjecteesNoires}-${etat.billesEjecte
 // Renvoie la partie (`tache` et { fin, etats (chaque position, la derniere
 // comprise), coups, livre, occurrences (l'Occ de chaque coup, moteur/banc-essais.js),
 // tours, score, secondesEssai }) ou null si elle a ete arretee.
-async function jouerUnePartieDuBanc(tache, reference, essai, parametres, kai, base, controle, suivi = () => {}) {
+// `reprise` (un banc repris, interface/banc-essais-reprise.js) : { depart (le point de reprise d'une partie coupee par l'export, ou
+// null), garder(point) (appele apres chaque coup) } ; le point : { coups, livre, coupsDeLaReference, secondesEssai, tirages }.
+async function jouerUnePartieDuBanc(tache, reference, essai, parametres, kai, base, controle, suivi = () => {}, { depart = null, garder = () => {} } = {}) {
   const livre = base?.size > 0 ? base : null;
-  const hasard = hasardDuBanc(tache.graine);
   // `tache.position` : une autre position de depart (les variantes des ceintures des IA).
-  let etat = { ...lirePosition(tache.position ?? POSITION_DEPART_BANC), joueurAuTrait: 'noir' };
-  const historique = [ecrirePosition(etat)];
-  const etats = [etat]; // pour la recolte des puzzles (interface/banc-essais-puzzles.js)
-  const coups = [];
-  const dansLivre = [];
-  let coupsDeLaReference = 0;
-  let secondesEssai = 0;
+  const premier = { ...lirePosition(tache.position ?? POSITION_DEPART_BANC), joueurAuTrait: 'noir' };
+  // Reprise : ses coups rejoues (un coup illisible : la partie recommence).
+  const rejoues = depart ? etatsDesCoupsDuBanc(premier, depart.coups) : null;
+  const avant = rejoues ? depart : { coups: [], livre: [], coupsDeLaReference: 0, secondesEssai: 0, tirages: 0 };
+  const hasard = hasardQuiCompte(hasardDuBanc(tache.graine), avant.tirages);
+  const etats = rejoues ?? [premier]; // pour la recolte des puzzles (interface/banc-essais-puzzles.js)
+  let etat = etats.at(-1);
+  const historique = etats.map(ecrirePosition);
+  const coups = [...avant.coups];
+  const dansLivre = [...avant.livre];
+  let coupsDeLaReference = avant.coupsDeLaReference;
+  let secondesEssai = avant.secondesEssai;
   let fin = null;
+  if (coups.length > 0) suivi({ coupsJoues: [...coups] });
   const suiteDuSolveur = new Map(); // cleDeSolution -> texte du coup, pour les deux camps
 
   while (!fin) {
@@ -100,6 +107,7 @@ async function jouerUnePartieDuBanc(tache, reference, essai, parametres, kai, ba
     historique.push(ecrirePosition(etat));
     etats.push(etat);
     fin = finDeLaPartieDuBanc(etat, historique, coups.length);
+    if (!fin) garder({ coups: [...coups], livre: [...dansLivre], coupsDeLaReference, secondesEssai, tirages: hasard.tirages });
   }
   return { ...tache, fin, etats, coups, livre: dansLivre, occurrences: occurrencesDesCoups(historique), tours: Math.ceil(coups.length / 2), score: scoreDuBanc(etat), secondesEssai };
 }

@@ -17,7 +17,7 @@
 // (moteur/ia.js), jouerUnePartieDuBanc, GRAINE_MAX_BANC, MILLISECONDES_PAR_SECONDE_BANC
 // (interface/banc-essais-partie.js), etatDuPuzzle (moteur/puzzles.js), ecrirePosition
 // (moteur/notation.js), appliquerCoup (moteur/partie.js), nomDeLaCeinture
-// (interface/entrainement-ceintures.js), RESULTAT_NULLE (moteur/entrainement-serie.js),
+// (interface/entrainement-ceintures.js), RESULTAT_NULLE (moteur/entrainement-serie.js), etatsDesCoupsDuBanc (moteur/banc-reprise.js),
 // PREMIERS_COUPS_VARIES (moteur/banc-essais.js) viennent de fichiers charges avant celui-ci.
 
 const CLE_CEINTURES_DES_IA = 'kaah-ceintures-ia';
@@ -51,14 +51,16 @@ function reglageDuBancPourLaMachine(brut) {
 // Depuis le 2026-11-22 (saab : « On coche partout »), la regle « nulle reussie » de la serie la
 // compte comme une victoire, ici comme pour un joueur.
 // Renvoie { reussi (vrai, faux ou RESULTAT_NULLE), issue } ou null (arretee).
-async function jouerLaVarianteDuPassage(jeu, variante, candidat, grade, base, kai, controle, suivi) {
+// `reprise` (un banc repris) : { depart, garder } comme une partie du banc (interface/banc-essais-partie.js), le point gardant aussi
+// la graine de la partie.
+async function jouerLaVarianteDuPassage(jeu, variante, candidat, grade, base, kai, controle, suivi, { depart = null, garder = () => {} } = {}) {
   const campDeLIA = jeu.sens === 'aller' ? 'noir' : 'blanc';
   const machine = reglageDuBancPourLaMachine(machineDesCeintures({ niveau: grade.niveau, elagage: grade.ia.elagage, reflexionMax: grade.ia.reflexion, livre: true }));
   const position = positionAvecHandicap(variante.texteBrut, campDeLIA, grade.handicap);
-  const tache = { referenceNoir: campDeLIA === 'blanc', graine: Math.floor(Math.random() * GRAINE_MAX_BANC), position };
+  const tache = { referenceNoir: campDeLIA === 'blanc', graine: depart?.graine ?? Math.floor(Math.random() * GRAINE_MAX_BANC), position };
   // Une partie a regarder sur le petit plateau (interface/banc-essais-ceintures-page.js).
   suivi({ partie: { position, essaiNoir: campDeLIA === 'noir', adversaire: `machine ${CEINTURES[jeu.ceinture].nom.toLowerCase()} (niv. ${grade.niveau})`, titre: `${CEINTURES[jeu.ceinture].nom}, ${variante.nom} (${jeu.sens})` } });
-  const partie = await jouerUnePartieDuBanc(tache, machine, candidat, { hasard: 0, livre: true, premiersCoupsVaries: PREMIERS_COUPS_VARIES }, kai, base, controle, suivi);
+  const partie = await jouerUnePartieDuBanc(tache, machine, candidat, { hasard: 0, livre: true, premiersCoupsVaries: PREMIERS_COUPS_VARIES }, kai, base, controle, suivi, { depart, garder: (point) => garder({ ...point, graine: tache.graine }) });
   if (!partie) return null;
   const reussi = partie.fin.startsWith(DEBUT_D_UNE_NULLE_DU_BANC) ? RESULTAT_NULLE : partie.fin === campDeLIA;
   return { reussi, issue: `${partie.fin} ${partie.score}, ${partie.coups.length} coups` };
@@ -75,12 +77,14 @@ const marqueDuResultatDuPassage = (reussi) => (reussi === RESULTAT_NULLE ? '=' :
 // racine le gain en 3 (d4b4) et elle joue un gain en 5, trop tard pour le PZL. Saab, 2026-10-23 :
 // « adapter l'élagage aussi pour les PZL -4-4 ou autres, comme ce n'est que pour tester les
 // ceintures » — l'IA testee y cherche sans elagage (ef ne couvrait que les -5-5). Renvoie { reussi
-// (moteur, issueDuPuzzle), issue } ou null (arretee).
-async function jouerLePuzzleDuPassage(jeu, puzzle, candidat, options, kai, controle, suivi) {
-  let etat = puzzle.position;
-  const historique = [ecrirePosition(etat)];
-  const coups = [];
+// (moteur, issueDuPuzzle), issue } ou null (arretee). `reprise` : comme une variante ; le point : { coups }.
+async function jouerLePuzzleDuPassage(jeu, puzzle, candidat, options, kai, controle, suivi, { depart = null, garder = () => {} } = {}) {
+  const rejoues = depart ? etatsDesCoupsDuBanc(puzzle.position, depart.coups) : null;
+  let etat = rejoues?.at(-1) ?? puzzle.position;
+  const historique = (rejoues ?? [etat]).map(ecrirePosition);
+  const coups = rejoues ? [...depart.coups] : [];
   suivi({ partie: { position: historique[0], essaiNoir: campDansLePuzzle(jeu.sens, puzzle.campGagnant) === 'noir', adversaire: 'machine du PZL', titre: `${CEINTURES[jeu.ceinture].nom}, ${puzzle.nom} (${jeu.sens})` } });
+  if (coups.length > 0) suivi({ coupsJoues: [...coups] });
   for (;;) {
     if (controle.arret) return null;
     if (controle.pause) await new Promise((resoudre) => (controle.reprendre = resoudre));
@@ -114,5 +118,6 @@ async function jouerLePuzzleDuPassage(jeu, puzzle, candidat, options, kai, contr
     const ejectionsDuGagnant = puzzle.campGagnant === 'noir' ? etat.billesEjecteesBlanches : etat.billesEjecteesNoires;
     const issue = issueDuPuzzle(attaqueDansLePuzzle(jeu.sens, puzzle.campGagnant), etatDuPuzzle(puzzle, { coupsJoues: coups, ejectionsDuGagnant, vainqueur: etat.vainqueur }), options.pzlDernierTour);
     if (issue !== null) return { reussi: issue, issue: `${coups.length} coups` };
+    garder({ coups: [...coups] });
   }
 }
