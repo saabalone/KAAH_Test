@@ -969,6 +969,7 @@
         <p>Toujours deux touchers.<br>
           Pour un groupe, touchez sa première bille.<br>
           Un groupe : 2 ou 3 billes (4 au Grand Abalone).</p>
+        <p>Où sont les cases vertes : voir <button type="button" class="lien-aide" data-point="aide-mode-affichage-coup">Mode d'affichage coup</button>.</p>
       </details>
       <details open id="aide-demarrer-et-mettre-en-pause" class="aide-point">
         <summary><span>Démarrer et mettre en pause</span></summary>
@@ -1044,6 +1045,28 @@
           Touchez <b>Valider</b> (vert) une fois.<br>
           Un seul nom tapé sur deux : KAAH demande si l'autre reste ainsi.</p>
       </details>
+      <details id="aide-mode-affichage-coup" class="aide-point">
+        <summary><span>Mode d'affichage coup</span></summary>
+        <p><b>Ronds verts</b>, dans la boîte du nom et dans Nouvelle partie : où toucher pour jouer.</p>
+        <p><b>Nacre</b> : la case du coup Nacre, comme avant.<br>
+          Sur une poussée, c'est la bille adverse poussée.<br>
+          <b>Nacre étendu</b> : sur une poussée, le trou où arrive la dernière bille poussée.<br>
+          Sur une éjection, il n'y a pas de trou : la case du bord de la bille éjectée.<br>
+          Seules les poussées changent.<br>
+          Chaque joueur coche l'un, l'autre ou les deux, jamais aucun.<br>
+          Retenu sur cet appareil pour chaque nom : après Inverser les camps, chacun garde le sien.</p>
+      </details>
+      <details class="aide-point">
+        <summary><span>Le fond : Orion ou votre image</span></summary>
+        <p>Le plateau arrive de l'espace, devant la constellation d'Orion.<br>
+          Touchez le fond pour le faire venir ; deux fois, il arrive tout de suite.<br>
+          Réglages &gt; Plateau : la case <b>Orion</b> et la durée de l'arrivée.</p>
+        <p><b>Importer une image</b> : une photo ou un dessin à la place d'Orion.<br>
+          Toute taille convient : KAAH la réduit lui-même (quelques centaines de Ko).<br>
+          Elle remplit l'écran sans être déformée ; ce qui dépasse est rogné.<br>
+          Elle reste sur cet appareil, jamais dans le fichier de réglages.<br>
+          Le bouton <b>Orion</b>, à côté, la retire : Orion revient.</p>
+      </details>
       <details class="aide-point">
         <summary><span>La corde autour du plateau</span></summary>
         <p>Noire du côté de Noir, qui a commencé.<br>
@@ -1069,7 +1092,7 @@
         <p>C'est le texte au-dessus du nom de la partie.<br>
           Il donne la position en notation compressée.<br>
           Touchez-le pour la copier.<br>
-          Il montre aussi ses 12 permutations (chapitre Permutations).</p>
+          Il montre aussi ses 12 permutations (chapitre <button type="button" class="lien-aide" data-point="aide-chapitre-permutations">Permutations</button>).</p>
       </details>
       <details id="aide-l-evaluation" class="aide-point">
         <summary><span>L'évaluation</span></summary>
@@ -1240,7 +1263,7 @@
           <b>Créer partie</b> rejoue une suite de coups collée (Nacre ou AbaPro).<br>
           Ce bouton est aussi dans Mes parties.</p>
         <p>Dans Puzzles, une case propose une <b>orientation aléatoire</b>.<br>
-          Voir le chapitre Permutations.</p>
+          Voir le chapitre <button type="button" class="lien-aide" data-point="aide-chapitre-permutations">Permutations</button>.</p>
       </details>
       <details id="aide-conseils" class="aide-point">
         <summary><span><span data-icone="bouton-conseils">Conseils</span></span></summary>
@@ -1317,7 +1340,7 @@
       <details class="aide-point">
         <summary><span><span data-icone="bouton-face-a-face">Face-à-face</span></span></summary>
         <p>Deux joueurs de chaque côté d'un téléphone posé à plat.<br>
-          Voir le chapitre Mode Face-à-face.</p>
+          Voir le chapitre <button type="button" class="lien-aide" data-point="aide-chapitre-face-a-face">Mode Face-à-face</button>.</p>
       </details>
       <details class="aide-point">
         <summary><span><span data-icone="bouton-sons">Sons</span></span></summary>
@@ -1505,7 +1528,7 @@
           – en <b>violet</b> : sur un ordinateur ;<br>
           – en <b>orange</b> : dans vos parties de cette variante ;<br>
           – en <b>rouge</b> : le temps choisi l'arrêtera souvent avant.</p>
-        <p>Tous les niveaux : voir « Combien de temps réfléchit la machine ? ».</p>
+        <p>Tous les niveaux : voir <button type="button" class="lien-aide" data-point="aide-temps-des-machines">« Combien de temps réfléchit la machine ? »</button>.</p>
       </details>
       <details id="aide-temps-des-machines" class="aide-point">
         <summary><span>Combien de temps réfléchit la machine ?</span></summary>
@@ -2710,7 +2733,7 @@
       </details>
     </details>
 
-    <details>
+    <details id="aide-chapitre-permutations">
       <summary>Permutations</summary>
       <details id="aide-les-12-permutations-d-une-position" class="aide-point">
         <summary><span>Les 12 permutations d'une position</span></summary>
@@ -2882,7 +2905,7 @@
       </details>
     </details>
 
-    <details>
+    <details id="aide-chapitre-face-a-face">
       <summary data-icones="bouton-face-a-face">Mode Face-à-face</summary>
       <details id="aide-jouer-en-face-a-face" class="aide-point">
         <summary data-icones="bouton-face-a-face"><span>Jouer en face-à-face</span></summary>
@@ -3166,7 +3189,14 @@
           <input id="case-arrivee-orion" type="checkbox" />
           Orion
         </label>
-        <label class="ligne-couleur" title="À l'ouverture de KAAH et à chaque changement de plateau (Abalone, Grand Abalone) : touchez Orion, le plateau arrive en ce temps-là ; un autre toucher l'amène tout de suite. 0 : pas d'arrivée">Arrivée du plateau (s) <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="nombre-duree-arrivee" class="nombre-reglage" type="number" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
+        <label class="ligne-couleur" title="À l'ouverture de KAAH et à chaque changement de plateau (Abalone, Grand Abalone) : touchez le fond, le plateau arrive en ce temps-là ; un autre toucher l'amène tout de suite. 0 : pas d'arrivée">Arrivée du plateau (s) <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="nombre-duree-arrivee" class="nombre-reglage" type="number" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
+        <!-- Saab, 2026-12-09 : une image a la place d'Orion (interface/fond-image.js). -->
+        <div class="ligne-reglage ligne-fond-image">
+          <button id="bouton-importer-fond" class="bouton-dialogue" type="button" title="Une image de cet appareil à la place d'Orion (avec Fond d'Orion coché) : KAAH la réduit lui-même, toute taille convient">Importer une image</button>
+          <button id="bouton-fond-orion" class="bouton-dialogue" type="button" title="Retire l'image importée : Orion revient">Orion</button>
+          <span id="poids-fond-image" class="note-reglages"></span>
+          <input id="champ-fichier-fond" type="file" accept="image/*" hidden />
+        </div>
       </details>
 
       <details class="rubrique-reglages" data-rubrique="coordonnees">
@@ -4014,6 +4044,12 @@
         </div>
         <!-- Les noms deja donnes, a toucher (saab, 2026-10-31 ; interface/noms-connus.js). -->
         <div class="noms-connus" hidden></div>
+        <!-- Ses ronds verts (saab, 2026-12-09), interface/destinations-joueur.js. -->
+        <div class="ligne-ronds-verts">
+          <span title="Où toucher pour jouer : les ronds verts qui apparaissent après avoir touché une bille">Ronds verts :</span>
+          <label title="La case du coup Nacre : sur une poussée, la bille adverse poussée"><input class="case-ronds-nacre" type="checkbox" /> Nacre</label>
+          <label title="Sur une poussée, le trou où arrive la dernière bille poussée ; sur une éjection, la case du bord de la bille éjectée. Sinon comme Nacre"><input class="case-ronds-etendu" type="checkbox" /> Nacre étendu</label>
+        </div>
         <div class="reglages-machine" hidden>
           <!-- Les boutons 1 a NIVEAU_MAX_IA : interface/choix-joueurs.js. -->
           <div class="ligne-choix-machine ligne-niveaux"><span>Niveau</span></div>
@@ -4046,6 +4082,12 @@
         </div>
         <!-- Les noms deja donnes, a toucher (saab, 2026-10-31 ; interface/noms-connus.js). -->
         <div class="noms-connus" hidden></div>
+        <!-- Ses ronds verts (saab, 2026-12-09), interface/destinations-joueur.js. -->
+        <div class="ligne-ronds-verts">
+          <span title="Où toucher pour jouer : les ronds verts qui apparaissent après avoir touché une bille">Ronds verts :</span>
+          <label title="La case du coup Nacre : sur une poussée, la bille adverse poussée"><input class="case-ronds-nacre" type="checkbox" /> Nacre</label>
+          <label title="Sur une poussée, le trou où arrive la dernière bille poussée ; sur une éjection, la case du bord de la bille éjectée. Sinon comme Nacre"><input class="case-ronds-etendu" type="checkbox" /> Nacre étendu</label>
+        </div>
         <div class="reglages-machine" hidden>
           <!-- Les boutons 1 a NIVEAU_MAX_IA : interface/choix-joueurs.js. -->
           <div class="ligne-choix-machine ligne-niveaux"><span>Niveau</span></div>
@@ -4153,6 +4195,12 @@
       <!-- Et retirer des billes du depart (saab, 2026-12-08), en les touchant sur le plateau : interface/retrait-billes.js. -->
       <button id="bouton-retirer-billes" class="bouton-dialogue" type="button" title="Ferme cette fenêtre : touchez sur le plateau les billes à retirer (retouchée, une bille revient), puis Terminer recommence la partie sans elles">Retirer des billes</button>
       <p id="note-handicap-nom" class="note-reglages" hidden>Partie commencée : le handicap se règle avant le 1er coup (Nouvelle partie, ou Same en fin de partie).</p>
+    </div>
+    <!-- Les ronds verts de ce joueur (saab, 2026-12-09), interface/destinations-joueur.js. -->
+    <div class="ligne-ronds-verts">
+      <span title="Où toucher pour jouer : les ronds verts qui apparaissent après avoir touché une bille">Ronds verts :</span>
+      <label title="La case du coup Nacre : sur une poussée, la bille adverse poussée"><input id="case-ronds-nacre" type="checkbox" /> Nacre</label>
+      <label title="Sur une poussée, le trou où arrive la dernière bille poussée ; sur une éjection, la case du bord de la bille éjectée. Sinon comme Nacre"><input id="case-ronds-etendu" type="checkbox" /> Nacre étendu</label>
     </div>
     <p id="message-nom-joueur" class="message-nom-obligatoire" hidden>Votre nom est obligatoire : touchez-en un ci-dessus ou tapez le vôtre (pas Joueur_1).</p>
     <!-- Phase 32 (saab) : pour une machine, Arret (elle joue tout de suite son
@@ -4360,7 +4408,7 @@
     <p id="message-demarrage-pendules" class="message-demarrage" hidden>
       <!-- Une indication par ligne (saab, 2026-10-01 : « sinon on melange tout »). Tant que le plateau attend au loin,
            seulement la premiere, puis les autres (saab, 2026-11-30 ; interface/arrivee-plateau.js, .attente-orion). -->
-      <span class="ligne-rappel ligne-orion">Touchez Orion pour faire venir le plateau.</span>
+      <span class="ligne-rappel ligne-orion">Touchez le fond pour faire venir le plateau.</span>
       <span class="ligne-rappel ligne-orion">Touchez 2 fois : le plateau apparaît tout de suite, sans progression.</span>
       <span class="ligne-rappel">Touchez une pendule pour démarrer ou mettre en pause la partie.</span>
       <span class="ligne-rappel">À deux autour d'une table : passez en Face-à-face.</span>
@@ -4646,6 +4694,7 @@
   <script src="./interface/langue.js"></script>
   <script src="./moteur/plateau.js"></script>
   <script src="./moteur/regles.js"></script>
+  <script src="./moteur/destinations.js"></script>
   <script src="./moteur/fleche-dernier-coup.js"></script>
   <script src="./moteur/partie.js"></script>
   <script src="./moteur/position-calme.js"></script>
@@ -4981,6 +5030,8 @@
   <script src="./interface/reglages.js"></script>
   <script src="./interface/noms-joueurs.js"></script>
   <script src="./interface/handicap-nom.js"></script>
+  <script src="./interface/destinations-joueur.js"></script>
+  <script src="./interface/fond-image.js"></script>
   <script src="./interface/retrait-billes.js"></script>
   <script src="./interface/noms-fin-de-partie.js"></script>
   <script src="./interface/commentaires.js"></script>
@@ -6978,6 +7029,21 @@
       },
       departDeLaPartie
     );
+    brancherLesDestinationsDuJoueur({
+      dialogue: document.getElementById('dialogue-nom-joueur'),
+      nacre: document.getElementById('case-ronds-nacre'),
+      etendu: document.getElementById('case-ronds-etendu'),
+      valider: document.getElementById('bouton-valider-nom-joueur'),
+      champNom: document.getElementById('champ-nom-joueur'),
+    }, (camp) => joueurs[camp]);
+    brancherLeFondEnImage({
+      fond: document.getElementById('fond-orion'),
+      importer: document.getElementById('bouton-importer-fond'),
+      orion: document.getElementById('bouton-fond-orion'),
+      champFichier: document.getElementById('champ-fichier-fond'),
+      poids: document.getElementById('poids-fond-image'),
+    });
+    brancherLesDestinationsDeNouvellePartie(document.getElementById('dialogue-mode-pendules'), document.getElementById('bouton-valider-mode-pendules'));
     // Retirer des billes du depart (saab, 2026-12-08), dans la meme ligne de la boite du nom.
     brancherLeRetraitDesBilles(
       {

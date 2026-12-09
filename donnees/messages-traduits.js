@@ -943,4 +943,5 @@ const MESSAGES_TRADUITS = [
 
   // Un libelle suivi de son nombre, puis de son volume : « Toutes (71) », « Supprimer la sélection (3, 12k) »
   ["{1} ({2})", "{1} ({2})", "{1} ({2})"],
+  ["Cette image n’a pas pu être importée : choisissez une photo ou un dessin (JPEG, PNG, WebP…).", "This image could not be imported: choose a photo or a drawing (JPEG, PNG, WebP…).", "Esta imagen no se pudo importar: elija una foto o un dibujo (JPEG, PNG, WebP…)."],
 ];

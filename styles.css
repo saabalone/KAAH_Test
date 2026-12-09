@@ -7765,3 +7765,34 @@ body.face-a-face .note-face-a-face-nom {
 .barre-retrait-billes[hidden] {
   display: none;
 }
+
+/* Les ronds verts du joueur, dans la boite du nom (interface/destinations-joueur.js). */
+.ligne-ronds-verts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 4px 0;
+}
+
+/* Une machine n'a pas de ronds verts (Nouvelle partie : ses reglages sont alors visibles). */
+.choix-joueur:has(.reglages-machine:not([hidden])) .ligne-ronds-verts {
+  display: none;
+}
+
+/* Une image a la place d'Orion (interface/fond-image.js) : elle remplit l'ecran sans etre deformee, ce qui depasse est
+   rogne ; le dessin d'Orion reste, cache dessous. */
+#fond-orion.fond-en-image {
+  background-size: cover;
+  background-position: center;
+}
+#fond-orion.fond-en-image svg {
+  display: none;
+}
+.ligne-fond-image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+

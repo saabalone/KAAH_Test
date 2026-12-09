@@ -362,12 +362,12 @@ const TRADUCTION_ANGLAIS = {
   'Ses poids, sur cet appareil. Une KAIGA les emporte quand on la choisit (Nouvelle partie, ou Valider dans la boîte de son nom) : ils partent avec la partie, et son nom dit ceux qui sont changés (KAIGA3_20s_Ou4…). En orange : changé ; Défaut les remet tous.':
     'Its weights, on this device. A KAIGA takes them when chosen (New game, or Confirm in its name box): they go with the game, and its name says which ones are changed (KAIGA3_20s_Ou4…). Orange: changed; Default resets them all.',
   'Arrivée du plateau (s)': 'Board arrival (s)',
-  'Touchez Orion pour faire venir le plateau.': 'Touch Orion to bring the board in.',
+  'Touchez le fond pour faire venir le plateau.': 'Touch the background to bring the board in.',
   'Touchez 2 fois : le plateau apparaît tout de suite, sans progression.': 'Touch twice: the board appears at once, without the approach.',
   Hasard: 'Random',
   "Hasard : marge (% d'une bille)": 'Random: margin (% of a ball)',
-  "À l'ouverture de KAAH et à chaque changement de plateau (Abalone, Grand Abalone) : touchez Orion, le plateau arrive en ce temps-là ; un autre toucher l'amène tout de suite. 0 : pas d'arrivée":
-    'When KAAH opens and at each change of board (Abalone, Grand Abalone): touch Orion, the board arrives in this time; another touch brings it at once. 0: no arrival',
+  "À l'ouverture de KAAH et à chaque changement de plateau (Abalone, Grand Abalone) : touchez le fond, le plateau arrive en ce temps-là ; un autre toucher l'amène tout de suite. 0 : pas d'arrivée":
+    'When KAAH opens and at each change of board (Abalone, Grand Abalone): touch the background, the board arrives in this time; another touch brings it at once. 0: no arrival',
   Garder: 'Keep',
   'Nouvelle version !': 'New version!',
   'Installer KAAH': 'Install KAAH',
@@ -946,6 +946,14 @@ const TRADUCTION_ANGLAIS = {
   "Orion": "Orion",
   "Sur téléphone, un appui long sur un bouton dit ce qu'il fait.": "On a phone, a long press on a button tells what it does.",
   "Seulement les coups qui ont un commentaire (le même bouton que dans les Commentaires)": "Only the moves that have a comment (the same button as in Comments)",
+  "Ronds verts :": "Green dots:",
+  "Nacre étendu": "Extended Nacre",
+  "Où toucher pour jouer : les ronds verts qui apparaissent après avoir touché une bille": "Where to tap to play: the green dots that appear after tapping a ball",
+  "La case du coup Nacre : sur une poussée, la bille adverse poussée": "The square of the Nacre move: on a push, the pushed opposing ball",
+  "Sur une poussée, le trou où arrive la dernière bille poussée ; sur une éjection, la case du bord de la bille éjectée. Sinon comme Nacre": "On a push, the hole where the last pushed ball lands; on an ejection, the edge square of the ejected ball. Otherwise like Nacre",
+  "Importer une image": "Import an image",
+  "Une image de cet appareil à la place d'Orion (avec Fond d'Orion coché) : KAAH la réduit lui-même, toute taille convient": "An image from this device instead of Orion (with Orion background ticked): KAAH shrinks it itself, any size will do",
+  "Retire l'image importée : Orion revient": "Removes the imported image: Orion comes back",
   "English": "English",
   "Français": "Français",
 };

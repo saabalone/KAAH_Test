@@ -37,7 +37,7 @@ function avalerLeClicSuivant() {
 }
 
 // `svg` : le plateau ; `dureeSecondes` : arrival_sec (0 : pas d'arrivee) ; `message` : le bandeau « Touchez une pendule... »
-// (index.html), qui dit d'abord seulement « Touchez Orion pour faire venir le plateau » (styles.css, .attente-orion), puis
+// (index.html), qui dit d'abord seulement « Touchez le fond pour faire venir le plateau » (Orion ou une image, interface/fond-image.js) (styles.css, .attente-orion), puis
 // reprend ses lignes des que le plateau part (saab, 2026-11-30).
 function preparerLArriveeDuPlateau(svg, dureeSecondes, message) {
   if (!(dureeSecondes > 0)) return;

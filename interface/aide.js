@@ -62,6 +62,19 @@ function signalerRechargementVolontaire() {
   }
 }
 
+// La version ouverte la fois d'avant, sur cet appareil : differente, c'est une nouvelle version qu'on vient de charger.
+const CLE_DERNIERE_VERSION_OUVERTE = 'kaah-derniere-version-ouverte';
+
+function versionNouvellementChargee() {
+  try {
+    const avant = window.localStorage.getItem(CLE_DERNIERE_VERSION_OUVERTE);
+    window.localStorage.setItem(CLE_DERNIERE_VERSION_OUVERTE, NOM_VERSION_KAAH_TEST);
+    return avant !== NOM_VERSION_KAAH_TEST;
+  } catch {
+    return false;
+  }
+}
+
 // Lu une fois par chargement, puis retenu : l'Aide et l'arrivee du plateau (interface/arrivee-plateau.js) le demandent
 // toutes deux, et la marque s'efface a la premiere lecture.
 let lancementParLUtilisateurRetenu = null;
@@ -232,6 +245,8 @@ function demarrerAide(elements) {
   elements.bouton.addEventListener('click', ouvrir);
   for (const bouton of elements.fermer) bouton.addEventListener('click', () => elements.dialogue.close());
   // Par-dessus les boites du demarrage (reprise de partie...), une fois la
-  // page prete.
-  if (lancementParLUtilisateur()) setTimeout(ouvrir, 0);
+  // page prete. Aussi apres le chargement d'une nouvelle version, meme si KAAH s'est recharge lui-meme (saab, 2026-12-09 :
+  // « Au chargement d'une nouvelle version, afficher Aide car on dirait que ça affiche parfois Mes parties »).
+  const nouvelleVersion = versionNouvellementChargee();
+  if (lancementParLUtilisateur() || nouvelleVersion) setTimeout(ouvrir, 0);
 }

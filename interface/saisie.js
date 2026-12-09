@@ -670,10 +670,8 @@ function demarrerPartie(
       return;
     }
 
-    // Le plus petit groupe gagne en cas de case partagee entre deux coups.
-    const coup = [...coupsPossibles]
-      .sort((a, b) => a.billes.length - b.billes.length)
-      .find((c) => c.billes.some((bille) => caseDansLaDirection(bille, c.direction) === notation));
+    // Un rond vert, Nacre ou etendu selon ce joueur (moteur/destinations.js) ; le plus petit groupe gagne.
+    const coup = coupVersLaCase(coupsPossibles, notation, choixDesDestinations(etat.joueurAuTrait));
     if (coup) jouerCoup(coup);
     // Sinon, ce n'etait pas une destination valide : on ne fait rien, la
     // selection reste active pour un nouvel essai.
@@ -688,11 +686,9 @@ function demarrerPartie(
     selection = notation;
     coupsPossibles = coupsDepuis(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, notation);
 
-    const destinations = coupsPossibles.flatMap((coup) =>
-      coup.billes
-        .map((bille) => caseDansLaDirection(bille, coup.direction))
-        .filter((caseArrivee) => !coup.billes.includes(caseArrivee))
-    );
+    // Les ronds verts que ce joueur a choisis (boite du nom, interface/destinations-joueur.js).
+    const choix = choixDesDestinations(etat.joueurAuTrait);
+    const destinations = [...new Set(coupsPossibles.flatMap((coup) => destinationsAffichees(coup, choix)))];
     mettreEnEvidence(svg, destinations);
     // Coordonnees en vert sur ces memes destinations (phase 19bis) —
     // jamais une deuxieme regle de "quelles cases sont possibles", voir
