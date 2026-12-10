@@ -1110,6 +1110,8 @@ button,
    jour ou ces boutons deviennent accessibles sur telephone aussi. */
 @media (max-width: 699px) {
   #dialogue-mes-parties,
+  #dialogue-tournoi,
+  #dialogue-tournois,
   #dialogue-variantes,
   #dialogue-puzzles,
   #dialogue-creation-partie,
@@ -8010,3 +8012,7 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 /* Noir et Blanc centres dans leur colonne, titre et nom (saab, 2026-12-10). */
 .ronde-tournoi th:nth-child(n+2):nth-child(-n+4), .ronde-tournoi td:nth-child(n+2):nth-child(-n+4) { text-align: center; }
 .ronde-tournoi .score-tournoi { justify-content: center; }
+/* La fenetre du tournoi defile (saab, 2026-12-10 : « avec le clavier du tél ça risque d'être juste ») : une seule zone,
+   l'inscription ou les rondes ; sous le clavier, une marge de sa hauteur (interface/tournoi-inscription.js). */
+#dialogue-tournoi #inscription-tournoi, #dialogue-tournoi #deroulement-tournoi { flex: 1 1 auto; flex-shrink: 1; min-height: 0; overflow-y: auto; padding-bottom: var(--hauteur-clavier, 0px); }
+#dialogue-tournoi #contenu-tournoi { max-height: none; overflow: visible; }

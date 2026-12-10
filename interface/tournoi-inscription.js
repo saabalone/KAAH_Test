@@ -160,3 +160,25 @@ function tournoiCorrige(tournoi, champ) {
 function departChoisi(champ) {
   return champ.dataset.position ? { depart: { position: champ.dataset.position, nom: champ.dataset.nom } } : {};
 }
+
+// Saab, 2026-12-10 : « il faudrait pouvoir faire défiler la page car avec le clavier du tél ça risque d'être juste pour
+// voir les champs à remplir ». Le clavier d'un telephone couvre le bas de l'ecran sans retrecir la page : la zone qui
+// defile recoit sa hauteur en marge du bas (--hauteur-clavier, styles.css), et le champ touche remonte au tiers haut de
+// ce qui reste visible.
+const DELAI_DU_CLAVIER = 350; // le temps que le clavier s'ouvre (millisecondes)
+const ZONES_QUI_DEFILENT = '#inscription-tournoi, #deroulement-tournoi';
+function garderLeChampVisible(dialogue) {
+  const vue = window.visualViewport;
+  if (!vue) return;
+  const ajuster = () => dialogue.style.setProperty('--hauteur-clavier', `${Math.max(0, window.innerHeight - vue.height - vue.offsetTop)}px`);
+  vue.addEventListener('resize', ajuster);
+  dialogue.addEventListener('focusin', (evenement) => {
+    const champ = evenement.target;
+    if (!champ.matches('input:not([type="checkbox"]):not([type="hidden"]), textarea')) return;
+    window.setTimeout(() => {
+      ajuster();
+      const zone = champ.closest(ZONES_QUI_DEFILENT);
+      if (zone) zone.scrollTop += champ.getBoundingClientRect().top - (vue.offsetTop + vue.height / 3);
+    }, DELAI_DU_CLAVIER);
+  });
+}

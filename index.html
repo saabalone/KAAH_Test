@@ -7469,6 +7469,8 @@
     );
     // Le tournoi et Mes tournois s'appellent l'un l'autre (interface/tournoi.js, interface/tournois-liste.js).
     let listeDesTournois = null;
+    // Avec le clavier du telephone, le champ touche reste visible (interface/tournoi-inscription.js).
+    garderLeChampVisible(document.getElementById('dialogue-tournoi'));
     const tournoiSuisse = demarrerTournoi(
       {
         bouton: document.getElementById('bouton-tournoi'),
