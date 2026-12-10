@@ -97,8 +97,10 @@ function dessinerPendule(svg, camp, { x, y }) {
   texte.setAttribute('y', y - centreDeLEncre(texte, '0123456789').y);
 }
 
-// Le grand bouton rond de pause, qui masque tout le plateau (un rectangle
-// gris fonce sur tout le viewBox, un rond vert avec "||" au centre).
+// Le grand bouton de pause, qui masque tout le plateau : un hexagone vert, la forme meme du fond du plateau, avec "||"
+// au centre. Seulement le plateau (saab, 2026-12-10 : « Le gros rond vert de pause cache les noms, il suffirait de
+// seulement recouvrir que l'hexagone du plateau ») : les noms, les pendules et le reste autour restent visibles.
+// Avant : un rectangle gris fonce sur tout le viewBox et un grand rond vert.
 // Idempotent : appeler deux fois de suite sans masquerPause entre les deux
 // ne cree pas un second cadre par-dessus le premier.
 // `numeroDePause` s'ecrit sous le "||" (saab : "celui qui est parti verra si
@@ -112,28 +114,40 @@ function afficherPause(svg, numeroDePause, restantes = null) {
 
   const [xMin, yMin, largeur, hauteur] = svg.getAttribute('viewBox').split(' ').map(Number);
   const groupe = creerElementSVG('g', { id: 'pause-plateau' });
-  groupe.appendChild(creerElementSVG('rect', { x: xMin, y: yMin, width: largeur, height: hauteur, class: 'fond-pause' }));
 
   // Diametre = largeur de l'hexagone lui-meme (signale par saab : "pour
   // eviter de reflechir sur la position pendant que celui qui a mis en
   // pause s'est absente") — `largeur` n'est jamais etiree par les bandes
   // du haut et du bas (seule `hauteur` l'est, voir rendu/ejections.js,
   // agrandirViewBoxPourNoms), c'est deja la vraie largeur du plateau.
-  const rayon = largeur / 2;
-  const cx = xMin + largeur / 2;
-  const cy = yMin + hauteur / 2;
-  groupe.appendChild(creerElementSVG('circle', { cx, cy, r: rayon, class: 'bouton-pause-rond' }));
+  // Le fond du plateau (rendu/cadre-plateau.js) donne sa forme ; la boite de sa copie verte, une fois posee, la place
+  // des barres (le fond lui-meme peut etre cache sous le decor fige : boite vide). Sans fond, le rond d'avant.
+  const formeDuPlateau = svg.querySelector('.fond-plateau')?.getAttribute('d');
+  const hexagone = creerElementSVG('path', { d: formeDuPlateau ?? '', class: 'bouton-pause-rond' });
+  groupe.appendChild(hexagone);
+  svg.appendChild(groupe);
+  const boite = formeDuPlateau ? hexagone.getBBox() : null;
+  const avecLeFond = Boolean(boite?.width);
+  const rayon = avecLeFond ? boite.width / 2 : largeur / 2;
+  const cx = avecLeFond ? boite.x + boite.width / 2 : xMin + largeur / 2;
+  const cy = avecLeFond ? boite.y + boite.height / 2 : yMin + hauteur / 2;
+  if (!avecLeFond) hexagone.replaceWith(creerElementSVG('circle', { cx, cy, r: rayon, class: 'bouton-pause-rond' }));
 
   // Le symbole "||" : deux barres verticales, jamais du texte (une police
-  // ne rendrait pas forcement le meme caractere partout).
-  const largeurBarre = rayon * 0.22;
-  const hauteurBarre = rayon * 0.9;
-  const ecart = rayon * 0.16;
+  // ne rendrait pas forcement le meme caractere partout). Plus petites que dans le rond d'avant : l'hexagone est moins
+  // haut que large, le numero doit tenir dessous.
+  const largeurBarre = rayon * 0.18;
+  const hauteurBarre = rayon * 0.66;
+  // Les barres et le numero dessous forment un bloc centre dans l'hexagone (saab : « Pause et || ne sont pas centré »).
+  const tailleNumero = rayon * 0.1;
+  const ecartNumero = rayon * 0.1;
+  const hautDesBarres = cy - (hauteurBarre + ecartNumero + tailleNumero) / 2;
+  const ecart = rayon * 0.13;
   for (const xGauche of [cx - ecart - largeurBarre, cx + ecart]) {
     groupe.appendChild(
       creerElementSVG('rect', {
         x: xGauche,
-        y: cy - hauteurBarre / 2,
+        y: hautDesBarres,
         width: largeurBarre,
         height: hauteurBarre,
         class: 'barre-pause',
@@ -143,16 +157,14 @@ function afficherPause(svg, numeroDePause, restantes = null) {
 
   const numero = creerElementSVG('text', {
     x: cx,
-    y: cy + hauteurBarre / 2 + (rayon - hauteurBarre / 2) / 2,
-    'font-size': rayon * 0.16,
+    y: hautDesBarres + hauteurBarre + ecartNumero + tailleNumero / 2,
+    'font-size': tailleNumero,
     'text-anchor': 'middle',
     'dominant-baseline': 'middle',
     class: 'numero-pause',
   });
   numero.textContent = restantes === null ? `Pause n° ${numeroDePause}` : `Pause n° ${numeroDePause} · ${restantes > 0 ? `plus que ${restantes}` : "plus aucune"}`;
   groupe.appendChild(numero);
-
-  svg.appendChild(groupe);
 }
 
 function masquerPause(svg) {

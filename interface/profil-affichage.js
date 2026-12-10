@@ -1,5 +1,5 @@
 // Le PROFIL D'AFFICHAGE, premiere ligne de Reglages (moteur/profil-affichage.js) : il retient le reglage d'Abalone, celui
-// du Grand Abalone, et les fenetres ouvertes au lancement (Reglages > Affichage > A l'ouverture). « saab (défaut) » est
+// du Grand Abalone, et les fenetres ouvertes au lancement (Reglages > Affichage > A l'ouverture). « KAAH (défaut) » est
 // toujours la ; « Sauver... » en cree d'autres.
 //
 // Le reglage de chaque plateau reste lu par interface/reglages-profils.js (lireNomProfilActif) : ce profil-ci en garde la
@@ -8,7 +8,7 @@
 // d'affichage le retient sans autre question).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : NOM_PROFIL_AFFICHAGE_DE_DEPART, completerProfilDAffichage
-// (moteur/profil-affichage.js), lireStockageProfils, definirProfilActif (interface/reglages-profils.js) viennent de
+// (moteur/profil-affichage.js), renommerLAncienProfilDeDepart, lireStockageProfils, definirProfilActif (interface/reglages-profils.js) viennent de
 // fichiers charges avant ou apres celui-ci (appeles seulement une fois la page chargee).
 
 const CLE_PROFILS_AFFICHAGE = 'kaah-profils-affichage';
@@ -22,9 +22,9 @@ function reglagesActuelsDesPlateaux() {
 function lireLesProfilsDAffichage() {
   let brut = {};
   try {
-    brut = JSON.parse(window.localStorage.getItem(CLE_PROFILS_AFFICHAGE) ?? '{}');
+    brut = renommerLAncienProfilDeDepart(JSON.parse(window.localStorage.getItem(CLE_PROFILS_AFFICHAGE) ?? '{}'));
   } catch {
-    // Illisible : on repart de saab.
+    // Illisible : on repart du profil de depart.
   }
   const profils = brut.profils ?? {};
   const depart = reglagesActuelsDesPlateaux();

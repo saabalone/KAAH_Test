@@ -338,6 +338,19 @@ button,
   height: 20px;
 }
 
+/* Le dessin au centre de son carre (saab, 2026-12-10 : « Aide/12, les 2 profils dans l'icone FàF sont mal centrés ») :
+   dans un titre de chapitre (white-space: pre-wrap), les retours a la ligne du dessin copie prenaient de la place, et
+   partout un svg en ligne laissait sous lui l'espace des lettres. */
+.dessin-icone .icone-bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+}
+.dessin-icone .icone-bouton svg {
+  display: block;
+}
+
 .dessin-icone .icone-hexagone {
   transform: scale(0.72);
 }
@@ -3882,11 +3895,6 @@ body.sans-inversion-des-camps .bouton-inverser-camps {
    saab. `pointer-events` sur le groupe entier via le clic delegue de
    interface/saisie.js (svg.addEventListener('click', ...), pas besoin
    d'un ecouteur ici). */
-.fond-pause {
-  fill: #000;
-  opacity: 0.75;
-}
-
 .bouton-pause-rond {
   fill: var(--vert-demande); /* le meme vert que toutes les demandes (choisi par saab) */
   cursor: pointer;
@@ -4125,8 +4133,11 @@ mark.aide-trouve.aide-trouve-courant {
 }
 
 .aide-entete-repliee #hors-ligne-kaah::after {
-  content: ' ▸ …';
+  /* ▶ et non ▸, trop petit meme agrandi (saab, 2026-12-10 : les triangles de l'en-tete de l'Aide) */
+  content: ' ▶ …';
   color: #45b862;
+  font-size: 1.3em;
+  line-height: 0;
 }
 
 /* Nouvelle version et Replier / Déplier, sur une ligne (saab, 2026-10-28 : interface/aide.js). */
@@ -6181,6 +6192,9 @@ body:not(.version-de-travail) .aide-ajouts {
 .tableau-historique { border-collapse: collapse; width: 100%; font-size: 13px; }
 .tableau-historique th, .tableau-historique td { padding: 3px 6px; border-bottom: 1px solid #3a3a3a; text-align: right; }
 .tableau-historique th:first-child, .tableau-historique td:first-child { text-align: left; }
+/* Un nom de machine est un seul long mot (« KAI++8_Normal v5ElP16Ph2_… ») : il passe a la ligne n'importe ou plutot que
+   de pousser les chiffres hors de la fenetre (saab, 2026-12-10). */
+.tableau-historique td:first-child { overflow-wrap: anywhere; }
 /* Le temps mesure dans vos parties (interface/temps-des-machines.js), en couleur des qu'il y en a (saab, 2026-12-05 : « ça met en
    couleur le nouveau tps ») : le meme orange que ce qui a change ailleurs (.reglage-modifie). */
 .tableau-historique td.temps-de-vos-parties { color: #cc6a00; font-weight: bold; }
@@ -6189,7 +6203,9 @@ body:not(.version-de-travail) .aide-ajouts {
 .tableau-historique th { color: #9a9a9a; font-weight: normal; }
 .historique-records td { text-align: left; }
 .historique-joueur { cursor: pointer; height: var(--hauteur-ligne-liste); }
-.historique-joueur:hover { background: rgba(255, 255, 255, 0.06); }
+/* Une ligne sur deux plus claire, pour suivre une ligne jusqu'a ses chiffres (saab, 2026-12-10 : « Alterne le fond des lignes »). */
+.historique-joueur:nth-child(odd) { background: rgba(255, 255, 255, 0.09); }
+.historique-joueur:hover { background: rgba(255, 255, 255, 0.16); }
 .historique-g { color: #3fcf7a; }
 .historique-p { color: #e05a5a; }
 
@@ -7825,14 +7841,30 @@ body.face-a-face .note-face-a-face-nom {
 
 /* Les triangles de depliage, un peu plus gros partout (saab, 2026-12-10 : « Grossir un peu les triangles de dépliage ») :
    celui du navigateur (::marker ; Safari : ::-webkit-details-marker) et ceux dessines (▸ ▾ des rubriques de Reglages et
-   de la Machine). */
+   de la Machine, et des rubriques de l'Aide). */
 summary::marker,
 summary::-webkit-details-marker {
   font-size: 1.35em;
 }
 .rubrique-reglages > summary::before,
-.machine-reglages > summary::before {
+.machine-reglages > summary::before,
+.aide-point > summary::before {
   font-size: 1.3em;
+  line-height: 1;
+}
+/* Dans l'Aide, le ▸ restait trop petit a 1.3em (saab : « n'ont pas grossi dans Aide »). */
+.aide-point > summary::before {
+  font-size: 1.7em;
+}
+/* Et ceux de l'en-tete de l'Aide (saab, 2026-12-10 : « btn Deplier et ce qui déplie ») : le ▴ ▾ de Replier / Deplier (sa
+   premiere lettre : le texte du bouton reste entier pour la traduction), et les ▲ ▼ de la recherche. */
+#bouton-replier-aide::first-letter {
+  font-size: 1.7em;
+  line-height: 0;
+}
+#bouton-precedent-aide,
+#bouton-suivant-aide {
+  font-size: 1.5em;
   line-height: 1;
 }
 

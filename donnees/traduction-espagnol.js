@@ -940,7 +940,7 @@ const TRADUCTION_ESPAGNOL = {
   "Profil d'affichage": "Perfil de visualización",
   "Retient le réglage d'Abalone, celui du Grand Abalone et les fenêtres ouvertes au lancement (Affichage > À l'ouverture)": "Recuerda el ajuste de Abalone, el de Gran Abalone y las ventanas abiertas al iniciar (Visualización > Al abrir)",
   "Une copie de ce profil d'affichage sous un autre nom": "Una copia de este perfil de visualización con otro nombre",
-  "Supprime ce profil d'affichage (pas saab) ; ses réglages Abalone et Grand Abalone restent": "Elimina este perfil de visualización (no saab); sus ajustes de Abalone y Gran Abalone se conservan",
+  "Supprime ce profil d'affichage (pas KAAH) ; ses réglages Abalone et Grand Abalone restent": "Elimina este perfil de visualización (no KAAH); sus ajustes de Abalone y Gran Abalone se conservan",
   "À l'ouverture": "Al abrir",
   "(dans le profil d'affichage ; l'Aide s'ouvre toujours après une nouvelle version)": "(en el perfil de visualización; la Ayuda se abre siempre tras una nueva versión)",
   "L'Aide": "La Ayuda",
@@ -949,6 +949,7 @@ const TRADUCTION_ESPAGNOL = {
   "Nouvelle partie : mon nom en Noir (un autre nom en Noir le passe en Blanc). Mon nom : celui coché « Ma ceinture » dans Entraînement": "Nueva partida: mi nombre en Negro (otro nombre en Negro lo pasa a Blanco). Mi nombre: el marcado «Mi cinturón» en Entrenamiento",
   "Le nom de « Ma ceinture » (Entraînement), sinon le premier nom connu ; un autre nom tapé en Noir l'envoie en Blanc": "El nombre de «Mi cinturón» (Entrenamiento), si no el primer nombre conocido; otro nombre escrito en Negro lo envía a Blanco",
   "En orange : ce qui a changé depuis votre dernière lecture (fermez une rubrique pour l'enlever).": "En naranja: lo que ha cambiado desde su última lectura (cierre una sección para quitarlo).",
+  "Histo joueurs": "Historial jugadores",
   "English": "English",
   "Français": "Français",
 };

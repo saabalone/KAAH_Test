@@ -95,13 +95,22 @@ function lancementParLUtilisateur() {
 // lui (saab, 2026-10-01 : le dernier s'ouvrait hors de vue, tout en bas).
 const LIGNES_AU_DESSUS_DU_CHAPITRE = 2;
 
-// Le glossaire, avant eux, n'en est pas un : pas de numero.
+// Le glossaire, avant eux, n'en est pas un : son numero est 0, pour passer en violet comme eux une fois ouvert (saab,
+// 2026-12-10 : « Glossaire aussi n'a rien avant »).
+const NUMERO_DU_GLOSSAIRE = 0;
+
+function numeroDeChapitre(numero) {
+  return Object.assign(document.createElement('span'), { className: 'aide-numero', textContent: `${numero}. ` });
+}
+
 function preparerChapitres(corps) {
   const chapitres = [...corps.querySelectorAll(':scope > details:not(.aide-glossaire)')];
+  const glossaire = corps.querySelector(':scope > details.aide-glossaire');
+  glossaire?.querySelector('summary').prepend(numeroDeChapitre(NUMERO_DU_GLOSSAIRE));
   chapitres.forEach((chapitre, rang) => {
     const titre = chapitre.querySelector('summary');
     // Dans un <span> : il passe en violet une fois le chapitre ouvert (interface/aide-vus.js).
-    titre.prepend(Object.assign(document.createElement('span'), { className: 'aide-numero', textContent: `${rang + 1}. ` }));
+    titre.prepend(numeroDeChapitre(rang + 1));
     chapitre.addEventListener('toggle', () => {
       // Ouvert par la recherche (interface/aide-recherche.js) : c'est elle qui
       // amene l'endroit trouve sous les yeux.
@@ -116,7 +125,7 @@ function preparerChapitres(corps) {
       corps.scrollTo({ top: corps.scrollTop + ecart, behavior: 'smooth' });
     });
   });
-  marquerLAideVue(chapitres);
+  marquerLAideVue(chapitres, glossaire);
 }
 
 // L'en-tete qui se replie (saab, 2026-10-10 : « au 1er clic ça se replie sur version,

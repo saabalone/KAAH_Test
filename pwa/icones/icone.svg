@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- L'icone de l'application (saab, 2026-12-10 : « L'icone de l'appli est carré il faudrait mettre un hexagone, ce
+       serait plus logique » ; « un fond de l'hexagone gris et la corde noir et blanc comme sur le plateau » ; « Arrondir
+       les angles ») : le plateau en hexagone aux angles arrondis, coins a gauche et a droite comme dans le jeu, sa corde
+       (blanche en haut, noire en bas, entre deux liseres gris) et deux billes. Dehors : transparent. Chaque couche est
+       un trait a jointures rondes autour du meme hexagone interieur (rayon 250, arrondi 40). Les PNG voisins
+       (favicon-32, icone-apple-180, icone-192, icone-512) en sont tires. -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="459.8,256.0 357.9,79.5 154.1,79.5 52.2,256.0 154.1,432.5 357.9,432.5" fill="#8a8a8a" stroke="#8a8a8a" stroke-width="80" />
+    <polyline points="459.8,256.0 357.9,79.5 154.1,79.5 52.2,256.0" fill="none" stroke="#e4e4e4" stroke-width="76" />
+    <polyline points="52.2,256.0 154.1,432.5 357.9,432.5 459.8,256.0" fill="none" stroke="#1f1f1f" stroke-width="76" />
+    <polygon points="459.8,256.0 357.9,79.5 154.1,79.5 52.2,256.0 154.1,432.5 357.9,432.5" fill="#8a8a8a" stroke="#8a8a8a" stroke-width="44" />
+    <polygon points="459.8,256.0 357.9,79.5 154.1,79.5 52.2,256.0 154.1,432.5 357.9,432.5" fill="#6e6e6e" stroke="#6e6e6e" stroke-width="40" />
+  </g>
+  <circle cx="322" cy="220" r="105" fill="#e4e4e4" stroke="#000000" stroke-width="10" />
+  <circle cx="190" cy="292" r="105" fill="#1f1f1f" stroke="#5f5f5f" stroke-width="9" />
+</svg>

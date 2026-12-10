@@ -23,14 +23,15 @@ function retenirLAideVue(vus) {
 }
 
 // Chaque chapitre (`chapitres`, dans leur ordre) et chacun de ses sujets (.aide-point) a pour nom son rang : stable dans une
-// version, et tout repart en vert a la suivante.
-function marquerLAideVue(chapitres) {
+// version, et tout repart en vert a la suivante. Le `glossaire` (numero 0) n'a pas de sujets : ouvert, il est tout vu.
+function marquerLAideVue(chapitres, glossaire) {
   const vus = lireLAideVue();
   const suivis = chapitres.map((chapitre, rang) => ({
     chapitre,
     nom: `${rang + 1}`,
     sujets: [...chapitre.querySelectorAll('.aide-point')].map((sujet, rangDuSujet) => ({ sujet, nom: `${rang + 1}.${rangDuSujet + 1}` })),
   }));
+  if (glossaire) suivis.unshift({ chapitre: glossaire, nom: '0', sujets: [] });
   function colorer() {
     for (const { chapitre, nom, sujets } of suivis) {
       for (const { sujet, nom: nomDuSujet } of sujets) sujet.classList.toggle('aide-vu', vus.has(nomDuSujet));

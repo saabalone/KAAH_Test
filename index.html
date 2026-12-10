@@ -529,7 +529,7 @@
            ouvrant la corbeille de SON genre (interface/corbeille.js). -->
       <button id="bouton-corbeille-mes-parties" class="bouton-dialogue" type="button" title="Ouvre la corbeille des parties supprimées">Corbeille</button>
       <!-- Phase 35 : l'historique des joueurs (interface/historique-joueurs.js). -->
-      <button id="bouton-historique-joueurs" class="bouton-dialogue" type="button" title="G/N/P et records de chaque joueur, humain ou machine">Joueurs</button>
+      <button id="bouton-historique-joueurs" class="bouton-dialogue" type="button" title="G/N/P et records de chaque joueur, humain ou machine">Histo joueurs</button>
       <button id="bouton-fermer-mes-parties" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
     </div>
   </dialog>
@@ -910,6 +910,8 @@
       <p data-icones="bouton-graphique"><button type="button" data-mot="Graphique" data-point="aide-le-graphique-ordinateur">Graphique</button> L'évaluation en courbes.</p>
       <p data-icones="bouton-importer"><button type="button" data-mot="Importer" data-point="aide-importer-une-partie">Importer</button> Reprendre une partie d'un fichier.</p>
       <p><button type="button" data-mot="Installer" data-point="aide-avec-internet-recommande">Installer</button> Avoir KAAH comme une application.</p>
+      <p><button type="button" data-mot="KAAH" data-point="aide-abalone-ou-grand-abalone">KAAH</button> (KamasutrAbaloneAppliHtml) L'appli d'Abalone et de Grand Abalone.</p>
+      <p><button type="button" data-mot="KAAWA" data-point="aide-reglages-le-fichier-et-kaawa">KAAWA</button> (KamasutrAbaloneWindowsAndroid) Le jeu d'origine, sur ordinateur : KAAH en ouvre les fichiers.</p>
       <p><button type="button" data-mot="KAI++" data-point="aide-kai-et-kai">KAI++</button> La machine d'Abalone.</p>
       <p><button type="button" data-mot="KAIGA" data-point="aide-les-niveaux-de-kaiga-grand-abalone">KAIGA</button> La machine du Grand Abalone.</p>
       <p data-icones="bouton-banc-essais"><button type="button" data-mot="LabAlone" data-point="aide-a-quoi-ca-sert">LabAlone</button> Faire jouer des IA entre elles.</p>
@@ -939,7 +941,7 @@
 
     <details open>
       <summary>Jouer un coup</summary>
-      <details class="aide-point">
+      <details id="aide-abalone-ou-grand-abalone" class="aide-point">
         <summary><span>Abalone ou Grand Abalone ?</span></summary>
         <p>KAAH a les deux plateaux.</p>
         <p>1) Ouvrez <b>Variantes</b> (dans <b>Nouvelle partie</b>).<br>
@@ -983,11 +985,11 @@
         <p>Rien ne démarre tout seul.<br>
           Touchez une pendule (cadre vert) pour lancer la partie.<br>
           Touchez-la encore pour mettre en pause.</p>
-        <p>En pause, un grand rond vert cache le plateau.<br>
+        <p>En pause, un hexagone vert cache le plateau ; les noms et les pendules restent visibles.<br>
           Touchez-le n'importe où pour reprendre.<br>
           Il porte le numéro de la pause.<br>
           Vous voyez ainsi si quelqu'un en a pris une autre entre-temps.</p>
-        <p>Contre une machine, pas de grand rond.<br>
+        <p>Contre une machine, pas d'hexagone vert.<br>
           Les pendules passent au vert.<br>
           Le plateau reste visible, pour étudier.<br>
           La pause marche aussi quand les machines rejouent une position (Relancer).</p>
@@ -1228,7 +1230,7 @@
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-mes-parties"><span>Mes parties : l'historique des joueurs</span></summary>
-        <p>Touchez <b>Joueurs</b>.<br>
+        <p>Touchez <b>Histo joueurs</b>.<br>
           Humains et machines (🤖) y sont.</p>
         <p>Pour chacun :<br>
           – ses parties gagnées, nulles, perdues ;<br>
@@ -1325,13 +1327,45 @@
           Toucher un coup y ramène le plateau.</p>
         <p><b>Copie séquence Nacre</b> et <b>Copie séquence AP</b> copient les coups.<br>
           Du départ jusqu'au coup regardé, comme dans KAAWA.</p>
+        <p><b>Résumé</b> : seulement les coups qui portent le nom d'une IA, les débuts de branche et les fins.<br>
+          Toute la partie en quelques lignes.<br>
+          Le nom de l'IA en vert si elle gagne, en rouge si elle perd, en bleu pour une nulle.<br>
+          En violet : ses branches finissent différemment.<br>
+          Le bouton est orange tant que le résumé est actif.</p>
+        <p><b>Commentés</b> : seulement les coups qui ont un commentaire.<br>
+          Le même bouton que dans les Commentaires.</p>
+        <p><b>Br de Br</b> : replie ou déplie les branches ouvertes à l'intérieur d'une branche.</p>
         <p><b>|&lt;H</b>, <b>&lt;H</b> et <b>H&gt;</b> retiennent les endroits visités.<br>
           Comme le retour d'un navigateur web.<br>
           Ce ne sont pas les flèches coup précédent / coup suivant.</p>
       </details>
       <details id="aide-commentaires" class="aide-point">
         <summary><span><span data-icone="bouton-commentaires">Commentaires</span></span></summary>
-        <p>Un commentaire par coup.</p>
+        <p>Un commentaire par coup, sur toutes les branches.</p>
+        <p><b>Tout replier</b> / <b>Tout déplier</b> : les commentaires repliés ou dépliés.<br>
+          <b>Recherche</b> : garde les coups dont le commentaire contient ce texte.<br>
+          « occ » trouve aussi les positions qui reviennent.<br>
+          <b>Commentés</b> : seulement les coups qui ont un commentaire.<br>
+          <b>Résumé</b> : le même que dans la Séquence.<br>
+          <b>Copier</b> : tous les commentaires dans le presse-papier.</p>
+      </details>
+      <!-- Les lignes que KAAH ecrit lui-meme (saab, 2026-12-10 : « Expliquer aussi le remplissage automatique des commentaires ») :
+           interface/saisie.js (jouerCoup), interface/ia.js (Suggestion), moteur/inversion-camps.js, la case « en commentaire ». -->
+      <details class="aide-point">
+        <summary><span>Les commentaires écrits tout seuls</span></summary>
+        <p>KAAH écrit certaines lignes lui-même dans le commentaire d'un coup.<br>
+          Elles restent dans le fichier de la partie.<br>
+          Vous pouvez les modifier comme un autre commentaire.</p>
+        <p><b>Le nom de l'IA</b> : à son premier coup, puis quand la machine change.<br>
+          Aussi au début de chaque branche.<br>
+          C'est ce que montre le Résumé.</p>
+        <p><b>Fin</b> : en fin de partie contre une machine, son nom et le score.<br>
+          Par exemple « Fin -3-6tr37 » : billes perdues par Noir, par Blanc, et le tour.</p>
+        <p><b>Hasard</b> : quand le hasard a changé le coup, avec le meilleur coup sans lui.</p>
+        <p><b>Suggestion</b> : le coup joué après une Suggestion reçoit ce que la machine proposait.</p>
+        <p><b>Inversion</b> : inverser les camps note les nouveaux noms de Noir et de Blanc.</p>
+        <p><b>La case « en commentaire »</b> (Réflexion IA) : cochée, chaque ligne de la réflexion s'écrit aussi.</p>
+        <p>Une partie entre humains n'en reçoit pas, sauf Suggestion et Inversion.</p>
       </details>
       <details id="aide-occurrences" class="aide-point">
         <summary><span><span data-icone="bouton-occurrences">Occurrences</span></span></summary>
@@ -1399,7 +1433,7 @@
         <p>La première ligne de Réglages.<br>
           Il retient le profil d'Abalone et celui du Grand Abalone.<br>
           Et les fenêtres ouvertes au lancement.</p>
-        <p><b>saab (défaut)</b> est toujours là.<br>
+        <p><b>KAAH (défaut)</b> est toujours là.<br>
           <b>Sauver...</b> en fait une copie sous un autre nom.<br>
           Choisir un profil d'affichage change d'un coup les deux plateaux.</p>
         <p>Changer le profil d'Abalone ou du Grand Abalone :<br>
@@ -1446,7 +1480,7 @@
           Le choix fait partie du profil de réglages.<br>
           Il a le même nom que dans KAAWA.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-reglages-le-fichier-et-kaawa" class="aide-point">
         <summary data-icones="bouton-reglages"><span>Réglages : le fichier et KAAWA</span></summary>
         <p>Les réglages s'exportent et s'importent dans un fichier.<br>
           Certaines couleurs n'existent pas dans KAAWA.<br>
@@ -2615,7 +2649,9 @@
       </details>
       <details class="aide-point">
         <summary><span>Contre : la référence</span></summary>
-        <p>Au départ, Normal v4el.</p>
+        <p>Au départ, l'IA par défaut du plateau :<br>
+          celle de KAI++ pour Abalone, celle de KAIGA pour le Grand Abalone.<br>
+          En changeant de plateau, chacun retrouve sa référence.</p>
         <p><b>avec le livre</b> : elle joue le livre tant qu'elle peut.<br>
           Décochée : seulement ses premiers coups au hasard.<br>
           Puis elle cherche elle-même.</p>
@@ -2688,6 +2724,24 @@
           Ensuite, chaque export y remplace les fichiers du même nom.<br>
           Un banc pas fini finit par <code>_en_cours</code>, et garde son nom quand on le reprend.<br>
           Sans choix de dossier possible : un téléchargement, qui ne remplace rien.</p>
+      </details>
+      <!-- Arreter un banc pour en lancer un autre, puis le reprendre (saab, 2026-12-10 : « Je ne trouve pas l'explication »). -->
+      <details class="aide-point">
+        <summary><span>Arrêter un banc, en lancer un autre, puis le reprendre</span></summary>
+        <p>Une seule série tourne à la fois.<br>
+          Pour en lancer une autre sans perdre la première :</p>
+        <p>1. <b>Exporter</b> : le fichier des résultats finit par <code>_en_cours</code>.<br>
+          2. <b>Arrêter</b>.<br>
+          3. Lancer l'autre série.</p>
+        <p>Plus tard, la série finie ou arrêtée :<br>
+          <b>Reprendre un banc…</b>, puis choisir ce fichier des résultats.<br>
+          Pas le fichier des parties (<code>_parties</code>).</p>
+        <p>Le banc repart où il en était, avec ses réglages.<br>
+          Les jeux déjà joués gardent leur résultat.<br>
+          Une partie en cours à l'export reprend à son dernier coup.<br>
+          Ce qui a été joué après l'export se rejoue : exportez juste avant d'arrêter.</p>
+        <p>Parties, PZL et Ceintures, de KAI++ comme de KAIGA.<br>
+          À chaque nouvel export, le fichier garde son nom.</p>
       </details>
       <details class="aide-point">
         <summary><span>Récolter les puzzles des parties</span></summary>
@@ -3185,7 +3239,7 @@
       <span>Profil d'affichage :</span>
       <select id="select-profil-affichage" aria-label="Profil d'affichage" title="Retient le réglage d'Abalone, celui du Grand Abalone et les fenêtres ouvertes au lancement (Affichage > À l'ouverture)"></select>
       <button id="bouton-sauver-profil-affichage" class="bouton-dialogue" type="button" title="Une copie de ce profil d'affichage sous un autre nom">Sauver...</button>
-      <button id="bouton-supprimer-profil-affichage" class="bouton-dialogue" type="button" title="Supprime ce profil d'affichage (pas saab) ; ses réglages Abalone et Grand Abalone restent">Supprimer</button>
+      <button id="bouton-supprimer-profil-affichage" class="bouton-dialogue" type="button" title="Supprime ce profil d'affichage (pas KAAH) ; ses réglages Abalone et Grand Abalone restent">Supprimer</button>
     </div>
     <!-- Profil TOUJOURS visible, hors des rubriques (saab, 2026-09-27). -->
     <div class="ligne-profil ligne-profil-fixe">

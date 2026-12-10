@@ -966,7 +966,7 @@ const TRADUCTION_ANGLAIS = {
   "Profil d'affichage": "Display profile",
   "Retient le réglage d'Abalone, celui du Grand Abalone et les fenêtres ouvertes au lancement (Affichage > À l'ouverture)": "Remembers the Abalone setting, the Grand Abalone setting and the windows opened at launch (Display > At opening)",
   "Une copie de ce profil d'affichage sous un autre nom": "A copy of this display profile under another name",
-  "Supprime ce profil d'affichage (pas saab) ; ses réglages Abalone et Grand Abalone restent": "Deletes this display profile (not saab); its Abalone and Grand Abalone settings remain",
+  "Supprime ce profil d'affichage (pas KAAH) ; ses réglages Abalone et Grand Abalone restent": "Deletes this display profile (not KAAH); its Abalone and Grand Abalone settings remain",
   "À l'ouverture": "At opening",
   "(dans le profil d'affichage ; l'Aide s'ouvre toujours après une nouvelle version)": "(in the display profile; Help always opens after a new version)",
   "L'Aide": "Help",
@@ -975,6 +975,7 @@ const TRADUCTION_ANGLAIS = {
   "Nouvelle partie : mon nom en Noir (un autre nom en Noir le passe en Blanc). Mon nom : celui coché « Ma ceinture » dans Entraînement": "New game: my name as Black (another name as Black moves it to White). My name: the one checked \"My belt\" in Training",
   "Le nom de « Ma ceinture » (Entraînement), sinon le premier nom connu ; un autre nom tapé en Noir l'envoie en Blanc": "The name of \"My belt\" (Training), otherwise the first known name; another name typed as Black sends it to White",
   "En orange : ce qui a changé depuis votre dernière lecture (fermez une rubrique pour l'enlever).": "In orange: what has changed since you last read it (close a section to remove it).",
+  "Histo joueurs": "Player history",
   "English": "English",
   "Français": "Français",
 };

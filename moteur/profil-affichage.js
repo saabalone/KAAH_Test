@@ -4,10 +4,23 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
-const NOM_PROFIL_AFFICHAGE_DE_DEPART = 'saab';
+// KAAH et non saab (saab, 2026-12-10 : « c'est plutôt le profil commun, pas le mien perso »).
+const NOM_PROFIL_AFFICHAGE_DE_DEPART = 'KAAH';
+
+// Le nom du profil de depart en v69 : un appareil passe par v69 l'a enregistre sous ce nom.
+const ANCIEN_NOM_PROFIL_AFFICHAGE_DE_DEPART = 'saab';
 
 // Ce qui s'ouvrait deja au lancement avant ce profil : tout est coche au depart.
 const OUVERTURE_DE_DEPART = { aide: true, nomsDesIcones: true, mesParties: true };
+
+// Le profil de depart enregistre sous son ancien nom garde ses reglages sous le nouveau.
+function renommerLAncienProfilDeDepart(stockage) {
+  const profils = stockage.profils ?? {};
+  if (!(ANCIEN_NOM_PROFIL_AFFICHAGE_DE_DEPART in profils) || NOM_PROFIL_AFFICHAGE_DE_DEPART in profils) return stockage;
+  const { [ANCIEN_NOM_PROFIL_AFFICHAGE_DE_DEPART]: ancien, ...autres } = profils;
+  const actif = stockage.actif === ANCIEN_NOM_PROFIL_AFFICHAGE_DE_DEPART ? NOM_PROFIL_AFFICHAGE_DE_DEPART : stockage.actif;
+  return { ...stockage, actif, profils: { [NOM_PROFIL_AFFICHAGE_DE_DEPART]: ancien, ...autres } };
+}
 
 // `brut` : un profil enregistre, peut-etre incomplet (ancien, ou vide) ; `reglagesDeDepart` : { abalone, grandAbalone }.
 function completerProfilDAffichage(brut, reglagesDeDepart) {

@@ -111,18 +111,30 @@ function marquerLesNouveautesDeLAide() {
     }
   }
   // Fermer une rubrique retient son texte, et celui de ses lignes (le glossaire).
+  function retenirLaRubrique(rubrique) {
+    const lues = elements.filter((element) => (element === rubrique || (estUneLigneDuGlossaire(element) && element.closest('details') === rubrique)) && changee(element));
+    if (lues.length === 0) return;
+    for (const element of lues) {
+      const { cle, empreinte } = empreintesDeLAide.get(element);
+      vues[cle] = empreinte;
+    }
+    retenirLesEmpreintesVues(vues);
+    colorer();
+  }
   for (const rubrique of rubriques) {
     rubrique.addEventListener('toggle', () => {
-      if (rubrique.open) return;
-      const lues = elements.filter((element) => (element === rubrique || (estUneLigneDuGlossaire(element) && element.closest('details') === rubrique)) && changee(element));
-      if (lues.length === 0) return;
-      for (const element of lues) {
-        const { cle, empreinte } = empreintesDeLAide.get(element);
-        vues[cle] = empreinte;
-      }
-      retenirLesEmpreintesVues(vues);
-      colorer();
+      if (!rubrique.open) retenirLaRubrique(rubrique);
     });
+  }
+  // Le glossaire reste ouvert quand on touche un de ses mots, et fermer l'Aide ne le ferme pas : ses lignes restaient orange
+  // (saab, 2026-12-10 : « KAAH et KAAWA reste en orange une fois vu »). Fermer l'Aide, glossaire ouvert, vaut le fermer.
+  // L'attribut open de la boite, et non l'evenement 'close', qui ne se declenche pas toujours (interface/corbeille.js).
+  const glossaire = rubriques.find((rubrique) => rubrique.classList.contains('aide-glossaire'));
+  const boite = glossaire?.closest('dialog');
+  if (boite) {
+    new MutationObserver(() => {
+      if (!boite.open && glossaire.open) retenirLaRubrique(glossaire);
+    }).observe(boite, { attributes: true, attributeFilter: ['open'] });
   }
   colorer();
 }
