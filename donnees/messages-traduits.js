@@ -944,4 +944,7 @@ const MESSAGES_TRADUITS = [
   // Un libelle suivi de son nombre, puis de son volume : « Toutes (71) », « Supprimer la sélection (3, 12k) »
   ["{1} ({2})", "{1} ({2})", "{1} ({2})"],
   ["Cette image n’a pas pu être importée : choisissez une photo ou un dessin (JPEG, PNG, WebP…).", "This image could not be imported: choose a photo or a drawing (JPEG, PNG, WebP…).", "Esta imagen no se pudo importar: elija una foto o un dibujo (JPEG, PNG, WebP…)."],
+  ["Nom de ce profil d'affichage :", "Name of this display profile:", "Nombre de este perfil de visualización:"],
+  ["« {1} » est le profil d'affichage de départ : il n'est pas supprimable.", "\"{1}\" is the starting display profile: it cannot be deleted.", "«{1}» es el perfil de visualización de partida: no se puede eliminar."],
+  ["Supprimer le profil d'affichage « {1} » ? Ses réglages Abalone et Grand Abalone restent ; « {2} » est repris.", "Delete the display profile \"{1}\"? Its Abalone and Grand Abalone settings remain; \"{2}\" is used again.", "¿Eliminar el perfil de visualización «{1}»? Sus ajustes de Abalone y Gran Abalone se conservan; se vuelve a «{2}»."],
 ];

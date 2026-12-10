@@ -55,9 +55,9 @@ const boutonDePanneau = (texte, titre) => {
 
 // `svg` : le plateau ; `obtenirEtat()` : la position affichee ; `poidsPour(camp)` :
 // { nom, poids, version } de la machine qui juge pour ce camp.
-// `caseSurvolValeur` : la coche de Reglages du champ « valeur » du survol, ou null ; `coupsJoues()` : les
+// `casesDuSurvol` : les coches de Reglages des champs du survol, { notation, axiales, occupant, valeur } (une absente : null) ; `coupsJoues()` : les
 // demi-coups joues jusqu'a la position affichee (le tour de la notation du Plateau). Renvoie { actualiser }.
-function demarrerInfosCase(svg, obtenirEtat, poidsPour, caseSurvolValeur = null, coupsJoues = () => 0) {
+function demarrerInfosCase(svg, obtenirEtat, poidsPour, casesDuSurvol = {}, coupsJoues = () => 0) {
   let choix = lireChoixInfosCase();
   // La bille touchee ({ notation, camp }) ou l'aire de ce camp ({ camp, cases }) ;
   // et le camp de la comparaison (meme aire), ou null.
@@ -103,12 +103,15 @@ function demarrerInfosCase(svg, obtenirEtat, poidsPour, caseSurvolValeur = null,
     return valeurDeLaBille(etat, notation, poids, version);
   };
   const survol = demarrerSurvolCase(svg, obtenirEtat, (cle) => choix[`survol-${cle}`] !== false, () => aire.enCours(), valeurDe);
-  // La meme coche dans Reglages (saab, 2026-10-21 : « avec coche dans Réglages et Aire »).
-  const CLE_SURVOL_VALEUR = 'survol-valeur';
-  if (caseSurvolValeur) {
-    caseSurvolValeur.checked = choix[CLE_SURVOL_VALEUR] !== false;
-    caseSurvolValeur.addEventListener('change', () => {
-      choix = { ...choix, [CLE_SURVOL_VALEUR]: caseSurvolValeur.checked };
+  // Les memes coches dans Reglages (saab, 2026-10-21 : « avec coche dans Réglages et Aire » ; 2026-12-10 : toutes, pas
+  // seulement la valeur).
+  function cocherLesCasesDuSurvol() {
+    for (const [cle, caseACocher] of Object.entries(casesDuSurvol)) if (caseACocher) caseACocher.checked = choix[`survol-${cle}`] !== false;
+  }
+  cocherLesCasesDuSurvol();
+  for (const [cle, caseACocher] of Object.entries(casesDuSurvol)) {
+    caseACocher?.addEventListener('change', () => {
+      choix = { ...choix, [`survol-${cle}`]: caseACocher.checked };
       retenirChoixInfosCase(choix);
       if (!principal.element.hidden) remplir();
     });
@@ -128,16 +131,19 @@ function demarrerInfosCase(svg, obtenirEtat, poidsPour, caseSurvolValeur = null,
     const coche = (cle) => choix[cle] !== false;
     return zoneDuChoixBille(
       [
-        ['Termes', TOUS_LES_TERMES_IA.map((terme) => [`terme-${terme}`, COLONNES_ESSAI_IA[terme], coche(`terme-${terme}`)])],
+        // En tete, ce qu'on ne trouvait pas sous la longue liste des termes (saab, 2026-12-10 : « je ne vois pas ce qui règle
+        // les info du survol »).
+        ['Au survol', Object.entries(CHAMPS_SURVOL_CASE).map(([cle, libelle]) => [`survol-${cle}`, libelle, coche(`survol-${cle}`)])],
+        // Les termes des ajouts n'ont pas d'en-tete court : leur nom complet (« undefined » sinon).
+        ['Termes', TOUS_LES_TERMES_IA.map((terme) => [`terme-${terme}`, COLONNES_ESSAI_IA[terme] ?? LIBELLES_REGLAGES_IA[terme] ?? terme, coche(`terme-${terme}`)])],
         ['Profils IA (en plus de la machine)', listerProfilsIADansLOrdre().map((profil) => [`profil:${profil.nom}`, libelleProfilIA(profil), choix.profils.includes(profil.nom)])],
         ['Mesures', Object.entries(LIGNES_MESURES_BILLE).map(([cle, [libelle]]) => [cle, libelle, coche(cle)])],
-        ['Au survol', Object.entries(CHAMPS_SURVOL_CASE).map(([cle, libelle]) => [`survol-${cle}`, libelle, coche(`survol-${cle}`)])],
       ],
       (cle, coche) => {
         const nom = cle.startsWith('profil:') ? cle.slice('profil:'.length) : null;
         choix = nom ? { ...choix, profils: coche ? [...choix.profils, nom] : choix.profils.filter((autre) => autre !== nom) } : { ...choix, [cle]: coche };
         retenirChoixInfosCase(choix);
-        if (caseSurvolValeur) caseSurvolValeur.checked = choix[CLE_SURVOL_VALEUR] !== false;
+        cocherLesCasesDuSurvol();
         remplir();
       }
     );

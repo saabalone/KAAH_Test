@@ -160,10 +160,24 @@ function demarrerDispositionNavigation(navigation, barreAnnuler, colonnePrincipa
 // repos (elle reprendrait sinon la place du plateau en permanence). Sans
 // effet sur ordinateur, ou les libelles sont deja toujours visibles (le
 // bouton lui-meme y reste cache, voir styles.css).
+// A l'ouverture, deployee (saab, 2026-12-10 : « A l'ouverture il faudrait montrer le nom des btn, dès qu'on touche le fond
+// ou qu'on est sur un plateau ils se replient ») : le premier toucher hors de la colonne la replie, et agit quand meme —
+// celui qui fait venir le plateau compris (« non dès qu'on fait arriver le plateau »). Jamais un toucher dans une boite :
+// fermer l'Aide du lancement la laisse deployee (« Qd on ferme Aide il faut garder les noms des icones ouvert »).
 function demarrerExtensionColonneGauche(bouton, colonne) {
   bouton.addEventListener('click', () => {
     colonne.classList.toggle('colonne-gauche-etendue');
   });
+  // Au lancement, si le profil d'affichage le coche (saab, 2026-12-10 ; interface/profil-affichage.js).
+  if (ouvertureDuProfilDAffichage().nomsDesIcones) colonne.classList.add('colonne-gauche-etendue');
+  document.addEventListener(
+    'pointerdown',
+    (evenement) => {
+      if (colonne.contains(evenement.target) || evenement.target.closest?.('dialog')) return;
+      colonne.classList.remove('colonne-gauche-etendue');
+    },
+    true
+  );
 
   // Un clic sur un des vrais boutons (jouer une action) doit refermer le
   // deploiement : rien ne le referme sinon tant qu'on n'a pas retouche a

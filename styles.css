@@ -758,6 +758,7 @@ button,
 
 #select-profil-reglages,
 #select-profil-autre-plateau,
+#select-profil-affichage,
 .select-base-coups {
   flex: 1 1 auto;
   min-width: 0;
@@ -4172,14 +4173,14 @@ mark.aide-trouve.aide-trouve-courant {
 }
 
 /* Rangee de classement des dialogues Variantes et Puzzles (interface/filtres-
-   classement.js) : une seule rangee, defilement horizontal a barre visible, boutons
-   de 44 px de haut. */
+   classement.js) : elle passe a la ligne, tous ses boutons visibles (saab, 2026-12-10 : « qd la fenêtre est trop
+   étroite tout les btn doivent être visibles » ; avant, une seule rangee qui defilait de cote). */
 .barre-filtres {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 4px 0;
   padding-bottom: 4px;
-  overflow-x: scroll;
 }
 
 .bouton-filtre {
@@ -7796,3 +7797,84 @@ body.face-a-face .note-face-a-face-nom {
   gap: 6px;
 }
 
+
+/* Ce qu'on a deja lu dans l'Aide (interface/aide-vus.js) : le violet des branches deja explorees, a la place du vert. */
+.dialogue-aide .aide-corps .aide-chapitre-ouvert > summary .aide-numero,
+.dialogue-aide .aide-corps .aide-chapitre-vu > summary,
+.dialogue-aide .aide-corps .aide-point.aide-vu > summary {
+  color: #b070e0;
+}
+
+/* « Touchez ☰ pour voir le nom des icones », dans le bandeau d'ouverture, en jaune (saab, 2026-12-10), l'icone dans la ligne. */
+.ligne-rappel.ligne-hamburger {
+  color: #e6c300;
+}
+.ligne-hamburger .dessin-icone {
+  width: 20px;
+  height: 20px;
+  margin: 0 5px;
+  font-size: 15px;
+}
+
+/* Le profil du Graphique ne depasse pas son tableau, meme etroit (saab, 2026-12-10 : « tout les btn doivent être visibles »). */
+.entete-graphique-groupes > label,
+.entete-graphique-groupes select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Les triangles de depliage, un peu plus gros partout (saab, 2026-12-10 : « Grossir un peu les triangles de dépliage ») :
+   celui du navigateur (::marker ; Safari : ::-webkit-details-marker) et ceux dessines (▸ ▾ des rubriques de Reglages et
+   de la Machine). */
+summary::marker,
+summary::-webkit-details-marker {
+  font-size: 1.35em;
+}
+.rubrique-reglages > summary::before,
+.machine-reglages > summary::before {
+  font-size: 1.3em;
+  line-height: 1;
+}
+
+/* L'annonce d'une nouvelle version (interface/confirmation.js, enCouleur) : la nouvelle en vert, celle de l'appareil en
+   orange (saab, 2026-12-10). */
+.version-nouvelle {
+  color: #45b862;
+  font-weight: bold;
+}
+.version-ancienne {
+  color: #cc6a00;
+  font-weight: bold;
+}
+
+/* Le profil d'affichage (interface/profil-affichage.js), au-dessus des reglages de chaque plateau : en gras. */
+.ligne-profil-affichage > span {
+  font-weight: bold;
+  white-space: nowrap;
+}
+.legende-ouverture {
+  margin: 8px 0 2px;
+}
+
+/* Le proprietaire de l'appareil dans la liste des noms (interface/noms-connus.js) : marron, comme une valeur par defaut. */
+.ligne-liste-texte.nom-du-proprietaire {
+  color: #c8925c;
+  font-weight: bold;
+}
+
+/* Ce qui a change dans l'Aide depuis qu'on l'a lu (interface/aide-nouveautes.js) : en orange jusqu'a ce qu'on le ferme,
+   par-dessus le vert et le violet du deja lu. */
+.dialogue-aide .aide-corps details.aide-nouveau > summary,
+.dialogue-aide .aide-corps details.aide-nouveau > summary .aide-numero {
+  color: #cc6a00 !important;
+}
+/* Une ligne changee du glossaire (interface/aide-nouveautes.js) : en orange, le mot aussi. */
+.dialogue-aide .aide-glossaire p.aide-nouveau-ligne,
+.dialogue-aide .aide-glossaire p.aide-nouveau-ligne button {
+  color: #cc6a00 !important;
+}
+
+/* L'explication de l'orange, dans l'en-tete de l'Aide : en jaune, pour qu'on la voie (saab, 2026-12-10). */
+.aide-version.aide-ligne-orange {
+  color: #e6c300;
+}

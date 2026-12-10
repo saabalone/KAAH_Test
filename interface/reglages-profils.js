@@ -55,6 +55,8 @@ function ecrireStockageProfils(stockage) {
   } catch {
     // Tant que la page reste ouverte, le changement vaut quand meme.
   }
+  // Le profil d'affichage choisi retient le reglage de chaque plateau (interface/profil-affichage.js).
+  retenirLesReglagesDesPlateaux(lireNomProfilActif(false), lireNomProfilActif(true));
 }
 
 // « Défaut » d'abord (toujours en tete, comme dans KAAWA), les autres integres, puis les profils

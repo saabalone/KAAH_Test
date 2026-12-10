@@ -186,6 +186,8 @@ function demarrerReglages(elements, svg, decorFige, demarrerRechargement, baseCo
         return option;
       })
     );
+    // En marron sur son reglage de depart, comme la ligne du plateau affiche (saab, 2026-12-10 : « pourquoi GA Mars n'est pas marron »).
+    selectAutrePlateau.classList.toggle('profil-ia-par-defaut', actif === reglageDeDepartDuPlateau(autreEstLeGrandAbalone));
     const ligne = selectAutrePlateau.parentElement;
     ligne.querySelector('.plateau-du-profil-reglages').textContent = `${(autreEstLeGrandAbalone ? FORME_GRAND_ABALONE : FORME_ABALONE).nom} :`;
     const lignePrincipale = elements.selectProfil.parentElement;
@@ -396,5 +398,6 @@ function demarrerReglages(elements, svg, decorFige, demarrerRechargement, baseCo
   }
 
   elements.bouton.addEventListener('click', () => ouvrir());
-  return { ouvrir };
+  // Le profil d'affichage choisi (interface/profil-affichage.js) a change le reglage des plateaux.
+  return { ouvrir, rechargerLeProfilActif: () => chargerReglages(lireReglagesActifs()) };
 }

@@ -100,7 +100,8 @@ function preparerChapitres(corps) {
   const chapitres = [...corps.querySelectorAll(':scope > details:not(.aide-glossaire)')];
   chapitres.forEach((chapitre, rang) => {
     const titre = chapitre.querySelector('summary');
-    titre.prepend(`${rang + 1}. `);
+    // Dans un <span> : il passe en violet une fois le chapitre ouvert (interface/aide-vus.js).
+    titre.prepend(Object.assign(document.createElement('span'), { className: 'aide-numero', textContent: `${rang + 1}. ` }));
     chapitre.addEventListener('toggle', () => {
       // Ouvert par la recherche (interface/aide-recherche.js) : c'est elle qui
       // amene l'endroit trouve sous les yeux.
@@ -115,6 +116,7 @@ function preparerChapitres(corps) {
       corps.scrollTo({ top: corps.scrollTop + ecart, behavior: 'smooth' });
     });
   });
+  marquerLAideVue(chapitres);
 }
 
 // L'en-tete qui se replie (saab, 2026-10-10 : « au 1er clic ça se replie sur version,
@@ -204,6 +206,9 @@ function demarrerAide(elements) {
   illustrerLesIcones(elements.corps);
   colorerLesCouleurs(elements.corps);
   preparerChapitres(elements.corps);
+  // Ce qui a change, en orange (interface/aide-nouveautes.js).
+  marquerLesNouveautesDeLAide();
+  const nouvelleVersion = versionNouvellementChargee();
   const deplierLEntete = preparerLEnteteQuiSeReplie(elements.dialogue, [elements.version, elements.horsLigne], elements.replier);
   function afficherHorsLigne() {
     elements.horsLigne.textContent = 'Hors ligne : vérification...';
@@ -247,6 +252,7 @@ function demarrerAide(elements) {
   // Par-dessus les boites du demarrage (reprise de partie...), une fois la
   // page prete. Aussi apres le chargement d'une nouvelle version, meme si KAAH s'est recharge lui-meme (saab, 2026-12-09 :
   // « Au chargement d'une nouvelle version, afficher Aide car on dirait que ça affiche parfois Mes parties »).
-  const nouvelleVersion = versionNouvellementChargee();
-  if (lancementParLUtilisateur() || nouvelleVersion) setTimeout(ouvrir, 0);
+  // Au lancement, seulement si le profil d'affichage le coche (saab, 2026-12-10 ; moteur/profil-affichage.js).
+  const situation = { lanceParLUtilisateur: lancementParLUtilisateur(), nouvelleVersion, partieEnCours: false };
+  if (fenetresAOuvrir(ouvertureDuProfilDAffichage(), situation).aide) setTimeout(ouvrir, 0);
 }

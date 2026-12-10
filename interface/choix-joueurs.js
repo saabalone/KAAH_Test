@@ -331,8 +331,11 @@ const avecLElagageForce = (machine, elagage) => ({ ...machine, elagage, ...Objec
 // machines { noir, blanc } (moteur/ia.js), ou null entre humains — et retient
 // ce choix.
 function demarrerChoixJoueurs(section) {
+  // Le nom du proprietaire suit le role des camps (interface/proprietaire-en-noir.js).
+  const champsDesNoms = () => Object.fromEntries(CAMPS_JOUEURS.map((camp) => [camp, section.querySelector(`.choix-joueur[data-camp="${camp}"] .choix-nom-joueur`)]));
+  const humain = (camp) => blocs[camp].lire().role === ROLE_HUMAIN;
   const blocs = Object.fromEntries(
-    CAMPS_JOUEURS.map((camp) => [camp, brancherChoixMachine(section.querySelector(`.choix-joueur[data-camp="${camp}"]`))])
+    CAMPS_JOUEURS.map((camp) => [camp, brancherChoixMachine(section.querySelector(`.choix-joueur[data-camp="${camp}"]`), () => replacerLeProprietaire(champsDesNoms(), humain))])
   );
 
   // `grandAbalone` (phase 37) : Humain ou KAIGA, sa machine (styles.css, .choix-ga : KAI++ cache, et du reglage de KAIGA
@@ -360,6 +363,8 @@ function demarrerChoixJoueurs(section) {
       const role = roleDuPlateau(choix[camp].role);
       blocs[camp].definir({ ...choix[camp], role, livre: livreProposeDuChoix({ ...choix[camp], role }) });
     }
+    // Le nom du proprietaire d'office en Noir (interface/proprietaire-en-noir.js).
+    if (visible) placerLeProprietaire(champsDesNoms(), humain);
   }
 
   function lire() {

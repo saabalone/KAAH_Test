@@ -57,7 +57,7 @@
 // AVANT meme que ce dialogue existe (index.html lit `chargerPartieActive`
 // tout en haut du script) — un simple `dialogue.close()` sur "Fermer" ne
 // changeait donc rien, la reprise restait acquise qu'on l'ait "refusee"
-// ou pas. Ce bouton se renomme desormais "Refuser" UNIQUEMENT pendant une
+// ou pas. Ce bouton (nomme "Refuser" jusqu'au 2026-12-10, "Fermer" depuis) change de geste UNIQUEMENT pendant une
 // confirmation de reprise (`modeConfirmationReprise`, jamais lors d'une
 // ouverture manuelle depuis la colonne de gauche) et charge alors
 // explicitement la partie par defaut (Marguerite Belge) — exactement le
@@ -123,7 +123,7 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
   let idPrevisualise = null;
   // Vrai UNIQUEMENT entre un ouvrirPourConfirmationReprise() et la
   // fermeture du dialogue (voir l'en-tete du fichier) : c'est ce qui
-  // renomme "Fermer" en "Refuser" et change ce que ce bouton fait.
+  // change ce que fait le bouton Fermer.
   let modeConfirmationReprise = false;
   // Identifiants des parties cochees pour suppression (voir l'en-tete du
   // fichier). Toujours vide a l'ouverture : une selection ne survit pas a la
@@ -490,7 +490,9 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
     const entree = listerPartiesEnregistrees().find((e) => e.id === idActif);
     if (!entree) return;
     modeConfirmationReprise = true;
-    elements.fermer.textContent = 'Refuser';
+    // « Fermer », plus « Refuser » (saab, 2026-12-10 : « si on veut jouer la partie en cours il suffit de clic sur le petit
+    // plateau, donc Fermer charge bien une nouvelle partie ») : le meme geste, refuserReprise.
+    elements.fermer.textContent = 'Fermer';
     idPrevisualise = entree.id;
     afficherMessage(`Vous reprenez la partie en cours : ${nomAffiche(entree.donnees)}`);
     afficherApercu(entree);

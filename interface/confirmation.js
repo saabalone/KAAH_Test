@@ -84,8 +84,11 @@ function demarrerConfirmation(elements) {
   // « (quelques Mo) » en rouge dans la boite Installer, ce que coute le chargement).
   // `titreConfirmer` : l'infobulle du bouton de confirmation (saab, 2026-11-30 : « Mets une infobulle sur Garder pour
   // expliquer ») — un complement, le message dit deja l'essentiel (rien d'important au survol seul).
-  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null, titreConfirmer = '' } = {}) {
-    ecrireLeMessage(message, enRouge);
+  // `enCouleur` : [[morceau, classe]...], des morceaux qui ne se traduisent pas (un nom de version) mis en couleur (saab,
+  // 2026-12-10 : « mettre le nom de la nouvelle version en couleur et l'ancienne d'une autre couleur »).
+  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null, enCouleur = null, titreConfirmer = '' } = {}) {
+    if (enCouleur) ecrireEnCouleur(message, enCouleur);
+    else ecrireLeMessage(message, enRouge);
     elements.confirmer.textContent = texteConfirmer ?? 'Supprimer';
     elements.confirmer.title = titreConfirmer;
     elements.refuser.textContent = refus.texte ?? 'Refuser';
@@ -113,6 +116,22 @@ function demarrerConfirmation(elements) {
     rouge.className = 'message-en-rouge';
     rouge.textContent = enRouge;
     elements.message.replaceChildren(message.slice(0, rang), rouge, message.slice(rang + enRouge.length));
+  }
+
+  // Le message traduit d'un bloc (interface/langue.js, traduire), puis ses morceaux en couleur : ils sont les memes dans
+  // toutes les langues.
+  function ecrireEnCouleur(message, enCouleur) {
+    let morceaux = [traduire(message) ?? message];
+    // Le plus long d'abord : « v68 » ne coupe pas « v68.5 ».
+    for (const [texte, classe] of [...enCouleur].sort(([un], [autre]) => autre.length - un.length)) {
+      morceaux = morceaux.flatMap((morceau) => {
+        if (typeof morceau !== 'string' || !morceau.includes(texte)) return [morceau];
+        const [avant, ...apres] = morceau.split(texte);
+        const colore = Object.assign(document.createElement('span'), { className: classe, textContent: texte });
+        return [avant, colore, apres.join(texte)];
+      });
+    }
+    elements.message.replaceChildren(...morceaux);
   }
 
   return { demander };

@@ -115,6 +115,8 @@ function afficherNomsConnus(conteneur, champ) {
       const texte = document.createElement('span');
       texte.className = 'ligne-liste-texte';
       texte.textContent = nom;
+      // Le proprietaire de l'appareil en marron, comme une valeur par defaut (saab, 2026-12-10).
+      texte.classList.toggle('nom-du-proprietaire', nom === proprietaireDeLAppareil());
       // La ✕, en deux touchers (saab : « avec confirmation ») : le premier demande « Retirer ? » en rouge, le second
       // masque le nom ; toucher la ligne entre les deux renonce.
       const retirer = document.createElement('button');
@@ -156,7 +158,7 @@ function afficherNomsConnus(conteneur, champ) {
 // Le PROPRIETAIRE de l'appareil (saab, 2026-10-09 : « la couleur de la ceinture dans
 // l'icone changera avec la couleur du 1er Nom (qui normalement est le propriétaire
 // de l'appareil) ou alors ajouter une coche pour le nom du propriétaire ») : le nom
-// coche « C'est moi » dans la boite Entrainement, sinon le premier nom connu.
+// coche « Ma ceinture » dans la boite Entrainement, sinon le premier nom connu.
 const CLE_PROPRIETAIRE = 'kaah-proprietaire';
 
 function proprietaireCoche() {

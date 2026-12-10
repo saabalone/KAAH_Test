@@ -56,26 +56,6 @@
          quatrieme separe dans une autre barre. -->
     <div id="boutons-sauvegarde">
       <div class="groupe-boutons">
-        <button id="bouton-nouvelle-partie" title="Recommencer une partie neuve (celle-ci reste dans Mes parties)">
-          <!-- Icone dessinee a la main (demande de saab, plutot que l'emoji
-               "nouveau" generique 🆕) : un petit rond coupe en diagonale,
-               blanc/noir, pour rappeler d'un coup d'oeil "une position de
-               depart sur un plateau" — la Marguerite Belge, seule position
-               de depart possible ici pour l'instant. Le fond hexagonal gris
-               vient deja de .icone-hexagone (styles.css), inchange. -->
-          <span class="icone-bouton icone-hexagone" aria-hidden="true">
-            <svg viewBox="0 0 25 25" width="25" height="25">
-              <defs>
-                <clipPath id="icone-nouvelle-partie-diag">
-                  <rect x="0" y="12.5" width="25" height="15" transform="rotate(45 12.5 12.5)"/>
-                </clipPath>
-              </defs>
-              <circle cx="12.5" cy="12.5" r="10" fill="#e4e4e4" stroke="#888" stroke-width="0.6"/>
-              <circle cx="12.5" cy="12.5" r="10" fill="#1a1a1a" clip-path="url(#icone-nouvelle-partie-diag)"/>
-            </svg>
-          </span>
-          <span class="libelle-bouton">Nouvelle partie</span>
-        </button>
         <!-- Face-a-face (phase 20) : deux joueurs de chaque cote d'un telephone
              pose a plat — voir interface/face-a-face.js. UN seul bouton : le
              plateau ne tourne jamais ; noms et coordonnees s'orientent, les
@@ -97,7 +77,29 @@
           </span><span class="libelle-bouton">Face-à-face</span>
         </button>
       </div>
+      <!-- Saab, 2026-12-10 : « regrouper les 3 icones Nouvelle partie, Mes parties, Entrainement dans cet ordre sous Face à face » ;
+           Variantes et Puzzles a part, juste apres. -->
       <div class="groupe-boutons">
+        <button id="bouton-nouvelle-partie" title="Recommencer une partie neuve (celle-ci reste dans Mes parties)">
+          <!-- Icone dessinee a la main (demande de saab, plutot que l'emoji
+               "nouveau" generique 🆕) : un petit rond coupe en diagonale,
+               blanc/noir, pour rappeler d'un coup d'oeil "une position de
+               depart sur un plateau" — la Marguerite Belge, seule position
+               de depart possible ici pour l'instant. Le fond hexagonal gris
+               vient deja de .icone-hexagone (styles.css), inchange. -->
+          <span class="icone-bouton icone-hexagone" aria-hidden="true">
+            <svg viewBox="0 0 25 25" width="25" height="25">
+              <defs>
+                <clipPath id="icone-nouvelle-partie-diag">
+                  <rect x="0" y="12.5" width="25" height="15" transform="rotate(45 12.5 12.5)"/>
+                </clipPath>
+              </defs>
+              <circle cx="12.5" cy="12.5" r="10" fill="#e4e4e4" stroke="#888" stroke-width="0.6"/>
+              <circle cx="12.5" cy="12.5" r="10" fill="#1a1a1a" clip-path="url(#icone-nouvelle-partie-diag)"/>
+            </svg>
+          </span>
+          <span class="libelle-bouton">Nouvelle partie</span>
+        </button>
         <button id="bouton-mes-parties" title="Voir et charger les parties enregistrées">
           <!-- Icone dessinee a la main (demande de saab, plutot que
                l'emoji jaune 📁) : un dossier tout simple, noir et blanc,
@@ -118,6 +120,33 @@
           </span>
           <span class="libelle-bouton">Mes parties</span>
         </button>
+        <!-- Phase 36 : l'Entrainement (interface/entrainement.js). -->
+        <button id="bouton-entrainement" title="Entraînement / Ceinture : s'exercer, ou monter de ceinture en ceinture, en Variantes et en PZL">
+          <!-- Une ceinture de judo verte, nouee (saab, 2026-10-09 : « mets une
+               ceinture verte et peut-être augmente un peu la taille ») ; sa couleur
+               suit la ceinture du proprietaire (interface/entrainement.js). -->
+          <span class="icone-bouton icone-ceinture" aria-hidden="true">
+            <svg viewBox="0 0 30 30" width="30" height="30">
+              <rect x="1.5" y="8.5" width="27" height="6.5" rx="1.5" style="fill: var(--couleur-ceinture, #3fa34d)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <path d="M13.2 14.5 L8.6 25.5 L12.4 26.4 L15 17.2 Z" style="fill: var(--couleur-ceinture, #3fa34d)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <path d="M16.8 14.5 L21.4 25.5 L17.6 26.4 L15 17.2 Z" style="fill: var(--couleur-ceinture, #3fa34d)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <rect x="11.6" y="7.2" width="6.8" height="9.2" rx="1.8" style="fill: var(--couleur-ceinture, #3fa34d)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <rect x="12.4" y="8" width="5.2" height="3" rx="1" fill="#ffffff" opacity="0.18"/>
+              <!-- 4 ronds (saab, 2026-10-09) : en haut a gauche la ceinture en Variantes,
+                   a droite en PZL ; en bas les ceintures d'avant (« pour savoir si on est
+                   passé par ex de blanc à noir ») — chacun visible s'il a une couleur. -->
+              <circle class="rond-ceinture rond-variantes" cx="4.2" cy="4.2" r="3.4" style="fill: var(--rond-variantes, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <circle class="rond-ceinture rond-pzl" cx="25.8" cy="4.2" r="3.4" style="fill: var(--rond-pzl, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <circle class="rond-ceinture rond-variantes-precedente" cx="4.2" cy="25.8" r="3.4" style="fill: var(--rond-variantes-precedente, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <circle class="rond-ceinture rond-pzl-precedente" cx="25.8" cy="25.8" r="3.4" style="fill: var(--rond-pzl-precedente, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <!-- A ou GA (saab, 2026-12-03 : « un petit A ou GA dans l'icone des ceintures pour savoir ») : le plateau de ces
+                   ceintures (interface/entrainement-icone.js). -->
+              <text class="plateau-de-l-icone" x="15" y="6.4"></text>
+            </svg>
+          </span><span class="libelle-bouton">Entraînement</span>
+        </button>
+      </div>
+      <div class="groupe-boutons">
         <button id="bouton-variantes" title="Choisir une position de départ parmi les variantes de KAAWA">
           <!-- Icone dessinee a la main (demande de saab, plutot que l'emoji
                generique 🔀) : 3 mini-plateaux en V, comme un choix parmi
@@ -196,31 +225,6 @@
             </svg>
           </span>
           <span class="libelle-bouton">Puzzles</span>
-        </button>
-        <!-- Phase 36 : l'Entrainement (interface/entrainement.js). -->
-        <button id="bouton-entrainement" title="Entraînement / Ceinture : s'exercer, ou monter de ceinture en ceinture, en Variantes et en PZL">
-          <!-- Une ceinture de judo verte, nouee (saab, 2026-10-09 : « mets une
-               ceinture verte et peut-être augmente un peu la taille ») ; sa couleur
-               suit la ceinture du proprietaire (interface/entrainement.js). -->
-          <span class="icone-bouton icone-ceinture" aria-hidden="true">
-            <svg viewBox="0 0 30 30" width="30" height="30">
-              <rect x="1.5" y="8.5" width="27" height="6.5" rx="1.5" style="fill: var(--couleur-ceinture, #3fa34d)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <path d="M13.2 14.5 L8.6 25.5 L12.4 26.4 L15 17.2 Z" style="fill: var(--couleur-ceinture, #3fa34d)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <path d="M16.8 14.5 L21.4 25.5 L17.6 26.4 L15 17.2 Z" style="fill: var(--couleur-ceinture, #3fa34d)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <rect x="11.6" y="7.2" width="6.8" height="9.2" rx="1.8" style="fill: var(--couleur-ceinture, #3fa34d)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <rect x="12.4" y="8" width="5.2" height="3" rx="1" fill="#ffffff" opacity="0.18"/>
-              <!-- 4 ronds (saab, 2026-10-09) : en haut a gauche la ceinture en Variantes,
-                   a droite en PZL ; en bas les ceintures d'avant (« pour savoir si on est
-                   passé par ex de blanc à noir ») — chacun visible s'il a une couleur. -->
-              <circle class="rond-ceinture rond-variantes" cx="4.2" cy="4.2" r="3.4" style="fill: var(--rond-variantes, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <circle class="rond-ceinture rond-pzl" cx="25.8" cy="4.2" r="3.4" style="fill: var(--rond-pzl, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <circle class="rond-ceinture rond-variantes-precedente" cx="4.2" cy="25.8" r="3.4" style="fill: var(--rond-variantes-precedente, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <circle class="rond-ceinture rond-pzl-precedente" cx="25.8" cy="25.8" r="3.4" style="fill: var(--rond-pzl-precedente, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <!-- A ou GA (saab, 2026-12-03 : « un petit A ou GA dans l'icone des ceintures pour savoir ») : le plateau de ces
-                   ceintures (interface/entrainement-icone.js). -->
-              <text class="plateau-de-l-icone" x="15" y="6.4"></text>
-            </svg>
-          </span><span class="libelle-bouton">Entraînement</span>
         </button>
       </div>
       <div class="groupe-boutons">
@@ -556,7 +560,7 @@
     <p id="explication-entrainement" class="note-reglages"></p>
     <input id="champ-joueur-entrainement" type="text" maxlength="30" autocomplete="off" placeholder="Votre nom (obligatoire)" />
     <div id="noms-connus-entrainement" class="noms-connus" hidden></div>
-    <label class="ligne-reglage case-proprietaire"><input id="case-proprietaire-entrainement" type="checkbox" /> C'est moi (le propriétaire de cet appareil : l'icône prend ma ceinture)</label>
+    <label class="ligne-reglage case-proprietaire"><input id="case-proprietaire-entrainement" type="checkbox" /> Ma ceinture (l'icône montre la ceinture du nom choisi)</label>
     <p id="message-entrainement" class="note-reglages">Donnez votre nom (pas Joueur_1) : chacun a ses ceintures.</p>
     <div class="ligne-onglets-entrainement">
       <button class="bouton-filtre onglet-entrainement" type="button" data-sorte="variantes" title="Les variantes proposées par l'entraînement">Variantes</button>
@@ -861,6 +865,9 @@
              en dernière ligne de la version, et au 1er clic ça se replie sur version »
              (interface/aide.js). -->
         <p class="aide-version aide-modes">Modes Entraînement et Ceinture : l'icône ceinture, sous Puzzles (rubrique « Entraînement et Ceintures »).</p>
+        <!-- Saab, 2026-12-10 : l'explication de l'orange visible des l'ouverture, en jaune « pour qu'on le voit »
+             (interface/aide-nouveautes.js). -->
+        <p class="aide-version aide-ligne-orange">En orange : ce qui a changé depuis votre dernière lecture (fermez une rubrique pour l'enlever).</p>
       </div>
       <div class="boutons-entete-aide">
         <span class="choix-langue" data-choix-langue></span>
@@ -921,7 +928,7 @@
       <p><button type="button" data-mot="Réflexion IA" data-point="aide-le-tableau-reflexion-ia">Réflexion IA</button> Ce que la machine a cherché.</p>
       <p><button type="button" data-mot="Relancer" data-point="aide-relancer">Relancer</button> Faire rejouer les machines d'ici.</p>
       <p><button type="button" data-mot="Revanche" data-point="aide-partie-terminee-options">Revanche</button> La même partie, couleurs inversées.</p>
-      <p><button type="button" data-mot="saab style" data-point="aide-bravo-ou-pas">saab style</button> Un coup avec le moins de billes ; avec plus : Fight style.</p>
+      <p><button type="button" data-mot="saab style" data-point="aide-bravo-ou-pas">saab style</button> Un coup gagnant avec le moins de billes ; avec plus : Fight style.</p>
       <p data-icones="bouton-sequence"><button type="button" data-mot="Séquence" data-point="aide-sequence">Séquence</button> L'arbre des coups de la partie.</p>
       <p><button type="button" data-mot="Série" data-point="aide-la-serie">Série</button> Les jeux à réussir pour une ceinture.</p>
       <p data-icones="bouton-solveur-position"><button type="button" data-mot="Solveur" data-point="aide-bravo-ou-pas">Solveur</button> Ce qui vérifie la solution d'un puzzle.</p>
@@ -1388,6 +1395,22 @@
           Tant qu'on garde le même profil.</p>
       </details>
       <details class="aide-point">
+        <summary data-icones="bouton-reglages"><span>Réglages : le profil d'affichage</span></summary>
+        <p>La première ligne de Réglages.<br>
+          Il retient le profil d'Abalone et celui du Grand Abalone.<br>
+          Et les fenêtres ouvertes au lancement.</p>
+        <p><b>saab (défaut)</b> est toujours là.<br>
+          <b>Sauver...</b> en fait une copie sous un autre nom.<br>
+          Choisir un profil d'affichage change d'un coup les deux plateaux.</p>
+        <p>Changer le profil d'Abalone ou du Grand Abalone :<br>
+          le profil d'affichage choisi le retient.</p>
+        <p><b>À l'ouverture</b> (Affichage) : une coche par fenêtre.<br>
+          – l'Aide ;<br>
+          – le nom des icônes ;<br>
+          – Mes parties, s'il y a une partie en cours.<br>
+          L'Aide s'ouvre toujours après une nouvelle version.</p>
+      </details>
+      <details class="aide-point">
         <summary data-icones="bouton-reglages"><span>Réglages : les profils</span></summary>
         <p>Quatre profils ne changent jamais :<br>
           <b>KAAWA</b>, <b>Lune</b>, <b>Terre</b> (au départ) et <b>Soleil</b>.<br>
@@ -1492,6 +1515,17 @@
         <p>Un bloc-notes personnel : bug, idées, à retester…<br>
           Il s'enregistre à chaque frappe.<br>
           Il n'est lié à aucune partie.</p>
+      </details>
+      <details class="aide-point">
+        <summary data-icones="bouton-aide"><span>Aide : les couleurs des rubriques</span></summary>
+        <p>En <b>vert</b> : pas encore ouverte.<br>
+          En <b>violet</b> : déjà ouverte dans cette version.<br>
+          Un chapitre passe en violet quand toutes ses rubriques l'ont été.</p>
+        <p>En <b>orange</b> : nouvelle ou changée depuis votre dernière lecture.<br>
+          Tout reste fermé : l'orange dit quoi ouvrir.<br>
+          Dans le Glossaire, seule la ligne changée est en orange.<br>
+          Elle reste orange jusqu'à ce que vous la fermiez.<br>
+          Son chapitre aussi, tant qu'une rubrique orange reste dedans.</p>
       </details>
     </details>
 
@@ -2309,7 +2343,7 @@
           <b>☆</b> : un favori.<br>
           <b>✕</b> : le retire de la liste.<br>
           Ses parties, son historique et ses ceintures restent.<br>
-          <b>C'est moi</b> : l'icône prend vos ceintures.</p>
+          <b>Ma ceinture</b> : l'icône montre la ceinture du nom choisi.</p>
         <p><b>Abalone</b> ou <b>Grand Abalone</b>, en haut : chacun a ses ceintures.<br>
           Son tableau des réglages et son historique aussi.<br>
           <b>A</b> ou <b>GA</b> dans l'icône : les ceintures affichées.<br>
@@ -3145,6 +3179,14 @@
        interface/reglages.js pour le detail. -->
   <dialog id="dialogue-reglages" class="dialogue dialogue-grand">
     <h2 id="poignee-reglages" title="Glisser pour déplacer cette fenêtre">Réglages</h2>
+    <!-- Le profil d'affichage (saab, 2026-12-10, interface/profil-affichage.js) : le reglage de chaque plateau et les
+         fenetres du lancement. -->
+    <div class="ligne-profil ligne-profil-fixe ligne-profil-affichage">
+      <span>Profil d'affichage :</span>
+      <select id="select-profil-affichage" aria-label="Profil d'affichage" title="Retient le réglage d'Abalone, celui du Grand Abalone et les fenêtres ouvertes au lancement (Affichage > À l'ouverture)"></select>
+      <button id="bouton-sauver-profil-affichage" class="bouton-dialogue" type="button" title="Une copie de ce profil d'affichage sous un autre nom">Sauver...</button>
+      <button id="bouton-supprimer-profil-affichage" class="bouton-dialogue" type="button" title="Supprime ce profil d'affichage (pas saab) ; ses réglages Abalone et Grand Abalone restent">Supprimer</button>
+    </div>
     <!-- Profil TOUJOURS visible, hors des rubriques (saab, 2026-09-27). -->
     <div class="ligne-profil ligne-profil-fixe">
       <!-- Le plateau dont c'est le reglage (saab, 2026-11-30 : « pouvoir choisir le profil différent pour Abalone et GA »),
@@ -3207,6 +3249,10 @@
         <!-- Saab, 2026-10-21 : la valeur d'une bille au survol (interface/survol-case.js) ; la meme
              coche dans le ⚙ du panneau d'une bille (Aire). -->
         <label class="ligne-reglage" title="Sur ordinateur, au survol d'une bille : ce qu'elle apporte à l'évaluation de la machine de son camp (la même valeur que le clic droit)"><input id="case-survol-valeur-bille" type="checkbox" /> Au survol : la valeur de la bille</label>
+        <!-- Saab, 2026-12-10 : « la coche n'est que pour la valeur de la case pas des coord et ce que contient la case ». -->
+        <label class="ligne-reglage" title="Sur ordinateur, au survol d'une case : son nom, ex. e5"><input id="case-survol-notation" type="checkbox" /> Au survol : la notation (e5)</label>
+        <label class="ligne-reglage" title="Sur ordinateur, au survol d'une case : ses coordonnées axiales (q,r)"><input id="case-survol-axiales" type="checkbox" /> Au survol : les coordonnées (q,r)</label>
+        <label class="ligne-reglage" title="Sur ordinateur, au survol d'une case : Noir, Blanc ou vide"><input id="case-survol-occupant" type="checkbox" /> Au survol : ce qui l'occupe (Noir, Blanc, vide)</label>
       </details>
 
       <details class="rubrique-reglages" data-rubrique="selection">
@@ -3271,6 +3317,14 @@
           <input id="case-fond-orion" type="checkbox" />
           Fond d'Orion
         </label>
+        <!-- Saab, 2026-12-10 : « dans Affichage ajouter des coches pour les fenêtre qu'on veut voir » ; elles vont dans le
+             profil d'affichage (interface/profil-affichage.js), pas dans le reglage du plateau. -->
+        <p class="legende-ouverture"><b>À l'ouverture</b> (dans le profil d'affichage ; l'Aide s'ouvre toujours après une nouvelle version)</p>
+        <label class="ligne-reglage"><input id="case-ouverture-aide" type="checkbox" /> L'Aide</label>
+        <label class="ligne-reglage"><input id="case-ouverture-noms-icones" type="checkbox" /> Le nom des icônes</label>
+        <label class="ligne-reglage"><input id="case-ouverture-mes-parties" type="checkbox" /> Mes parties, s'il y a une partie en cours</label>
+        <!-- Saab, 2026-12-10 : son nom d'office en Noir (interface/proprietaire-en-noir.js). -->
+        <label class="ligne-reglage" title="Le nom de « Ma ceinture » (Entraînement), sinon le premier nom connu ; un autre nom tapé en Noir l'envoie en Blanc"><input id="case-proprietaire-en-noir" type="checkbox" /> Nouvelle partie : mon nom en Noir (un autre nom en Noir le passe en Blanc). Mon nom : celui coché « Ma ceinture » dans Entraînement</label>
       </details>
 
       <!-- Ordre des groupes d'icones (interface/ordre-colonne.js) : a part des
@@ -4415,6 +4469,9 @@
       <span class="ligne-rappel">Pendules debout ou couchées : Réglages &gt; Affichage.</span>
       <!-- Saab, 2026-12-09 : « il faudrait l'indiquer peut être dans le bandeau d'ouverture car sinon on pourrait ne jamais le
            savoir (en marron/orange pour contraster du vert) » (interface/infobulle-tactile.js). -->
+      <!-- Saab, 2026-12-10 : « indiquer dans le bandeau "Toucher le hamburger (mettre l'icone) montre le nom des icones" » ;
+           en jaune. -->
+      <span class="ligne-rappel ligne-hamburger">Touchez<span class="dessin-icone dessin-icone-vert" aria-hidden="true">☰</span>pour voir le nom des icônes.</span>
       <span class="ligne-rappel ligne-appui-long">Sur téléphone, un appui long sur un bouton dit ce qu'il fait.</span>
     </p>
     <svg id="plateau" role="img" aria-label="Plateau d'Abalone"></svg>
@@ -4796,6 +4853,7 @@
   <script src="./moteur/reglages.js"></script>
   <script src="./moteur/reglages-par-defaut.js"></script>
   <script src="./moteur/reglages-integres.js"></script>
+  <script src="./moteur/profil-affichage.js"></script>
   <script src="./donnees/kaa-variantes.js"></script>
   <script src="./donnees/kaa-next-move.js"></script>
   <script src="./donnees/kaa-next-move-ga.js"></script>
@@ -4873,6 +4931,7 @@
   <script src="./interface/sauvegarde.js"></script>
   <script src="./interface/historique-joueurs.js"></script>
   <script src="./interface/noms-connus.js"></script>
+  <script src="./interface/proprietaire-en-noir.js"></script>
   <script src="./interface/profils-entrainement.js"></script>
   <script src="./interface/entrainement-machines.js"></script>
   <script src="./interface/entrainement-partie.js"></script>
@@ -4991,6 +5050,9 @@
   <script src="./interface/reglages-sons.js"></script>
   <script src="./interface/retour-toucher.js"></script>
   <script src="./interface/aide-texte.js"></script>
+  <script src="./interface/aide-vus.js"></script>
+  <script src="./donnees/aide-empreintes-de-reference.js"></script>
+  <script src="./interface/aide-nouveautes.js"></script>
   <script src="./interface/aide.js"></script>
   <script src="./interface/panneaux-rouverts.js"></script>
   <script src="./interface/aide-recherche.js"></script>
@@ -5003,6 +5065,7 @@
   <script src="./interface/jauge-mes-parties.js"></script>
   <script src="./interface/parties-a-garder.js"></script>
   <script src="./interface/reglages-profils.js"></script>
+  <script src="./interface/profil-affichage.js"></script>
   <script src="./interface/arrivee-plateau.js"></script>
   <script src="./interface/deplacable.js"></script>
   <script src="./interface/bases-coups-stockage.js"></script>
@@ -5055,7 +5118,9 @@
 
   <script>
     // La langue (interface/langue.js) : avant tout le reste, pour que la page
-    // s'affiche tout de suite dans la langue choisie.
+    // s'affiche tout de suite dans la langue choisie. Avant elle, l'empreinte de chaque rubrique de l'Aide, en francais
+    // (interface/aide-nouveautes.js).
+    releverLesEmpreintesDeLAide(document.querySelector('#dialogue-aide .aide-corps'));
     demarrerLaLangue();
     // Les Valider qui attendent un geste, en vert des qu'on a change quelque chose (interface/validation-attendue.js).
     const CHOIX_QUI_CHANGENT = '.bouton-filtre, [data-niveau], .bouton-pas, .noms-connus button';
@@ -5794,6 +5859,21 @@
       demarrerRechargement,
       basesCoups,
       reglagesIA
+    );
+    brancherLaCaseProprietaireEnNoir(document.getElementById('case-proprietaire-en-noir'));
+    brancherLeProfilDAffichage(
+      {
+        select: document.getElementById('select-profil-affichage'),
+        sauver: document.getElementById('bouton-sauver-profil-affichage'),
+        supprimer: document.getElementById('bouton-supprimer-profil-affichage'),
+        boutonReglages: document.getElementById('bouton-reglages'),
+        cases: {
+          aide: document.getElementById('case-ouverture-aide'),
+          nomsDesIcones: document.getElementById('case-ouverture-noms-icones'),
+          mesParties: document.getElementById('case-ouverture-mes-parties'),
+        },
+      },
+      () => boiteReglages.rechargerLeProfilActif()
     );
 
     // Mode de pendule (phase 22bis) : une seule boite, deux appelants (voir
@@ -7188,7 +7268,8 @@
     // suite a un choix explicite dans "Mes parties" (interface/
     // mes-parties.js, `confirmer`), on vient DEJA de confirmer — la
     // redemander ici serait le second clic inutile signale par saab.
-    if (donneesReprises && !prendreRepriseDejaConfirmee()) {
+    // Seulement si le profil d'affichage le coche (saab, 2026-12-10 ; interface/profil-affichage.js).
+    if (donneesReprises && !prendreRepriseDejaConfirmee() && ouvertureDuProfilDAffichage().mesParties) {
       listeParties.ouvrirPourConfirmationReprise();
     }
 
@@ -7820,7 +7901,12 @@
       if (machine) return { nom: nomDeLaMachine(machine), poids: machine.poids, version: machine.version };
       const parDefaut = PROFILS_IA_INTEGRES.find((profil) => profil.nom === nomDuProfilIntegre('normal', 3));
       return { nom: parDefaut.nom, poids: parDefaut.poids, version: parDefaut.version };
-    }, document.getElementById('case-survol-valeur-bille'), () => partie.obtenirArbre().chemin.length);
+    }, {
+      notation: document.getElementById('case-survol-notation'),
+      axiales: document.getElementById('case-survol-axiales'),
+      occupant: document.getElementById('case-survol-occupant'),
+      valeur: document.getElementById('case-survol-valeur-bille'),
+    }, () => partie.obtenirArbre().chemin.length);
 
     // Menaces (phase 19) : les poussées possibles des deux camps sur la
     // position REGARDEE, jamais seulement les coups du joueur au trait —
@@ -7957,7 +8043,9 @@
           marquerLaVersionEnCours(true);
           charger();
         },
-        'Charger'
+        'Charger',
+        {},
+        { enCouleur: [[version, 'version-nouvelle'], [NOM_VERSION_KAAH_TEST, 'version-ancienne']] }
       );
     }
     boutonNouvelleVersion.addEventListener('click', async () => {
@@ -7999,7 +8087,7 @@
         },
         'Forcer',
         undefined,
-        { confirmerVert: true }
+        { confirmerVert: true, enCouleur: [[versionSurLeSite, 'version-nouvelle'], [NOM_VERSION_KAAH_TEST, 'version-ancienne']] }
       );
     }
     // Apres la boite de chargement : l'alerte des ceintures (interface/alerte-ceintures.js),
