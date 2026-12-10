@@ -26,8 +26,25 @@
 // lui donne `lecture` (index.html, qui utilise partieSuivante de moteur/revanche.js et
 // definirPositionDepartSuivante de interface/sauvegarde.js).
 
-// `elements` : { dialogue, revanche, same, change, nouveauPzl, fermer }. `lecture` :
-// { optionsDisponibles(), suivante(choix) (pose la position de depart du prochain
+// Une partie de Tournoi (saab, 2026-12-10 : « chaque tél montre un tableau facile à recopier ») : en tete, son
+// resultat, celui que demande Mes parties > Tournoi (interface/tournoi.js), et comment elle a fini (LIBELLES_DES_FINS,
+// interface/tournoi-affichage.js ; FINS_PAR_STATUT, moteur/tournoi-suisse.js : charges avant, utilises au clic).
+const echapperFin = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+function htmlDuResultatDeTournoi(resume) {
+  // Le score comme dans le nom des parties : les noires sorties, puis les blanches (saab : « Billes Noir/Blanc avec un '-' »).
+  const ligne = (pion, nom) => `<tr><td>${pion} ${echapperFin(nom)}</td></tr>`;
+  const vainqueur = resume.vainqueur === 'nulle' ? 'Nulle' : `Vainqueur : ${resume.vainqueur === 'noir' ? '⚫' : '⚪'} ${echapperFin(resume[resume.vainqueur])}`;
+  return `<p class="titre-resultat-tournoi">Pour le tournoi</p>
+<table class="tableau-historique tableau-resultat-tournoi">${ligne('⚫', resume.noir)}${ligne('⚪', resume.blanc)}</table>
+<p>Billes -⚫-⚪</p>
+<p class="vainqueur-resultat-tournoi">-${resume.ejecteesNoires}-${resume.ejecteesBlanches}</p>
+<p class="vainqueur-resultat-tournoi">${vainqueur}</p>
+<p>Fin : ${LIBELLES_DES_FINS[FINS_PAR_STATUT[resume.statut] ?? 'billes']}</p>
+<p class="note-reglages">À recopier dans Mes parties > Tournoi.</p>`;
+}
+
+// `elements` : { dialogue, revanche, same, change, nouveauPzl, fermer, resultatTournoi }. `lecture` :
+// { resultatDeTournoi(), optionsDisponibles(), suivante(choix) (pose la position de depart du prochain
 // chargement, sans recharger), recharger(), ouvrirVariantes(), ouvrirPuzzles() }.
 // Nouveau PZL (saab, 2026-10-28 : « En fin de PZL, la boite affiche 'Nouvelle variante' mais
 // il faudrait aussi nouveau PZL ») : comme Change, mais la boite des puzzles.
@@ -39,6 +56,9 @@ function demarrerFinDePartie(svg, elements, lecture) {
     // il la lit depuis son cote.
     const enHaut = cadre.closest('.nom-joueur').classList.contains('nom-joueur-en-haut');
     elements.dialogue.classList.toggle('dialogue-retourne', enHaut && document.body.classList.contains('face-a-face'));
+    const resume = lecture.resultatDeTournoi();
+    elements.resultatTournoi.hidden = !resume;
+    elements.resultatTournoi.innerHTML = resume ? htmlDuResultatDeTournoi(resume) : '';
     elements.dialogue.showModal();
   });
 

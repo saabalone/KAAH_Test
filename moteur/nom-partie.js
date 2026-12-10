@@ -65,6 +65,19 @@ function evenementDeLaPartie(saisie) {
   return propre || EVENEMENT_AMICAL;
 }
 const lignePrincipaleLibre = (evenement) => evenement === EVENEMENT_TEST;
+// Tournoi (saab, 2026-12-10 : « En mode Tournoi sur chaque tél utilisé, on ne montre pas d'info, comme dans
+// Ceintures ») : chaque appareil qui joue une partie de ce type cache les aides. « Tournoi Club » en est une aussi.
+const EVENEMENT_TOURNOI = 'Tournoi';
+const DEBUT_EVENEMENT_TOURNOI = new RegExp(`^${EVENEMENT_TOURNOI}([\\s_]|$)`, 'i');
+const partieDeTournoi = (evenement) => DEBUT_EVENEMENT_TOURNOI.test(evenement);
+// Le type des parties d'un tournoi (saab, 2026-12-10 : « le nom du tournoi il se rajoutera à événement sans écrire
+// tournoi, par ex; Tournoi_découverte ») : un seul mot, sans virgule (elle separe les elements du titre). Son numero
+// d'abord, s'il en a un (« un n° qui s'incrémente sur chaque tournoi, Tournoi_1_découverte »).
+const SEPARATEUR_DU_TOURNOI = '_';
+function evenementDuTournoi(nom, numero = null) {
+  const mot = String(nom).trim().replace(DEBUT_EVENEMENT_TOURNOI, '').trim().replace(/[\s,]+/g, SEPARATEUR_DU_TOURNOI);
+  return [EVENEMENT_TOURNOI, numero, mot].filter((morceau) => morceau !== null && morceau !== '').join(SEPARATEUR_DU_TOURNOI);
+}
 
 // Les elements du titre "Br_2608172039, Amical, Marguerite Belge,
 // Player_1-Player_2, -0-0tr2 Player_2, R", dans cet ordre, lus dans les

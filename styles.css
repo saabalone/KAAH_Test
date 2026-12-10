@@ -1338,7 +1338,8 @@ button,
 /* Mes parties plus large sur ordinateur (saab : « voir aussi pour elargir le
    champ ») : un titre tient alors le plus souvent sur une ligne. */
 @media (min-width: 700px) {
-  #dialogue-mes-parties {
+  #dialogue-mes-parties,
+  #dialogue-tournois {
     max-width: 760px;
   }
 }
@@ -6230,7 +6231,9 @@ body.bloque-sequence #bouton-sequence,
 body.bloque-commentaires #bouton-commentaires,
 body.bloque-occurrences #bouton-occurrences,
 body.bloque-reglages #bouton-reglages,
-body.mode-entrainement #bouton-correspondance {
+body.mode-entrainement #bouton-correspondance,
+/* Une partie de Tournoi (saab, 2026-12-10) : les memes aides cachees, sur chaque appareil qui la joue. */
+body.mode-tournoi :is(#bouton-conseils, #bouton-menaces, #bouton-sequence, #bouton-commentaires, #bouton-occurrences, #bouton-reglages, #bouton-correspondance) {
   pointer-events: none;
   opacity: 0.3;
 }
@@ -6238,7 +6241,8 @@ body.bloque-conseils :is(#panneau-conseils, #fleches-conseils),
 body.bloque-menaces #fleches-menaces,
 body.bloque-sequence #arbre-panneau,
 body.bloque-occurrences #panneau-occurrences,
-body.cacher-evaluation :is(#reflexion-ia, .cadre-evaluation) {
+body.cacher-evaluation :is(#reflexion-ia, .cadre-evaluation),
+body.mode-tournoi :is(#panneau-conseils, #fleches-conseils, #fleches-menaces, #arbre-panneau, #panneau-occurrences, #reflexion-ia, .cadre-evaluation) {
   display: none !important;
 }
 
@@ -7910,3 +7914,99 @@ summary::-webkit-details-marker {
 .aide-version.aide-ligne-orange {
   color: #e6c300;
 }
+
+/* Le tournoi suisse (saab, 2026-12-10 ; interface/tournoi.js). */
+.noms-tournoi { width: 100%; box-sizing: border-box; margin: 6px 0; font-size: 14px; }
+#nom-tournoi { width: 100%; box-sizing: border-box; }
+.message-tournoi { color: #e05a5a; }
+.tableau-tournoi td { vertical-align: middle; }
+.ronde-tournoi :is(td, th):nth-child(2), .ronde-tournoi :is(td, th):nth-child(5) { text-align: left; }
+.classement-tournoi :is(td, th):nth-child(2) { text-align: left; overflow-wrap: anywhere; }
+.nom-tournoi {
+  min-height: var(--hauteur-ligne-liste);
+  padding: 0 6px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.nom-tournoi.vainqueur-tournoi { background: var(--vert-demande); border-color: var(--vert-demande); color: #fff; font-weight: bold; }
+.billes-tournoi { width: 2.2em; text-align: center; }
+/* Les − et + des billes : + au-dessus, − en dessous, pour que la ligne de la ronde tienne sur un telephone. */
+.billes-avec-pas { flex-direction: column-reverse; gap: 2px; }
+.billes-avec-pas .bouton-pas { min-width: 2.2em; min-height: 22px; padding: 0; line-height: 1; }
+.niveau-tournoi { color: #9a9a9a; font-size: 12px; white-space: nowrap; }
+#bouton-ranger-tournoi { margin-bottom: 6px; }
+.revanche-tournoi td { border-top: none; color: #9a9a9a; }
+/* Le resultat d'une partie de Tournoi, a recopier (interface/fin-de-partie.js) : gros, pour se lire de loin. */
+.resultat-tournoi-fin { border: 2px solid var(--vert-demande); border-radius: 6px; padding: 4px 8px; margin-bottom: 8px; }
+.titre-resultat-tournoi { margin: 2px 0; font-weight: bold; color: #d9b62b; }
+.tableau-resultat-tournoi { font-size: 18px; }
+.vainqueur-resultat-tournoi { font-size: 18px; font-weight: bold; margin: 4px 0; }
+#bouton-resultats-tournoi { margin-top: 6px; }
+/* Mes tournois (interface/tournois-liste.js) : un titre de colonne se touche pour trier ; le tournoi en cours en vert. */
+.tri-tournois { cursor: pointer; white-space: nowrap; }
+.tableau-tournois td { white-space: nowrap; }
+.tableau-tournois .tournoi-en-cours td { color: #3fcf7a; }
+#recherche-tournois { width: 100%; box-sizing: border-box; margin: 4px 0; }
+.lieu-tournoi { display: flex; gap: 4px; margin: 4px 0; }
+.lieu-tournoi input { flex: 1; min-width: 0; }
+.ajout-joueur-tournoi { display: flex; gap: 4px; margin: 4px 0; }
+.ajout-joueur-tournoi input { flex: 1; min-width: 0; }
+/* La ligne d'une ronde sur un telephone : marges serrees, menu Fin etroit (il garde son texte entier une fois ouvert). */
+.ronde-tournoi td, .ronde-tournoi th { padding-left: 3px; padding-right: 3px; }
+.ronde-tournoi .fin-tournoi { max-width: 4.8em; padding-left: 2px; padding-right: 2px; }
+.ronde-tournoi .nom-tournoi { padding-left: 3px; padding-right: 3px; }
+.ronde-tournoi .billes-tournoi { width: 1.9em; padding-left: 0; padding-right: 0; }
+/* Le score d'une partie de la ronde : noires sorties - blanches sorties, cote a cote. */
+.score-tournoi { display: inline-flex; align-items: center; gap: 0; }
+/* Les exemples grises des champs vides (saab, 2026-12-10 : « pas assez contrastés j'ai du mal à lire ») : le gris du
+   navigateur (#757575) sur le fond des champs (#3b3b3b) se lisait mal. Plus clair, mais moins que le texte tape (blanc).
+   Les champs qui ont leur propre couleur d'exemple (plus precis) la gardent. */
+input::placeholder,
+textarea::placeholder { color: #b4b4b4; opacity: 1; }
+#niveau-joueur-tournoi { flex: 0 0 auto; max-width: 7em; }
+/* Les inscrits d'un tournoi (interface/tournoi-inscription.js) : rang, nom, niveau, ✕ ; la liste en texte, repliee. */
+.inscrit-tournoi { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
+.inscrit-tournoi .rang-inscrit { min-width: 1.5em; text-align: right; }
+.inscrit-tournoi .nom-inscrit { flex: 1; min-width: 0; }
+.inscrit-tournoi .niveau-inscrit { flex: 0 0 auto; max-width: 7em; }
+.liste-en-texte-tournoi { margin: 4px 0; }
+.liste-en-texte-tournoi summary { cursor: pointer; }
+.infos-tournoi .champ-info-tournoi { flex: 1; min-width: 0; }
+.infos-tournoi .lieu-tournoi input { flex: 1; min-width: 0; }
+/* Le choix de la variante d'un tournoi (interface/tournoi-variante.js) : le bouton large, le petit plateau, la liste serree. */
+.ligne-variante-tournoi { align-items: flex-start; }
+.choix-variante-tournoi { flex: 1; min-width: 0; }
+.variante-choisie-tournoi { display: flex; align-items: center; gap: 6px; }
+.bouton-variante-tournoi { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apercu-variante-tournoi { flex: 0 0 auto; width: 64px; height: 64px; }
+.apercu-variante-tournoi:empty { display: none; }
+.liste-variantes-tournoi { margin-top: 4px; }
+.liste-variantes-tournoi .filtre-variantes-tournoi { display: block; width: 100%; max-width: none; min-height: var(--hauteur-commande); box-sizing: border-box; }
+.lignes-variantes-tournoi { max-height: 40vh; overflow-y: auto; }
+.variante-de-la-liste { display: block; width: 100%; min-height: var(--hauteur-ligne-liste); padding: 0 6px; margin: 0; border: 0; border-radius: 0; text-align: left; background: transparent; color: inherit; font: inherit; }
+.variante-de-la-liste:nth-child(odd) { background: rgba(255, 255, 255, 0.04); }
+/* Le handicap d'un tournoi : le depart sous la variante (interface/tournoi-depart.js), chaque table sous la ronde
+   (interface/tournoi-handicap.js). Le plateau agrandi prend toute la largeur, pour toucher une bille au doigt. */
+.variante-choisie-tournoi { flex-wrap: wrap; }
+.apercu-variante-tournoi.apercu-agrandi { flex-basis: 100%; width: min(100%, 320px); height: auto; aspect-ratio: 1; margin: 0 auto; }
+.ligne-depart-tournoi { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+.ligne-depart-tournoi .case-a-enlever { width: 5em; }
+.handicap-depart, .billes-handicap { width: 2.4em; text-align: center; }
+.bille-comptee { display: inline-flex; align-items: center; gap: 2px; }
+.handicap-rencontre { display: flex; align-items: center; gap: 4px; min-height: var(--hauteur-ligne-liste); }
+.handicap-rencontre > span:first-child { min-width: 1.2em; }
+.handicap-tournoi { color: #f0a040; font-weight: bold; }
+/* Le cote de Blanc sur fond blanc, comme la boite du nom (saab, 2026-12-10). Le vainqueur garde son vert. */
+.nom-tournoi[data-camp="blanc"]:not(.vainqueur-tournoi) { background: #e8e8e8; color: #111111; border-color: #888888; }
+.nom-tournoi[data-camp="blanc"]:not(.vainqueur-tournoi) * { color: #333333; }
+.nom-tournoi[data-camp="blanc"]:not(.vainqueur-tournoi) .handicap-tournoi { color: #9a4a00; }
+.compteur-depart { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+/* Noir et Blanc centres dans leur colonne, titre et nom (saab, 2026-12-10). */
+.ronde-tournoi th:nth-child(n+2):nth-child(-n+4), .ronde-tournoi td:nth-child(n+2):nth-child(-n+4) { text-align: center; }
+.ronde-tournoi .score-tournoi { justify-content: center; }

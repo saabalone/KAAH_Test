@@ -530,6 +530,8 @@
       <button id="bouton-corbeille-mes-parties" class="bouton-dialogue" type="button" title="Ouvre la corbeille des parties supprimées">Corbeille</button>
       <!-- Phase 35 : l'historique des joueurs (interface/historique-joueurs.js). -->
       <button id="bouton-historique-joueurs" class="bouton-dialogue" type="button" title="G/N/P et records de chaque joueur, humain ou machine">Histo joueurs</button>
+      <!-- Le tournoi suisse (saab, 2026-12-10 ; interface/tournoi.js). -->
+      <button id="bouton-tournoi" class="bouton-dialogue" type="button" title="Tournoi suisse : les noms, les rencontres de chaque ronde, les résultats, le classement">Tournoi</button>
       <button id="bouton-fermer-mes-parties" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
     </div>
   </dialog>
@@ -644,10 +646,103 @@
   <dialog id="dialogue-historique-joueurs" class="dialogue dialogue-grand">
     <h2>Historique des joueurs</h2>
     <label class="ligne-reglage"><input id="case-machines-historique" type="checkbox" checked /> Montrer les machines</label>
+    <!-- Par type de partie (saab, 2026-12-10 : « on pourrait choisir par type de partie, Amical/Ceinture/etc... »). -->
+    <label class="ligne-reglage" title="Seulement les parties de ce type : Amical, Test, Tournoi, Ceinture, Training…">Type <select id="choix-type-historique"></select></label>
     <div id="contenu-historique-joueurs" class="contenu-historique"></div>
     <div class="boutons-dialogue-cote-a-cote">
       <button id="bouton-retour-historique" class="bouton-dialogue" type="button" hidden title="Revient à la liste des joueurs">◀ Joueurs</button>
       <button id="bouton-fermer-historique" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
+    </div>
+  </dialog>
+
+  <!-- Le tournoi suisse (saab, 2026-12-10 : « on entre les noms ça affiche les rencontres, on rentre les résultats,
+       etc... ») : interface/tournoi.js, moteur/tournoi-suisse.js. -->
+  <dialog id="dialogue-tournoi" class="dialogue dialogue-grand">
+    <h2>Tournoi suisse</h2>
+    <div id="inscription-tournoi">
+      <input id="nom-tournoi" type="text" maxlength="40" autocomplete="off" placeholder="Nom du tournoi (vide : la date)" />
+      <!-- Le lieu (saab, 2026-12-10) : pour retrouver les tournois d'un meme lieu dans Mes tournois. -->
+      <div class="lieu-tournoi" title="Pour retrouver les tournois d'un même lieu dans Mes tournois ; les lieux déjà utilisés se choisissent dans la liste de chaque champ">
+        <input id="pays-tournoi" type="text" maxlength="30" autocomplete="off" list="pays-connus-tournoi" placeholder="Pays" />
+        <input id="ville-tournoi" type="text" maxlength="30" autocomplete="off" list="villes-connues-tournoi" placeholder="Ville" />
+        <input id="club-tournoi" type="text" maxlength="40" autocomplete="off" list="clubs-connus-tournoi" placeholder="Club" />
+        <datalist id="pays-connus-tournoi"></datalist><datalist id="villes-connues-tournoi"></datalist><datalist id="clubs-connus-tournoi"></datalist>
+      </div>
+      <!-- Les joueurs deja connus (saab, 2026-12-10 : « comme on les a déjà rentré le menu les propose »). -->
+      <div class="ajout-joueur-tournoi">
+        <input id="joueur-tournoi" type="text" maxlength="40" autocomplete="off" list="joueurs-connus-tournoi" placeholder="Ajouter un joueur" title="Les joueurs de vos tournois et de l'historique des joueurs : les premières lettres filtrent la liste" />
+        <datalist id="joueurs-connus-tournoi"></datalist>
+        <select id="niveau-joueur-tournoi" title="Son niveau : une ceinture ou un Dan ; un joueur connu arrive avec le dernier, à changer s'il a pris une ceinture depuis"></select>
+        <button id="bouton-ajouter-joueur-tournoi" class="bouton-dialogue bouton-a-faire" type="button" title="Met ce joueur dans la liste, avec son dernier niveau connu">Ajouter</button>
+      </div>
+      <!-- Les inscrits, a modifier ou enlever (saab, 2026-12-10) : interface/tournoi-inscription.js. -->
+      <div id="inscrits-tournoi" class="inscrits-tournoi"></div>
+      <details class="liste-en-texte-tournoi">
+        <summary>Liste en texte (coller plusieurs noms)</summary>
+        <textarea id="noms-tournoi" class="noms-tournoi" rows="8" autocomplete="off" spellcheck="false" placeholder="Un joueur par ligne (humain ou machine), du plus fort au moins fort si vous le savez ; son niveau s'il est connu : Ana : Verte"></textarea>
+        <p class="note-reglages">Un joueur par ligne ; son niveau après deux-points, s'il est connu (Ana : Verte, Bob : 2e Dan). Les ceintures des joueurs entraînés sur cet appareil se complètent seules.</p>
+      </details>
+      <button id="bouton-ranger-tournoi" class="bouton-dialogue" type="button" title="Range les joueurs du plus haut niveau au plus bas (ceux sans ceinture connue à la fin), et écrit les ceintures connues sur cet appareil">Ranger par niveau</button>
+      <label class="ligne-reglage">
+        Rondes
+        <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="rondes-tournoi" type="number" min="1" step="1" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
+      </label>
+      <!-- Le plateau : les billes d'une victoire, comptees au gagnant d'un abandon (saab, 2026-12-10). -->
+      <label class="ligne-reglage" title="Un abandon, un temps écoulé ou un forfait compte au gagnant les billes d'une victoire : 6 à l'Abalone, 10 au Grand Abalone">
+        Plateau
+        <select id="plateau-tournoi"><option value="Abalone">Abalone</option><option value="Grand Abalone">Grand Abalone</option></select>
+      </label>
+      <!-- La variante (saab, 2026-12-10 : « dans le tri il faut aussi Abalone/Ga, et variantes ») : celles de KAAWA, du plateau choisi. -->
+      <div class="ligne-reglage ligne-variante-tournoi" title="La position de départ des parties : retrouvée dans Mes tournois">
+        Variante
+        <!-- Le choix, son petit plateau et sa liste : interface/tournoi-variante.js. -->
+        <input id="variante-tournoi" type="hidden" />
+      </div>
+      <!-- Saab, 2026-12-10 : « il faut donc mettre un compteur » : le plus fort part avec des billes deja sorties (interface/tournoi-handicap.js). -->
+      <label class="ligne-reglage" title="Le plus fort de chaque rencontre part avec 1 bille déjà sortie tous les N ceintures ou Dan d'écart, au plus 5 ; à changer ensuite table par table">
+        Handicap : 1 bille tous les
+        <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="niveaux-par-bille-tournoi" type="number" min="0" step="1" value="0" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
+        niveaux d'écart (0 : aucun)
+      </label>
+      <!-- Saab, 2026-12-10 : « possibilité de faire plusieurs matchs par tour, avec revanche ». -->
+      <label class="ligne-reglage" title="2 : l'aller et la revanche, couleurs inversées ; chaque partie gagnée vaut 1 point">
+        Parties par rencontre
+        <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="parties-tournoi" type="number" min="1" max="10" step="1" value="1" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
+      </label>
+      <p id="conseil-tournoi" class="note-reglages"></p>
+      <p class="note-reglages">À chaque ronde, chacun joue un adversaire du même nombre de points, jamais deux fois le même. Nombre impair : un exempt, qui marque 1 point.</p>
+      <p id="message-tournoi" class="note-reglages message-tournoi"></p>
+      <button id="bouton-commencer-tournoi" class="bouton-dialogue bouton-a-faire" type="button" title="Inscrit les joueurs et affiche les rencontres de la ronde 1">Apparier la ronde 1</button>
+    </div>
+    <div id="deroulement-tournoi" hidden>
+      <div id="onglets-tournoi" class="ligne-onglets-entrainement"></div>
+      <div id="contenu-tournoi" class="contenu-historique"></div>
+      <!-- Les parties exportees par les joueurs (interface/tournoi-resultats.js). -->
+      <button id="bouton-resultats-tournoi" class="bouton-dialogue" type="button" title="Choisissez les parties finies que les joueurs vous ont envoyées (leur bouton Exporter, puis Bluetooth ou messagerie) : chacune va à sa rencontre">Importer des résultats</button>
+      <div id="rapport-tournoi" class="note-reglages"></div>
+    </div>
+    <div class="boutons-dialogue-cote-a-cote">
+      <button id="bouton-ronde-suivante-tournoi" class="bouton-dialogue" type="button" title="Affiche les rencontres de la ronde suivante (tous les résultats de la ronde sont notés)">Ronde suivante</button>
+      <button id="bouton-exporter-tournoi" class="bouton-dialogue" type="button" title="Le tournoi en fichier, avec ses parties récupérées : à garder ou à reprendre sur un autre appareil">Exporter</button>
+      <button id="bouton-importer-tournoi" class="bouton-dialogue" type="button" title="Reprend un tournoi exporté">Importer</button>
+      <button id="bouton-exporter-tournoi-sans-parties" class="bouton-dialogue" type="button" title="Le tournoi seul, sans les parties récupérées : un fichier plus léger" hidden>Exporter sans parties</button>
+      <button id="bouton-liste-tournois" class="bouton-dialogue" type="button" title="Tous les tournois de cet appareil : chercher (lieu, nom, joueur…), trier, rouvrir">Mes tournois</button>
+      <button id="bouton-nouveau-tournoi" class="bouton-dialogue" type="button" title="Commence un autre tournoi ; celui-ci reste dans Mes tournois">Nouveau tournoi</button>
+      <button id="bouton-fermer-tournoi" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
+    </div>
+  </dialog>
+
+  <!-- Mes tournois (saab, 2026-12-10 : « faire un tableau » pour chercher les tournois d'un meme lieu, ou par d'autres
+       mots) : interface/tournois-liste.js. -->
+  <dialog id="dialogue-tournois" class="dialogue dialogue-grand">
+    <h2>Mes tournois</h2>
+    <input id="recherche-tournois" type="search" autocomplete="off" placeholder="Chercher : lieu, nom, joueur, date… (plusieurs mots : tous)" />
+    <div id="contenu-tournois" class="contenu-historique"></div>
+    <div class="boutons-dialogue-cote-a-cote">
+      <button id="bouton-exporter-tournois" class="bouton-dialogue" type="button" title="Les tournois du tableau, dans son ordre, en un seul fichier">Exporter</button>
+      <label class="case-tournois" title="Sans : un fichier plus léger"><input id="parties-tournois" type="checkbox" checked /> avec les parties</label>
+      <button id="bouton-importer-tournois" class="bouton-dialogue" type="button" title="Ajoute à la liste les tournois d'un fichier (un ou plusieurs)">Importer</button>
+      <button id="bouton-fermer-tournois" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
     </div>
   </dialog>
 
@@ -894,6 +989,7 @@
       <p><button type="button" data-mot="Annuler" data-point="aide-annuler">Annuler</button> Supprimer le dernier coup.</p>
       <p><button type="button" data-mot="Base de coups" data-point="aide-reglages-la-base-de-coups">Base de coups</button> Les coups déjà joués dans beaucoup de parties.</p>
       <p><button type="button" data-mot="Branche" data-point="aide-les-branches">Branche</button> Une autre suite, jouée depuis une position passée.</p>
+      <p><button type="button" data-mot="Buchholz" data-point="aide-tournoi-suisse">Buchholz</button> La somme des points des adversaires : départage un tournoi.</p>
       <p data-icones="bouton-entrainement"><button type="button" data-mot="Ceinture" data-point="aide-ceinture">Ceinture</button> Un grade à gagner contre la machine.</p>
       <p data-icones="bouton-mode-pendules"><button type="button" data-mot="Chrono" data-point="aide-pendule-ou-chrono">Chrono</button> Un temps qui ne fait jamais perdre.</p>
       <p data-icones="bouton-commentaires"><button type="button" data-mot="Commentaire" data-point="aide-commentaires">Commentaire</button> Une note sur un coup.</p>
@@ -936,6 +1032,7 @@
       <p data-icones="bouton-solveur-position"><button type="button" data-mot="Solveur" data-point="aide-bravo-ou-pas">Solveur</button> Ce qui vérifie la solution d'un puzzle.</p>
       <p><button type="button" data-mot="Suggestion" data-point="aide-demander-un-coup-a-la-machine">Suggestion</button> Un coup proposé par la machine.</p>
       <p><button type="button" data-mot="Sumito" data-point="aide-les-versions-1-a-5">Sumito</button> Pousser des billes adverses : 2 contre 1, 3 contre 1, 3 contre 2.</p>
+      <p><button type="button" data-mot="Tournoi" data-point="aide-tournoi-suisse">Tournoi</button> Un tournoi suisse : jamais deux fois le même adversaire.</p>
       <p data-icones="bouton-variantes"><button type="button" data-mot="Variantes" data-point="aide-variantes-et-puzzles">Variantes</button> Les positions de départ.</p>
     </details>
 
@@ -1231,7 +1328,8 @@
       <details class="aide-point">
         <summary data-icones="bouton-mes-parties"><span>Mes parties : l'historique des joueurs</span></summary>
         <p>Touchez <b>Histo joueurs</b>.<br>
-          Humains et machines (🤖) y sont.</p>
+          Humains et machines (🤖) y sont.<br>
+          <b>Type</b> : seulement les parties d'un type (Amical, Tournoi, Ceinture…).</p>
         <p>Pour chacun :<br>
           – ses parties gagnées, nulles, perdues ;<br>
           – au total, en Noir, en Blanc ;<br>
@@ -1243,6 +1341,62 @@
           Seuls les joueurs <b>nommés</b> y sont, pas Joueur_1.</p>
         <p>Les noms déjà donnés sont dans la boîte du nom.<br>
           Un toucher en remet un.</p>
+      </details>
+      <details id="aide-tournoi-suisse" class="aide-point">
+        <summary data-icones="bouton-mes-parties"><span>Mes parties : un tournoi suisse</span></summary>
+        <p>Touchez <b>Tournoi</b>.<br>
+          Tapez les joueurs, un par ligne, humains ou machines.<br>
+          Son niveau après deux-points, s'il est connu : Ana : Verte.<br>
+          Les ceintures des joueurs entraînés sur cet appareil se complètent seules.<br>
+          <b>Ranger par niveau</b> met les plus forts en tête.</p>
+        <p>Choisissez les rondes (le conseil s'affiche).<br>
+          Et les parties par rencontre : 2 pour l'aller et la revanche.<br>
+          Puis <b>Apparier la ronde 1</b>.</p>
+        <p>À chaque ronde, on joue un adversaire du même nombre de points.<br>
+          Jamais deux fois le même.<br>
+          Nombre impair : un exempt, qui marque les points d'une victoire.</p>
+        <p>Chaque partie se joue dans KAAH, sur n'importe quel appareil.<br>
+          Créez-la avec le type affiché par le tournoi (Tournoi_1_Découverte) : les aides se cachent, comme en Ceinture.<br>
+          Le numéro augmente à chaque tournoi ; sans nom, le tournoi prend la date : Tournoi_2_20261210.<br>
+          Le bouton Tournoi de Créer partie l'écrit tout seul sur l'appareil de l'organisateur.<br>
+          À la fin, touchez le cadre du résultat : le tableau à recopier s'affiche.<br>
+          Ou chaque joueur exporte sa partie (<b>Exporter</b>) et l'envoie à l'organisateur (Bluetooth, messagerie).<br>
+          <b>Importer des résultats</b> les range toutes d'un coup, par les noms et les couleurs.<br>
+          Donnez aux joueurs les mêmes noms que dans le tournoi.</p>
+        <p>Notez le résultat : touchez le nom du vainqueur.<br>
+          <b>Billes -⚫-⚪</b> : les noires sorties, puis les blanches, comme dans le nom des parties (-6-2) ; − et +, ou le clavier.<br>
+          <b>Fin</b> : score (la partie va au bout), abandon, temps écoulé ou forfait (importé : lu dans la partie).<br>
+          Un abandon, un temps écoulé ou un forfait compte au gagnant les billes d'une victoire (6, ou 10 au Grand Abalone).<br>
+          Quand tout est noté, <b>Ronde suivante</b> devient vert.</p>
+        <p><b>Buchholz</b> : la somme des points des adversaires rencontrés.<br>
+          À égalité de points, celui qui a affronté les plus forts passe devant.<br>
+          Encore égaux : billes éjectées moins billes perdues.</p>
+        <p><b>Exporter</b> garde le tournoi dans un fichier.<br>
+          <b>Importer</b> le reprend, sur cet appareil ou un autre.<br>
+          Les parties récupérées par <b>Importer des résultats</b> restent dans le tournoi, et partent avec lui.<br>
+          <b>Exporter sans parties</b> : le tournoi seul, un fichier plus léger.<br>
+          <b>Ajouter un joueur</b> propose ceux de vos tournois et de l'historique des joueurs : touchez-en un, puis Ajouter.<br>
+          Le menu <b>Niveau</b> donne sa ceinture ou son Dan ; un joueur connu arrive avec le dernier, à changer s'il a pris une ceinture depuis.<br>
+          Ajouté de nouveau avec un autre niveau, un joueur déjà dans la liste change de niveau.<br>
+          Sous Ajouter, la liste des inscrits : changez un nom ou un niveau sur sa ligne, ✕ enlève le joueur.<br>
+          <b>Liste en texte</b> : un joueur par ligne, pour coller plusieurs noms d'un coup.<br>
+          Le tournoi commencé, l'onglet <b>Infos</b> corrige tout : nom, lieu, variante, nom et niveau de chaque joueur.<br>
+          Un joueur absent ne s'enlève pas (il a déjà des rencontres) : notez Forfait.<br>
+          <b>Handicap du tournoi</b> : sous la variante, des billes déjà sorties pour Noir ou Blanc (− et +) ; des billes enlevées, touchées sur le petit plateau agrandi ou écrites (e5), comptées sorties ou non.<br>
+          <b>Handicap selon le niveau</b> : le plus fort de chaque rencontre part avec 1 bille sortie tous les N niveaux d'écart (au plus 5).<br>
+          Sous chaque ronde, le handicap de chaque table se change à la main ; l'onglet Infos change tout le reste.<br>
+          <b>Pays</b>, <b>Ville</b>, <b>Club</b> : le lieu, gardé comme France/Lyon/Club du Parc.<br>
+          <b>Variante</b> : la position de départ ; touchez-la pour la liste des variantes du plateau, son petit plateau s'affiche à côté.<br>
+          Chaque champ propose les noms déjà utilisés : Ville, ceux du pays choisi ; Club, ceux de la ville.<br>
+          Les premières lettres tapées ne gardent que les noms qui commencent ainsi ; touchez-en un pour le choisir.<br>
+          Le tri par Lieu range par pays, puis par ville ; la recherche trouve chaque morceau (« lyon »).<br>
+          <b>Mes tournois</b> : tous les tournois de cet appareil, dans un tableau.<br>
+          <b>Exporter</b> y met dans un seul fichier les tournois affichés, dans l'ordre du tri, avec ou sans leurs parties.<br>
+          <b>Importer</b> les reprend tous.<br>
+          Cherchez par lieu, nom, plateau, variante, joueur ou date ; plusieurs mots : tous doivent y être (« découverte lyon »).<br>
+          Touchez le titre d'une colonne pour trier ; <b>Ouvrir</b> reprend un tournoi.<br>
+          <b>Nouveau tournoi</b> n'efface rien : l'ancien reste dans Mes tournois.<br>
+          Le tournoi d'un autre organisateur, importé, s'ajoute à la liste, même s'il a le même numéro qu'un des vôtres.</p>
       </details>
       <details id="aide-variantes-et-puzzles" class="aide-point">
         <summary><span><span data-icone="bouton-variantes">Variantes</span> et <span data-icone="bouton-puzzles">Puzzles</span></span></summary>
@@ -3179,6 +3333,10 @@
        touchant le cadre orange du resultat une fois la partie finie. -->
   <dialog id="dialogue-fin-de-partie" class="dialogue dialogue-grand">
     <h2>Fin de partie : Options</h2>
+    <!-- Une partie de Tournoi (saab, 2026-12-10 : « On pourrait récupérer les résultats par bluetooth si possible sinon
+         chaque tél montre un tableau facile à recopier » ; une page web ne peut pas parler a un autre telephone) : le
+         resultat, a recopier dans Mes parties > Tournoi (interface/fin-de-partie.js). -->
+    <div id="resultat-tournoi-fin" class="resultat-tournoi-fin" hidden></div>
     <!-- Un jeu d'Entrainement (interface/fin-entrainement.js) : son resultat et la
          suite, a la place des options ordinaires. -->
     <div id="options-fin-entrainement" class="options-fin" hidden>
@@ -4040,6 +4198,7 @@
         <input id="champ-type-creation" type="text" maxlength="30" autocomplete="off" spellcheck="false" title="L'évènement écrit dans le titre de la partie (Amical, Test, Tournoi…) : tapez ce que vous voulez" />
         <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Amical" title="Une partie ordinaire : seul le dernier coup de la partie se reprend">Amical</button>
         <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Test" title="Un essai (une IA contre une autre, recopiée à la main) : n'importe quel coup de la partie se supprime, sa branche voisine reprenant alors la partie, et une branche peut remonter au-dessus de la partie pour la remplacer — pour corriger une erreur de copie">Test</button>
+        <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Tournoi" title="Une partie de tournoi : comme en Ceinture, cet appareil cache les aides (Conseils, Menaces, Séquence, Commentaires, Occurrences, Réglages, évaluation de la machine)">Tournoi</button>
       </div>
       <!-- Abalone / Grand Abalone (phase 37) : interface/plateau-des-listes.js. -->
       <div id="plateau-creation" class="choix-plateau-listes"></div>
@@ -4094,6 +4253,7 @@
       <input id="champ-type-de-partie" type="text" maxlength="30" autocomplete="off" spellcheck="false" title="L'évènement écrit dans le titre de la partie (Amical, Test, Tournoi…) : tapez ce que vous voulez" />
       <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Amical" title="Une partie ordinaire : seul le dernier coup de la partie se reprend">Amical</button>
       <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Test" title="Un essai (une IA contre une autre, recopiée à la main) : n'importe quel coup de la partie se supprime, sa branche voisine reprenant alors la partie, et une branche peut remonter au-dessus de la partie pour la remplacer — pour corriger une erreur de copie">Test</button>
+      <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Tournoi" title="Une partie de tournoi : comme en Ceinture, cet appareil cache les aides (Conseils, Menaces, Séquence, Commentaires, Occurrences, Réglages, évaluation de la machine)">Tournoi</button>
     </div>
     <div class="boutons-dialogue-cote-a-cote">
       <button id="bouton-mode-chrono" class="bouton-filtre" type="button" title="Chrono : on compte le temps sans limite">Chrono</button>
@@ -4877,6 +5037,11 @@
   <script src="./moteur/puzzles-partie.js"></script>
   <script src="./moteur/historique-joueurs.js"></script>
   <script src="./moteur/entrainement.js"></script>
+  <script src="./moteur/tournoi-suisse.js"></script>
+  <script src="./moteur/tournoi-suisse-appariement.js"></script>
+  <script src="./moteur/tournoi-suisse-resultats.js"></script>
+  <script src="./moteur/tournois-liste.js"></script>
+  <script src="./moteur/tournoi-inscription.js"></script>
   <script src="./moteur/entrainement-serie.js"></script>
   <script src="./moteur/entrainement-essais.js"></script>
   <script src="./moteur/entrainement-confirmation.js"></script>
@@ -4898,6 +5063,7 @@
   <script src="./moteur/ordre-groupes.js"></script>
   <script src="./moteur/positions-my.js"></script>
   <script src="./moteur/handicap.js"></script>
+  <script src="./moteur/tournoi-handicap.js"></script>
   <script src="./moteur/positions-my-modifier.js"></script>
   <script src="./moteur/positions-my-fichier.js"></script>
   <script src="./moteur/imports-my.js"></script>
@@ -4984,6 +5150,14 @@
   <script src="./moteur/place-stockage.js"></script>
   <script src="./interface/sauvegarde.js"></script>
   <script src="./interface/historique-joueurs.js"></script>
+  <script src="./interface/tournoi-affichage.js"></script>
+  <script src="./interface/tournoi-handicap.js"></script>
+  <script src="./interface/tournoi-resultats.js"></script>
+  <script src="./interface/tournois-liste.js"></script>
+  <script src="./interface/tournoi-inscription.js"></script>
+  <script src="./interface/tournoi-variante.js"></script>
+  <script src="./interface/tournoi-depart.js"></script>
+  <script src="./interface/tournoi.js"></script>
   <script src="./interface/noms-connus.js"></script>
   <script src="./interface/proprietaire-en-noir.js"></script>
   <script src="./interface/profils-entrainement.js"></script>
@@ -5325,6 +5499,10 @@
     // Les ceintures rouges (saab, 2026-10-09) : pas d'Annuler.
     document.body.classList.toggle('bloque-annuler', entrainementEnCours?.annuler === false);
     document.body.classList.toggle('cacher-evaluation', Boolean(optionsEntrainement?.cacherEvaluation));
+    // Une partie de Tournoi (saab, 2026-12-10 : « En mode Tournoi sur chaque tél utilisé, on ne montre pas d'info, comme dans
+    // Ceintures ») : les aides cachees de la Ceinture (styles.css, .mode-tournoi), selon le type, qui peut changer en cours.
+    const appliquerLeModeTournoi = (type) => document.body.classList.toggle('mode-tournoi', partieDeTournoi(type));
+    appliquerLeModeTournoi(evenement);
 
     // Le nom de la partie active, EXACTEMENT comme KAAWA l'ecrirait
     // (voir moteur/nom-partie.js) — saab a demande cette convention
@@ -5977,6 +6155,7 @@
     // commencee en Amical, passe en Test pour corriger une erreur de copie ; le titre suit a l'enregistrement.
     function changerLeTypeDeLaPartie(type) {
       evenement = type;
+      appliquerLeModeTournoi(type);
       partie.definirLignePrincipaleLibre(lignePrincipaleLibre(type));
       sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
     }
@@ -6037,8 +6216,12 @@
         change: document.getElementById('bouton-change'),
         nouveauPzl: document.getElementById('bouton-nouveau-pzl'),
         fermer: document.getElementById('bouton-fermer-fin-de-partie'),
+        resultatTournoi: document.getElementById('resultat-tournoi-fin'),
       },
       {
+        // Une partie de Tournoi finie : son resume (moteur/historique-joueurs.js), a recopier ; sinon null.
+        resultatDeTournoi: () =>
+          partieDeTournoi(evenement) ? resumeDeLaPartie('', arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()))) : null,
         optionsDisponibles: () => optionsDeFinDisponibles(partie.obtenirArbre()) || optionAModifier(),
         // Une Option qu'on refait (saab, 2026-10-02 : « par ex. on avait clic
         // Same ») part de la partie FINIE, pas de celle-ci, qui est oubliee :
@@ -7278,11 +7461,69 @@
         dialogue: document.getElementById('dialogue-historique-joueurs'),
         contenu: document.getElementById('contenu-historique-joueurs'),
         machines: document.getElementById('case-machines-historique'),
+        type: document.getElementById('choix-type-historique'),
         retour: document.getElementById('bouton-retour-historique'),
         fermer: document.getElementById('bouton-fermer-historique'),
       },
       listeParties.chargerPartie
     );
+    // Le tournoi et Mes tournois s'appellent l'un l'autre (interface/tournoi.js, interface/tournois-liste.js).
+    let listeDesTournois = null;
+    const tournoiSuisse = demarrerTournoi(
+      {
+        bouton: document.getElementById('bouton-tournoi'),
+        dialogue: document.getElementById('dialogue-tournoi'),
+        inscription: document.getElementById('inscription-tournoi'),
+        nom: document.getElementById('nom-tournoi'),
+        lieu: ['pays-tournoi', 'ville-tournoi', 'club-tournoi'].map((id) => document.getElementById(id)),
+        noms: document.getElementById('noms-tournoi'),
+        ranger: document.getElementById('bouton-ranger-tournoi'),
+        rondes: document.getElementById('rondes-tournoi'),
+        parties: document.getElementById('parties-tournoi'),
+        plateau: document.getElementById('plateau-tournoi'),
+        variante: document.getElementById('variante-tournoi'),
+        niveauxParBille: document.getElementById('niveaux-par-bille-tournoi'),
+        conseil: document.getElementById('conseil-tournoi'),
+        message: document.getElementById('message-tournoi'),
+        commencer: document.getElementById('bouton-commencer-tournoi'),
+        deroulement: document.getElementById('deroulement-tournoi'),
+        onglets: document.getElementById('onglets-tournoi'),
+        contenu: document.getElementById('contenu-tournoi'),
+        resultats: document.getElementById('bouton-resultats-tournoi'),
+        rapport: document.getElementById('rapport-tournoi'),
+        suivante: document.getElementById('bouton-ronde-suivante-tournoi'),
+        exporter: document.getElementById('bouton-exporter-tournoi'),
+        exporterSansParties: document.getElementById('bouton-exporter-tournoi-sans-parties'),
+        importer: document.getElementById('bouton-importer-tournoi'),
+        liste: document.getElementById('bouton-liste-tournois'),
+        nouveau: document.getElementById('bouton-nouveau-tournoi'),
+        fermer: document.getElementById('bouton-fermer-tournoi'),
+      },
+      () => listeDesTournois.ouvrir()
+    );
+    listeDesTournois = demarrerListeDesTournois(
+      {
+        dialogue: document.getElementById('dialogue-tournois'),
+        recherche: document.getElementById('recherche-tournois'),
+        contenu: document.getElementById('contenu-tournois'),
+        exporter: document.getElementById('bouton-exporter-tournois'),
+        avecParties: document.getElementById('parties-tournois'),
+        importer: document.getElementById('bouton-importer-tournois'),
+        fermer: document.getElementById('bouton-fermer-tournois'),
+      },
+      tournoiSuisse,
+      confirmation.demander
+    );
+    const ajoutDesJoueurs = demarrerLAjoutDesJoueurs(
+      document.getElementById('joueur-tournoi'),
+      document.getElementById('niveau-joueur-tournoi'),
+      document.getElementById('bouton-ajouter-joueur-tournoi'),
+      document.getElementById('noms-tournoi'),
+      document.getElementById('message-tournoi')
+    );
+    document.getElementById('bouton-tournoi').addEventListener('click', ajoutDesJoueurs.proposer);
+    const inscrits = demarrerLaListeDesInscrits(document.getElementById('inscrits-tournoi'), document.getElementById('noms-tournoi'));
+    document.getElementById('bouton-tournoi').addEventListener('click', inscrits.afficher);
     document
       .getElementById('bouton-creer-partie-mes-parties')
       .addEventListener('click', () =>

@@ -59,6 +59,19 @@ function resumesDeLHistorique() {
     registre.rempli = true;
     ecrireRegistreDesJoueurs(registre);
   }
+  // Le type de partie (2026-12-10) manque aux resumes notes avant : repris une fois dans « Mes parties », pour celles qui y sont.
+  if (!registre.typesRepris) {
+    for (const { id, donnees } of listerPartiesEnregistrees()) {
+      if (!registre.resumes[id] || 'evenement' in registre.resumes[id]) continue;
+      try {
+        registre.resumes[id] = resumeDeLaPartie(id, donnees) ?? registre.resumes[id];
+      } catch {
+        // une partie illisible garde son resume sans type
+      }
+    }
+    registre.typesRepris = true;
+    ecrireRegistreDesJoueurs(registre);
+  }
   return Object.values(registre.resumes);
 }
 
@@ -79,12 +92,29 @@ const LIBELLES_RECORDS = {
 const SORTES_DE_SERIE = { victoires: ['victoire', 'victoires'], nulles: ['nulle', 'nulles'], defaites: ['défaite', 'défaites'] };
 const NOMBRE_MAX_DE_LIGNES = 10; // adversaires, variantes : les plus jouees
 
-// `elements` : { bouton, dialogue, contenu, machines (case), retour, fermer } ;
+// Le menu des types (saab, 2026-12-10 : « on pourrait choisir par type de partie, Amical/Ceinture/etc... ») : tous, puis
+// chaque type present avec son nombre de parties ; le choix reste tant qu'il existe.
+const LIBELLE_TYPE_INCONNU = 'Sans type (anciennes)';
+function remplirLeMenuDesTypes(menu, resumes) {
+  const choisi = menu.value;
+  const options = typesDesParties(resumes).map(
+    ({ type, parties }) => `<option value="${echapperHistorique(type)}">${type === TYPE_INCONNU ? LIBELLE_TYPE_INCONNU : echapperHistorique(type)} (${parties})</option>`
+  );
+  menu.innerHTML = `<option value="">Tous les types</option>${options.join('')}`;
+  menu.value = [...menu.options].some((option) => option.value === choisi) ? choisi : '';
+}
+
+// `elements` : { bouton, dialogue, contenu, machines (case), type (menu), retour, fermer } ;
 // `chargerPartie(id)` : rouvre une partie de « Mes parties » (faux si elle n'y est plus).
 function demarrerHistoriqueJoueurs(elements, chargerPartie) {
+  const resumesDuTypeChoisi = () => partiesDuType(resumesDeLHistorique(), elements.type.value || null);
+  let joueurAffiche = null;
+
   function afficherListe() {
+    joueurAffiche = null;
     elements.retour.hidden = true;
-    const joueurs = joueursDeLHistorique(resumesDeLHistorique()).filter((joueur) => elements.machines.checked || !joueur.machine);
+    remplirLeMenuDesTypes(elements.type, resumesDeLHistorique());
+    const joueurs = joueursDeLHistorique(resumesDuTypeChoisi()).filter((joueur) => elements.machines.checked || !joueur.machine);
     const lignes = joueurs.map(
       (joueur) =>
         `<tr class="historique-joueur" data-nom="${echapperHistorique(joueur.nom)}"><td>${joueur.machine ? '🤖 ' : ''}${echapperHistorique(joueur.nom)}</td><td>${joueur.parties}</td><td class="historique-g">${joueur.gagnees}</td><td>${joueur.nulles}</td><td class="historique-p">${joueur.perdues}</td><td>${pourcentage(joueur)}</td></tr>`
@@ -96,8 +126,9 @@ function demarrerHistoriqueJoueurs(elements, chargerPartie) {
   }
 
   function afficherJoueur(nom) {
+    joueurAffiche = nom;
     elements.retour.hidden = false;
-    const bilan = bilanDuJoueur(resumesDeLHistorique(), nom);
+    const bilan = bilanDuJoueur(resumesDuTypeChoisi(), nom);
     const enCours = bilan.serieEnCours;
     const serie = enCours ? `En cours : ${enCours.longueur} ${SORTES_DE_SERIE[enCours.sorte][enCours.longueur > 1 ? 1 : 0]} de suite · meilleure série : ${bilan.meilleureSerie} victoire${bilan.meilleureSerie > 1 ? 's' : ''}` : '';
     const records = Object.entries(LIBELLES_RECORDS).map(([cle, [libelle, valeur]]) => {
@@ -130,6 +161,7 @@ function demarrerHistoriqueJoueurs(elements, chargerPartie) {
     if (ligne) afficherJoueur(ligne.dataset.nom);
   });
   elements.machines.addEventListener('change', afficherListe);
+  elements.type.addEventListener('change', () => (joueurAffiche === null ? afficherListe() : afficherJoueur(joueurAffiche)));
   elements.retour.addEventListener('click', afficherListe);
   elements.bouton.addEventListener('click', () => {
     afficherListe();

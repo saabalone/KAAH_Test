@@ -34,6 +34,7 @@ function resumeDeLaPartie(id, donnees) {
   return {
     id,
     date: titre.date,
+    evenement: titre.evenement,
     variante: titre.variante,
     puzzle: lireNomPuzzle(titre.variante) !== null,
     noir: titre.joueurNoir,
@@ -45,6 +46,24 @@ function resumeDeLaPartie(id, donnees) {
     demiCoups: cheminPartieDuFichier(donnees.Tree).length,
     statut: titre.statut,
   };
+}
+
+// Par type de partie (saab, 2026-12-10 : « Histo joueurs, on pourrait choisir par type de partie, Amical/Ceinture/etc... ») :
+// l'evenement du titre (Amical, Test, Tournoi, Ceinture, Training...). Une partie notee avant, partie depuis de « Mes
+// parties », n'a pas le sien : elle est a part.
+const TYPE_INCONNU = '?';
+const typeDeLaPartie = (resume) => resume.evenement ?? TYPE_INCONNU;
+
+// Les types presents, du plus joue au moins joue.
+function typesDesParties(resumes) {
+  const comptes = new Map();
+  for (const resume of resumes) comptes.set(typeDeLaPartie(resume), (comptes.get(typeDeLaPartie(resume)) ?? 0) + 1);
+  return [...comptes].map(([type, parties]) => ({ type, parties })).sort((a, b) => b.parties - a.parties);
+}
+
+// `type` null : toutes les parties.
+function partiesDuType(resumes, type) {
+  return type === null ? resumes : resumes.filter((resume) => typeDeLaPartie(resume) === type);
 }
 
 // Le resultat d'une partie pour `nom` : 'gagnees', 'nulles' ou 'perdues', et
