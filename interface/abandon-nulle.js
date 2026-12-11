@@ -21,11 +21,12 @@
 // (moteur/regles.js), afficherConfirmationFin, masquerBoutonsFin
 // (rendu/abandon-nulle.js) viennent de fichiers charges avant celui-ci dans index.html.
 
-// `lecture` : { peutTerminer(), terminer(statut) } — `peutTerminer` dit si la partie
+// `lecture` : { peutTerminer(), terminer(statut), peutDeclarerForfait(), declarerForfait(camp) } — `peutTerminer` dit si la partie
 // est encore vivante sur la position regardee, `terminer` recoit 'R' (abandon) ou 'D'
 // (nulle).
 function demarrerAbandonNulle(svg, lecture) {
-  let action = null; // 'abandon' | 'nulle' tant qu'une confirmation est attendue
+  let action = null; // 'abandon' | 'nulle' | 'forfait' tant qu'une confirmation est attendue
+  let campForfait = null; // le joueur absent (rendu/bouton-forfait.js)
 
   // Le cadre orange du tour et le bouton presse passent en vert (--vert-demande) tant
   // qu'une demande attend une reponse.
@@ -56,6 +57,17 @@ function demarrerAbandonNulle(svg, lecture) {
 
   svg.addEventListener('click', (evenement) => {
     const cible = evenement.target;
+    // Forfait (tournoi, avant le 1er coup) : la confirmation nomme l'absent, sur sa ligne.
+    const forfait = cible.closest('.bouton-forfait-joueur');
+    if (forfait) {
+      if (!lecture.peutDeclarerForfait()) return;
+      reinitialiser();
+      action = 'forfait';
+      campForfait = forfait.dataset.camp;
+      marquerDemande(campForfait, true);
+      afficherConfirmationFin(svg, campForfait, `${nomDuJoueur(campForfait)} forfait ?`);
+      return;
+    }
     const bouton = cible.closest('.bouton-fin-piste');
     if (bouton) {
       if (!lecture.peutTerminer() || bouton.classList.contains('bouton-fin-piste-inactif')) return;
@@ -70,8 +82,10 @@ function demarrerAbandonNulle(svg, lecture) {
     if (reponse) {
       const confirmee = reponse.dataset.reponse === 'valider' && action !== null;
       const statut = action === 'abandon' ? 'R' : 'D';
+      const forfaitConfirme = confirmee && action === 'forfait';
       reinitialiser();
-      if (confirmee) lecture.terminer(statut);
+      if (forfaitConfirme) lecture.declarerForfait(campForfait);
+      else if (confirmee) lecture.terminer(statut);
     }
   });
 

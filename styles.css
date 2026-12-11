@@ -5197,6 +5197,13 @@ body.face-a-face > #barre-annuler {
   pointer-events: none;
 }
 
+/* Forfait (rendu/bouton-forfait.js) : cache (mesurable) hors tournoi ou une fois un coup joue. */
+.bouton-forfait-joueur { display: none; cursor: pointer; }
+body.mode-tournoi.partie-sans-coup .bouton-forfait-joueur { display: inline; }
+body.face-a-face .bouton-forfait-en-haut .bouton-forfait-joueur-texte { transform: rotate(180deg); }
+.bouton-forfait-joueur-fond { fill: #8b2222; stroke: #c0392b; stroke-width: 0.3; }
+.bouton-forfait-joueur-texte { fill: #ffffff; font: bold 5.5px sans-serif; pointer-events: none; }
+
 .bouton-annuler-joueur.bouton-annuler-inactif {
   opacity: 0.35;
   cursor: default;
@@ -8038,6 +8045,18 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 .ronde-tournoi td:first-child { white-space: nowrap; }
 .partie-jointe { font-size: 0.85em; }
 .jouer-la-table { min-height: 0; height: 22px; padding: 0 6px; margin-left: 2px; font-size: 0.8em; background: #2f6b2f; color: #fff; border: 1px solid #4caf50; border-radius: 4px; cursor: pointer; }
+/* La fin d'une partie de tournoi (interface/fin-de-partie.js) : ni Revanche, ni Same, ni Change. */
+.fin-de-tournoi #options-fin-normales { display: none; }
+.bouton-suivante-tournoi { display: block; margin: 6px auto; }
+
+/* Le tournoi chez un joueur (interface/tournoi-joueurs.js) : sans les boutons de l'organisateur. */
+.tournoi-des-joueurs :is(.qr-de-la-table, #bouton-ronde-suivante-tournoi, #bouton-exporter-tournoi, #bouton-exporter-tournoi-sans-parties, #bouton-nouveau-tournoi, #bouton-resultats-tournoi, #bouton-tables-tournoi, .handicaps-tournoi, [data-onglet="infos"], .bouton-pas) {
+  display: none !important;
+}
+.tournoi-des-joueurs .ronde-tournoi :is(input, select, .nom-tournoi):disabled { opacity: 1; cursor: default; }
+/* Le QR code (interface/qr-lien.js) : grand, pour l'appareil photo. */
+.qr-code { display: block; width: min(80vw, 320px); height: auto; margin: 8px auto; }
+.qr-de-la-table { min-height: 0; height: 22px; padding: 0 4px; margin-left: 2px; font-size: 0.75em; background: #ffffff; color: #000000; border: 1px solid #888888; border-radius: 4px; cursor: pointer; }
 .compte-a-noter { color: #d9b62b; font-weight: bold; }
 .bouton-actif .compte-a-noter { color: #fff3b0; }
 .a-noter-tournoi { color: #d9b62b; }

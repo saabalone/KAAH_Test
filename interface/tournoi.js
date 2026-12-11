@@ -44,8 +44,10 @@ function demarrerTournoi(elements, ouvrirLaListe) {
     actualiserLesBoutons();
     if (!tournoi) return;
     elements.onglets.innerHTML = htmlDesOngletsDuTournoi(tournoi, onglet, ONGLET_CLASSEMENT, ONGLET_INFOS);
+    if (onglet === ONGLET_INFOS && estChezUnJoueur(tournoi)) onglet = tournoi.rondes.length; // interface/tournoi-joueurs.js
     if (onglet === ONGLET_INFOS) afficherLesInfos(elements.contenu, tournoi);
     else elements.contenu.innerHTML = onglet === ONGLET_CLASSEMENT ? htmlDuClassement(tournoi) : htmlDeLaRonde(tournoi.rondes[onglet - 1], tournoi.niveaux ?? {}, tournoi.partiesParRencontre ?? 1, evenementDuTournoiEnCours(tournoi), tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner, tournoi.niveauxParBille, (tournoi.fichiersDesParties ?? []).filter((fichier) => fichier.ronde === onglet));
+    montrerLaVueDesJoueurs(elements.dialogue, elements.contenu, tournoi);
   }
 
   // Le resultat coherent de la ligne (moteur/tournoi-verification.js) : un score final decide seul et ne laisse que la

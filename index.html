@@ -736,6 +736,14 @@
 
   <!-- Mes tournois (saab, 2026-12-10 : « faire un tableau » pour chercher les tournois d'un meme lieu, ou par d'autres
        mots) : interface/tournois-liste.js. -->
+  <!-- Le QR code d'une table ou d'un resultat de tournoi (interface/qr-lien.js) : un lien vers KAAH. -->
+  <dialog id="dialogue-qr" class="dialogue">
+    <h2 class="titre-qr"></h2>
+    <div class="contenu-qr"></div>
+    <p class="note-reglages explication-qr"></p>
+    <button class="bouton-dialogue bouton-fermer-qr" type="button">Fermer</button>
+  </dialog>
+
   <dialog id="dialogue-tournois" class="dialogue dialogue-grand">
     <h2>Mes tournois</h2>
     <input id="recherche-tournois" type="search" autocomplete="off" placeholder="Chercher : lieu, nom, joueur, date… (plusieurs mots : tous)" />
@@ -991,7 +999,7 @@
       <p><button type="button" data-mot="Annuler" data-point="aide-annuler">Annuler</button> Supprimer le dernier coup.</p>
       <p><button type="button" data-mot="Base de coups" data-point="aide-reglages-la-base-de-coups">Base de coups</button> Les coups déjà joués dans beaucoup de parties.</p>
       <p><button type="button" data-mot="Branche" data-point="aide-les-branches">Branche</button> Une autre suite, jouée depuis une position passée.</p>
-      <p><button type="button" data-mot="Buchholz" data-point="aide-tournoi-suisse">Buchholz</button> La somme des points des adversaires : départage un tournoi.</p>
+      <p><button type="button" data-mot="Buchholz" data-point="aide-tournoi-classement">Buchholz</button> La somme des points des adversaires : départage un tournoi.</p>
       <p data-icones="bouton-entrainement"><button type="button" data-mot="Ceinture" data-point="aide-ceinture">Ceinture</button> Un grade à gagner contre la machine.</p>
       <p data-icones="bouton-mode-pendules"><button type="button" data-mot="Chrono" data-point="aide-pendule-ou-chrono">Chrono</button> Un temps qui ne fait jamais perdre.</p>
       <p data-icones="bouton-commentaires"><button type="button" data-mot="Commentaire" data-point="aide-commentaires">Commentaire</button> Une note sur un coup.</p>
@@ -1346,67 +1354,18 @@
       </details>
       <details id="aide-tournoi-suisse" class="aide-point">
         <summary data-icones="bouton-mes-parties"><span>Mes parties : un tournoi suisse</span></summary>
-        <p>Touchez <b>Tournoi</b>.<br>
-          Tapez les joueurs, un par ligne, humains ou machines.<br>
-          Son niveau après deux-points, s'il est connu : Ana : Verte.<br>
-          Les ceintures des joueurs entraînés sur cet appareil se complètent seules.<br>
-          <b>Ranger par niveau</b> met les plus forts en tête.</p>
-        <p>Choisissez les rondes (le conseil s'affiche).<br>
-          Et les parties par rencontre : 2 pour l'aller et la revanche.<br>
-          Puis <b>Apparier la ronde 1</b>.</p>
-        <p>À chaque ronde, on joue un adversaire du même nombre de points.<br>
-          Jamais deux fois le même.<br>
-          Nombre impair : un exempt, qui marque les points d'une victoire.</p>
-        <p>Chaque partie se joue dans KAAH, sur n'importe quel appareil.<br>
-          Créez-la avec le type affiché par le tournoi (Tournoi_1_Découverte) : les aides se cachent, comme en Ceinture.<br>
-          Le numéro augmente à chaque tournoi ; sans nom, le tournoi prend la date : Tournoi_2_20261210.<br>
-          Le bouton Tournoi de Créer partie l'écrit tout seul sur l'appareil de l'organisateur.<br>
-          À la fin, touchez le cadre du résultat : le tableau à recopier s'affiche.<br>
-          Ou chaque joueur exporte sa partie (<b>Exporter</b>) et l'envoie à l'organisateur (Bluetooth, messagerie).<br>
-          <b>Importer des résultats</b> les range toutes d'un coup, par les noms et les couleurs.<br>
-          Donnez aux joueurs les mêmes noms que dans le tournoi.</p>
-        <p>Notez le résultat : touchez le nom du vainqueur.<br>
-          <b>Billes -⚫-⚪</b> : les noires sorties, puis les blanches, comme dans le nom des parties (-6-2) ; − et +, ou le clavier.<br>
-          Un score final (6, ou 10 au Grand Abalone) décide seul : la fin est Score, Abandon, Temps et Forfait se grisent.<br>
-          Score sans 6 atteint : la partie reste <b>à noter</b> (marque jaune, compte sur l'onglet de la ronde, rappel après Exporter).<br>
-          Abandon, Temps, Forfait : <b>touchez le nom du gagnant</b>. Nulle : un demi-point chacun.<br>
-          Une partie du tournoi jouée sur l'appareil de l'organisateur se note toute seule à sa rencontre, avec son fichier.<br>
-          Chaque ronde : l'organisateur touche <b>Exporter les tables</b> et envoie le fichier à tous ; chaque joueur l'importe (Mes parties > Tournoi > Importer), puis touche <b>▶</b> sur la ligne où il voit son nom : la partie démarre toute réglée.<br>
-          Sur le téléphone d'un joueur : fin de partie, <b>Envoyer à l'organisateur</b> ; le partage s'ouvre avec la partie et sa revanche, choisissez Bluetooth ou la messagerie.<br>
-          En Bluetooth, pour que les joueurs trouvent l'organisateur : sur son téléphone, Paramètres > À propos du téléphone > Nom de l'appareil (parfois dans Bluetooth), mettre <b>Organisateur</b> le temps du tournoi. KAAH ne peut pas le faire.<br>
-          Le même tournoi importé d'un autre appareil (Exporter avec les parties) <b>complète</b> celui d'ici : ce qui est déjà noté reste.<br>
-          <b>Fin</b> : score (la partie va au bout), abandon, temps écoulé ou forfait (importé : lu dans la partie).<br>
-          Un abandon, un temps écoulé ou un forfait compte au gagnant les billes d'une victoire (6, ou 10 au Grand Abalone).<br>
-          Quand tout est noté, <b>Ronde suivante</b> devient vert.</p>
-        <p><b>Buchholz</b> : la somme des points des adversaires rencontrés.<br>
-          À égalité de points, celui qui a affronté les plus forts passe devant.<br>
-          Encore égaux : billes éjectées moins billes perdues.</p>
-        <p><b>Exporter</b> garde le tournoi dans un fichier.<br>
-          <b>Importer</b> le reprend, sur cet appareil ou un autre.<br>
-          Les parties récupérées par <b>Importer des résultats</b> restent dans le tournoi, et partent avec lui.<br>
-          <b>Exporter sans parties</b> : le tournoi seul, un fichier plus léger.<br>
-          <b>Ajouter un joueur</b> propose ceux de vos tournois et de l'historique des joueurs : touchez-en un, puis Ajouter.<br>
-          Le menu <b>Niveau</b> donne sa ceinture ou son Dan ; un joueur connu arrive avec le dernier, à changer s'il a pris une ceinture depuis.<br>
-          Ajouté de nouveau avec un autre niveau, un joueur déjà dans la liste change de niveau.<br>
-          Sous Ajouter, la liste des inscrits : changez un nom ou un niveau sur sa ligne, ✕ enlève le joueur.<br>
-          <b>Liste en texte</b> : un joueur par ligne, pour coller plusieurs noms d'un coup.<br>
-          Le tournoi commencé, l'onglet <b>Infos</b> corrige tout : nom, lieu, variante, nom et niveau de chaque joueur.<br>
-          Un joueur absent ne s'enlève pas (il a déjà des rencontres) : notez Forfait.<br>
-          <b>Handicap du tournoi</b> : sous la variante, des billes déjà sorties pour Noir ou Blanc (− et +) ; des billes enlevées, touchées sur le petit plateau agrandi ou écrites (e5), comptées sorties ou non.<br>
-          <b>Handicap selon le niveau</b> : le plus fort de chaque rencontre part avec 1 bille sortie tous les N niveaux d'écart (au plus 5).<br>
-          Sous chaque ronde, le handicap de chaque table se change à la main ; l'onglet Infos change tout le reste.<br>
-          <b>Pays</b>, <b>Ville</b>, <b>Club</b> : le lieu, gardé comme France/Lyon/Club du Parc.<br>
-          <b>Variante</b> : la position de départ ; touchez-la pour la liste des variantes du plateau, son petit plateau s'affiche à côté.<br>
-          Chaque champ propose les noms déjà utilisés : Ville, ceux du pays choisi ; Club, ceux de la ville.<br>
-          Les premières lettres tapées ne gardent que les noms qui commencent ainsi ; touchez-en un pour le choisir.<br>
-          Le tri par Lieu range par pays, puis par ville ; la recherche trouve chaque morceau (« lyon »).<br>
-          <b>Mes tournois</b> : tous les tournois de cet appareil, dans un tableau.<br>
-          <b>Exporter</b> y met dans un seul fichier les tournois affichés, dans l'ordre du tri, avec ou sans leurs parties.<br>
-          <b>Importer</b> les reprend tous.<br>
-          Cherchez par lieu, nom, plateau, variante, joueur ou date ; plusieurs mots : tous doivent y être (« découverte lyon »).<br>
-          Touchez le titre d'une colonne pour trier ; <b>Ouvrir</b> reprend un tournoi.<br>
-          <b>Nouveau tournoi</b> n'efface rien : l'ancien reste dans Mes tournois.<br>
-          Le tournoi d'un autre organisateur, importé, s'ajoute à la liste, même s'il a le même numéro qu'un des vôtres.</p>
+        <p>Touchez <b>Tournoi</b> : un tournoi suisse, jamais deux fois le même adversaire.<br>
+          Tout est expliqué dans le chapitre Tournoi :</p>
+        <p><button type="button" class="lien-aide" data-point="aide-tournoi-creer">Créer le tournoi</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-handicap">Le handicap</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-tables">Donner sa table à chaque joueur (QR, fichier)</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-jouer">Le joueur : jouer sa partie</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-rendre">Le joueur : rendre le résultat</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-recevoir">Recevoir les résultats</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-noter">Noter à la main</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-classement">Le classement</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-fichiers">Exporter, Importer, Mes tournois</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-envois">Envois : QR, Partager, Bluetooth</button></p>
       </details>
       <details id="aide-variantes-et-puzzles" class="aide-point">
         <summary><span><span data-icone="bouton-variantes">Variantes</span> et <span data-icone="bouton-puzzles">Puzzles</span></span></summary>
@@ -3155,6 +3114,135 @@
           Il <b>supprime</b> le dernier coup, après confirmation.<br>
           Il est grisé quand il n'y a rien à annuler.<br>
           Ce qui est écrit pour Noir (J1) l'est en noir.</p>
+      </details>
+    </details>
+
+    <details id="aide-chapitre-tournoi">
+      <summary data-icones="bouton-mes-parties">Tournoi</summary>
+      <details id="aide-tournoi-creer" class="aide-point">
+        <summary><span>L’organisateur : créer le tournoi</span></summary>
+        <p>Touchez <b>Tournoi</b>.<br>
+          Tapez les joueurs, un par ligne, humains ou machines.<br>
+          Son niveau après deux-points, s'il est connu : Ana : Verte.<br>
+          Les ceintures des joueurs entraînés sur cet appareil se complètent seules.<br>
+          <b>Ranger par niveau</b> met les plus forts en tête.</p>
+        <p><b>Ajouter un joueur</b> propose ceux de vos tournois et de l'historique des joueurs : touchez-en un, puis Ajouter.<br>
+          Le menu <b>Niveau</b> donne sa ceinture ou son Dan ; un joueur connu arrive avec le dernier, à changer s'il a pris une ceinture depuis.<br>
+          Ajouté de nouveau avec un autre niveau, un joueur déjà dans la liste change de niveau.<br>
+          Sous Ajouter, la liste des inscrits : changez un nom ou un niveau sur sa ligne, ✕ enlève le joueur.<br>
+          <b>Liste en texte</b> : un joueur par ligne, pour coller plusieurs noms d'un coup.</p>
+        <p><b>Pays</b>, <b>Ville</b>, <b>Club</b> : le lieu, gardé comme France/Lyon/Club du Parc.<br>
+          <b>Variante</b> : la position de départ ; touchez-la pour la liste des variantes du plateau, son petit plateau s'affiche à côté.<br>
+          Chaque champ propose les noms déjà utilisés : Ville, ceux du pays choisi ; Club, ceux de la ville.<br>
+          Les premières lettres tapées ne gardent que les noms qui commencent ainsi ; touchez-en un pour le choisir.</p>
+        <p>Choisissez les rondes (le conseil s'affiche).<br>
+          Et les parties par rencontre : 2 pour l'aller et la revanche.<br>
+          Puis <b>Apparier la ronde 1</b>.</p>
+        <p>À chaque ronde, on joue un adversaire du même nombre de points.<br>
+          Jamais deux fois le même.<br>
+          Nombre impair : un exempt, qui marque les points d'une victoire.</p>
+        <p>Le tournoi commencé, l'onglet <b>Infos</b> corrige tout : nom, lieu, variante, nom et niveau de chaque joueur.<br>
+          Un joueur absent ne s'enlève pas (il a déjà des rencontres) : notez Forfait.</p>
+      </details>
+      <details id="aide-tournoi-handicap" class="aide-point">
+        <summary><span>Le handicap</span></summary>
+        <p><b>Handicap du tournoi</b> : sous la variante, des billes déjà sorties pour Noir ou Blanc (− et +) ; des billes enlevées, touchées sur le petit plateau agrandi ou écrites (e5), comptées sorties ou non.<br>
+          <b>Handicap selon le niveau</b> : le plus fort de chaque rencontre part avec 1 bille sortie tous les N niveaux d'écart (au plus 5).<br>
+          Sous chaque ronde, le handicap de chaque table se change à la main ; l'onglet Infos change tout le reste.</p>
+      </details>
+      <details id="aide-tournoi-tables" class="aide-point">
+        <summary><span>L’organisateur : donner sa table à chaque joueur</span></summary>
+        <p>Trois façons, au choix.</p>
+        <p>1. <b>QR</b> sur la ligne de la table : le QR code s’affiche.<br>
+          Le joueur le photographie avec l’appareil photo de son téléphone.<br>
+          KAAH s’ouvre sur la partie de sa table, toute réglée.<br>
+          L’organisateur voit qui prend quelle table : rien ne peut se tromper.</p>
+        <p>2. <b>Exporter les tables</b> : un seul fichier, envoyé à tous par le partage (Bluetooth, WhatsApp, messagerie, courriel…).<br>
+          Chaque joueur l’ouvre, puis touche <b>▶</b> sur la ligne où il voit son nom.<br>
+          Risque d’erreur : un joueur peut toucher la ligne d’une autre table. Le QR l’évite.</p>
+        <p>3. Une table jouée sur le téléphone de l’organisateur : <b>▶</b> sur sa ligne.<br>
+          Son résultat se note tout seul.</p>
+      </details>
+      <details id="aide-tournoi-jouer" class="aide-point">
+        <summary><span>Le joueur : jouer sa partie</span></summary>
+        <p>Après le QR code ou ▶, la partie est prête : type du tournoi, noms, couleurs, départ, handicap.<br>
+          Les aides se cachent, comme en Ceinture.<br>
+          Tourner le plateau et Inverser les camps sont grisés.</p>
+        <p>Mauvaise table ? Avant le 1er coup : Mes parties > Tournoi, puis <b>▶</b> sur la bonne ligne.<br>
+          Ou photographiez de nouveau le bon QR code.</p>
+        <p>Un joueur absent : <b>FORFAIT</b> de son côté, avant le 1er coup, puis Valider : il perd.</p>
+        <p>Le tableau du tournoi chez un joueur se lit seulement : rien à y remplir, la partie le fait.</p>
+        <p>Sans QR ni fichier : créez la partie à la main.<br>
+          Créez-la avec le type affiché par le tournoi (Tournoi_1_Découverte) : les aides se cachent, comme en Ceinture.<br>
+          Le numéro augmente à chaque tournoi ; sans nom, le tournoi prend la date : Tournoi_2_20261210.<br>
+          Le bouton Tournoi de Créer partie l'écrit tout seul sur l'appareil de l'organisateur.<br>
+          Donnez aux joueurs les mêmes noms que dans le tournoi.</p>
+      </details>
+      <details id="aide-tournoi-rendre" class="aide-point">
+        <summary><span>Le joueur : rendre le résultat</span></summary>
+        <p>La partie finie, la boîte de fin s’ouvre toute seule.</p>
+        <p><b>Partie suivante</b> : la revanche, couleurs inversées.<br>
+          Elle s’affiche à chaque fin de partie, jusqu’à la dernière de la rencontre.</p>
+        <p>Puis rendre le résultat, au choix :<br>
+          <b>Envoyer à l’organisateur</b> : le partage s’ouvre avec toutes les parties de la rencontre ; choisissez Bluetooth, WhatsApp, la messagerie, le courriel…<br>
+          Ou <b>QR du résultat</b> : l’organisateur le photographie, le résultat se note chez lui.<br>
+          Chaque partie a son QR : montrez-le avant de toucher Partie suivante.</p>
+      </details>
+      <details id="aide-tournoi-recevoir" class="aide-point">
+        <summary><span>L’organisateur : recevoir les résultats</span></summary>
+        <p>QR du résultat : photographiez-le ; KAAH s’ouvre et le note à sa table.<br>
+          Le tournoi doit être celui ouvert dans KAAH.</p>
+        <p>Un fichier reçu : dans la messagerie ou l’appli Fichiers, Partager > <b>KAAH</b> ; il se range tout seul.<br>
+          Ou <b>Importer des résultats</b> et choisissez les fichiers.</p>
+        <p>📄 sur une ligne : sa partie est jointe au tournoi.<br>
+          Une ligne jaune reste à noter : partie sur un vrai plateau, ou résultat pas reçu.<br>
+          Tapez-la à la main ; <b>Ronde suivante</b> attend que tout soit noté.</p>
+        <p>Les parties récupérées par <b>Importer des résultats</b> restent dans le tournoi, et partent avec lui.<br>
+          Le même tournoi importé d'un autre appareil (Exporter avec les parties) complète celui d'ici : ce qui est déjà noté reste.</p>
+      </details>
+      <details id="aide-tournoi-noter" class="aide-point">
+        <summary><span>L’organisateur : noter à la main</span></summary>
+        <p>Notez le résultat : touchez le nom du vainqueur.<br>
+          <b>Billes -⚫-⚪</b> : les noires sorties, puis les blanches, comme dans le nom des parties (-6-2) ; − et +, ou le clavier.<br>
+          Un score final (6, ou 10 au Grand Abalone) décide seul : la fin est Score, Abandon, Temps et Forfait se grisent.<br>
+          Score sans 6 atteint : la partie reste <b>à noter</b> (marque jaune, compte sur l'onglet de la ronde, rappel après Exporter).<br>
+          <b>Abandon</b>, <b>Temps</b>, <b>Forfait</b> : touchez le nom du gagnant. <b>Nulle</b> : un demi-point chacun.<br>
+          La fin : <b>Score</b> (la partie va au bout), <b>Abandon</b>, <b>Temps</b> écoulé, <b>Forfait</b> ou <b>Nulle</b> (importée : lue dans la partie).<br>
+          Un abandon, un temps écoulé ou un forfait compte au gagnant les billes d'une victoire (6, ou 10 au Grand Abalone).<br>
+          Quand tout est noté, <b>Ronde suivante</b> devient vert.</p>
+      </details>
+      <details id="aide-tournoi-classement" class="aide-point">
+        <summary><span>Le classement</span></summary>
+        <p><b>Buchholz</b> : la somme des points des adversaires rencontrés.<br>
+          À égalité de points, celui qui a affronté les plus forts passe devant.<br>
+          Encore égaux : billes éjectées moins billes perdues.</p>
+      </details>
+      <details id="aide-tournoi-fichiers" class="aide-point">
+        <summary><span>Exporter, Importer, Mes tournois</span></summary>
+        <p><b>Exporter</b> garde le tournoi dans un fichier.<br>
+          <b>Importer</b> le reprend, sur cet appareil ou un autre.<br>
+          <b>Exporter sans parties</b> : le tournoi seul, un fichier plus léger.</p>
+        <p><b>Mes tournois</b> : tous les tournois de cet appareil, dans un tableau.<br>
+          <b>Exporter</b> y met dans un seul fichier les tournois affichés, dans l'ordre du tri, avec ou sans leurs parties.<br>
+          <b>Importer</b> les reprend tous.<br>
+          Cherchez par lieu, nom, plateau, variante, joueur ou date ; plusieurs mots : tous doivent y être (« découverte lyon »).<br>
+          Le tri par Lieu range par pays, puis par ville ; la recherche trouve chaque morceau (« lyon »).<br>
+          Touchez le titre d'une colonne pour trier ; <b>Ouvrir</b> reprend un tournoi.<br>
+          <b>Nouveau tournoi</b> n'efface rien : l'ancien reste dans Mes tournois.<br>
+          Le tournoi d'un autre organisateur, importé, s'ajoute à la liste, même s'il a le même numéro qu'un des vôtres.</p>
+      </details>
+      <details id="aide-tournoi-envois" class="aide-point">
+        <summary><span>Envois : QR, Partager, Bluetooth</span></summary>
+        <p>Le plus simple : le QR code. Ni Bluetooth, ni internet, ni fichier.<br>
+          Il faut l’application installée sur les deux téléphones.</p>
+        <p>Le partage (Exporter les tables, Envoyer à l’organisateur) propose tout ce que le téléphone sait envoyer : Bluetooth, WhatsApp, messagerie, courriel…<br>
+          Par internet, rien à régler : c’est le plus sûr après le QR.</p>
+        <p>Partager > KAAH : sur Android, l’appli installée est dans la liste du partage.<br>
+          Absente ? Désinstallez puis réinstallez KAAH.</p>
+        <p>Bluetooth : le fichier reçu va dans un dossier « Bluetooth », pas dans Téléchargements.<br>
+          Ouvrez-le depuis l’appli Fichiers, puis Partager > KAAH.<br>
+          WhatsApp ou la messagerie est plus simple : touchez le fichier dans le message, puis Partager > KAAH.</p>
+        <p>Pour que les joueurs trouvent l’organisateur en Bluetooth : Paramètres > À propos du téléphone > Nom de l’appareil : Organisateur, le temps du tournoi.</p>
       </details>
     </details>
 
@@ -5057,6 +5145,8 @@
   <script src="./moteur/tournoi-fusion.js"></script>
   <script src="./moteur/tournoi-envoi.js"></script>
   <script src="./moteur/tournoi-table.js"></script>
+  <script src="./moteur/qr-code.js"></script>
+  <script src="./moteur/qr-code-matrice.js"></script>
   <script src="./moteur/entrainement-serie.js"></script>
   <script src="./moteur/entrainement-essais.js"></script>
   <script src="./moteur/entrainement-confirmation.js"></script>
@@ -5116,6 +5206,7 @@
   <script src="./rendu/ligne-joueur.js"></script>
   <script src="./rendu/abandon-nulle.js"></script>
   <script src="./rendu/boutons-fin-piste.js"></script>
+  <script src="./rendu/bouton-forfait.js"></script>
   <script src="./rendu/evaluation.js"></script>
   <script src="./rendu/pistes-triangle.js"></script>
   <script src="./rendu/bouton-tourner-plateau.js"></script>
@@ -5170,6 +5261,9 @@
   <script src="./interface/tournoi-resultats.js"></script>
   <script src="./interface/tournoi-envoi.js"></script>
   <script src="./interface/tournoi-table.js"></script>
+  <script src="./interface/tournoi-joueurs.js"></script>
+  <script src="./interface/partage-recu.js"></script>
+  <script src="./interface/qr-lien.js"></script>
   <script src="./interface/tournois-liste.js"></script>
   <script src="./interface/tournoi-inscription.js"></script>
   <script src="./interface/tournoi-variante.js"></script>
@@ -6225,7 +6319,7 @@
       document.getElementById('bouton-continuer-entrainement').hidden = true;
       document.getElementById('message-fin-entrainement').textContent = 'Entraînement : choisissez la suite.';
     }
-    demarrerFinDePartie(
+    const finDePartie = demarrerFinDePartie(
       svg,
       {
         dialogue: document.getElementById('dialogue-fin-de-partie'),
@@ -6241,6 +6335,15 @@
         resultatDeTournoi: () =>
           partieDeTournoi(evenement) ? resumeDeLaPartie('', arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()))) : null,
         // Ou la partie est notee dans le tournoi en cours (interface/tournoi-resultats.js), ou null : a recopier.
+        partieSuivanteDuTournoi: (resume) => partieSuivanteDeLaRencontre(lireLeTournoi(), resume),
+        jouerLaPartieSuivante: (suivante) => demarrerLaPartieDeLaTable(suivante),
+        // Le resultat en QR code, pour l'organisateur (interface/qr-lien.js) : identifie par la date et les joueurs.
+        montrerLeQrDuResultat: () => {
+          const donnees = arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()));
+          const resume = resumeDeLaPartie('', donnees);
+          const lien = lienDeKaah('resultat', donneesDuResultat(resume, `${donnees.Date}|${resume.noir}|${resume.blanc}`));
+          montrerLeQrCode(dialogueQr, `Résultat : ⚫ ${resume.noir} – ⚪ ${resume.blanc}`, lien, 'L’organisateur photographie ce QR code avec son téléphone : le résultat se note dans son tournoi.');
+        },
         placeDansLeTournoi: () => placeDeLaPartieDansLeTournoi(lireLeTournoi(), arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()))),
         optionsDisponibles: () => optionsDeFinDisponibles(partie.obtenirArbre()) || optionAModifier(),
         // Une Option qu'on refait (saab, 2026-10-02 : « par ex. on avait clic
@@ -6888,6 +6991,16 @@
       setTimeout(() => finEntrainement?.montrer(messageDEntrainement(resultat, enCours), suivant), DELAI_MESSAGE_ENTRAINEMENT_MS);
     }
 
+    const dialogueQr = document.getElementById('dialogue-qr');
+    dialogueQr.querySelector('.bouton-fermer-qr').addEventListener('click', () => dialogueQr.close());
+
+    // La partie d'une table, toute reglee (interface/tournoi-table.js) : ▶ de la ronde, ou Partie suivante en fin de partie.
+    function demarrerLaPartieDeLaTable(choisie) {
+      definirPositionDepartSuivante(choisie.position, choisie.nom, { joueurs: choisie.joueurs, evenement: choisie.evenement, plateau: choisie.plateau });
+      oublierPartieActive();
+      demarrerRechargement();
+    }
+
     // Une partie du tournoi en cours, finie sur cet appareil, va a sa rencontre (interface/tournoi-resultats.js) : branche
     // plus bas, une fois le tournoi demarre.
     let noterDansLeTournoi = null;
@@ -7429,10 +7542,13 @@
       () => sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps())
     );
     let partieDejaFinie = finDeLaPartie(partie.obtenirArbre()) !== null;
+    const DELAI_FIN_DE_TOURNOI_MS = 800; // le temps de voir le dernier coup
     function demanderLesNomsALaFin(arbre) {
       const finie = finDeLaPartie(arbre) !== null;
       const vientDeFinir = finie && !partieDejaFinie;
       partieDejaFinie = finie;
+      // En tournoi, la boite de fin s'ouvre seule (saab : « qd une partie est finie, la boite Fin de partie doit s'ouvrir »).
+      if (vientDeFinir && partieDeTournoi(evenement)) setTimeout(() => finDePartie.ouvrir(), DELAI_FIN_DE_TOURNOI_MS);
       const sansNom = campsSansNom();
       if (!vientDeFinir || sansNom.length === 0 || entrainementEnCours) return;
       nomsDeFin.ouvrir(sansNom);
@@ -7540,19 +7656,45 @@
       document.getElementById('contenu-tournoi'),
       () => Number(document.querySelector('#onglets-tournoi .bouton-actif')?.dataset.onglet),
       (choisie) => {
-        const demarrer = () => {
-          definirPositionDepartSuivante(choisie.position, choisie.nom, { joueurs: choisie.joueurs, evenement: choisie.evenement, plateau: choisie.plateau });
-          oublierPartieActive();
-          demarrerRechargement();
-        };
         document.getElementById('dialogue-tournoi').close();
         const question = `Jouer ${choisie.joueurs.noir} (Noir) contre ${choisie.joueurs.blanc} (Blanc) ? La partie en cours restera dans Mes parties.`;
-        if (obtenirIdPartieActive()) confirmation.demander(question, demarrer, 'Jouer', {}, { confirmerVert: true });
-        else demarrer();
-      }
+        if (obtenirIdPartieActive()) confirmation.demander(question, () => demarrerLaPartieDeLaTable(choisie), 'Jouer', {}, { confirmerVert: true });
+        else demarrerLaPartieDeLaTable(choisie);
+      },
+      (choisie, table) =>
+        montrerLeQrCode(dialogueQr, `Table ${table} : ⚫ ${choisie.joueurs.noir} – ⚪ ${choisie.joueurs.blanc}`, lienDeKaah('table', donneesDeLaTable(choisie)), 'Le joueur photographie ce QR code avec son téléphone : KAAH ouvre la partie de cette table.')
     );
+    // Un lien de QR code ouvert (interface/qr-lien.js) : la partie d'une table, ou un resultat pour l'organisateur.
+    const lienRecu = lireLeLienRecu();
+    if (lienRecu?.cle === 'table') {
+      const choisie = partieDeLaTableRecue(lienRecu.donnees);
+      const question = `Jouer ${choisie.joueurs.noir} (Noir) contre ${choisie.joueurs.blanc} (Blanc) ? La partie en cours restera dans Mes parties.`;
+      if (obtenirIdPartieActive()) confirmation.demander(question, () => demarrerLaPartieDeLaTable(choisie), 'Jouer', {}, { confirmerVert: true });
+      else demarrerLaPartieDeLaTable(choisie);
+    }
+    if (lienRecu?.cle === 'resultat') noterLeResultatRecu(lienRecu.donnees);
+    function noterLeResultatRecu(donnees) {
+      const tournoi = lireLeTournoi();
+      const resume = resultatRecu(donnees);
+      if (!tournoi || estChezUnJoueur(tournoi) || evenementDuTournoiEnCours(tournoi) !== resume.evenement) {
+        window.alert(`Ce résultat est du tournoi ${resume.evenement} : ouvrez-le d’abord (Mes parties > Tournoi > Mes tournois), puis photographiez de nouveau le QR code.`);
+        return;
+      }
+      const place = placerLeResultatRecu(tournoi, resume, donnees.i);
+      tournoiSuisse.ouvrir(place ? place.tournoi : tournoi);
+      document.getElementById('rapport-tournoi').textContent = place
+        ? `${resume.noir} – ${resume.blanc} : noté, ronde ${place.rangee.ronde}, table ${place.rangee.table}, partie ${place.rangee.partie}.`
+        : `${resume.noir} – ${resume.blanc} : déjà noté, ou aucune partie libre avec ces joueurs dans ces couleurs.`;
+    }
+    // Des fichiers partages vers KAAH (interface/partage-recu.js) : le tournoi s'ouvre, avec ce qui a ete note.
+    traiterLesFichiersPartages((tournoi, lignes) => {
+      tournoiSuisse.ouvrir(tournoi);
+      document.getElementById('rapport-tournoi').innerHTML = lignes.map((ligne) => `<div>${ligne}</div>`).join('');
+    });
     noterDansLeTournoi = (donnees) => {
-      const place = placerLaPartieJoueeIci(lireLeTournoi(), donnees);
+      // Chez un joueur (interface/tournoi-joueurs.js), la partie s'envoie a l'organisateur : rien ne se note ici.
+      const tournoi = lireLeTournoi();
+      const place = !estChezUnJoueur(tournoi) && placerLaPartieJoueeIci(tournoi, donnees);
       if (place) tournoiSuisse.ouvrir(place.tournoi, false);
     };
     listeDesTournois = demarrerListeDesTournois(

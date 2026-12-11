@@ -89,7 +89,7 @@ function htmlDeLaPartie(rencontre, table, numeroPartie, niveaux, billesMax, nive
   const champ = (camp, libelle) =>
     `<span class="nombre-avec-boutons billes-avec-pas"><button class="bouton-pas pas-billes" type="button" data-pas="-1" aria-label="Moins">−</button><input class="billes-tournoi" type="number" min="0" max="${billesMax}" step="1" inputmode="numeric" data-camp="${camp}" value="${billes(camp)}" aria-label="${libelle}" /><button class="bouton-pas pas-billes" type="button" data-pas="1" aria-label="Plus">+</button></span>`;
   const score = `<span class="score-tournoi"><span>-</span>${champ('blanc', 'Billes noires sorties')}<span>-</span>${champ('noir', 'Billes blanches sorties')}</span>`;
-  const numero = `${numeroPartie === 1 ? table : '↺'}${jointe ? ' <span class="partie-jointe">📄</span>' : ''} <button class="jouer-la-table" type="button" aria-label="Jouer cette partie ici">▶</button>`;
+  const numero = `${numeroPartie === 1 ? table : '↺'}${jointe ? ' <span class="partie-jointe">📄</span>' : ''} <button class="jouer-la-table" type="button" aria-label="Jouer cette partie ici">▶</button><button class="qr-de-la-table" type="button" aria-label="QR code de cette partie">QR</button>`;
   const classes = [numeroPartie > 1 ? 'revanche-tournoi' : '', resultat ? '' : 'partie-a-noter'].filter(Boolean).join(' ');
   return `<tr data-table="${table}" data-partie="${numeroPartie}"${classes ? ` class="${classes}"` : ''}><td>${numero}</td><td>${nom('noir')}</td><td>${score}</td><td>${nom('blanc')}</td><td>${menuDeLaFin(resultat, billesMax)}<span class="toucher-le-gagnant">Touchez le gagnant</span></td></tr>`;
 }
@@ -105,7 +105,7 @@ function htmlDeLaRonde(ronde, niveaux, parties, evenement, billesMax, niveauxPar
   return `<p class="note-reglages a-noter-tournoi">${texteDesPartiesANoter(ronde)}</p><table class="tableau-historique tableau-tournoi ronde-tournoi"><tr><th>N°</th><th>Noir</th><th>-⚫-⚪</th><th>Blanc</th><th>Fin</th></tr>${lignes.join('')}</table>${exempt}${revanche}${htmlDesHandicapsDeLaRonde(ronde, niveaux, niveauxParBille)}
 <p class="note-reglages">Touchez le nom du vainqueur (encore : effacé) : en Score, il prend les billes d'une victoire ; Abandon, Temps, Forfait : il faut le toucher. Vainqueur en vert, perdant en rouge, nulle en bleu.</p>
 <p class="note-reglages">Billes -⚫-⚪ : les noires sorties, puis les blanches, comme dans le nom des parties (-6-2).</p>
-<p class="note-reglages">▶ : jouer cette partie sur ce téléphone, tout réglé (type, joueurs, départ, handicap).</p>
+<p class="note-reglages">▶ : jouer cette partie sur ce téléphone, tout réglé (type, joueurs, départ, handicap). QR : le joueur le photographie, la partie s'ouvre sur son téléphone.</p>
 <p class="note-reglages">📄 : la partie est jointe au tournoi (importée ou jouée ici) ; sans 📄, le résultat a été tapé à la main.</p>
 <p class="note-reglages">Sur chaque appareil, créez la partie avec le type ${echapperTournoi(evenement)} : les aides se cachent, comme en Ceinture.</p>`;
 }

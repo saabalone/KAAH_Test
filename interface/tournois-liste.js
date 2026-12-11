@@ -68,18 +68,7 @@ function importerDesTournois(surUn, surPlusieurs) {
       window.alert(`« ${fichier.nom} » n'est pas un fichier de tournoi.`);
       return;
     }
-    // Un tournoi deja ici est complete, pas remplace (moteur/tournoi-fusion.js) : ce qui y est note reste.
-    const ici = lireLesTournois();
-    const bilans = [];
-    const ranges = lus.map((lu) => {
-      const meme = ici.find((autre) => cleDuTournoi(autre) === cleDuTournoi(lu));
-      if (!meme) return lu;
-      const fusion = fusionnerLeTournoi(meme, lu);
-      bilans.push(bilanDeLaFusion(evenementDuTournoiEnCours(meme), fusion));
-      return fusion.tournoi;
-    });
-    ecrireLesTournois(ranges.reduce(rangerLeTournoi, ici));
-    if (bilans.length) window.alert(bilans.join('\n'));
+    const ranges = rangerLesTournoisImportes(lus);
     if (ranges.length === 1) surUn(ranges[0]);
     else surPlusieurs();
   });
@@ -165,6 +154,23 @@ function demarrerListeDesTournois(elements, tournoiSuisse, demanderConfirmation)
       elements.dialogue.showModal();
     },
   };
+}
+
+// Les tournois lus dans la liste : un tournoi deja ici est complete, pas remplace (moteur/tournoi-fusion.js) : ce qui y
+// est note reste. Ce qui a ete ajoute est dit. Renvoie les tournois ranges.
+function rangerLesTournoisImportes(lus) {
+  const ici = lireLesTournois();
+  const bilans = [];
+  const ranges = lus.map((lu) => {
+    const meme = ici.find((autre) => cleDuTournoi(autre) === cleDuTournoi(lu));
+    if (!meme) return lu;
+    const fusion = fusionnerLeTournoi(meme, lu);
+    bilans.push(bilanDeLaFusion(evenementDuTournoiEnCours(meme), fusion));
+    return fusion.tournoi;
+  });
+  ecrireLesTournois(ranges.reduce(rangerLeTournoi, ici));
+  if (bilans.length) window.alert(bilans.join('\n'));
+  return ranges;
 }
 
 // Ce que l'import a ajoute a un tournoi deja ici, en une ligne.

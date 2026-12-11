@@ -21,13 +21,32 @@ function partieDeLaTableAJouer(tournoi, numeroRonde, table, numeroPartie) {
   return partie && { ...partie, evenement: evenementDuTournoiEnCours(tournoi), plateau: plateauDuTournoi(tournoi) };
 }
 
-// `contenu` : celui de la boite du tournoi ; `ongletActif()` : le numero de la ronde affichee ; `jouer(partie)` : la demarre.
-function brancherJouerLaTable(contenu, ongletActif, jouer) {
+// `contenu` : celui de la boite du tournoi ; `ongletActif()` : le numero de la ronde affichee ; `jouer(partie)` : la demarre ;
+// `montrerLeQr(partie, table)` : son QR code, pour le telephone du joueur (interface/qr-lien.js).
+function brancherJouerLaTable(contenu, ongletActif, jouer, montrerLeQr) {
   contenu.addEventListener('click', (evenement) => {
-    const bouton = evenement.target.closest('.jouer-la-table');
+    const bouton = evenement.target.closest('.jouer-la-table, .qr-de-la-table');
     if (!bouton) return;
     const ligne = bouton.closest('tr');
-    const partie = partieDeLaTableAJouer(lireLeTournoi(), ongletActif(), Number(ligne.dataset.table), Number(ligne.dataset.partie));
-    if (partie) jouer(partie);
+    const table = Number(ligne.dataset.table);
+    const partie = partieDeLaTableAJouer(lireLeTournoi(), ongletActif(), table, Number(ligne.dataset.partie));
+    if (!partie) return;
+    if (bouton.classList.contains('qr-de-la-table')) montrerLeQr(partie, table);
+    else jouer(partie);
   });
+}
+
+// La partie suivante de la rencontre d'une partie finie (saab : « la boite Fin de partie doit [...] ne proposer que ce qui
+// doit suivre, càd soit la partie suivante, soit Envoyer à l'organisateur ») : la revanche, si la rencontre en compte
+// encore une, d'apres les parties finies de Mes parties (interface/tournoi-envoi.js). Sinon null.
+function partieSuivanteDeLaRencontre(tournoi, resume) {
+  if (!tournoi || !resume || evenementDuTournoiEnCours(tournoi) !== resume.evenement) return null;
+  const jouees = fichiersDeLaRencontre(resume).length;
+  if (jouees >= (tournoi.partiesParRencontre ?? 1)) return null;
+  const memes = (rencontre) => new Set([rencontre.noir, rencontre.blanc, resume.noir, resume.blanc]).size === 2;
+  for (let ronde = tournoi.rondes.length; ronde >= 1; ronde -= 1) {
+    const table = tournoi.rondes[ronde - 1].rencontres.findIndex(memes) + 1;
+    if (table) return partieDeLaTableAJouer(tournoi, ronde, table, jouees + 1);
+  }
+  return null;
 }

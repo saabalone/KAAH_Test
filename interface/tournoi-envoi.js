@@ -35,7 +35,8 @@ async function envoyerLesPartiesALOrganisateur(resume, surMessage) {
 // se met en place », « mettre btn Exporter table ce serait plus clair ») : le tournoi sans ses parties, un seul fichier
 // pour tous ; chacun l'importe (Importer) et touche ▶ sur sa ligne (interface/tournoi-table.js).
 function envoyerLesTables(tournoi, surMessage) {
-  const fichier = { donnees: tournoiSansLesParties(tournoi), nom: `${evenementDuTournoiEnCours(tournoi)}_tables.json` };
+  // Ouvert chez un joueur, le tournoi est en lecture seule (interface/tournoi-joueurs.js).
+  const fichier = { donnees: { ...tournoiSansLesParties(tournoi), pourLesJoueurs: true }, nom: `${evenementDuTournoiEnCours(tournoi)}_tables.json` };
   partagerDesFichiers([fichier], evenementDuTournoiEnCours(tournoi), () => surMessage("Fichier dans Téléchargements : à envoyer aux joueurs."), surMessage);
 }
 

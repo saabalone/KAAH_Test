@@ -125,6 +125,8 @@ const FICHIERS_ESSENTIELS = [
   './moteur/tournoi-fusion.js',
   './moteur/tournoi-envoi.js',
   './moteur/tournoi-table.js',
+  './moteur/qr-code.js',
+  './moteur/qr-code-matrice.js',
   './moteur/entrainement-serie.js',
   './moteur/entrainement-essais.js',
   './moteur/entrainement-confirmation.js',
@@ -183,6 +185,7 @@ const FICHIERS_ESSENTIELS = [
   './rendu/ligne-joueur.js',
   './rendu/abandon-nulle.js',
   './rendu/boutons-fin-piste.js',
+  './rendu/bouton-forfait.js',
   './rendu/evaluation.js',
   './rendu/pistes-triangle.js',
   './rendu/bouton-tourner-plateau.js',
@@ -239,6 +242,9 @@ const FICHIERS_ESSENTIELS = [
   './interface/tournoi-resultats.js',
   './interface/tournoi-envoi.js',
   './interface/tournoi-table.js',
+  './interface/tournoi-joueurs.js',
+  './interface/partage-recu.js',
+  './interface/qr-lien.js',
   './interface/tournois-liste.js',
   './interface/tournoi-inscription.js',
   './interface/tournoi-variante.js',
@@ -572,7 +578,24 @@ function reponsePartielle(reponseEnCache, requete) {
   });
 }
 
+// KAAH dans « Partager » d'Android (saab, 2026-12-11 : « les fichiers bluetooth ne sont pas accessible facilement ») :
+// pwa/manifeste.webmanifest, share_target. Les fichiers recus sont gardes ici, puis la page les lit
+// (interface/partage-recu.js) ; ce cache-la n'est pas une version (son nom ne commence pas par kaah-).
+const CACHE_DU_PARTAGE = 'partage-recu-kaah';
+async function recevoirLePartage(requete) {
+  const formulaire = await requete.formData();
+  const cache = await caches.open(CACHE_DU_PARTAGE);
+  const fichiers = formulaire.getAll('fichiers').filter((fichier) => typeof fichier !== 'string');
+  await Promise.all(fichiers.map((fichier, rang) => cache.put(`./partage-recu/${Date.now()}-${rang}`, new Response(fichier, { headers: { 'X-Nom': encodeURIComponent(fichier.name) } }))));
+  // Adresse complete (et non « ./ ») : preparer-kaah-test.js prend chaque « ./... » de ce fichier pour un fichier a mettre en cache.
+  return Response.redirect(new URL('index.html?partage', self.registration.scope).href, 303);
+}
+
 self.addEventListener('fetch', (evenement) => {
+  if (evenement.request.method === 'POST' && new URL(evenement.request.url).pathname.endsWith('/partage-recu')) {
+    evenement.respondWith(recevoirLePartage(evenement.request));
+    return;
+  }
   evenement.respondWith(
     caches.match(evenement.request).then((reponseEnCache) => {
       if (!reponseEnCache) return fetch(evenement.request);

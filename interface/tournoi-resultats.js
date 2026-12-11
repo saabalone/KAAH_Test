@@ -22,23 +22,29 @@ function resumeDuFichierDePartie(texte) {
 // `tournoi` : celui en cours ; `surFin(tournoi, lignes)` : le tournoi complete, et une ligne de compte rendu par fichier.
 function importerDesResultatsDeTournoi(tournoi, surFin) {
   choisirFichiersTexte('.json,.txt,application/json,text/plain', true, (fichiers) => {
-    let complete = tournoi;
-    // Envoye d'un telephone Android, il arrive en .json.txt (interface/tournoi-envoi.js) : le meme fichier.
-    const lignes = fichiers.map(({ nom: nomRecu, texte }) => {
-      const nom = nomRecu.replace(/\.txt$/, '');
-      const resume = resumeDuFichierDePartie(texte);
-      if (!resume) return `« ${echapperResultat(nom)} » : pas une partie finie de KAAH ou KAAWA.`;
-      const joueurs = `${echapperResultat(resume.noir)} – ${echapperResultat(resume.blanc)}`;
-      // Deja jointe (le meme fichier importe deux fois) : pas une seconde place.
-      if ((complete.fichiersDesParties ?? []).some((joint) => joint.nom === nom)) return `${joueurs} : déjà noté.`;
-      const { tournoi: suivant, rangee } = placerLeResultatDUnePartie(complete, resume);
-      if (!rangee) return `${joueurs} : aucune partie libre avec ces joueurs dans ces couleurs.`;
-      // La partie elle-meme est gardee dans le tournoi, et s'exporte avec lui (moteur/tournoi-suisse-resultats.js).
-      complete = joindreLeFichierDeLaPartie(suivant, rangee, { nom, texte });
-      return `${joueurs} : noté, ronde ${rangee.ronde}, table ${rangee.table}, partie ${rangee.partie}.`;
-    });
+    const { complete, lignes } = noterLesFichiersDePartie(tournoi, fichiers);
     surFin(complete, lignes);
   });
+}
+
+// Chaque partie a sa rencontre ; `fichiers` : [{ nom, texte }] (choisis, ou partages : interface/partage-recu.js).
+function noterLesFichiersDePartie(tournoi, fichiers) {
+  let complete = tournoi;
+  // Envoye d'un telephone Android, il arrive en .json.txt (interface/tournoi-envoi.js) : le meme fichier.
+  const lignes = fichiers.map(({ nom: nomRecu, texte }) => {
+    const nom = nomRecu.replace(/\.txt$/, '');
+    const resume = resumeDuFichierDePartie(texte);
+    if (!resume) return `« ${echapperResultat(nom)} » : pas une partie finie de KAAH ou KAAWA.`;
+    const joueurs = `${echapperResultat(resume.noir)} – ${echapperResultat(resume.blanc)}`;
+    // Deja jointe (le meme fichier importe deux fois) : pas une seconde place.
+    if ((complete.fichiersDesParties ?? []).some((joint) => joint.nom === nom)) return `${joueurs} : déjà noté.`;
+    const { tournoi: suivant, rangee } = placerLeResultatDUnePartie(complete, resume);
+    if (!rangee) return `${joueurs} : aucune partie libre avec ces joueurs dans ces couleurs.`;
+    // La partie elle-meme est gardee dans le tournoi, et s'exporte avec lui (moteur/tournoi-suisse-resultats.js).
+    complete = joindreLeFichierDeLaPartie(suivant, rangee, { nom, texte });
+    return `${joueurs} : noté, ronde ${rangee.ronde}, table ${rangee.table}, partie ${rangee.partie}.`;
+  });
+  return { complete, lignes };
 }
 
 // Une partie du tournoi en cours jouee sur CET appareil (saab, 2026-12-11 : « est ce que une table jouée sur la machine

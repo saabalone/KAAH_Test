@@ -41,6 +41,7 @@ function dessinerCadreEvaluation(svg, camp, compte, enHaut, limites) {
   texte.style.transformOrigin = `${compte.x}px ${y + hauteur / 2}px`;
   groupe.append(creerElementSVG('rect', { class: 'cadre-evaluation-fond', x: compte.x - largeur / 2, y, width: largeur, height: hauteur, rx: RAYON_PISTE * 0.4 }), texte);
   svg.appendChild(groupe);
+  dessinerBoutonForfait(svg, camp, { x: compte.x - largeur / 2, y, largeur, hauteur }, enHaut); // rendu/bouton-forfait.js
 }
 
 // `vide` : le texte n'est qu'une invitation (« Évaluation », en grise).

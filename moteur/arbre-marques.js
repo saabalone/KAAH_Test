@@ -23,9 +23,12 @@ function marquerStatutFin(arbre, chemin, statut) {
 // nulle acceptee ("D") et un abandon ("R") : la partie est finie d'un commun
 // accord ou par renoncement. Non pour un temps ecoule ("T", on peut encore
 // analyser) ; la victoire par ejections ("N") est deja definitive par
-// `etat.vainqueur`, pas par ce statut.
+// `etat.vainqueur`, pas par ce statut. Le forfait d'un tournoi ("F", saab 2026-12-11 : « Il faut aussi proposer Forfait
+// dans une partie de tournoi ») : la partie ne se joue pas ; KAAWA lit tout statut autre que "_" comme une fin, et le
+// fichier nomme le gagnant (Winner).
+const STATUT_FORFAIT = 'F';
 function estStatutDefinitif(statut) {
-  return statut === 'D' || statut === 'R';
+  return statut === 'D' || statut === 'R' || statut === STATUT_FORFAIT;
 }
 
 // « Fin de partie : Options » (phase 20bis) est-elle disponible ? Regle de KAAWA

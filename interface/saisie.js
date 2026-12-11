@@ -368,6 +368,12 @@ function demarrerPartie(
   const abandonNulle = demarrerAbandonNulle(svg, {
     peutTerminer: () => estPointVivant() && !sansSuite(),
     terminer: (statut) => finDemandee(statut, terminerPartie),
+    // Forfait d'un tournoi (rendu/bouton-forfait.js) : l'absent perd, comme au temps (son camp, ici) — statut F.
+    peutDeclarerForfait: () => arbre.racine.enfants.length === 0 && estPointVivant(),
+    declarerForfait: (camp) => {
+      perteAuTemps = { camp, chemin: arbre.chemin };
+      terminerPartie(STATUT_FORFAIT);
+    },
   });
 
   // UN SEUL PANNEAU PHYSIQUE pour Sequence et Commentaires (phase 18,
@@ -946,6 +952,8 @@ function demarrerPartie(
     // le jeu en avant sur son propre noeud (voir sansSuite plus bas), il
     // n'existe donc jamais de noeud "plus loin" ou elle pourrait s'afficher
     // a tort.
+    // Forfait possible (rendu/bouton-forfait.js) : aucun coup joue, rien de fini.
+    document.body.classList.toggle('partie-sans-coup', arbre.racine.enfants.length === 0 && !noeudCourant(arbre).statutFin);
     const perteIci = perteAuTemps && cheminEgal(perteAuTemps.chemin, arbre.chemin);
     const gagnant = perteIci
       ? (perteAuTemps.camp === 'noir' ? 'blanc' : 'noir')

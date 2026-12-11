@@ -10,7 +10,7 @@
 // (moteur/tournoi-suisse.js, billesComptees). La nulle (saab, 2026-12-11 : « il n'y a pas de choix Nulle »), par
 // repetition ou d'un commun accord : sans vainqueur, un demi-point chacun (FIN_NULLE, moteur/tournoi-suisse.js).
 const FINS_DE_PARTIE = ['billes', 'abandon', 'temps', 'forfait', FIN_NULLE];
-const FINS_PAR_STATUT = { R: 'abandon', T: 'temps' };
+const FINS_PAR_STATUT = { R: 'abandon', T: 'temps', F: 'forfait' };
 
 // Un nom compare comme le telephone l'ecrit (moteur/nom-partie.js, nomJoueurAutorise : sans accent, « _ » pour les
 // espaces) et sans la casse : « Hélène M » dans le tournoi, « Helene_M » dans la partie exportee.
@@ -67,4 +67,12 @@ function placerLaPartieDuTournoi(tournoi, evenement, resume, fichier) {
   if ((tournoi.fichiersDesParties ?? []).some((joint) => joint.nom === fichier.nom)) return null;
   const { tournoi: suivant, rangee } = placerLeResultatDUnePartie(tournoi, resume);
   return rangee ? { tournoi: joindreLeFichierDeLaPartie(suivant, rangee, fichier), rangee } : null;
+}
+
+// Un resultat lu dans un QR code chez l'organisateur (interface/qr-lien.js) : sans fichier, il porte l'identifiant de
+// sa partie (date, joueurs), retenu dans le tournoi ; lu une seconde fois, il ne se range pas ailleurs. null : rien.
+function placerLeResultatRecu(tournoi, resume, identifiant) {
+  if ((tournoi.resultatsRecus ?? []).includes(identifiant)) return null;
+  const { tournoi: suivant, rangee } = placerLeResultatDUnePartie(tournoi, resume);
+  return rangee ? { tournoi: { ...suivant, resultatsRecus: [...(suivant.resultatsRecus ?? []), identifiant] }, rangee } : null;
 }
