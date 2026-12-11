@@ -3,6 +3,7 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js).
 const AIDE_TRADUITE = [
+  ["<b>Ajouter une machine</b> : le choix habituel (niveau, profil, temps) ; elle s'inscrit sous son nom et joue ses parties toute seule, chez l'organisateur (▶) comme sur le téléphone de son adversaire (QR, fichier des tables).", "<b>Add a machine</b>: the usual choice (level, profile, time); it registers under its name and plays its games by itself, on the organiser's device (▶) as on its opponent's phone (QR, tables file).", "<b>Añadir una máquina</b>: la elección habitual (nivel, perfil, tiempo); se inscribe con su nombre y juega sus partidas sola, en el aparato del organizador (▶) como en el teléfono de su rival (QR, archivo de las mesas)."],
   ["Le QR porte toute la rencontre : la revanche suit par Partie suivante.", "The QR carries the whole pairing: the return game follows with Next game.", "El QR lleva todo el encuentro: la revancha sigue con Partida siguiente."],
   ["Ils n’apparaissent qu’après la dernière partie : ils portent toute la rencontre.", "They only appear after the last game: they carry the whole pairing.", "Solo aparecen tras la última partida: llevan todo el encuentro."],
   ["2. <b>Exporter les tables</b> : un seul fichier, envoyé à tous par le partage (Bluetooth, WhatsApp, messagerie, courriel…).", "2. <b>Export the tables</b>: a single file, sent to everyone through sharing (Bluetooth, WhatsApp, messaging, email…).", "2. <b>Exportar las mesas</b>: un solo archivo, enviado a todos por el compartir (Bluetooth, WhatsApp, mensajería, correo…)."],

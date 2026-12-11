@@ -88,7 +88,7 @@ function demarrerTournoi(elements, ouvrirLaListe) {
       retenirLeNumeroDeTournoi(numero);
       const lieu = lieuDesChamps(elements.lieu.map((champ) => champ.value));
       const plateau = elements.plateau.value;
-      changer({ identifiant: nouvelIdentifiantDeTournoi(), numero, lieu, plateau, variante: elements.variante.value.trim(), ...departChoisi(elements.variante), niveauxParBille: Number(elements.niveauxParBille.value) || 0, date: nomDuTournoiParDefaut(new Date()), ...commencerTournoi(elements.nom.value.trim() || nomDuTournoiParDefaut(new Date()), noms, Number(elements.rondes.value) || 1, niveauxCompletes(noms, niveaux), Number(elements.parties.value) || 1, billesDuPlateau(plateau)) });
+      changer({ identifiant: nouvelIdentifiantDeTournoi(), numero, lieu, plateau, variante: elements.variante.value.trim(), ...departChoisi(elements.variante), niveauxParBille: Number(elements.niveauxParBille.value) || 0, date: nomDuTournoiParDefaut(new Date()), ...commencerTournoi(elements.nom.value.trim() || nomDuTournoiParDefaut(new Date()), noms, Number(elements.rondes.value) || 1, niveauxCompletes(noms, niveaux), Number(elements.parties.value) || 1, billesDuPlateau(plateau)), ...machinesDesInscrits(noms) });
       onglet = 1;
       afficher();
     }

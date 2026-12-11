@@ -675,6 +675,8 @@
         <select id="niveau-joueur-tournoi" title="Son niveau : une ceinture ou un Dan ; un joueur connu arrive avec le dernier, à changer s'il a pris une ceinture depuis"></select>
         <button id="bouton-ajouter-joueur-tournoi" class="bouton-dialogue bouton-a-faire" type="button" title="Met ce joueur dans la liste, avec son dernier niveau connu">Ajouter</button>
       </div>
+      <!-- Une machine joueuse (saab, 2026-12-11 : « il faudrait pouvoir faire jouer l'IA ») : interface/tournoi-machines.js. -->
+      <button id="bouton-ajouter-machine-tournoi" class="bouton-dialogue" type="button" title="Inscrire une machine (KAI++, ou KAIGA au Grand Abalone) : elle joue ses parties toute seule, sur l'appareil de l'organisateur comme sur le téléphone de son adversaire">Ajouter une machine</button>
       <!-- Les inscrits, a modifier ou enlever (saab, 2026-12-10) : interface/tournoi-inscription.js. -->
       <div id="inscrits-tournoi" class="inscrits-tournoi"></div>
       <details class="liste-en-texte-tournoi">
@@ -736,6 +738,16 @@
 
   <!-- Mes tournois (saab, 2026-12-10 : « faire un tableau » pour chercher les tournois d'un meme lieu, ou par d'autres
        mots) : interface/tournois-liste.js. -->
+  <!-- Inscrire une machine au tournoi (interface/tournoi-machines.js) : le choix de la boite du nom, copie ici. -->
+  <dialog id="dialogue-machine-tournoi" class="dialogue">
+    <h2>Inscrire une machine</h2>
+    <div class="place-choix-machine"></div>
+    <p class="note-reglages message-machine-tournoi"></p>
+    <div class="boutons-dialogue-cote-a-cote">
+      <button class="bouton-dialogue bouton-valider bouton-inscrire-machine" type="button">Inscrire</button>
+      <button class="bouton-dialogue bouton-annuler-machine" type="button">Annuler</button>
+    </div>
+  </dialog>
   <!-- Le QR code d'une table ou d'un resultat de tournoi (interface/qr-lien.js) : un lien vers KAAH. -->
   <dialog id="dialogue-qr" class="dialogue">
     <h2 class="titre-qr"></h2>
@@ -3130,7 +3142,8 @@
           Le menu <b>Niveau</b> donne sa ceinture ou son Dan ; un joueur connu arrive avec le dernier, à changer s'il a pris une ceinture depuis.<br>
           Ajouté de nouveau avec un autre niveau, un joueur déjà dans la liste change de niveau.<br>
           Sous Ajouter, la liste des inscrits : changez un nom ou un niveau sur sa ligne, ✕ enlève le joueur.<br>
-          <b>Liste en texte</b> : un joueur par ligne, pour coller plusieurs noms d'un coup.</p>
+          <b>Liste en texte</b> : un joueur par ligne, pour coller plusieurs noms d'un coup.<br>
+          <b>Ajouter une machine</b> : le choix habituel (niveau, profil, temps) ; elle s'inscrit sous son nom et joue ses parties toute seule, chez l'organisateur (▶) comme sur le téléphone de son adversaire (QR, fichier des tables).</p>
         <p><b>Pays</b>, <b>Ville</b>, <b>Club</b> : le lieu, gardé comme France/Lyon/Club du Parc.<br>
           <b>Variante</b> : la position de départ ; touchez-la pour la liste des variantes du plateau, son petit plateau s'affiche à côté.<br>
           Chaque champ propose les noms déjà utilisés : Ville, ceux du pays choisi ; Club, ceux de la ville.<br>
@@ -5266,6 +5279,7 @@
   <script src="./interface/partage-recu.js"></script>
   <script src="./interface/qr-lien.js"></script>
   <script src="./interface/rencontre-recue.js"></script>
+  <script src="./interface/tournoi-machines.js"></script>
   <script src="./interface/tournois-liste.js"></script>
   <script src="./interface/tournoi-inscription.js"></script>
   <script src="./interface/tournoi-variante.js"></script>
@@ -5564,7 +5578,8 @@
       const machineDuPlateau = (machine) => (machine && (machine.moteur === MOTEUR_DU_GRAND_ABALONE) === (formeDuPlateau() !== FORME_ABALONE) ? machine : null);
       const machines = machinesLues && (machineDuPlateau(machinesLues.noir) || machineDuPlateau(machinesLues.blanc)) ? { noir: machineDuPlateau(machinesLues.noir), blanc: machineDuPlateau(machinesLues.blanc) } : null;
       for (const camp of ['noir', 'blanc']) {
-        if (machines?.[camp] && !donneesReprises) joueurs[camp] = nomDeLaMachine(machines[camp]);
+        // Sauf en tournoi : la machine garde le nom inscrit, que le resultat retrouve (interface/tournoi-machines.js).
+        if (machines?.[camp] && !donneesReprises && !positionChoisie?.nomsDuTournoi) joueurs[camp] = nomDeLaMachine(machines[camp]);
       }
       // Toujours un objet { noir, blanc } (null = un humain) : la boite du nom
       // peut mettre une machine en cours de partie (interface/ia.js).
@@ -7003,7 +7018,8 @@
 
     // La partie d'une table, toute reglee (interface/tournoi-table.js) : ▶ de la ronde, ou Partie suivante en fin de partie.
     function demarrerLaPartieDeLaTable(choisie) {
-      definirPositionDepartSuivante(choisie.position, choisie.nom, { joueurs: choisie.joueurs, evenement: choisie.evenement, plateau: choisie.plateau });
+      // Une machine inscrite au tournoi joue sa partie (interface/tournoi-machines.js), sous son nom du tournoi.
+      definirPositionDepartSuivante(choisie.position, choisie.nom, { joueurs: choisie.joueurs, evenement: choisie.evenement, plateau: choisie.plateau, machines: choisie.machines ?? null, nomsDuTournoi: true });
       oublierPartieActive();
       demarrerRechargement();
     }
@@ -7669,7 +7685,7 @@
         else demarrerLaPartieDeLaTable(choisie);
       },
       (parties, table) =>
-        montrerLeQrCode(dialogueQr, `Table ${table} : ⚫ ${parties[0].joueurs.noir} – ⚪ ${parties[0].joueurs.blanc}`, lienDeKaah('table', donneesDeLaRencontre(parties)), 'Le joueur photographie ce QR code avec son téléphone : KAAH ouvre la partie de cette table, puis les suivantes.')
+        montrerLeQrCode(dialogueQr, `Table ${table} : ⚫ ${parties[0].joueurs.noir} – ⚪ ${parties[0].joueurs.blanc}`, lienDeKaah('table', donneesDeLaRencontre(parties, lireLeTournoi().choixDesMachines)), 'Le joueur photographie ce QR code avec son téléphone : KAAH ouvre la partie de cette table, puis les suivantes.')
     );
     // Un lien de QR code ouvert (interface/qr-lien.js) : la partie d'une table, ou un resultat pour l'organisateur.
     const lienRecu = lireLeLienRecu();
@@ -7736,6 +7752,13 @@
       document.getElementById('message-tournoi')
     );
     document.getElementById('bouton-tournoi').addEventListener('click', ajoutDesJoueurs.proposer);
+    demarrerLAjoutDesMachines(
+      document.getElementById('bouton-ajouter-machine-tournoi'),
+      document.getElementById('dialogue-machine-tournoi'),
+      document.getElementById('noms-tournoi'),
+      document.getElementById('message-tournoi'),
+      () => document.getElementById('plateau-tournoi').value
+    );
     const inscrits = demarrerLaListeDesInscrits(document.getElementById('inscrits-tournoi'), document.getElementById('noms-tournoi'));
     document.getElementById('bouton-tournoi').addEventListener('click', inscrits.afficher);
     document

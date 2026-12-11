@@ -52,10 +52,12 @@ function svgDuQrCode(texte) {
 // La boite du QR : `titre`, puis le QR du lien, puis `explication`.
 function montrerLeQrCode(dialogue, titre, lien, explication) {
   dialogue.querySelector('.titre-qr').textContent = titre;
-  dialogue.querySelector('.contenu-qr').innerHTML = svgDuQrCode(lien);
+  const svg = svgDuQrCode(lien);
+  dialogue.querySelector('.contenu-qr').innerHTML = svg;
   // Deux textes separes : chacun se traduit en entier (interface/langue.js).
   const versLePublie = lienQrPossible() ? [] : [document.createElement('br'), 'Le téléphone ouvre KAAH publié (KAAH_Test).'];
-  dialogue.querySelector('.explication-qr').replaceChildren(explication, ...versLePublie);
+  if (svg) dialogue.querySelector('.explication-qr').replaceChildren(explication, ...versLePublie);
+  else dialogue.querySelector('.explication-qr').replaceChildren('Trop long pour un QR code (noms, handicap, parties) : passez par Exporter les tables, ou Envoyer à l’organisateur.');
   if (!dialogue.open) dialogue.showModal();
 }
 
@@ -63,8 +65,28 @@ function montrerLeQrCode(dialogue, titre, lien, explication) {
 // Une table = toute sa rencontre (saab, 2026-12-11 : « il ne faut envoyer les résultat que qd la table est fini ») :
 // le QR de la table porte toutes ses parties, celui du resultat toutes les parties finies. Ce qui est commun une fois.
 // La v74 n'en mettait qu'une ({ e, n, b, ... } sans t ni r) : encore lue.
-const donneesDeLaRencontre = (parties) => ({ e: parties[0].evenement, pl: parties[0].plateau, t: parties.map((partie) => ({ n: partie.joueurs.noir, b: partie.joueurs.blanc, p: partie.position, v: partie.nom })) });
-const partiesDeLaRencontreRecue = (d) => (d.t ?? [d]).map((t) => ({ evenement: d.e, plateau: d.pl, joueurs: { noir: t.n, blanc: t.b }, position: t.p, nom: t.v }));
+// Une machine de la rencontre (interface/tournoi-machines.js) : son choix seulement (m, par nom), refait a l'arrivee.
+function donneesDeLaRencontre(parties, choixDesMachines = {}) {
+  const noms = [parties[0].joueurs.noir, parties[0].joueurs.blanc].filter((nom) => choixDesMachines[nom]);
+  const machines = noms.length ? { m: Object.fromEntries(noms.map((nom) => [nom, choixDesMachines[nom]])) } : {};
+  // La position et la variante d'une partie seulement si elles changent (le handicap) : sinon celles d'avant.
+  const t = parties.map((partie, rang) => {
+    const avant = parties[rang - 1];
+    return { n: partie.joueurs.noir, b: partie.joueurs.blanc, ...(avant?.position === partie.position ? {} : { p: partie.position }), ...(avant?.nom === partie.nom ? {} : { v: partie.nom }) };
+  });
+  return { e: parties[0].evenement, pl: parties[0].plateau, t, ...machines };
+}
+function partiesDeLaRencontreRecue(d) {
+  const machineDe = (nom) => (d.m?.[nom] ? machineDuChoixRecu(d.m[nom]) : null);
+  let position = null;
+  let nom = null;
+  return (d.t ?? [d]).map((t) => {
+    position = t.p ?? position;
+    nom = t.v ?? nom;
+    const machines = { noir: machineDe(t.n), blanc: machineDe(t.b) };
+    return { evenement: d.e, plateau: d.pl, joueurs: { noir: t.n, blanc: t.b }, position, nom, machines: machines.noir || machines.blanc ? machines : null };
+  });
+}
 // `resultats` : [{ resume, identifiant }].
 const donneesDesResultats = (resultats) => ({
   e: resultats[0].resume.evenement,

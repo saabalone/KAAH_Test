@@ -1009,6 +1009,10 @@ const TRADUCTION_ESPAGNOL = {
   "Le tournoi sans ses parties, à envoyer à tous les joueurs : chacun l'importe (Importer) puis touche ▶ sur sa ligne": "El torneo sin sus partidas, para enviar a todos los jugadores: cada uno lo importa (Importar) y luego toca ▶ en su línea",
   "Jouer cette partie sur cet appareil : elle démarre toute réglée (joueurs, couleurs, départ, handicap) et son résultat se note tout seul": "Jugar esta partida en este aparato: empieza toda ajustada (jugadores, colores, salida, hándicap) y su resultado se anota solo",
   "QR code de la table : le joueur le photographie avec son téléphone, la partie s’y ouvre (puis la revanche par Partie suivante)": "Código QR de la mesa: el jugador lo fotografía con su teléfono, la partida se abre allí (luego la revancha con Partida siguiente)",
+  "Inscrire": "Inscribir",
+  "Ajouter une machine": "Añadir una máquina",
+  "Inscrire une machine": "Inscribir una máquina",
+  "Inscrire une machine (KAI++, ou KAIGA au Grand Abalone) : elle joue ses parties toute seule, sur l'appareil de l'organisateur comme sur le téléphone de son adversaire": "Inscribir una máquina (KAI++, o KAIGA en Gran Abalone): juega sus partidas sola, en el aparato del organizador como en el teléfono de su rival",
   "English": "English",
   "Français": "Français",
 };

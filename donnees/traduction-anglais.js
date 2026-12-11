@@ -1035,6 +1035,10 @@ const TRADUCTION_ANGLAIS = {
   "Le tournoi sans ses parties, à envoyer à tous les joueurs : chacun l'importe (Importer) puis touche ▶ sur sa ligne": "The tournament without its games, to send to all the players: each one imports it (Import) then touches ▶ on their line",
   "Jouer cette partie sur cet appareil : elle démarre toute réglée (joueurs, couleurs, départ, handicap) et son résultat se note tout seul": "Play this game on this device: it starts fully set (players, colours, start, handicap) and its result is recorded by itself",
   "QR code de la table : le joueur le photographie avec son téléphone, la partie s’y ouvre (puis la revanche par Partie suivante)": "Table QR code: the player photographs it with their phone, the game opens there (then the return game with Next game)",
+  "Inscrire": "Register",
+  "Ajouter une machine": "Add a machine",
+  "Inscrire une machine": "Register a machine",
+  "Inscrire une machine (KAI++, ou KAIGA au Grand Abalone) : elle joue ses parties toute seule, sur l'appareil de l'organisateur comme sur le téléphone de son adversaire": "Register a machine (KAI++, or KAIGA in Grand Abalone): it plays its games by itself, on the organiser's device as on its opponent's phone",
   "English": "English",
   "Français": "Français",
 };

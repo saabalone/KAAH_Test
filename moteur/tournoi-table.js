@@ -5,13 +5,22 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : joueursDeLaPartie (moteur/tournoi-suisse.js), handicapDeLaRencontre
 // (moteur/tournoi-handicap.js), avecLeHandicap (moteur/handicap.js) viennent de fichiers charges avant celui-ci.
 
-// `depart` : { position, nom }, celui du tournoi. { position, nom, joueurs: { noir, blanc } }, ou null sans cette table.
+// Les machines de la partie (saab, 2026-12-11 : « il faudrait pouvoir faire jouer l'IA ») : celle de chaque joueur inscrit
+// comme machine (tournoi.machines, par nom), dans sa couleur ; null entre humains.
+function machinesDeLaPartie(tournoi, joueurs) {
+  const machines = { noir: tournoi.machines?.[joueurs.noir] ?? null, blanc: tournoi.machines?.[joueurs.blanc] ?? null };
+  return machines.noir || machines.blanc ? machines : null;
+}
+
+// `depart` : { position, nom }, celui du tournoi. { position, nom, joueurs: { noir, blanc }, machines }, ou null sans cette
+// table.
 function partieDeLaTable(tournoi, numeroRonde, table, numeroPartie, depart) {
   const rencontre = tournoi.rondes[numeroRonde - 1]?.rencontres[table - 1];
   if (!rencontre) return null;
   const joueurs = joueursDeLaPartie(rencontre, numeroPartie);
   const handicap = handicapDeLaRencontre(rencontre, tournoi.niveaux ?? {}, tournoi.niveauxParBille);
-  if (!handicap) return { ...depart, joueurs };
+  const machines = machinesDeLaPartie(tournoi, joueurs);
+  if (!handicap) return { ...depart, joueurs, machines };
   const camp = joueurs.noir === handicap.joueur ? 'noir' : 'blanc';
-  return { ...avecLeHandicap(depart.position, depart.nom, camp, handicap.billes), joueurs };
+  return { ...avecLeHandicap(depart.position, depart.nom, camp, handicap.billes), joueurs, machines };
 }
