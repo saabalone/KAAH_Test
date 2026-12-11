@@ -30,7 +30,7 @@
 // resultat, celui que demande Mes parties > Tournoi (interface/tournoi.js), et comment elle a fini (LIBELLES_DES_FINS,
 // interface/tournoi-affichage.js ; FINS_PAR_STATUT, moteur/tournoi-suisse.js : charges avant, utilises au clic).
 const echapperFin = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-function htmlDuResultatDeTournoi(resume) {
+function htmlDuResultatDeTournoi(resume, place) {
   // Le score comme dans le nom des parties : les noires sorties, puis les blanches (saab : « Billes Noir/Blanc avec un '-' »).
   const ligne = (pion, nom) => `<tr><td>${pion} ${echapperFin(nom)}</td></tr>`;
   const vainqueur = resume.vainqueur === 'nulle' ? 'Nulle' : `Vainqueur : ${resume.vainqueur === 'noir' ? '⚫' : '⚪'} ${echapperFin(resume[resume.vainqueur])}`;
@@ -40,11 +40,12 @@ function htmlDuResultatDeTournoi(resume) {
 <p class="vainqueur-resultat-tournoi">-${resume.ejecteesNoires}-${resume.ejecteesBlanches}</p>
 <p class="vainqueur-resultat-tournoi">${vainqueur}</p>
 <p>Fin : ${LIBELLES_DES_FINS[FINS_PAR_STATUT[resume.statut] ?? 'billes']}</p>
-<p class="note-reglages">À recopier dans Mes parties > Tournoi.</p>`;
+${place ? `<p class="note-reglages note-tournoi-notee">Noté dans le tournoi : ronde ${place.ronde}, table ${place.table}, partie ${place.partie}.</p>` : `<button class="bouton-dialogue bouton-valider bouton-envoyer-tournoi" type="button">Envoyer à l'organisateur</button>
+<p class="note-reglages message-envoi-tournoi">Votre partie et sa revanche ; ou il les recopie dans Mes parties > Tournoi.</p>`}`;
 }
 
 // `elements` : { dialogue, revanche, same, change, nouveauPzl, fermer, resultatTournoi }. `lecture` :
-// { resultatDeTournoi(), optionsDisponibles(), suivante(choix) (pose la position de depart du prochain
+// { resultatDeTournoi(), placeDansLeTournoi() (ou elle est notee, interface/tournoi-resultats.js), optionsDisponibles(), suivante(choix) (pose la position de depart du prochain
 // chargement, sans recharger), recharger(), ouvrirVariantes(), ouvrirPuzzles() }.
 // Nouveau PZL (saab, 2026-10-28 : « En fin de PZL, la boite affiche 'Nouvelle variante' mais
 // il faudrait aussi nouveau PZL ») : comme Change, mais la boite des puzzles.
@@ -58,8 +59,16 @@ function demarrerFinDePartie(svg, elements, lecture) {
     elements.dialogue.classList.toggle('dialogue-retourne', enHaut && document.body.classList.contains('face-a-face'));
     const resume = lecture.resultatDeTournoi();
     elements.resultatTournoi.hidden = !resume;
-    elements.resultatTournoi.innerHTML = resume ? htmlDuResultatDeTournoi(resume) : '';
+    elements.resultatTournoi.innerHTML = resume ? htmlDuResultatDeTournoi(resume, lecture.placeDansLeTournoi()) : '';
     elements.dialogue.showModal();
+  });
+  // Envoyer a l'organisateur (interface/tournoi-envoi.js) : le partage du telephone, les fichiers deja choisis.
+  elements.resultatTournoi.addEventListener('click', (evenement) => {
+    if (!evenement.target.closest('.bouton-envoyer-tournoi')) return;
+    const message = elements.resultatTournoi.querySelector('.message-envoi-tournoi');
+    envoyerLesPartiesALOrganisateur(lecture.resultatDeTournoi(), (texte) => {
+      if (texte) message.textContent = texte;
+    });
   });
 
   function partieNeuve(choix) {

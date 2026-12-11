@@ -22,12 +22,15 @@
 // tournoi = { numero (donne par interface/tournoi.js), nom, rondesPrevues, partiesParRencontre, billesPourGagner, joueurs: [nom], niveaux: { nom: texte }, rondes: [ronde] } ;
 // ronde = { rencontres: [{ noir, blanc, resultats: [resultat] }], exempt: nom | null } ;
 // `noir` et `blanc` : les couleurs de la 1re partie, inversees a chaque revanche ;
-// resultat = null | { vainqueur: 'noir' | 'blanc', billesNoir, billesBlanc, fin }, dans les
+// resultat = null | { vainqueur: 'noir' | 'blanc' | null (nulle), billesNoir, billesBlanc, fin }, dans les
 // couleurs de SA partie (billesNoir : les billes que Noir a ejectees). Rien n'est
 // modifie sur place : chaque fonction rend un nouveau tournoi.
 // Les appariements : moteur/tournoi-suisse-appariement.js.
 
 const POINTS_PAR_VICTOIRE = 1;
+// La nulle (saab, 2026-12-11 : « il n'y a pas de choix Nulle ») : un demi-point chacun.
+const FIN_NULLE = 'nulle';
+const POINTS_DE_LA_NULLE = POINTS_PAR_VICTOIRE / 2;
 // Le joueur sans adversaire (nombre impair) marque comme s'il avait gagne : la
 // regle habituelle des tournois suisses ; il ne l'est jamais deux fois.
 const POINTS_DE_L_EXEMPTION = 1;
@@ -126,7 +129,10 @@ function bilansDesJoueurs(tournoi) {
         bilans[blanc].couleurs.push('blanc');
         if (!resultat) return;
         const { billesNoir, billesBlanc } = billesComptees(resultat, tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner);
-        bilans[resultat.vainqueur === 'noir' ? noir : blanc].points += POINTS_PAR_VICTOIRE;
+        if (resultat.fin === FIN_NULLE) {
+          bilans[noir].points += POINTS_DE_LA_NULLE;
+          bilans[blanc].points += POINTS_DE_LA_NULLE;
+        } else bilans[resultat.vainqueur === 'noir' ? noir : blanc].points += POINTS_PAR_VICTOIRE;
         bilans[noir].billesPour += billesNoir;
         bilans[noir].billesContre += billesBlanc;
         bilans[blanc].billesPour += billesBlanc;

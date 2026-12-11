@@ -56,7 +56,8 @@ function exporterLeTournoi(tournoi, suffixe = '') {
 // Un fichier d'un tournoi ou de plusieurs (Exporter de « Mes tournois ») : tous entrent dans la liste ; celui de meme
 // cle y est remplace (le meme tournoi, plus avance). `surUn(tournoi)` s'il n'y en a qu'un, sinon `surPlusieurs()`.
 function importerDesTournois(surUn, surPlusieurs) {
-  choisirFichiersTexte('.json,application/json', false, ([fichier]) => {
+  // Envoye d'un telephone Android, il arrive en .json.txt (interface/tournoi-envoi.js).
+  choisirFichiersTexte('.json,.txt,application/json,text/plain', false, ([fichier]) => {
     let lus = [];
     try {
       lus = tournoisDuFichier(JSON.parse(fichier.texte));
@@ -67,8 +68,19 @@ function importerDesTournois(surUn, surPlusieurs) {
       window.alert(`« ${fichier.nom} » n'est pas un fichier de tournoi.`);
       return;
     }
-    ecrireLesTournois(lus.reduce(rangerLeTournoi, lireLesTournois()));
-    if (lus.length === 1) surUn(lus[0]);
+    // Un tournoi deja ici est complete, pas remplace (moteur/tournoi-fusion.js) : ce qui y est note reste.
+    const ici = lireLesTournois();
+    const bilans = [];
+    const ranges = lus.map((lu) => {
+      const meme = ici.find((autre) => cleDuTournoi(autre) === cleDuTournoi(lu));
+      if (!meme) return lu;
+      const fusion = fusionnerLeTournoi(meme, lu);
+      bilans.push(bilanDeLaFusion(evenementDuTournoiEnCours(meme), fusion));
+      return fusion.tournoi;
+    });
+    ecrireLesTournois(ranges.reduce(rangerLeTournoi, ici));
+    if (bilans.length) window.alert(bilans.join('\n'));
+    if (ranges.length === 1) surUn(ranges[0]);
     else surPlusieurs();
   });
 }
@@ -153,4 +165,13 @@ function demarrerListeDesTournois(elements, tournoiSuisse, demanderConfirmation)
       elements.dialogue.showModal();
     },
   };
+}
+
+// Ce que l'import a ajoute a un tournoi deja ici, en une ligne.
+function bilanDeLaFusion(nom, { ajoutes, differents, rondesAjoutees, rondesDifferentes }) {
+  const morceaux = [`${ajoutes} résultat${ajoutes > 1 ? 's' : ''} ajouté${ajoutes > 1 ? 's' : ''}`];
+  if (rondesAjoutees) morceaux.push(`${rondesAjoutees} ronde${rondesAjoutees > 1 ? 's' : ''} ajoutée${rondesAjoutees > 1 ? 's' : ''}`);
+  if (differents) morceaux.push(`${differents} différent${differents > 1 ? 's' : ''} : les vôtres sont gardés`);
+  if (rondesDifferentes) morceaux.push(`${rondesDifferentes} ronde${rondesDifferentes > 1 ? 's' : ''} appariée${rondesDifferentes > 1 ? 's' : ''} autrement : la vôtre est gardée`);
+  return `${nom} déjà ici, complété : ${morceaux.join(' ; ')}.`;
 }

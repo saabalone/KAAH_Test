@@ -3533,6 +3533,13 @@ body.sans-inversion-des-camps .bouton-inverser-camps {
   display: none;
 }
 
+/* Partie de tournoi (saab, 2026-12-11 : « penser à griser les 2 btn d'inversion ») : ses noms et couleurs vont au tournoi. */
+body.mode-tournoi .bouton-tourner-plateau,
+body.mode-tournoi .bouton-inverser-camps {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .bouton-fin-piste-inactif {
   opacity: 0.35;
   cursor: default;
@@ -8016,3 +8023,31 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
    l'inscription ou les rondes ; sous le clavier, une marge de sa hauteur (interface/tournoi-inscription.js). */
 #dialogue-tournoi #inscription-tournoi, #dialogue-tournoi #deroulement-tournoi { flex: 1 1 auto; flex-shrink: 1; min-height: 0; overflow-y: auto; padding-bottom: var(--hauteur-clavier, 0px); }
 #dialogue-tournoi #contenu-tournoi { max-height: none; overflow: visible; }
+/* Sur PC, le navigateur ajoute ses fleches aux champs de nombre et elles cachaient le chiffre (saab, 2026-12-11 : « pourquoi
+   les mettre sur PC », « verifie si il y en a d'autres ailleurs ») : partout ou le champ a deja ses − et + (Tournoi,
+   Reglages, Mes parties), les fleches s'enlevent ; le telephone n'en a pas. */
+.nombre-avec-boutons input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.nombre-avec-boutons input[type="number"]::-webkit-inner-spin-button,
+.nombre-avec-boutons input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* Sans − ni +, les fleches restent : la reflexion des Conseils (jusqu'a 9999) a la place pour ses 4 chiffres. */
+#reflexion-conseil-ia { min-width: 4.4em; }
+/* Garder le doigt sur − ou + (interface/repetition-pas.js) : ni selection de texte, ni menu du navigateur, ni zoom. */
+.bouton-pas { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+/* Ce qui reste a noter dans un tournoi (saab, 2026-12-11) : la ligne, et le compte sur l'onglet de la ronde. */
+.ronde-tournoi tr.partie-a-noter td:first-child { box-shadow: inset 3px 0 0 #d9b62b; }
+.ronde-tournoi td:first-child { white-space: nowrap; }
+.partie-jointe { font-size: 0.85em; }
+.jouer-la-table { min-height: 0; height: 22px; padding: 0 6px; margin-left: 2px; font-size: 0.8em; background: #2f6b2f; color: #fff; border: 1px solid #4caf50; border-radius: 4px; cursor: pointer; }
+.compte-a-noter { color: #d9b62b; font-weight: bold; }
+.bouton-actif .compte-a-noter { color: #fff3b0; }
+.a-noter-tournoi { color: #d9b62b; }
+.a-noter-tournoi:empty { display: none; }
+/* Le perdant en rouge, le vainqueur en vert (saab, 2026-12-11 : « lasser le nom en vert pour le gagnant et en rouge perdant »). */
+.nom-tournoi.perdant-tournoi, .nom-tournoi[data-camp="blanc"].perdant-tournoi:not(.vainqueur-tournoi) { background: #8b2222; border-color: #c0392b; color: #fff; }
+.nom-tournoi[data-camp="blanc"].perdant-tournoi:not(.vainqueur-tournoi) * { color: #ffdede; }
+/* La nulle entouree de bleu (saab, 2026-12-11) ; « Touchez le gagnant » sur une ligne Abandon, Temps ou Forfait sans
+   vainqueur. */
+.nom-tournoi.nulle-tournoi, .nom-tournoi[data-camp="blanc"].nulle-tournoi:not(.vainqueur-tournoi) { border: 2px solid #3a8be8; box-shadow: 0 0 0 1px #3a8be8; }
+.toucher-le-gagnant { display: none; }
+.ronde-tournoi tr.gagnant-a-toucher .toucher-le-gagnant { display: block; color: #d9b62b; font-size: 11px; white-space: nowrap; }
+.ronde-tournoi tr.gagnant-a-toucher .nom-tournoi { border: 2px dashed #d9b62b; }

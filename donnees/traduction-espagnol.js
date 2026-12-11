@@ -1005,6 +1005,8 @@ const TRADUCTION_ESPAGNOL = {
   "Le plus fort de chaque rencontre part avec 1 bille déjà sortie tous les N ceintures ou Dan d'écart, au plus 5 ; à changer ensuite table par table": "El más fuerte de cada encuentro empieza con 1 bola ya fuera cada N cinturones o Dan de diferencia, como máximo 5; luego se cambia mesa por mesa",
   "Handicap : 1 bille tous les": "Hándicap: 1 bola cada",
   "niveaux d'écart (0 : aucun)": "niveles de diferencia (0: ninguno)",
+  "Exporter les tables": "Exportar las mesas",
+  "Le tournoi sans ses parties, à envoyer à tous les joueurs : chacun l'importe (Importer) puis touche ▶ sur sa ligne": "El torneo sin sus partidas, para enviar a todos los jugadores: cada uno lo importa (Importar) y luego toca ▶ en su línea",
   "English": "English",
   "Français": "Français",
 };

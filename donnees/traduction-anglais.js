@@ -1031,6 +1031,8 @@ const TRADUCTION_ANGLAIS = {
   "Le plus fort de chaque rencontre part avec 1 bille déjà sortie tous les N ceintures ou Dan d'écart, au plus 5 ; à changer ensuite table par table": "The stronger player of each pairing starts with 1 ball already out every N belts or Dan of difference, at most 5; then change it table by table",
   "Handicap : 1 bille tous les": "Handicap: 1 ball every",
   "niveaux d'écart (0 : aucun)": "levels of difference (0: none)",
+  "Exporter les tables": "Export the tables",
+  "Le tournoi sans ses parties, à envoyer à tous les joueurs : chacun l'importe (Importer) puis touche ▶ sur sa ligne": "The tournament without its games, to send to all the players: each one imports it (Import) then touches ▶ on their line",
   "English": "English",
   "Français": "Français",
 };

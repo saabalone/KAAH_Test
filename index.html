@@ -719,6 +719,8 @@
       <div id="contenu-tournoi" class="contenu-historique"></div>
       <!-- Les parties exportees par les joueurs (interface/tournoi-resultats.js). -->
       <button id="bouton-resultats-tournoi" class="bouton-dialogue" type="button" title="Choisissez les parties finies que les joueurs vous ont envoyées (leur bouton Exporter, puis Bluetooth ou messagerie) : chacune va à sa rencontre">Importer des résultats</button>
+      <!-- Les tables pour les telephones des joueurs (interface/tournoi-envoi.js) : chacun importe, puis ▶ sur sa ligne. -->
+      <button id="bouton-tables-tournoi" class="bouton-dialogue" type="button" title="Le tournoi sans ses parties, à envoyer à tous les joueurs : chacun l'importe (Importer) puis touche ▶ sur sa ligne">Exporter les tables</button>
       <div id="rapport-tournoi" class="note-reglages"></div>
     </div>
     <div class="boutons-dialogue-cote-a-cote">
@@ -1365,6 +1367,14 @@
           Donnez aux joueurs les mêmes noms que dans le tournoi.</p>
         <p>Notez le résultat : touchez le nom du vainqueur.<br>
           <b>Billes -⚫-⚪</b> : les noires sorties, puis les blanches, comme dans le nom des parties (-6-2) ; − et +, ou le clavier.<br>
+          Un score final (6, ou 10 au Grand Abalone) décide seul : la fin est Score, Abandon, Temps et Forfait se grisent.<br>
+          Score sans 6 atteint : la partie reste <b>à noter</b> (marque jaune, compte sur l'onglet de la ronde, rappel après Exporter).<br>
+          Abandon, Temps, Forfait : <b>touchez le nom du gagnant</b>. Nulle : un demi-point chacun.<br>
+          Une partie du tournoi jouée sur l'appareil de l'organisateur se note toute seule à sa rencontre, avec son fichier.<br>
+          Chaque ronde : l'organisateur touche <b>Exporter les tables</b> et envoie le fichier à tous ; chaque joueur l'importe (Mes parties > Tournoi > Importer), puis touche <b>▶</b> sur la ligne où il voit son nom : la partie démarre toute réglée.<br>
+          Sur le téléphone d'un joueur : fin de partie, <b>Envoyer à l'organisateur</b> ; le partage s'ouvre avec la partie et sa revanche, choisissez Bluetooth ou la messagerie.<br>
+          En Bluetooth, pour que les joueurs trouvent l'organisateur : sur son téléphone, Paramètres > À propos du téléphone > Nom de l'appareil (parfois dans Bluetooth), mettre <b>Organisateur</b> le temps du tournoi. KAAH ne peut pas le faire.<br>
+          Le même tournoi importé d'un autre appareil (Exporter avec les parties) <b>complète</b> celui d'ici : ce qui est déjà noté reste.<br>
           <b>Fin</b> : score (la partie va au bout), abandon, temps écoulé ou forfait (importé : lu dans la partie).<br>
           Un abandon, un temps écoulé ou un forfait compte au gagnant les billes d'une victoire (6, ou 10 au Grand Abalone).<br>
           Quand tout est noté, <b>Ronde suivante</b> devient vert.</p>
@@ -1562,6 +1572,7 @@
           Tout s'applique tout de suite.</p>
         <p><b>Les couleurs</b> : le plateau, les flèches, le chevron du dernier coup.<br>
           Les flèches ont aussi leur transparence.</p>
+        <p><b>− et +</b> : gardez le doigt appuyé, le nombre défile de plus en plus vite ; on peut aussi le taper.</p>
         <p><b>Les tailles</b> (Affichage), avec − et + :<br>
           – les trous (sans relief) ;<br>
           – les coordonnées sur les billes et les cases d'arrivée ;<br>
@@ -5042,6 +5053,10 @@
   <script src="./moteur/tournoi-suisse-resultats.js"></script>
   <script src="./moteur/tournois-liste.js"></script>
   <script src="./moteur/tournoi-inscription.js"></script>
+  <script src="./moteur/tournoi-verification.js"></script>
+  <script src="./moteur/tournoi-fusion.js"></script>
+  <script src="./moteur/tournoi-envoi.js"></script>
+  <script src="./moteur/tournoi-table.js"></script>
   <script src="./moteur/entrainement-serie.js"></script>
   <script src="./moteur/entrainement-essais.js"></script>
   <script src="./moteur/entrainement-confirmation.js"></script>
@@ -5153,6 +5168,8 @@
   <script src="./interface/tournoi-affichage.js"></script>
   <script src="./interface/tournoi-handicap.js"></script>
   <script src="./interface/tournoi-resultats.js"></script>
+  <script src="./interface/tournoi-envoi.js"></script>
+  <script src="./interface/tournoi-table.js"></script>
   <script src="./interface/tournois-liste.js"></script>
   <script src="./interface/tournoi-inscription.js"></script>
   <script src="./interface/tournoi-variante.js"></script>
@@ -5192,6 +5209,7 @@
   <script src="./interface/fin-entrainement.js"></script>
   <script src="./interface/alerte-ceintures.js"></script>
   <script src="./interface/fichiers.js"></script>
+  <script src="./interface/repetition-pas.js"></script>
   <script src="./interface/compte-titre.js"></script>
   <script src="./interface/filtre-parties.js"></script>
   <script src="./interface/parties-exportees.js"></script>
@@ -6222,6 +6240,8 @@
         // Une partie de Tournoi finie : son resume (moteur/historique-joueurs.js), a recopier ; sinon null.
         resultatDeTournoi: () =>
           partieDeTournoi(evenement) ? resumeDeLaPartie('', arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()))) : null,
+        // Ou la partie est notee dans le tournoi en cours (interface/tournoi-resultats.js), ou null : a recopier.
+        placeDansLeTournoi: () => placeDeLaPartieDansLeTournoi(lireLeTournoi(), arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()))),
         optionsDisponibles: () => optionsDeFinDisponibles(partie.obtenirArbre()) || optionAModifier(),
         // Une Option qu'on refait (saab, 2026-10-02 : « par ex. on avait clic
         // Same ») part de la partie FINIE, pas de celle-ci, qui est oubliee :
@@ -6868,6 +6888,10 @@
       setTimeout(() => finEntrainement?.montrer(messageDEntrainement(resultat, enCours), suivant), DELAI_MESSAGE_ENTRAINEMENT_MS);
     }
 
+    // Une partie du tournoi en cours, finie sur cet appareil, va a sa rencontre (interface/tournoi-resultats.js) : branche
+    // plus bas, une fois le tournoi demarre.
+    let noterDansLeTournoi = null;
+
     // `metadonnees` : celles du moment, sauf Inverser les camps, qui enregistre celles d'apres (moteur/inversion-camps.js).
     function sauvegarderMaintenant(arbre, perteAuTemps, metadonnees = metadonneesActuelles(perteAuTemps)) {
       // Plus rien n'est ecrit une fois un rechargement decide : l'id actif
@@ -6881,6 +6905,7 @@
       effacerLesPartiesFiniesEnTrop();
       noterPartieDansLHistorique(obtenirIdPartieActive(), donnees); // phase 35
       suivreEntrainement(arbre, donnees); // phase 36
+      noterDansLeTournoi?.(donnees);
       // Une partie neuve qui vient de recevoir son tout premier coup ajoute
       // une entree (phase 12ter) : la jauge doit donc etre relue a chaque
       // sauvegarde, pas seulement a la suppression. Meme chose pour le compte
@@ -6891,7 +6916,8 @@
     // Tourner le plateau (rendu/bouton-tourner-plateau.js ; saab, 2026-12-07 : « pouvoir tourner le plateau qd on veut ») :
     // tout le dessin depend de son sens (orienterPlateau), donc la partie s'enregistre retournee et se rouvre, sans confirmation.
     svg.addEventListener('click', (evenement) => {
-      if (!evenement.target.closest('.bouton-tourner-plateau')) return;
+      // Grise en partie de tournoi (styles.css, body.mode-tournoi) : rien.
+      if (!evenement.target.closest('.bouton-tourner-plateau') || document.body.classList.contains('mode-tournoi')) return;
       plateauRetourneVoulu = !plateauRetourneVoulu;
       sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
       definirRepriseDejaConfirmee();
@@ -6904,7 +6930,7 @@
     // Seulement en partie ordinaire en cours : ni puzzle, ni Entrainement (ses resultats comptent), ni correspondance.
     document.body.classList.toggle('sans-inversion-des-camps', Boolean(puzzleOriginal || entrainementEnCours || correspondanceActive));
     svg.addEventListener('click', (evenement) => {
-      if (!evenement.target.closest('.bouton-inverser-camps')) return;
+      if (!evenement.target.closest('.bouton-inverser-camps') || document.body.classList.contains('mode-tournoi')) return;
       if (finDeLaPartie(partie.obtenirArbre()) !== null) {
         window.alert('La partie est finie : les camps ne s’inversent qu’en cours de partie.');
         return;
@@ -7468,6 +7494,8 @@
       listeParties.chargerPartie
     );
     // Le tournoi et Mes tournois s'appellent l'un l'autre (interface/tournoi.js, interface/tournois-liste.js).
+    // Garder le doigt sur − ou + : le nombre defile (interface/repetition-pas.js).
+    demarrerLaRepetitionDesPas();
     let listeDesTournois = null;
     // Avec le clavier du telephone, le champ touche reste visible (interface/tournoi-inscription.js).
     garderLeChampVisible(document.getElementById('dialogue-tournoi'));
@@ -7503,6 +7531,30 @@
       },
       () => listeDesTournois.ouvrir()
     );
+    // Exporter les tables (interface/tournoi-envoi.js) ; ▶ sur une ligne : la partie de cette table, tout reglee
+    // (interface/tournoi-table.js).
+    document.getElementById('bouton-tables-tournoi').addEventListener('click', () =>
+      envoyerLesTables(lireLeTournoi(), (texte) => (document.getElementById('rapport-tournoi').textContent = texte))
+    );
+    brancherJouerLaTable(
+      document.getElementById('contenu-tournoi'),
+      () => Number(document.querySelector('#onglets-tournoi .bouton-actif')?.dataset.onglet),
+      (choisie) => {
+        const demarrer = () => {
+          definirPositionDepartSuivante(choisie.position, choisie.nom, { joueurs: choisie.joueurs, evenement: choisie.evenement, plateau: choisie.plateau });
+          oublierPartieActive();
+          demarrerRechargement();
+        };
+        document.getElementById('dialogue-tournoi').close();
+        const question = `Jouer ${choisie.joueurs.noir} (Noir) contre ${choisie.joueurs.blanc} (Blanc) ? La partie en cours restera dans Mes parties.`;
+        if (obtenirIdPartieActive()) confirmation.demander(question, demarrer, 'Jouer', {}, { confirmerVert: true });
+        else demarrer();
+      }
+    );
+    noterDansLeTournoi = (donnees) => {
+      const place = placerLaPartieJoueeIci(lireLeTournoi(), donnees);
+      if (place) tournoiSuisse.ouvrir(place.tournoi, false);
+    };
     listeDesTournois = demarrerListeDesTournois(
       {
         dialogue: document.getElementById('dialogue-tournois'),

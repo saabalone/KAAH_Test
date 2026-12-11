@@ -1,11 +1,7 @@
-// La boite « Tournoi suisse » (saab, 2026-12-10 : « on entre les noms ça affiche les
-// rencontres, on rentre les résultats, etc... ») : l'inscription, une page par
-// ronde, le classement. Les appariements et le classement : moteur/tournoi-suisse.js.
-//
-// Un tournoi en cours ; tous restent dans « Mes tournois » (interface/tournois-liste.js,
-// qui les garde). Exporter en fait un fichier, a reprendre sur un autre appareil (Importer).
-// Un resultat se tape a la main, meme pour une machine : sa partie se joue dans
-// KAAH comme d'habitude (saab).
+// La boite « Tournoi suisse » (saab, 2026-12-10 : « on entre les noms ça affiche les rencontres, on rentre les
+// résultats, etc... ») : l'inscription, une page par ronde, le classement (moteur/tournoi-suisse.js). Un tournoi en
+// cours ; tous restent dans « Mes tournois » (interface/tournois-liste.js). Un resultat se tape a la main, meme pour une
+// machine : sa partie se joue dans KAAH comme d'habitude (saab).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : moteur/tournoi-suisse.js,
 // interface/tournoi-affichage.js, interface/tournois-liste.js, interface/tournoi-inscription.js, telechargerTexte et
@@ -14,13 +10,10 @@
 const ONGLET_CLASSEMENT = 'classement';
 const ONGLET_INFOS = 'infos'; // interface/tournoi-inscription.js : tout se corrige, une fois le tournoi commence
 
-// Les billes d'une victoire sur le plateau du tournoi (moteur/plateau.js) : comptees au gagnant d'un abandon.
-const billesDuPlateau = (nomDuPlateau) => (nomDuPlateau === FORME_GRAND_ABALONE.nom ? FORME_GRAND_ABALONE : FORME_ABALONE).ejectionsPourGagner;
-
 // `elements` : { bouton, dialogue, inscription, nom, lieu (Pays, Ville, Club), variante, niveauxParBille, noms, ranger, rondes, parties, plateau, conseil, message,
 // commencer, deroulement, onglets, contenu, resultats, rapport, suivante, exporter, exporterSansParties, importer, liste, nouveau,
 // fermer } ;
-// `ouvrirLaListe()` : la boite « Mes tournois ». Renvoie { ouvrir(tournoi), cleEnCours(), oublier() } pour elle.
+// `ouvrirLaListe()` : la boite « Mes tournois ». Renvoie { ouvrir(tournoi, montrer), cleEnCours(), oublier() }.
 function demarrerTournoi(elements, ouvrirLaListe) {
   let tournoi = lireLeTournoi();
   let onglet = tournoi ? tournoi.rondes.length : 1;
@@ -41,6 +34,7 @@ function demarrerTournoi(elements, ouvrirLaListe) {
     elements.suivante.hidden = tournoi.rondes.length >= tournoi.rondesPrevues;
     elements.suivante.disabled = !peutApparierLaRondeSuivante(tournoi);
     elements.suivante.classList.toggle('bouton-a-faire', !elements.suivante.disabled);
+    elements.suivante.textContent = texteDuBoutonRondeSuivante(tournoi);
   }
 
   function afficher() {
@@ -49,27 +43,27 @@ function demarrerTournoi(elements, ouvrirLaListe) {
     elements.deroulement.hidden = !tournoi;
     actualiserLesBoutons();
     if (!tournoi) return;
-    const boutonsRondes = tournoi.rondes.map((_, index) => `<button class="bouton-filtre${onglet === index + 1 ? ' bouton-actif' : ''}" type="button" data-onglet="${index + 1}">Ronde ${index + 1}</button>`);
-    const lieu = [tournoi.lieu, tournoi.depart?.nom || tournoi.variante].filter(Boolean).map((texte) => ` · ${echapperTournoi(texte)}`).join('');
-    const parties = tournoi.fichiersDesParties?.length ? ` · <span>${tournoi.fichiersDesParties.length} partie${tournoi.fichiersDesParties.length > 1 ? 's' : ''}</span>` : '';
-    elements.onglets.innerHTML = `<b>${echapperTournoi(evenementDuTournoiEnCours(tournoi))}</b>${lieu}${parties} ${boutonsRondes.join('')}<button class="bouton-filtre${onglet === ONGLET_CLASSEMENT ? ' bouton-actif' : ''}" type="button" data-onglet="${ONGLET_CLASSEMENT}">Classement</button><button class="bouton-filtre${onglet === ONGLET_INFOS ? ' bouton-actif' : ''}" type="button" data-onglet="${ONGLET_INFOS}">Infos</button>`;
+    elements.onglets.innerHTML = htmlDesOngletsDuTournoi(tournoi, onglet, ONGLET_CLASSEMENT, ONGLET_INFOS);
     if (onglet === ONGLET_INFOS) afficherLesInfos(elements.contenu, tournoi);
-    else elements.contenu.innerHTML = onglet === ONGLET_CLASSEMENT ? htmlDuClassement(tournoi) : htmlDeLaRonde(tournoi.rondes[onglet - 1], tournoi.niveaux ?? {}, tournoi.partiesParRencontre ?? 1, evenementDuTournoiEnCours(tournoi), tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner, tournoi.niveauxParBille);
+    else elements.contenu.innerHTML = onglet === ONGLET_CLASSEMENT ? htmlDuClassement(tournoi) : htmlDeLaRonde(tournoi.rondes[onglet - 1], tournoi.niveaux ?? {}, tournoi.partiesParRencontre ?? 1, evenementDuTournoiEnCours(tournoi), tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner, tournoi.niveauxParBille, (tournoi.fichiersDesParties ?? []).filter((fichier) => fichier.ronde === onglet));
   }
 
-  // Le vainqueur : celui qu'on a touche ; sinon, celui qui a ejecte le plus de billes. Sans vainqueur, rien n'est note
-  // (les billes tapees restent dans les champs).
+  // Le resultat coherent de la ligne (moteur/tournoi-verification.js) : un score final decide seul et ne laisse que la
+  // fin Score ; sinon le nom touche, ou celui qui a ejecte le plus. Incomplet, rien n'est note (les champs restent).
   function noterLaLigne(ligne, campTouche) {
     const table = Number(ligne.dataset.table);
     const partie = Number(ligne.dataset.partie);
     const actuel = tournoi.rondes[onglet - 1].rencontres[table - 1].resultats[partie - 1];
+    const billesPourGagner = tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner;
+    const vainqueur = campTouche ? vainqueurDuNomTouche(ligne, campTouche, actuel, billesPourGagner) : (actuel?.vainqueur ?? null);
     const billesNoir = Number(ligne.querySelector('[data-camp="noir"].billes-tournoi').value) || 0;
     const billesBlanc = Number(ligne.querySelector('[data-camp="blanc"].billes-tournoi').value) || 0;
-    let vainqueur = actuel?.vainqueur ?? null;
-    if (campTouche) vainqueur = vainqueur === campTouche ? null : campTouche;
-    else if (!vainqueur && billesNoir !== billesBlanc) vainqueur = billesNoir > billesBlanc ? 'noir' : 'blanc';
-    changer(noterResultat(tournoi, onglet, table, vainqueur ? { vainqueur, billesNoir, billesBlanc, fin: ligne.querySelector('.fin-tournoi').value } : null, partie));
-    for (const nom of ligne.querySelectorAll('.nom-tournoi')) nom.classList.toggle('vainqueur-tournoi', nom.dataset.camp === vainqueur);
+    const menu = ligne.querySelector('.fin-tournoi');
+    const resultat = resultatDeLaLigne({ billesNoir, billesBlanc, billesPourGagner, fin: menu.value, vainqueur });
+    changer(noterResultat(tournoi, onglet, table, resultat, partie));
+    montrerLeResultatDeLaLigne(ligne, resultat, finsPermises(billesNoir, billesBlanc, billesPourGagner));
+    elements.contenu.querySelector('.a-noter-tournoi').textContent = texteDesPartiesANoter(tournoi.rondes[onglet - 1]);
+    elements.onglets.innerHTML = htmlDesOngletsDuTournoi(tournoi, onglet, ONGLET_CLASSEMENT, ONGLET_INFOS);
     actualiserLesBoutons();
   }
 
@@ -155,8 +149,13 @@ function demarrerTournoi(elements, ouvrirLaListe) {
   elements.ranger.addEventListener('click', () => rangerLaListeParNiveau(elements.noms));
   elements.commencer.addEventListener('click', commencer);
   elements.suivante.addEventListener('click', rondeSuivante);
-  elements.exporter.addEventListener('click', () => exporterLeTournoi(tournoi));
-  elements.exporterSansParties.addEventListener('click', () => exporterLeTournoi(tournoiSansLesParties(tournoi), '_sans_parties'));
+  // Ce qui manque encore est dit apres l'export (saab : « rien ne m'indique qu'il en manque »).
+  const exporter = (contenu, suffixe) => {
+    exporterLeTournoi(contenu, suffixe);
+    elements.rapport.textContent = texteDesResultatsManquants(tournoi);
+  };
+  elements.exporter.addEventListener('click', () => exporter(tournoi));
+  elements.exporterSansParties.addEventListener('click', () => exporter(tournoiSansLesParties(tournoi), '_sans_parties'));
   // Un seul : il s'ouvre ; plusieurs : ils vont dans « Mes tournois ». Le tournoi en cours y reste.
   elements.importer.addEventListener('click', () => importerDesTournois(ouvrir, ouvrirLaListe));
   elements.resultats.addEventListener('click', () =>
@@ -174,11 +173,11 @@ function demarrerTournoi(elements, ouvrirLaListe) {
   elements.liste.addEventListener('click', ouvrirLaListe);
 
   // Un tournoi de « Mes tournois », ou d'un fichier : il devient celui en cours.
-  function ouvrir(choisi) {
+  function ouvrir(choisi, montrer = true) {
     changer(choisi);
     onglet = choisi.rondes.length;
     afficher();
-    if (!elements.dialogue.open) elements.dialogue.showModal();
+    if (montrer && !elements.dialogue.open) elements.dialogue.showModal();
   }
   elements.bouton.addEventListener('click', () => {
     proposerLesRondes();
