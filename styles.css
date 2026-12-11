@@ -5200,7 +5200,9 @@ body.face-a-face > #barre-annuler {
 /* Forfait (rendu/bouton-forfait.js) : cache (mesurable) hors tournoi ou une fois un coup joue. */
 .bouton-forfait-joueur { display: none; cursor: pointer; }
 body.mode-tournoi.partie-sans-coup .bouton-forfait-joueur { display: inline; }
-body.face-a-face .bouton-forfait-en-haut .bouton-forfait-joueur-texte { transform: rotate(180deg); }
+/* En face-a-face, c'est l'ADVERSAIRE de l'absent qui touche son Forfait (saab, 2026-12-11 : « c'est le joueur d'en face
+   qui doit lire à l'endroit pour clic son adversaire absent ») : chaque bouton se lit depuis le cote d'en face. */
+body.face-a-face .bouton-forfait-joueur:not(.bouton-forfait-en-haut) .bouton-forfait-joueur-texte { transform: rotate(180deg); }
 .bouton-forfait-joueur-fond { fill: #8b2222; stroke: #c0392b; stroke-width: 0.3; }
 .bouton-forfait-joueur-texte { fill: #ffffff; font: bold 5.5px sans-serif; pointer-events: none; }
 

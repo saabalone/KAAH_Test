@@ -3156,6 +3156,7 @@
         <p>1. <b>QR</b> sur la ligne de la table : le QR code s’affiche.<br>
           Le joueur le photographie avec l’appareil photo de son téléphone.<br>
           KAAH s’ouvre sur la partie de sa table, toute réglée.<br>
+          Le QR porte toute la rencontre : la revanche suit par Partie suivante.<br>
           L’organisateur voit qui prend quelle table : rien ne peut se tromper.</p>
         <p>2. <b>Exporter les tables</b> : un seul fichier, envoyé à tous par le partage (Bluetooth, WhatsApp, messagerie, courriel…).<br>
           Chaque joueur l’ouvre, puis touche <b>▶</b> sur la ligne où il voit son nom.<br>
@@ -3186,7 +3187,7 @@
         <p>Puis rendre le résultat, au choix :<br>
           <b>Envoyer à l’organisateur</b> : le partage s’ouvre avec toutes les parties de la rencontre ; choisissez Bluetooth, WhatsApp, la messagerie, le courriel…<br>
           Ou <b>QR du résultat</b> : l’organisateur le photographie, le résultat se note chez lui.<br>
-          Chaque partie a son QR : montrez-le avant de toucher Partie suivante.</p>
+          Ils n’apparaissent qu’après la dernière partie : ils portent toute la rencontre.</p>
       </details>
       <details id="aide-tournoi-recevoir" class="aide-point">
         <summary><span>L’organisateur : recevoir les résultats</span></summary>
@@ -5264,6 +5265,7 @@
   <script src="./interface/tournoi-joueurs.js"></script>
   <script src="./interface/partage-recu.js"></script>
   <script src="./interface/qr-lien.js"></script>
+  <script src="./interface/rencontre-recue.js"></script>
   <script src="./interface/tournois-liste.js"></script>
   <script src="./interface/tournoi-inscription.js"></script>
   <script src="./interface/tournoi-variante.js"></script>
@@ -6337,12 +6339,17 @@
         // Ou la partie est notee dans le tournoi en cours (interface/tournoi-resultats.js), ou null : a recopier.
         partieSuivanteDuTournoi: (resume) => partieSuivanteDeLaRencontre(lireLeTournoi(), resume),
         jouerLaPartieSuivante: (suivante) => demarrerLaPartieDeLaTable(suivante),
-        // Le resultat en QR code, pour l'organisateur (interface/qr-lien.js) : identifie par la date et les joueurs.
+        // Le resultat en QR code, pour l'organisateur (interface/qr-lien.js) : toutes les parties finies de la rencontre,
+        // chacune identifiee par sa date et ses joueurs.
         montrerLeQrDuResultat: () => {
           const donnees = arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()));
           const resume = resumeDeLaPartie('', donnees);
-          const lien = lienDeKaah('resultat', donneesDuResultat(resume, `${donnees.Date}|${resume.noir}|${resume.blanc}`));
-          montrerLeQrCode(dialogueQr, `Résultat : ⚫ ${resume.noir} – ⚪ ${resume.blanc}`, lien, 'L’organisateur photographie ce QR code avec son téléphone : le résultat se note dans son tournoi.');
+          const resultats = fichiersDeLaRencontre(resume).map(({ donnees: finie }) => {
+            const resumeFini = resumeDeLaPartie('', finie);
+            return { resume: resumeFini, identifiant: `${finie.Date}|${resumeFini.noir}|${resumeFini.blanc}` };
+          });
+          const lien = lienDeKaah('resultat', donneesDesResultats(resultats));
+          montrerLeQrCode(dialogueQr, `Résultats : ${resume.noir} – ${resume.blanc}`, lien, 'L’organisateur photographie ce QR code avec son téléphone : les résultats se notent dans son tournoi.');
         },
         placeDansLeTournoi: () => placeDeLaPartieDansLeTournoi(lireLeTournoi(), arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()))),
         optionsDisponibles: () => optionsDeFinDisponibles(partie.obtenirArbre()) || optionAModifier(),
@@ -7661,30 +7668,38 @@
         if (obtenirIdPartieActive()) confirmation.demander(question, () => demarrerLaPartieDeLaTable(choisie), 'Jouer', {}, { confirmerVert: true });
         else demarrerLaPartieDeLaTable(choisie);
       },
-      (choisie, table) =>
-        montrerLeQrCode(dialogueQr, `Table ${table} : ⚫ ${choisie.joueurs.noir} – ⚪ ${choisie.joueurs.blanc}`, lienDeKaah('table', donneesDeLaTable(choisie)), 'Le joueur photographie ce QR code avec son téléphone : KAAH ouvre la partie de cette table.')
+      (parties, table) =>
+        montrerLeQrCode(dialogueQr, `Table ${table} : ⚫ ${parties[0].joueurs.noir} – ⚪ ${parties[0].joueurs.blanc}`, lienDeKaah('table', donneesDeLaRencontre(parties)), 'Le joueur photographie ce QR code avec son téléphone : KAAH ouvre la partie de cette table, puis les suivantes.')
     );
     // Un lien de QR code ouvert (interface/qr-lien.js) : la partie d'une table, ou un resultat pour l'organisateur.
     const lienRecu = lireLeLienRecu();
     if (lienRecu?.cle === 'table') {
-      const choisie = partieDeLaTableRecue(lienRecu.donnees);
+      // Ce telephone devient celui d'un joueur pour ces parties (interface/rencontre-recue.js).
+      const parties = partiesDeLaRencontreRecue(lienRecu.donnees);
+      memoriserLaRencontreRecue(parties);
+      const choisie = parties[0];
       const question = `Jouer ${choisie.joueurs.noir} (Noir) contre ${choisie.joueurs.blanc} (Blanc) ? La partie en cours restera dans Mes parties.`;
       if (obtenirIdPartieActive()) confirmation.demander(question, () => demarrerLaPartieDeLaTable(choisie), 'Jouer', {}, { confirmerVert: true });
       else demarrerLaPartieDeLaTable(choisie);
     }
     if (lienRecu?.cle === 'resultat') noterLeResultatRecu(lienRecu.donnees);
     function noterLeResultatRecu(donnees) {
-      const tournoi = lireLeTournoi();
-      const resume = resultatRecu(donnees);
-      if (!tournoi || estChezUnJoueur(tournoi) || evenementDuTournoiEnCours(tournoi) !== resume.evenement) {
-        window.alert(`Ce résultat est du tournoi ${resume.evenement} : ouvrez-le d’abord (Mes parties > Tournoi > Mes tournois), puis photographiez de nouveau le QR code.`);
+      let tournoi = lireLeTournoi();
+      const resultats = resultatsRecus(donnees);
+      const evenement = resultats[0]?.resume.evenement;
+      if (!tournoi || estChezUnJoueur(tournoi) || evenementDuTournoiEnCours(tournoi) !== evenement) {
+        window.alert(`Ce résultat est du tournoi ${evenement} : ouvrez-le d’abord (Mes parties > Tournoi > Mes tournois), puis photographiez de nouveau le QR code.`);
         return;
       }
-      const place = placerLeResultatRecu(tournoi, resume, donnees.i);
-      tournoiSuisse.ouvrir(place ? place.tournoi : tournoi);
-      document.getElementById('rapport-tournoi').textContent = place
-        ? `${resume.noir} – ${resume.blanc} : noté, ronde ${place.rangee.ronde}, table ${place.rangee.table}, partie ${place.rangee.partie}.`
-        : `${resume.noir} – ${resume.blanc} : déjà noté, ou aucune partie libre avec ces joueurs dans ces couleurs.`;
+      const lignes = resultats.map(({ resume, identifiant }) => {
+        const place = placerLeResultatRecu(tournoi, resume, identifiant);
+        if (place) tournoi = place.tournoi;
+        return place
+          ? `${resume.noir} – ${resume.blanc} : noté, ronde ${place.rangee.ronde}, table ${place.rangee.table}, partie ${place.rangee.partie}.`
+          : `${resume.noir} – ${resume.blanc} : déjà noté, ou aucune partie libre avec ces joueurs dans ces couleurs.`;
+      });
+      tournoiSuisse.ouvrir(tournoi);
+      document.getElementById('rapport-tournoi').innerHTML = lignes.map((ligne) => `<div>${echapperHtml(ligne)}</div>`).join('');
     }
     // Des fichiers partages vers KAAH (interface/partage-recu.js) : le tournoi s'ouvre, avec ce qui a ete note.
     traiterLesFichiersPartages((tournoi, lignes) => {
@@ -7693,7 +7708,10 @@
     });
     noterDansLeTournoi = (donnees) => {
       // Chez un joueur (interface/tournoi-joueurs.js), la partie s'envoie a l'organisateur : rien ne se note ici.
+      // Une partie recue par QR code non plus (interface/rencontre-recue.js), meme si ce telephone garde une copie du tournoi.
       const tournoi = lireLeTournoi();
+      const finie = resumeDeLaPartie('', donnees);
+      if (finie && estDeLaRencontreRecue(finie)) return;
       const place = !estChezUnJoueur(tournoi) && placerLaPartieJoueeIci(tournoi, donnees);
       if (place) tournoiSuisse.ouvrir(place.tournoi, false);
     };

@@ -1007,6 +1007,8 @@ const TRADUCTION_ESPAGNOL = {
   "niveaux d'écart (0 : aucun)": "niveles de diferencia (0: ninguno)",
   "Exporter les tables": "Exportar las mesas",
   "Le tournoi sans ses parties, à envoyer à tous les joueurs : chacun l'importe (Importer) puis touche ▶ sur sa ligne": "El torneo sin sus partidas, para enviar a todos los jugadores: cada uno lo importa (Importar) y luego toca ▶ en su línea",
+  "Jouer cette partie sur cet appareil : elle démarre toute réglée (joueurs, couleurs, départ, handicap) et son résultat se note tout seul": "Jugar esta partida en este aparato: empieza toda ajustada (jugadores, colores, salida, hándicap) y su resultado se anota solo",
+  "QR code de la table : le joueur le photographie avec son téléphone, la partie s’y ouvre (puis la revanche par Partie suivante)": "Código QR de la mesa: el jugador lo fotografía con su teléfono, la partida se abre allí (luego la revancha con Partida siguiente)",
   "English": "English",
   "Français": "Français",
 };

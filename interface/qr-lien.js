@@ -1,10 +1,11 @@
 // Les QR codes du tournoi (saab, 2026-12-11 : « avec le QR chaque joueur vient chez l'organisateur qui choisi la table
 // donnant le QR de cette table pour ce joueur, ce qui permet de controler directement que c'est bon ») : chacun est un
 // LIEN vers KAAH, que l'appareil photo du telephone ouvre (moteur/qr-code.js). « #table=... » demarre la partie de la
-// table ; « #resultat=... » note le resultat chez l'organisateur. Il faut une adresse que l'autre telephone puisse
-// ouvrir : l'appli installee (https), ou la version de travail servie sur le Wi-Fi (saab, 2026-12-11 : « ce n'est pas
-// possible de l'avoir dans travail? » ; node serveur-local.js donne l'adresse). Ni un fichier ouvert en double-clic,
-// ni « localhost », qui sur le telephone designe le telephone lui-meme.
+// table ; « #resultat=... » note le resultat chez l'organisateur. Le lien prend l'adresse de cette page si l'autre
+// telephone peut l'ouvrir (appli installee en https, ou version de travail servie sur le Wi-Fi). Sinon (fichier
+// ouvert en double-clic, ou « localhost », qui sur le telephone designe le telephone lui-meme), il prend l'adresse de
+// KAAH publie (saab, 2026-12-11 : « ce n'est pas possible de l'avoir dans travail? ») : le lien porte toute la
+// table, n'importe quel KAAH qui sait lire « #table= » l'ouvre.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : matriceDuQrCode (moteur/qr-code-matrice.js) vient d'un fichier
 // charge avant.
@@ -22,11 +23,9 @@ function depuisBase64Url(texte) {
 
 const HOTES_DE_CET_APPAREIL = ['localhost', '127.0.0.1', '[::1]'];
 const lienQrPossible = () => /^https?:$/.test(window.location.protocol) && !HOTES_DE_CET_APPAREIL.includes(window.location.hostname);
-function pourquoiPasDeQr() {
-  if (window.location.protocol === 'file:') return 'Ouvert par double-clic : le téléphone ne peut pas suivre ce lien. Lancez node serveur-local.js et ouvrez l’adresse Wi-Fi qu’il affiche.';
-  return 'Adresse « localhost » : le téléphone ne peut pas la suivre. Ouvrez l’adresse Wi-Fi affichée par node serveur-local.js (http://192.168…:8000).';
-}
-const lienDeKaah = (cle, donnees) => `${window.location.origin}${window.location.pathname}#${cle}=${enBase64Url(JSON.stringify(donnees))}`;
+const ADRESSE_DE_KAAH_PUBLIE = 'https://saabalone.github.io/KAAH_Test/index.html';
+const adresseDeCettePage = () => (lienQrPossible() ? `${window.location.origin}${window.location.pathname}` : ADRESSE_DE_KAAH_PUBLIE);
+const lienDeKaah = (cle, donnees) => `${adresseDeCettePage()}#${cle}=${enBase64Url(JSON.stringify(donnees))}`;
 
 // Le lien recu a l'ouverture ({ cle, donnees }), oublie aussitot (un rechargement ne le rejoue pas) ; sinon null.
 function lireLeLienRecu() {
@@ -53,13 +52,22 @@ function svgDuQrCode(texte) {
 // La boite du QR : `titre`, puis le QR du lien, puis `explication`.
 function montrerLeQrCode(dialogue, titre, lien, explication) {
   dialogue.querySelector('.titre-qr').textContent = titre;
-  dialogue.querySelector('.contenu-qr').innerHTML = lienQrPossible() ? svgDuQrCode(lien) : '';
-  dialogue.querySelector('.explication-qr').textContent = lienQrPossible() ? explication : pourquoiPasDeQr();
+  dialogue.querySelector('.contenu-qr').innerHTML = svgDuQrCode(lien);
+  // Deux textes separes : chacun se traduit en entier (interface/langue.js).
+  const versLePublie = lienQrPossible() ? [] : [document.createElement('br'), 'Le téléphone ouvre KAAH publié (KAAH_Test).'];
+  dialogue.querySelector('.explication-qr').replaceChildren(explication, ...versLePublie);
   if (!dialogue.open) dialogue.showModal();
 }
 
 // Ce que la table ou le resultat mettent dans leur lien : court, pour que le QR reste petit.
-const donneesDeLaTable = (partie) => ({ e: partie.evenement, n: partie.joueurs.noir, b: partie.joueurs.blanc, p: partie.position, v: partie.nom, pl: partie.plateau });
-const partieDeLaTableRecue = (d) => ({ evenement: d.e, joueurs: { noir: d.n, blanc: d.b }, position: d.p, nom: d.v, plateau: d.pl });
-const donneesDuResultat = (resume, identifiant) => ({ e: resume.evenement, n: resume.noir, b: resume.blanc, w: resume.vainqueur, sn: resume.ejecteesNoires, sb: resume.ejecteesBlanches, s: resume.statut, i: identifiant });
-const resultatRecu = (d) => ({ evenement: d.e, noir: d.n, blanc: d.b, vainqueur: d.w, ejecteesNoires: d.sn, ejecteesBlanches: d.sb, statut: d.s });
+// Une table = toute sa rencontre (saab, 2026-12-11 : « il ne faut envoyer les résultat que qd la table est fini ») :
+// le QR de la table porte toutes ses parties, celui du resultat toutes les parties finies. Ce qui est commun une fois.
+// La v74 n'en mettait qu'une ({ e, n, b, ... } sans t ni r) : encore lue.
+const donneesDeLaRencontre = (parties) => ({ e: parties[0].evenement, pl: parties[0].plateau, t: parties.map((partie) => ({ n: partie.joueurs.noir, b: partie.joueurs.blanc, p: partie.position, v: partie.nom })) });
+const partiesDeLaRencontreRecue = (d) => (d.t ?? [d]).map((t) => ({ evenement: d.e, plateau: d.pl, joueurs: { noir: t.n, blanc: t.b }, position: t.p, nom: t.v }));
+// `resultats` : [{ resume, identifiant }].
+const donneesDesResultats = (resultats) => ({
+  e: resultats[0].resume.evenement,
+  r: resultats.map(({ resume, identifiant }) => ({ n: resume.noir, b: resume.blanc, w: resume.vainqueur, sn: resume.ejecteesNoires, sb: resume.ejecteesBlanches, s: resume.statut, i: identifiant })),
+});
+const resultatsRecus = (d) => (d.r ?? [d]).map((r) => ({ resume: { evenement: d.e, noir: r.n, blanc: r.b, vainqueur: r.w, ejecteesNoires: r.sn, ejecteesBlanches: r.sb, statut: r.s }, identifiant: r.i }));

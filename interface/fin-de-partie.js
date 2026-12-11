@@ -31,6 +31,8 @@
 // interface/tournoi-affichage.js ; FINS_PAR_STATUT, moteur/tournoi-suisse.js : charges avant, utilises au clic).
 const echapperFin = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 // `suivante` : la partie suivante de la rencontre (interface/tournoi-table.js), ou null.
+// Envoyer et le QR du resultat seulement a la derniere partie (saab, 2026-12-11 : « il ne faut envoyer les résultat que qd
+// la table est fini ») : ils portent toute la rencontre.
 function htmlDuResultatDeTournoi(resume, place, suivante) {
   // Le score comme dans le nom des parties : les noires sorties, puis les blanches (saab : « Billes Noir/Blanc avec un '-' »).
   const ligne = (pion, nom) => `<tr><td>${pion} ${echapperFin(nom)}</td></tr>`;
@@ -42,9 +44,9 @@ function htmlDuResultatDeTournoi(resume, place, suivante) {
 <p class="vainqueur-resultat-tournoi">${vainqueur}</p>
 <p>Fin : ${LIBELLES_DES_FINS[FINS_PAR_STATUT[resume.statut] ?? 'billes']}</p>
 ${suivante ? `<button class="bouton-dialogue bouton-valider bouton-suivante-tournoi" type="button">Partie suivante : ⚫ ${echapperFin(suivante.joueurs.noir)} – ⚪ ${echapperFin(suivante.joueurs.blanc)}</button>` : ''}
-${place ? `<p class="note-reglages note-tournoi-notee">Noté dans le tournoi : ronde ${place.ronde}, table ${place.table}, partie ${place.partie}.</p>` : `<button class="bouton-dialogue bouton-valider bouton-envoyer-tournoi" type="button">Envoyer à l'organisateur</button>
+${place ? `<p class="note-reglages note-tournoi-notee">Noté dans le tournoi : ronde ${place.ronde}, table ${place.table}, partie ${place.partie}.</p>` : suivante ? '' : `<button class="bouton-dialogue bouton-valider bouton-envoyer-tournoi" type="button">Envoyer à l'organisateur</button>
 <button class="bouton-dialogue bouton-qr-resultat" type="button">QR du résultat</button>
-<p class="note-reglages message-envoi-tournoi">Votre partie et sa revanche ; ou il les recopie dans Mes parties > Tournoi.</p>`}`;
+<p class="note-reglages message-envoi-tournoi">Toutes les parties de la rencontre ; ou il les recopie dans Mes parties > Tournoi.</p>`}`;
 }
 
 // `elements` : { dialogue, revanche, same, change, nouveauPzl, fermer, resultatTournoi }. `lecture` :

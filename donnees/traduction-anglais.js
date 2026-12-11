@@ -1033,6 +1033,8 @@ const TRADUCTION_ANGLAIS = {
   "niveaux d'écart (0 : aucun)": "levels of difference (0: none)",
   "Exporter les tables": "Export the tables",
   "Le tournoi sans ses parties, à envoyer à tous les joueurs : chacun l'importe (Importer) puis touche ▶ sur sa ligne": "The tournament without its games, to send to all the players: each one imports it (Import) then touches ▶ on their line",
+  "Jouer cette partie sur cet appareil : elle démarre toute réglée (joueurs, couleurs, départ, handicap) et son résultat se note tout seul": "Play this game on this device: it starts fully set (players, colours, start, handicap) and its result is recorded by itself",
+  "QR code de la table : le joueur le photographie avec son téléphone, la partie s’y ouvre (puis la revanche par Partie suivante)": "Table QR code: the player photographs it with their phone, the game opens there (then the return game with Next game)",
   "English": "English",
   "Français": "Français",
 };

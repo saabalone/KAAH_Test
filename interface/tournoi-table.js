@@ -5,7 +5,7 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : partieDeLaTable (moteur/tournoi-table.js), plateauDuTournoi
 // (moteur/tournois-liste.js), formeNommee (moteur/plateau.js), variantesDuTournoi (interface/tournoi-variante.js),
 // NOM_MARGUERITE_BELGE (interface/variantes.js), evenementDuTournoiEnCours (interface/tournoi-affichage.js) viennent de
-// fichiers charges avant ou ne servent qu'au clic.
+// fichiers charges avant ou ne servent qu'au clic ; estDeLaRencontreRecue (interface/rencontre-recue.js) aussi.
 
 // Le depart du tournoi : celui choisi sous la variante (Infos), sinon la variante, sinon la Marguerite belge.
 function departDuTournoi(tournoi) {
@@ -22,17 +22,20 @@ function partieDeLaTableAJouer(tournoi, numeroRonde, table, numeroPartie) {
 }
 
 // `contenu` : celui de la boite du tournoi ; `ongletActif()` : le numero de la ronde affichee ; `jouer(partie)` : la demarre ;
-// `montrerLeQr(partie, table)` : son QR code, pour le telephone du joueur (interface/qr-lien.js).
+// `montrerLeQr(parties, table)` : le QR code de toute la rencontre, pour le telephone du joueur (interface/qr-lien.js).
 function brancherJouerLaTable(contenu, ongletActif, jouer, montrerLeQr) {
   contenu.addEventListener('click', (evenement) => {
     const bouton = evenement.target.closest('.jouer-la-table, .qr-de-la-table');
     if (!bouton) return;
     const ligne = bouton.closest('tr');
     const table = Number(ligne.dataset.table);
-    const partie = partieDeLaTableAJouer(lireLeTournoi(), ongletActif(), table, Number(ligne.dataset.partie));
-    if (!partie) return;
-    if (bouton.classList.contains('qr-de-la-table')) montrerLeQr(partie, table);
-    else jouer(partie);
+    const tournoi = lireLeTournoi();
+    const numeros = Array.from({ length: tournoi.partiesParRencontre ?? 1 }, (_, rang) => rang + 1);
+    if (bouton.classList.contains('qr-de-la-table')) montrerLeQr(numeros.map((numero) => partieDeLaTableAJouer(tournoi, ongletActif(), table, numero)).filter(Boolean), table);
+    else {
+      const partie = partieDeLaTableAJouer(tournoi, ongletActif(), table, Number(ligne.dataset.partie));
+      if (partie) jouer(partie);
+    }
   });
 }
 
@@ -40,6 +43,7 @@ function brancherJouerLaTable(contenu, ongletActif, jouer, montrerLeQr) {
 // doit suivre, càd soit la partie suivante, soit Envoyer à l'organisateur ») : la revanche, si la rencontre en compte
 // encore une, d'apres les parties finies de Mes parties (interface/tournoi-envoi.js). Sinon null.
 function partieSuivanteDeLaRencontre(tournoi, resume) {
+  if (resume && estDeLaRencontreRecue(resume)) return partieSuivanteDeLaRencontreRecue(resume);
   if (!tournoi || !resume || evenementDuTournoiEnCours(tournoi) !== resume.evenement) return null;
   const jouees = fichiersDeLaRencontre(resume).length;
   if (jouees >= (tournoi.partiesParRencontre ?? 1)) return null;

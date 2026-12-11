@@ -245,6 +245,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/tournoi-joueurs.js',
   './interface/partage-recu.js',
   './interface/qr-lien.js',
+  './interface/rencontre-recue.js',
   './interface/tournois-liste.js',
   './interface/tournoi-inscription.js',
   './interface/tournoi-variante.js',
