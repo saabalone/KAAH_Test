@@ -31,7 +31,30 @@ const memesJoueursQue = (partie, resume) =>
 const estDeLaRencontreRecue = (resume) => lireLaRencontreRecue().some((partie) => partie.evenement === resume.evenement && memesJoueursQue(partie, resume));
 
 // La partie de la rencontre recue qui suit celles deja finies ici, ou null (c'etait la derniere).
+// Au format « gagner dans les 2 camps », la rencontre finit des qu'elle est decidee (moteur/tournoi-format.js).
 function partieSuivanteDeLaRencontreRecue(resume) {
   if (!estDeLaRencontreRecue(resume)) return null;
-  return lireLaRencontreRecue()[fichiersDeLaRencontre(resume).length] ?? null;
+  const parties = lireLaRencontreRecue();
+  const jouees = resultatsJouesDeLaRencontre(resume);
+  if (!encoreUnePartie(jouees, parties[0].format, parties.length)) return null;
+  return parties[jouees.length] ?? null;
 }
+
+// Les variantes faites pour un tournoi, recues par leur QR a part (moteur/qr-tournoi.js) : { 'plateau|nom': position }.
+// Le QR d'une table peut alors ne porter que leur nom (interface/qr-lien.js).
+const CLE_VARIANTES_RECUES = 'kaah-variantes-recues';
+function lireLesVariantesRecues() {
+  try {
+    return JSON.parse(window.localStorage.getItem(CLE_VARIANTES_RECUES)) ?? {};
+  } catch {
+    return {};
+  }
+}
+function retenirLaVarianteRecue({ nom, position, plateau }) {
+  try {
+    window.localStorage.setItem(CLE_VARIANTES_RECUES, JSON.stringify({ ...lireLesVariantesRecues(), [`${plateau}|${nom}`]: position }));
+  } catch {
+    // Stockage plein ou interdit : le QR de la table devra porter la position.
+  }
+}
+const positionDeLaVarianteRecue = (plateau, nom) => lireLesVariantesRecues()[`${plateau}|${nom}`] ?? null;

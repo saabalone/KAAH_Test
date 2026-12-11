@@ -5,7 +5,7 @@
 // Chaque tournoi y reste, fini ou non : commencer un nouveau tournoi n'efface plus l'ancien. Il s'y retrouve par sa
 // cle (cleDuTournoi).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : tournoiFini, classementDuTournoi, estUnTournoiLisible (moteur/tournoi-suisse.js)
+// Pas d'import ni d'export (voir moteur/plateau.js) : estUnTournoiLisible (moteur/tournoi-suisse.js), vainqueurDuTournoi (moteur/tournoi-finale.js)
 // et FORME_ABALONE, FORME_GRAND_ABALONE (moteur/plateau.js) viennent de fichiers charges avant celui-ci.
 
 // Sa marque unique (donnee a sa creation : deux organisateurs ont chacun leur n° 1), sinon son numero ou son nom
@@ -44,7 +44,7 @@ function ligneDuTournoi(tournoi) {
     date: tournoi.date ?? '',
     joueurs: tournoi.joueurs.length,
     rondes: `${tournoi.rondes.length}/${tournoi.rondesPrevues}`,
-    premier: tournoiFini(tournoi) ? classementDuTournoi(tournoi)[0].nom : '',
+    premier: vainqueurDuTournoi(tournoi) ?? '', // moteur/tournoi-finale.js : celui de la finale s'il y en a une
   };
 }
 

@@ -9,15 +9,16 @@
 // Le « −2 » a cote du nom, dans le tableau de la ronde.
 function marqueDuHandicap(rencontre, joueur, niveaux, niveauxParBille) {
   const handicap = handicapDeLaRencontre(rencontre, niveaux, niveauxParBille);
-  return handicap?.joueur === joueur ? ` <span class="handicap-tournoi">−${handicap.billes}</span>` : '';
+  return handicap?.joueur === joueur ? ` <span class="handicap-tournoi" title="Handicap : ce joueur part avec ces billes déjà sorties">−${handicap.billes}</span>` : '';
 }
 
+// Infobulles (saab, 2026-12-11 : « aussi sur les handicap »).
 function htmlDesHandicapsDeLaRonde(ronde, niveaux, niveauxParBille) {
   const lignes = ronde.rencontres.map((rencontre, index) => {
     const handicap = handicapDeLaRencontre(rencontre, niveaux, niveauxParBille);
     const option = (joueur, texte) => `<option value="${echapperTournoi(joueur)}"${(handicap?.joueur ?? '') === joueur ? ' selected' : ''}>${echapperTournoi(texte)}</option>`;
-    return `<div class="handicap-rencontre" data-table="${index + 1}"><span>${index + 1}</span><select class="joueur-handicap" aria-label="Joueur">${option('', 'Aucun')}${option(rencontre.noir, rencontre.noir)}${option(rencontre.blanc, rencontre.blanc)}</select>` +
-      `<span class="nombre-avec-boutons"><button class="bouton-pas pas-handicap" type="button" data-pas="-1" aria-label="Moins">−</button><input class="billes-handicap" type="number" min="0" max="${HANDICAP_MAX}" step="1" inputmode="numeric" value="${handicap?.billes ?? 0}" aria-label="Billes" /><button class="bouton-pas pas-handicap" type="button" data-pas="1" aria-label="Plus">+</button></span></div>`;
+    return `<div class="handicap-rencontre" data-table="${index + 1}"><span>${index + 1}</span><select class="joueur-handicap" aria-label="Joueur" title="Le joueur qui part avec le handicap (Aucun : partie égale)">${option('', 'Aucun')}${option(rencontre.noir, rencontre.noir)}${option(rencontre.blanc, rencontre.blanc)}</select>` +
+      `<span class="nombre-avec-boutons" title="Ses billes déjà sorties au départ, 5 au plus"><button class="bouton-pas pas-handicap" type="button" data-pas="-1" aria-label="Moins">−</button><input class="billes-handicap" type="number" min="0" max="${HANDICAP_MAX}" step="1" inputmode="numeric" value="${handicap?.billes ?? 0}" aria-label="Billes" /><button class="bouton-pas pas-handicap" type="button" data-pas="1" aria-label="Plus">+</button></span></div>`;
   });
   return `<div class="handicaps-tournoi"><p class="note-reglages">Handicap : le joueur part avec ces billes déjà sorties (−2 à côté de son nom). Proposé selon l'écart de niveau, à changer table par table.</p>${lignes.join('')}
 <p class="note-reglages">Sur chaque appareil, réglez-le avec les boutons Handicap de la boîte du nom, pour la couleur de ce joueur.</p></div>`;

@@ -62,3 +62,29 @@ function symetrieQuiEchangeLesCamps(position) {
   }
   return null;
 }
+
+// La position d'un depart a handicap d'apres son nom (« _3_Marguerite Belge _0(14_14) ») et celle de sa variante : le QR
+// d'une table n'envoie que le nom (moteur/qr-tournoi.js ; saab, 2026-12-11 : « laissera de la place pour envoyer sans pb
+// Handicap »). Chaque compteur de 0 a HANDICAP_MAX est essaye ; null si aucun ne redonne ce nom.
+function positionDuNomAvecLesHandicaps(position, nomDeLaVariante, nom) {
+  const etat = lirePosition(position);
+  for (let noir = 0; noir <= HANDICAP_MAX; noir += 1) {
+    for (let blanc = 0; blanc <= HANDICAP_MAX; blanc += 1) {
+      const essai = ecrirePosition({ ...etat, [CHAMP_DES_EJECTIONS.noir]: noir, [CHAMP_DES_EJECTIONS.blanc]: blanc });
+      if (nomAvecLesHandicaps(nomSansLesHandicaps(nomDeLaVariante), essai) === nom) return essai;
+    }
+  }
+  return null;
+}
+
+// Le nom d'une variante raccourci pour un QR (saab, 2026-12-11 : « _3_Marguerite Belge _0 » = « _3_MBelg _0 ») : son
+// code (donnees/codes-des-variantes.js) a la place de son nom, le handicap garde. Sans code : tel quel.
+function nomCourtDeLaVariante(nom, codes) {
+  const nomDeBase = nomSansLesHandicaps(nom);
+  return codes[nomDeBase] ? nom.replace(nomDeBase, codes[nomDeBase]) : nom;
+}
+function nomEntierDeLaVariante(nomCourt, codes) {
+  const code = nomSansLesHandicaps(nomCourt);
+  const nomDeBase = Object.keys(codes).find((nom) => codes[nom] === code);
+  return nomDeBase ? nomCourt.replace(code, nomDeBase) : nomCourt;
+}

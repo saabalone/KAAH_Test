@@ -46,7 +46,7 @@ function htmlDuResultatDeTournoi(resume, place, suivante) {
 ${suivante ? `<button class="bouton-dialogue bouton-valider bouton-suivante-tournoi" type="button">Partie suivante : ⚫ ${echapperFin(suivante.joueurs.noir)} – ⚪ ${echapperFin(suivante.joueurs.blanc)}</button>` : ''}
 ${place ? `<p class="note-reglages note-tournoi-notee">Noté dans le tournoi : ronde ${place.ronde}, table ${place.table}, partie ${place.partie}.</p>` : suivante ? '' : `<button class="bouton-dialogue bouton-valider bouton-envoyer-tournoi" type="button">Envoyer à l'organisateur</button>
 <button class="bouton-dialogue bouton-qr-resultat" type="button">QR du résultat</button>
-<p class="note-reglages message-envoi-tournoi">Toutes les parties de la rencontre ; ou il les recopie dans Mes parties > Tournoi.</p>`}`;
+<p class="note-reglages message-envoi-tournoi">Toutes les parties de la rencontre, dans un seul fichier ; ou il les recopie dans Mes parties > Tournoi.</p>`}`;
 }
 
 // `elements` : { dialogue, revanche, same, change, nouveauPzl, fermer, resultatTournoi }. `lecture` :

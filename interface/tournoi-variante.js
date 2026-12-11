@@ -53,7 +53,7 @@ function proposerLesVariantes(champ, nomDuPlateau) {
     boite = document.createElement('div');
     boite.className = 'choix-variante-tournoi';
     boite.innerHTML = `<div class="variante-choisie-tournoi"><button class="bouton-dialogue bouton-variante-tournoi" type="button" title="Choisir la variante"></button><svg class="apercu-variante-tournoi" data-prefixe="apercu-variante-${(numeroDesApercusDeVariante += 1)}"></svg></div>
-<div class="liste-variantes-tournoi" hidden><input class="filtre-variantes-tournoi" type="search" autocomplete="off" placeholder="Chercher une variante" /><div class="lignes-variantes-tournoi"></div></div>
+<div class="liste-variantes-tournoi" hidden title="Tapez le début d’un nom pour trier la liste ; touchez une variante pour la choisir"><input class="filtre-variantes-tournoi" type="search" autocomplete="off" placeholder="Chercher une variante" /><div class="lignes-variantes-tournoi"></div></div>
 ${htmlDuDepart()}`;
     champ.after(boite);
     brancherLeChoixDeVariante(champ, boite);

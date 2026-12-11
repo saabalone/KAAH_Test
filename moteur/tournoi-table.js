@@ -20,7 +20,11 @@ function partieDeLaTable(tournoi, numeroRonde, table, numeroPartie, depart) {
   const joueurs = joueursDeLaPartie(rencontre, numeroPartie);
   const handicap = handicapDeLaRencontre(rencontre, tournoi.niveaux ?? {}, tournoi.niveauxParBille);
   const machines = machinesDeLaPartie(tournoi, joueurs);
-  if (!handicap) return { ...depart, joueurs, machines };
+  // Le format de la ronde (moteur/tournoi-format.js) : le telephone sait quand la rencontre finit.
+  const format = tournoi.rondes[numeroRonde - 1].format ? { format: tournoi.rondes[numeroRonde - 1].format } : {};
+  // Les pendules du tournoi (saab, 2026-12-11 : « je ne vois pas le réglage des pendule ») : les memes a chaque table.
+  if (tournoi.reglagesPendules) format.reglagesPendules = tournoi.reglagesPendules;
+  if (!handicap) return { ...depart, joueurs, machines, ...format };
   const camp = joueurs.noir === handicap.joueur ? 'noir' : 'blanc';
-  return { ...avecLeHandicap(depart.position, depart.nom, camp, handicap.billes), joueurs, machines };
+  return { ...avecLeHandicap(depart.position, depart.nom, camp, handicap.billes), joueurs, machines, ...format };
 }

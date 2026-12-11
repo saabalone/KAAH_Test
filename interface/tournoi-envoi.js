@@ -4,7 +4,7 @@
 // pas le faire sans un toucher, ni ouvrir le dossier des telechargements : sans partage (ordinateur), les fichiers se
 // telechargent.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : partiesDeLaRencontre (moteur/tournoi-envoi.js), resumeDeLaPartie
+// Pas d'import ni d'export (voir moteur/plateau.js) : partiesDeLaRencontre, paquetDesParties (moteur/tournoi-envoi.js), resumeDeLaPartie
 // (moteur/historique-joueurs.js), nomDeFichierKAAWA (moteur/nom-partie.js), listerPartiesEnregistrees
 // (interface/sauvegarde.js), telechargerPartie (interface/fichiers.js), tournoiSansLesParties (moteur/tournoi-suisse-resultats.js),
 // evenementDuTournoiEnCours (interface/tournoi-affichage.js) viennent de fichiers charges avant ou ne servent qu'au clic.
@@ -20,6 +20,12 @@ function fichiersDeLaRencontre(resume) {
   return partiesDeLaRencontre(parties, resume.evenement, resume.noir, resume.blanc).map(({ donnees }) => ({ donnees, nom: `${nomDeFichierKAAWA(donnees)}.json` }));
 }
 
+// Leurs resultats, dans l'ordre ou elles ont ete jouees (moteur/tournoi-format.js, resultatsDesResumes).
+function resultatsJouesDeLaRencontre(resume) {
+  const parDate = fichiersDeLaRencontre(resume).sort((une, autre) => String(une.donnees.Date).localeCompare(String(autre.donnees.Date)));
+  return resultatsDesResumes(parDate.map(({ donnees }) => resumeDeLaPartie('', donnees)));
+}
+
 function fichiersAPartager(fichiers, extension) {
   return fichiers.map(({ donnees, nom }) => new File([JSON.stringify(donnees)], `${nom}${extension}`, { type: extension ? 'text/plain' : 'application/json' }));
 }
@@ -28,7 +34,9 @@ function fichiersAPartager(fichiers, extension) {
 async function envoyerLesPartiesALOrganisateur(resume, surMessage) {
   const fichiers = fichiersDeLaRencontre(resume);
   if (!fichiers.length) return surMessage('Aucune partie finie à envoyer.');
-  partagerDesFichiers(fichiers, resume.evenement, (nombre) => surMessage(`${nombre} fichier${nombre > 1 ? 's' : ''} dans Téléchargements : à envoyer à l'organisateur.`), surMessage);
+  // Plusieurs parties : un seul fichier (moteur/tournoi-envoi.js, paquetDesParties).
+  const envoyes = fichiers.length === 1 ? fichiers : [{ donnees: paquetDesParties(fichiers), nom: `${resume.evenement}_${resume.noir}-${resume.blanc}_parties.json` }];
+  partagerDesFichiers(envoyes, resume.evenement, () => surMessage("Fichier dans Téléchargements : à envoyer à l'organisateur."), surMessage);
 }
 
 // Les tables de la ronde, pour les telephones des joueurs (saab : « l'organisateur envoie la table à chaque tél et tout

@@ -9,3 +9,16 @@ function partiesDeLaRencontre(parties, evenement, noir, blanc) {
   const memesJoueurs = (resume) => (resume.noir === noir && resume.blanc === blanc) || (resume.noir === blanc && resume.blanc === noir);
   return parties.filter(({ resume }) => resume && resume.evenement === evenement && memesJoueurs(resume));
 }
+
+// Toutes les parties de la rencontre dans un seul fichier (saab, 2026-12-11 : « Regrouper les fichiers des parties en
+// un seul pour envoyer les résultats ») : l'organisateur n'en recoit qu'un. Chacune y garde son nom de fichier, qui dit
+// si elle est deja notee (interface/tournoi-resultats.js). Une partie seule part telle quelle, lisible par KAAWA.
+const CLE_DU_PAQUET_DE_PARTIES = 'PartiesDuTournoi';
+// `fichiers` : [{ nom, donnees }].
+const paquetDesParties = (fichiers) => ({ [CLE_DU_PAQUET_DE_PARTIES]: fichiers.map(({ nom, donnees }) => ({ nom, partie: donnees })) });
+// Les parties d'un paquet lu (`objet` : son JSON), en [{ nom, texte }] comme des fichiers separes ; null si ce n'en est pas un.
+function fichiersDuPaquet(objet) {
+  const parties = objet?.[CLE_DU_PAQUET_DE_PARTIES];
+  if (!Array.isArray(parties)) return null;
+  return parties.map(({ nom, partie }) => ({ nom, texte: JSON.stringify(partie) }));
+}

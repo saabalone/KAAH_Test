@@ -85,8 +85,8 @@ function demarrerLaListeDesInscrits(liste, zone) {
     liste.innerHTML = noms
       .map(
         (nom, index) => `<div class="inscrit-tournoi" data-nom="${echapperTournoi(nom)}"><span class="rang-inscrit">${index + 1}</span>` +
-          `<input class="nom-inscrit" type="text" maxlength="40" autocomplete="off" value="${echapperTournoi(nom)}" aria-label="Nom" />` +
-          `<select class="niveau-inscrit" aria-label="Niveau">${optionsDesNiveaux(niveaux[nom] ?? '')}</select>` +
+          `<input class="nom-inscrit" type="text" maxlength="${LONGUEUR_MAX_DU_NOM_DE_JOUEUR}" autocomplete="off" value="${echapperTournoi(nom)}" aria-label="Nom" title="Le nom du joueur, 15 caractères au plus ; changé ici, il l’est partout" />` +
+          `<select class="niveau-inscrit" aria-label="Niveau" title="Sa ceinture ou son Dan : sert au rangement et au handicap selon le niveau">${optionsDesNiveaux(niveaux[nom] ?? '')}</select>` +
           `<button class="bouton-dialogue bouton-danger enlever-inscrit" type="button" title="Enlève ce joueur du tournoi" aria-label="Enlever">✕</button></div>`
       )
       .join('');
@@ -125,14 +125,15 @@ function afficherLesInfos(contenu, tournoi) {
     `<input class="champ-info-tournoi" data-info="${info}" type="text" maxlength="40" autocomplete="off" value="${echapperTournoi(valeur ?? '')}" ${attributs}/>`;
   const [pays = '', ville = '', club = ''] = (tournoi.lieu ?? '').split(SEPARATEUR_DU_LIEU);
   const joueurs = tournoi.joueurs.map(
-    (nom) => `<div class="inscrit-tournoi" data-joueur="${echapperTournoi(nom)}"><input class="nom-inscrit" type="text" maxlength="40" autocomplete="off" value="${echapperTournoi(nom)}" aria-label="Nom" />` +
-      `<select class="niveau-inscrit" aria-label="Niveau">${optionsDesNiveaux(tournoi.niveaux?.[nom] ?? '')}</select></div>`
+    (nom) => `<div class="inscrit-tournoi" data-joueur="${echapperTournoi(nom)}"><input class="nom-inscrit" type="text" maxlength="${LONGUEUR_MAX_DU_NOM_DE_JOUEUR}" autocomplete="off" value="${echapperTournoi(nom)}" aria-label="Nom" title="Le nom du joueur, 15 caractères au plus ; changé ici, il l’est partout" />` +
+      `<select class="niveau-inscrit" aria-label="Niveau" title="Sa ceinture ou son Dan : sert au rangement et au handicap selon le niveau">${optionsDesNiveaux(tournoi.niveaux?.[nom] ?? '')}</select></div>`
   );
   contenu.innerHTML = `<div class="infos-tournoi">
-<label class="ligne-reglage">Nom ${champ('nom', tournoi.nom)}</label>
-<div class="lieu-tournoi">${champ('pays', pays, 'list="pays-connus-tournoi" placeholder="Pays" ')}${champ('ville', ville, 'list="villes-connues-tournoi" placeholder="Ville" ')}${champ('club', club, 'list="clubs-connus-tournoi" placeholder="Club" ')}</div>
+<label class="ligne-reglage" title="Le nom du tournoi ; vide : la date du jour">Nom ${champ('nom', tournoi.nom)}</label>
+<div class="lieu-tournoi" title="Le lieu du tournoi : pays, ville, club (gardés pour les prochains)">${champ('pays', pays, 'list="pays-connus-tournoi" placeholder="Pays" ')}${champ('ville', ville, 'list="villes-connues-tournoi" placeholder="Ville" ')}${champ('club', club, 'list="clubs-connus-tournoi" placeholder="Club" ')}</div>
 <div class="ligne-reglage ligne-variante-tournoi">Variante <input type="hidden" data-info="variante" value="${echapperTournoi(tournoi.variante ?? '')}" data-position="${echapperTournoi(tournoi.depart?.position ?? '')}" data-nom="${echapperTournoi(tournoi.depart?.nom ?? '')}" /></div>
-<label class="ligne-reglage">Handicap : 1 bille tous les <span class="nombre-avec-boutons"><button class="bouton-pas pas-handicap" type="button" data-pas="-1" aria-label="Moins">−</button><input class="champ-info-tournoi" data-info="niveauxParBille" type="number" min="0" step="1" value="${tournoi.niveauxParBille ?? 0}" /><button class="bouton-pas pas-handicap" type="button" data-pas="1" aria-label="Plus">+</button></span> niveaux d'écart (0 : aucun)</label>
+<label class="ligne-reglage" title="Le plus fort de chaque rencontre part avec 1 bille déjà sortie tous les N niveaux d’écart, au plus 5 ; 0 : aucun">Handicap : 1 bille tous les <span class="nombre-avec-boutons"><button class="bouton-pas pas-handicap" type="button" data-pas="-1" aria-label="Moins">−</button><input class="champ-info-tournoi" data-info="niveauxParBille" type="number" min="0" step="1" value="${tournoi.niveauxParBille ?? 0}" /><button class="bouton-pas pas-handicap" type="button" data-pas="1" aria-label="Plus">+</button></span> niveaux d'écart (0 : aucun)</label>
+${htmlDesPendulesDesInfos(tournoi)}
 <p class="note-reglages">Un nom de tournoi changé change le type des parties : à dire aux joueurs.</p>
 ${joueurs.join('')}
 <p class="note-reglages">Un nom changé l'est dans toutes les rondes. Les parties déjà créées sur les téléphones gardent l'ancien : corrigez-le aussi là-bas, sinon Importer des résultats ne les reconnaîtra pas.</p>

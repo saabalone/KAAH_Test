@@ -72,7 +72,7 @@ function menuDeLaFin(resultat, billesMax) {
   const choisie = resultat?.fin ?? 'billes';
   const permises = finsPermises(resultat?.billesNoir ?? 0, resultat?.billesBlanc ?? 0, billesMax);
   const options = FINS_DE_PARTIE.map((fin) => `<option value="${fin}"${fin === choisie ? ' selected' : ''}${permises.includes(fin) ? '' : ' disabled'}>${LIBELLES_DES_FINS[fin]}</option>`);
-  return `<select class="fin-tournoi" aria-label="Fin de la partie">${options.join('')}</select>`;
+  return `<select class="fin-tournoi" aria-label="Fin de la partie" title="Comment la partie a fini : score, abandon, temps, forfait, nulle">${options.join('')}</select>`;
 }
 
 // Une ligne par partie : la revanche (↺) inverse les couleurs (moteur/tournoi-suisse.js, joueursDeLaPartie).
@@ -81,13 +81,13 @@ function htmlDeLaPartie(rencontre, table, numeroPartie, niveaux, billesMax, nive
   const joueurs = joueursDeLaPartie(rencontre, numeroPartie);
   const billes = (camp) => (resultat ? resultat[camp === 'noir' ? 'billesNoir' : 'billesBlanc'] : '');
   const nom = (camp) =>
-    `<button class="nom-tournoi${classeDuNom(resultat, camp) ? ` ${classeDuNom(resultat, camp)}` : ''}" type="button" data-camp="${camp}">${camp === 'noir' ? '⚫' : '⚪'} ${nomAffiche(joueurs[camp], niveaux)}${marqueDuHandicap(rencontre, joueurs[camp], niveaux, niveauxParBille)}</button>`;
+    `<button class="nom-tournoi${classeDuNom(resultat, camp) ? ` ${classeDuNom(resultat, camp)}` : ''}" type="button" data-camp="${camp}" title="Touchez le gagnant de cette partie ; touché de nouveau : résultat effacé">${camp === 'noir' ? '⚫' : '⚪'} ${nomAffiche(joueurs[camp], niveaux)}${marqueDuHandicap(rencontre, joueurs[camp], niveaux, niveauxParBille)}</button>`;
   // − et + (saab : « sur un tél c'est parfois compliqué le clavier ») ; le clavier reste possible. Le score s'ecrit comme
   // dans le nom des parties (saab : « Billes Noir/Blanc avec un '-' qui sont celles qu'on trouve dans la notation des
   // parties ») : les noires sorties, puis les blanches. Les noires sorties, Blanc les a ejectees : data-camp, le camp qui
   // ejecte (interface/tournoi.js, noterLaLigne).
   const champ = (camp, libelle) =>
-    `<span class="nombre-avec-boutons billes-avec-pas"><button class="bouton-pas pas-billes" type="button" data-pas="-1" aria-label="Moins">−</button><input class="billes-tournoi" type="number" min="0" max="${billesMax}" step="1" inputmode="numeric" data-camp="${camp}" value="${billes(camp)}" aria-label="${libelle}" /><button class="bouton-pas pas-billes" type="button" data-pas="1" aria-label="Plus">+</button></span>`;
+    `<span class="nombre-avec-boutons billes-avec-pas" title="Billes sorties de ce camp à la fin de la partie (− et +, ou au clavier)"><button class="bouton-pas pas-billes" type="button" data-pas="-1" aria-label="Moins">−</button><input class="billes-tournoi" type="number" min="0" max="${billesMax}" step="1" inputmode="numeric" data-camp="${camp}" value="${billes(camp)}" aria-label="${libelle}" /><button class="bouton-pas pas-billes" type="button" data-pas="1" aria-label="Plus">+</button></span>`;
   const score = `<span class="score-tournoi"><span>-</span>${champ('blanc', 'Billes noires sorties')}<span>-</span>${champ('noir', 'Billes blanches sorties')}</span>`;
   const numero = `${numeroPartie === 1 ? table : '↺'}${jointe ? ' <span class="partie-jointe">📄</span>' : ''} <button class="jouer-la-table" type="button" title="Jouer cette partie sur cet appareil : elle démarre toute réglée (joueurs, couleurs, départ, handicap) et son résultat se note tout seul">▶</button>${numeroPartie === 1 ? '<button class="qr-de-la-table" type="button" title="QR code de la table : le joueur le photographie avec son téléphone, la partie s’y ouvre (puis la revanche par Partie suivante)">QR</button>' : ''}`;
   const classes = [numeroPartie > 1 ? 'revanche-tournoi' : '', resultat ? '' : 'partie-a-noter'].filter(Boolean).join(' ');
@@ -102,24 +102,12 @@ function htmlDeLaRonde(ronde, niveaux, parties, evenement, billesMax, niveauxPar
   const lignes = ronde.rencontres.flatMap((rencontre, index) => rencontre.resultats.map((_, partie) => htmlDeLaPartie(rencontre, index + 1, partie + 1, niveaux, billesMax, niveauxParBille, jointe(index + 1, partie + 1))));
   const exempt = ronde.exempt ? `<p class="note-reglages">Exempt (${parties} point${parties > 1 ? 's' : ''}) : ${nomAffiche(ronde.exempt, niveaux)}</p>` : '';
   const revanche = parties > 1 ? '<p class="note-reglages">↺ : la revanche, couleurs inversées. Chaque partie gagnée vaut 1 point.</p>' : '';
-  return `<p class="note-reglages a-noter-tournoi">${texteDesPartiesANoter(ronde)}</p><table class="tableau-historique tableau-tournoi ronde-tournoi"><tr><th>N°</th><th>Noir</th><th>-⚫-⚪</th><th>Blanc</th><th>Fin</th></tr>${lignes.join('')}</table>${exempt}${revanche}${htmlDesHandicapsDeLaRonde(ronde, niveaux, niveauxParBille)}
+  return `<p class="note-reglages a-noter-tournoi">${texteDesPartiesANoter(ronde)}</p><table class="tableau-historique tableau-tournoi ronde-tournoi"><tr><th title="Le numéro de la table ; ↺ : la partie suivante de la même rencontre">N°</th><th title="Le joueur qui a Noir (joue en premier)">Noir</th><th title="Le score : billes noires sorties - billes blanches sorties">-⚫-⚪</th><th title="Le joueur qui a Blanc">Blanc</th><th title="Comment la partie a fini : score, abandon, temps, forfait, nulle">Fin</th></tr>${lignes.join('')}</table>${exempt}${revanche}${htmlDesHandicapsDeLaRonde(ronde, niveaux, niveauxParBille)}
 <p class="note-reglages">Touchez le nom du vainqueur (encore : effacé) : en Score, il prend les billes d'une victoire ; Abandon, Temps, Forfait : il faut le toucher. Vainqueur en vert, perdant en rouge, nulle en bleu.</p>
 <p class="note-reglages">Billes -⚫-⚪ : les noires sorties, puis les blanches, comme dans le nom des parties (-6-2).</p>
 <p class="note-reglages">▶ : jouer cette partie sur ce téléphone, tout réglé (type, joueurs, départ, handicap). QR : le joueur le photographie, la partie s'ouvre sur son téléphone.</p>
 <p class="note-reglages">📄 : la partie est jointe au tournoi (importée ou jouée ici) ; sans 📄, le résultat a été tapé à la main.</p>
 <p class="note-reglages">Sur chaque appareil, créez la partie avec le type ${echapperTournoi(evenement)} : les aides se cachent, comme en Ceinture.</p>`;
-}
-
-function htmlDuClassement(tournoi) {
-  const lignes = classementDuTournoi(tournoi).map(
-    (ligne) =>
-      `<tr><td>${ligne.rang}</td><td>${nomAffiche(ligne.nom, tournoi.niveaux ?? {})}</td><td><b>${ligne.points}</b></td><td>${ligne.buchholz}</td><td>${avecSigne(ligne.billes)}</td><td>${ligne.parties}</td></tr>`
-  );
-  const fin = tournoiFini(tournoi) ? '<p class="note-reglages">Tournoi fini.</p>' : '';
-  return `${fin}<table class="tableau-historique tableau-tournoi classement-tournoi"><tr><th>Rang</th><th>Joueur</th><th>Points</th><th>Buchholz</th><th>Billes</th><th>Parties</th></tr>${lignes.join('')}</table>
-<p class="note-reglages">Buchholz : la somme des points de tous les adversaires rencontrés.</p>
-<p class="note-reglages">À égalité de points, celui qui a affronté les plus forts passe devant.</p>
-<p class="note-reglages">Encore égaux : billes éjectées moins billes perdues (colonne Billes).</p>`;
 }
 
 // Les billes d'une victoire sur le plateau du tournoi (moteur/plateau.js) : comptees au gagnant d'un abandon.
@@ -159,16 +147,19 @@ function texteDesPartiesANoter(ronde) {
 }
 
 function htmlDesOngletsDuTournoi(tournoi, onglet, ongletClassement, ongletInfos) {
-  const bouton = (valeur, texte, classe = '') =>
-    `<button class="bouton-filtre${onglet === valeur ? ' bouton-actif' : ''}${classe}" type="button" data-onglet="${valeur}">${texte}</button>`;
+  // Chaque onglet a son infobulle (saab, 2026-12-11 : « aussi sur Ronde, Classement, Infos »).
+  const bouton = (valeur, texte, infobulle) =>
+    `<button class="bouton-filtre${onglet === valeur ? ' bouton-actif' : ''}" type="button" data-onglet="${valeur}" title="${infobulle}">${texte}</button>`;
+  const infobulleDeLaRonde = (ronde) =>
+    ronde.finale ? 'Les matchs de ce tour de la phase finale : notez les gagnants ; ▶ joue ici, QR envoie la table' : 'Les tables de la ronde : touchez le gagnant de chaque partie ; ▶ joue ici, QR envoie la table';
   const rondes = tournoi.rondes.map((ronde, index) => {
     const manquantes = partiesANoter(ronde).length;
-    return bouton(index + 1, `Ronde ${index + 1}${manquantes ? ` <span class="compte-a-noter">${manquantes} à noter</span>` : ''}`);
+    return bouton(index + 1, `${nomDeLOngletDeLaRonde(ronde, index + 1)}${manquantes ? ` <span class="compte-a-noter">${manquantes} à noter</span>` : ''}`, infobulleDeLaRonde(ronde)); // interface/tournoi-finale.js
   });
   const lieu = [tournoi.lieu, tournoi.depart?.nom || tournoi.variante].filter(Boolean).map((texte) => ` · ${echapperTournoi(texte)}`).join('');
   const fichiers = tournoi.fichiersDesParties?.length ?? 0;
   const parties = fichiers ? ` · <span>${fichiers} ${avecPluriel(fichiers, 'partie')}</span>` : '';
-  return `<b>${echapperTournoi(evenementDuTournoiEnCours(tournoi))}</b>${lieu}${parties} ${rondes.join('')}${bouton(ongletClassement, 'Classement')}${bouton(ongletInfos, 'Infos')}`;
+  return `<b>${echapperTournoi(evenementDuTournoiEnCours(tournoi))}</b>${lieu}${parties} ${rondes.join('')}${bouton(ongletClassement, 'Classement', 'Les points et le départage ; la phase finale une fois le suisse fini')}${bouton(ongletInfos, 'Infos', 'Le nom, le lieu, les joueurs, les pendules du tournoi')}`;
 }
 
 // Le message apres Exporter : ce qui manque, ronde par ronde ; vide si tout est note.
@@ -200,5 +191,7 @@ function vainqueurDuNomTouche(ligne, campTouche, actuel, billesPourGagner) {
 // Pas de ronde suivante tant que la ronde n'est pas notee : le bouton dit combien il en manque.
 function texteDuBoutonRondeSuivante(tournoi) {
   const manquantes = tournoi.rondes.length ? partiesANoter(tournoi.rondes[tournoi.rondes.length - 1]).length : 0;
-  return manquantes ? `Ronde suivante (${manquantes} à noter)` : 'Ronde suivante';
+  // La phase finale (interface/tournoi-finale.js) : ses tours, pas des rondes.
+  const texte = aUnePhaseFinale(tournoi) ? 'Tour suivant' : 'Ronde suivante';
+  return manquantes ? `${texte} (${manquantes} à noter)` : texte;
 }

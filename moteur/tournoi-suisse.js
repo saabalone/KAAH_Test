@@ -114,11 +114,12 @@ function billesComptees(resultat, billesPourGagner) {
 
 function bilansDesJoueurs(tournoi) {
   const bilans = {};
-  for (const nom of tournoi.joueurs) bilans[nom] = { points: 0, billesPour: 0, billesContre: 0, parties: 0, adversaires: [], couleurs: [], exempte: false };
-  for (const { rencontres, exempt } of tournoi.rondes) {
+  for (const nom of tournoi.joueurs) bilans[nom] = { points: 0, billesPour: 0, billesContre: 0, parties: 0, temps: 0, coups: 0, adversaires: [], couleurs: [], exempte: false };
+  for (const { rencontres, exempt, format } of rondesSuisses(tournoi)) {
     if (exempt) {
       bilans[exempt].exempte = true;
-      bilans[exempt].points += POINTS_DE_L_EXEMPTION * partiesParRencontre(tournoi);
+      // Au format « gagner dans les 2 camps », une rencontre vaut 1 point (moteur/tournoi-format.js).
+      bilans[exempt].points += POINTS_DE_L_EXEMPTION * (format ? 1 : partiesParRencontre(tournoi));
     }
     for (const rencontre of rencontres) {
       bilans[rencontre.noir].adversaires.push(rencontre.blanc);
@@ -129,7 +130,9 @@ function bilansDesJoueurs(tournoi) {
         bilans[blanc].couleurs.push('blanc');
         if (!resultat) return;
         const { billesNoir, billesBlanc } = billesComptees(resultat, tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner);
-        if (resultat.fin === FIN_NULLE) {
+        if (format) {
+          // Les points vont a la rencontre, plus bas.
+        } else if (resultat.fin === FIN_NULLE) {
           bilans[noir].points += POINTS_DE_LA_NULLE;
           bilans[blanc].points += POINTS_DE_LA_NULLE;
         } else bilans[resultat.vainqueur === 'noir' ? noir : blanc].points += POINTS_PAR_VICTOIRE;
@@ -139,36 +142,30 @@ function bilansDesJoueurs(tournoi) {
         bilans[blanc].billesContre += billesNoir;
         bilans[noir].parties += 1;
         bilans[blanc].parties += 1;
+        ajouterLeTempsEtLesCoups(bilans, resultat, noir, blanc);
       });
+      const ajouter = (nom, points) => (bilans[nom].points += points);
+      if (format) pointsDuMatch(rencontre, format, tournoi.departage ?? [], tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner, ajouter);
     }
   }
   return bilans;
 }
 
-// Points, puis Buchholz, puis billes ; a egalite parfaite, le meme rang (et l'ordre d'inscription).
-function classementDuTournoi(tournoi) {
-  const bilans = bilansDesJoueurs(tournoi);
-  const lignes = tournoi.joueurs.map((nom) => {
-    const bilan = bilans[nom];
-    const buchholz = bilan.adversaires.reduce((somme, adversaire) => somme + bilans[adversaire].points, 0);
-    return { nom, points: bilan.points, buchholz, billes: bilan.billesPour - bilan.billesContre, parties: bilan.parties };
-  });
-  const comparer = (a, b) => b.points - a.points || b.buchholz - a.buchholz || b.billes - a.billes;
-  lignes.sort(comparer); // stable : l'ordre d'inscription departage le reste
-  lignes.forEach((ligne, index) => {
-    ligne.rang = index > 0 && comparer(lignes[index - 1], ligne) === 0 ? lignes[index - 1].rang : index + 1;
-  });
-  return lignes;
-}
+// La phase finale (moteur/tournoi-finale.js) a ses rondes a part : le suisse ne les compte pas.
+const rondesSuisses = (tournoi) => tournoi.rondes.filter((ronde) => !ronde.finale);
 
 const rondeComplete = (ronde) => ronde.rencontres.every((rencontre) => rencontre.resultats.every(Boolean));
 
 function peutApparierLaRondeSuivante(tournoi) {
-  return tournoi.rondes.length < tournoi.rondesPrevues && rondeComplete(tournoi.rondes.at(-1));
+  const suisses = rondesSuisses(tournoi);
+  return suisses.length === tournoi.rondes.length && suisses.length < tournoi.rondesPrevues && rondeComplete(suisses.at(-1));
 }
 
+const suisseFini = (tournoi) => rondesSuisses(tournoi).length === tournoi.rondesPrevues && rondeComplete(rondesSuisses(tournoi).at(-1));
+
+// Avec une phase finale, fini quand sa finale est decidee (moteur/tournoi-finale.js).
 function tournoiFini(tournoi) {
-  return tournoi.rondes.length === tournoi.rondesPrevues && rondeComplete(tournoi.rondes.at(-1));
+  return tournoi.rondes.some((ronde) => ronde.finale) ? finaleDecidee(tournoi) : suisseFini(tournoi);
 }
 
 // Un fichier exporte puis relu (ou abime) : des joueurs, et des rondes qui ne citent qu'eux.
@@ -186,7 +183,10 @@ function estUnTournoiLisible(objet) {
 
 // `numeroRonde`, `numeroTable` et `numeroPartie` comptent a partir de 1, comme a l'affichage ; `resultat` null efface.
 function noterResultat(tournoi, numeroRonde, numeroTable, resultat, numeroPartie = 1) {
-  const noterLaPartie = (rencontre) => ({ ...rencontre, resultats: rencontre.resultats.map((ancien, index) => (index === numeroPartie - 1 ? resultat : ancien)) });
+  // Au format « gagner dans les 2 camps », les cases suivent la decision (moteur/tournoi-format.js).
+  const format = tournoi.rondes[numeroRonde - 1]?.format;
+  const ajustes = (resultats) => (format ? resultatsAuFormat(resultats, format) : resultats);
+  const noterLaPartie = (rencontre) => ({ ...rencontre, resultats: ajustes(rencontre.resultats.map((ancien, index) => (index === numeroPartie - 1 ? resultat : ancien))) });
   const rondes = tournoi.rondes.map((ronde, indexRonde) =>
     indexRonde !== numeroRonde - 1
       ? ronde

@@ -188,3 +188,18 @@ function arbreDuFichier(donnees) {
   };
   return arbre;
 }
+
+// Le temps joue par chaque camp sur la ligne de la partie, jusqu'a sa fin, en secondes : un critere de departage des
+// tournois (saab, 2026-12-11 : « le tps et le nb de coups qu'on coche » ; moins de temps passe devant). Le camp de chaque
+// coup vient de la position d'avant (au Grand Abalone, un camp joue 2 coups de suite).
+function tempsJoueParCamp(donnees) {
+  const arbre = donneesVersArbre(donnees);
+  const temps = { noir: 0, blanc: 0 };
+  let noeud = arbre.racine;
+  for (const index of finDeLaPartie(arbre) ?? arbre.cheminOrigine) {
+    const camp = noeud.etat.joueurAuTrait;
+    noeud = noeud.enfants[index];
+    temps[camp] += noeud.pendulesSnapshot?.dureeDernierCoup ?? 0;
+  }
+  return { noir: Math.round(temps.noir), blanc: Math.round(temps.blanc) };
+}

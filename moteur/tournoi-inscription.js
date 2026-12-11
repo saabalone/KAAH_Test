@@ -101,3 +101,9 @@ function changerLeNiveauDuJoueur(tournoi, nom, niveau) {
   const { [nom]: _ancien, ...autres } = tournoi.niveaux ?? {};
   return { ...tournoi, niveaux: niveau ? { ...autres, [nom]: niveau } : autres };
 }
+
+// Le nom d'un joueur tient en 15 caracteres (saab, 2026-12-11 : « on limite déjà les noms à 15 ça suffit, ceux qui
+// veulent mettront un pseudo ») : le QR code des tables le porte (moteur/qr-tournoi.js). Une machine (`machines` : leurs
+// noms) garde le sien entier : le QR ne l'envoie pas.
+const LONGUEUR_MAX_DU_NOM_DE_JOUEUR = 15;
+const nomsTropLongs = (noms, machines) => noms.filter((nom) => nom.length > LONGUEUR_MAX_DU_NOM_DE_JOUEUR && !machines.includes(nom));

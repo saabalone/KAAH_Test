@@ -660,7 +660,7 @@
   <dialog id="dialogue-tournoi" class="dialogue dialogue-grand">
     <h2>Tournoi suisse</h2>
     <div id="inscription-tournoi">
-      <input id="nom-tournoi" type="text" maxlength="40" autocomplete="off" placeholder="Nom du tournoi (vide : la date)" />
+      <input id="nom-tournoi" type="text" maxlength="40" autocomplete="off" placeholder="Nom du tournoi (vide : la date)" title="Le nom du tournoi ; vide : la date du jour" />
       <!-- Le lieu (saab, 2026-12-10) : pour retrouver les tournois d'un meme lieu dans Mes tournois. -->
       <div class="lieu-tournoi" title="Pour retrouver les tournois d'un même lieu dans Mes tournois ; les lieux déjà utilisés se choisissent dans la liste de chaque champ">
         <input id="pays-tournoi" type="text" maxlength="30" autocomplete="off" list="pays-connus-tournoi" placeholder="Pays" />
@@ -670,7 +670,7 @@
       </div>
       <!-- Les joueurs deja connus (saab, 2026-12-10 : « comme on les a déjà rentré le menu les propose »). -->
       <div class="ajout-joueur-tournoi">
-        <input id="joueur-tournoi" type="text" maxlength="40" autocomplete="off" list="joueurs-connus-tournoi" placeholder="Ajouter un joueur" title="Les joueurs de vos tournois et de l'historique des joueurs : les premières lettres filtrent la liste" />
+        <input id="joueur-tournoi" type="text" maxlength="15" autocomplete="off" list="joueurs-connus-tournoi" placeholder="Ajouter un joueur" title="Les joueurs de vos tournois et de l'historique des joueurs : les premières lettres filtrent la liste. 15 caractères au plus (un pseudo pour un nom plus long) : le QR code des tables les porte" />
         <datalist id="joueurs-connus-tournoi"></datalist>
         <select id="niveau-joueur-tournoi" title="Son niveau : une ceinture ou un Dan ; un joueur connu arrive avec le dernier, à changer s'il a pris une ceinture depuis"></select>
         <button id="bouton-ajouter-joueur-tournoi" class="bouton-dialogue bouton-a-faire" type="button" title="Met ce joueur dans la liste, avec son dernier niveau connu">Ajouter</button>
@@ -685,7 +685,7 @@
         <p class="note-reglages">Un joueur par ligne ; son niveau après deux-points, s'il est connu (Ana : Verte, Bob : 2e Dan). Les ceintures des joueurs entraînés sur cet appareil se complètent seules.</p>
       </details>
       <button id="bouton-ranger-tournoi" class="bouton-dialogue" type="button" title="Range les joueurs du plus haut niveau au plus bas (ceux sans ceinture connue à la fin), et écrit les ceintures connues sur cet appareil">Ranger par niveau</button>
-      <label class="ligne-reglage">
+      <label class="ligne-reglage" title="Le nombre de rondes du suisse ; KAAH en conseille selon le nombre de joueurs">
         Rondes
         <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="rondes-tournoi" type="number" min="1" step="1" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
       </label>
@@ -710,6 +710,20 @@
       <label class="ligne-reglage" title="2 : l'aller et la revanche, couleurs inversées ; chaque partie gagnée vaut 1 point">
         Parties par rencontre
         <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="parties-tournoi" type="number" min="1" max="10" step="1" value="1" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
+      </label>
+      <!-- Saab, 2026-12-11 : « je ne vois pas le réglage des pendule? » (interface/tournoi-pendules.js). -->
+      <label class="ligne-reglage" title="Les mêmes à chaque table, chez l'organisateur comme sur le téléphone des joueurs">
+        Pendules
+        <button id="pendules-tournoi" class="bouton-dialogue" type="button">sans limite</button>
+      </label>
+      <!-- Saab, 2026-12-11 : « le 1er qui gagne les 2 camp qui met fin à la table » ; par ronde (interface/tournoi-format.js). -->
+      <label class="ligne-reglage" title="Gagner dans chaque camp : les couleurs alternent, la rencontre finit dès qu'un joueur a gagné avec Noir et avec Blanc ; elle vaut 1 point. Chaque ronde peut changer de format">
+        Rencontre
+        <select id="format-tournoi"><option value="0">Nombre de parties fixe</option><option value="1">Gagner 1 fois dans chaque camp</option><option value="2">Gagner 2 fois dans chaque camp</option></select>
+      </label>
+      <label class="ligne-reglage" title="Atteint sans vainqueur : le départage du Classement (billes, temps, coups) décide">
+        Parties au plus
+        <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="parties-max-tournoi" type="number" min="2" max="20" step="1" value="6" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
       </label>
       <p id="conseil-tournoi" class="note-reglages"></p>
       <p class="note-reglages">À chaque ronde, chacun joue un adversaire du même nombre de points, jamais deux fois le même. Nombre impair : un exempt, qui marque 1 point.</p>
@@ -753,6 +767,7 @@
     <h2 class="titre-qr"></h2>
     <div class="contenu-qr"></div>
     <p class="note-reglages explication-qr"></p>
+    <button class="bouton-dialogue bouton-variante-qr" type="button" hidden title="La variante faite pour ce tournoi, dans un QR à part : chaque téléphone la photographie une fois, avant le QR de sa table">QR de la variante</button>
     <button class="bouton-dialogue bouton-fermer-qr" type="button">Fermer</button>
   </dialog>
 
@@ -3145,12 +3160,18 @@
           <b>Liste en texte</b> : un joueur par ligne, pour coller plusieurs noms d'un coup.<br>
           <b>Ajouter une machine</b> : le choix habituel (niveau, profil, temps) ; elle s'inscrit sous son nom et joue ses parties toute seule, chez l'organisateur (▶) comme sur le téléphone de son adversaire (QR, fichier des tables).</p>
         <p><b>Pays</b>, <b>Ville</b>, <b>Club</b> : le lieu, gardé comme France/Lyon/Club du Parc.<br>
+          <b>Pendules</b> : la boîte habituelle (Chrono, Bonus, Délai, chaque camp le sien) ; les mêmes à chaque table, chez l’organisateur comme sur le téléphone des joueurs (QR) ; corrigeables dans Infos.<br>
           <b>Variante</b> : la position de départ ; touchez-la pour la liste des variantes du plateau, son petit plateau s'affiche à côté.<br>
           Chaque champ propose les noms déjà utilisés : Ville, ceux du pays choisi ; Club, ceux de la ville.<br>
           Les premières lettres tapées ne gardent que les noms qui commencent ainsi ; touchez-en un pour le choisir.</p>
         <p>Choisissez les rondes (le conseil s'affiche).<br>
           Et les parties par rencontre : 2 pour l'aller et la revanche.<br>
           Puis <b>Apparier la ronde 1</b>.</p>
+        <p>Ou une <b>Rencontre</b> « Gagner 1 fois (ou 2 fois) dans chaque camp » :<br>
+          les couleurs alternent, et la rencontre finit dès qu’un joueur a gagné avec Noir et avec Blanc.<br>
+          Elle vaut 1 point ; les parties s’ajoutent une à une dans la ronde.<br>
+          <b>Parties au plus</b> : atteint sans vainqueur, le départage du Classement décide (sinon, nulle).<br>
+          Chaque ronde garde le format de la précédente ; changez-le en tête de la ronde, avant d’y noter un résultat.</p>
         <p>À chaque ronde, on joue un adversaire du même nombre de points.<br>
           Jamais deux fois le même.<br>
           Nombre impair : un exempt, qui marque les points d'une victoire.</p>
@@ -3170,7 +3191,9 @@
           Le joueur le photographie avec l’appareil photo de son téléphone.<br>
           KAAH s’ouvre sur la partie de sa table, toute réglée.<br>
           Le QR porte toute la rencontre : la revanche suit par Partie suivante.<br>
-          L’organisateur voit qui prend quelle table : rien ne peut se tromper.</p>
+          L’organisateur voit qui prend quelle table : rien ne peut se tromper.<br>
+          Variante faite pour le tournoi : le bouton <b>QR de la variante</b> la donne à part.<br>
+          Chaque téléphone la photographie une fois, avant le QR de sa table, si la boîte le demande.</p>
         <p>2. <b>Exporter les tables</b> : un seul fichier, envoyé à tous par le partage (Bluetooth, WhatsApp, messagerie, courriel…).<br>
           Chaque joueur l’ouvre, puis touche <b>▶</b> sur la ligne où il voit son nom.<br>
           Risque d’erreur : un joueur peut toucher la ligne d’une autre table. Le QR l’évite.</p>
@@ -3198,9 +3221,10 @@
         <p><b>Partie suivante</b> : la revanche, couleurs inversées.<br>
           Elle s’affiche à chaque fin de partie, jusqu’à la dernière de la rencontre.</p>
         <p>Puis rendre le résultat, au choix :<br>
-          <b>Envoyer à l’organisateur</b> : le partage s’ouvre avec toutes les parties de la rencontre ; choisissez Bluetooth, WhatsApp, la messagerie, le courriel…<br>
+          <b>Envoyer à l’organisateur</b> : le partage s’ouvre avec toutes les parties de la rencontre, dans un seul fichier ; choisissez Bluetooth, WhatsApp, la messagerie, le courriel…<br>
           Ou <b>QR du résultat</b> : l’organisateur le photographie, le résultat se note chez lui.<br>
-          Ils n’apparaissent qu’après la dernière partie : ils portent toute la rencontre.</p>
+          Ils n’apparaissent qu’après la dernière partie : ils portent toute la rencontre.<br>
+          Le QR ne porte que les résultats ; les parties peuvent suivre plus tard par Envoyer : elles se joignent aux résultats déjà notés.</p>
       </details>
       <details id="aide-tournoi-recevoir" class="aide-point">
         <summary><span>L’organisateur : recevoir les résultats</span></summary>
@@ -3227,9 +3251,20 @@
       </details>
       <details id="aide-tournoi-classement" class="aide-point">
         <summary><span>Le classement</span></summary>
-        <p><b>Buchholz</b> : la somme des points des adversaires rencontrés.<br>
-          À égalité de points, celui qui a affronté les plus forts passe devant.<br>
-          Encore égaux : billes éjectées moins billes perdues.</p>
+        <p>Les points d’abord ; à égalité, le <b>départage</b>, réglé en haut de l’onglet Classement.<br>
+          Cochez les critères voulus, et montez-les avec ↑ : le plus haut compte d’abord.</p>
+        <p><b>Buchholz</b> : la somme des points des adversaires rencontrés ; avoir affronté les plus forts passe devant.<br>
+          <b>Billes</b> : éjectées moins perdues. Gagner en perdant peu, perdre en prenant beaucoup.<br>
+          <b>Temps</b> : le temps joué sur toutes ses parties ; le moins passe devant.<br>
+          <b>Coups</b> : gagner en peu de tours, perdre en tenant longtemps.<br>
+          Temps et coups ne comptent que les parties jointes (📄) ou reçues par QR.<br>
+          Par défaut : Buchholz, puis Billes.</p>
+        <p><b>Phase finale</b> (facultative) : le suisse fini, le Classement propose de la commencer.<br>
+          Les 2, 4 ou 8 premiers, en élimination directe : le 1er contre le dernier qualifié, le mieux classé avec Noir.<br>
+          Chaque match se joue en « gagner dans chaque camp » ; à égalité parfaite au maximum, le mieux classé passe.<br>
+          <b>Tour suivant</b> apparie les gagnants, jusqu’à la finale ; son gagnant est le vainqueur du tournoi.<br>
+          Le classement du suisse ne compte pas la phase finale.<br>
+          Un qualifié doit partir ? Cochez-le absent avant de commencer : le suivant du classement prend sa place.</p>
       </details>
       <details id="aide-tournoi-fichiers" class="aide-point">
         <summary><span>Exporter, Importer, Mes tournois</span></summary>
@@ -5151,8 +5186,11 @@
   <script src="./moteur/historique-joueurs.js"></script>
   <script src="./moteur/entrainement.js"></script>
   <script src="./moteur/tournoi-suisse.js"></script>
+  <script src="./moteur/tournoi-classement.js"></script>
   <script src="./moteur/tournoi-suisse-appariement.js"></script>
   <script src="./moteur/tournoi-suisse-resultats.js"></script>
+  <script src="./moteur/tournoi-format.js"></script>
+  <script src="./moteur/tournoi-finale.js"></script>
   <script src="./moteur/tournois-liste.js"></script>
   <script src="./moteur/tournoi-inscription.js"></script>
   <script src="./moteur/tournoi-verification.js"></script>
@@ -5161,6 +5199,8 @@
   <script src="./moteur/tournoi-table.js"></script>
   <script src="./moteur/qr-code.js"></script>
   <script src="./moteur/qr-code-matrice.js"></script>
+  <script src="./moteur/qr-tournoi.js"></script>
+  <script src="./donnees/codes-des-variantes.js"></script>
   <script src="./moteur/entrainement-serie.js"></script>
   <script src="./moteur/entrainement-essais.js"></script>
   <script src="./moteur/entrainement-confirmation.js"></script>
@@ -5271,6 +5311,10 @@
   <script src="./interface/sauvegarde.js"></script>
   <script src="./interface/historique-joueurs.js"></script>
   <script src="./interface/tournoi-affichage.js"></script>
+  <script src="./interface/tournoi-classement.js"></script>
+  <script src="./interface/tournoi-format.js"></script>
+  <script src="./interface/tournoi-finale.js"></script>
+  <script src="./interface/tournoi-pendules.js"></script>
   <script src="./interface/tournoi-handicap.js"></script>
   <script src="./interface/tournoi-resultats.js"></script>
   <script src="./interface/tournoi-envoi.js"></script>
@@ -6355,13 +6399,12 @@
         partieSuivanteDuTournoi: (resume) => partieSuivanteDeLaRencontre(lireLeTournoi(), resume),
         jouerLaPartieSuivante: (suivante) => demarrerLaPartieDeLaTable(suivante),
         // Le resultat en QR code, pour l'organisateur (interface/qr-lien.js) : toutes les parties finies de la rencontre,
-        // chacune identifiee par sa date et ses joueurs.
+        // chacune identifiee par sa date et ses joueurs (moteur/qr-tournoi.js).
         montrerLeQrDuResultat: () => {
           const donnees = arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()));
           const resume = resumeDeLaPartie('', donnees);
           const resultats = fichiersDeLaRencontre(resume).map(({ donnees: finie }) => {
-            const resumeFini = resumeDeLaPartie('', finie);
-            return { resume: resumeFini, identifiant: `${finie.Date}|${resumeFini.noir}|${resumeFini.blanc}` };
+            return { resume: resumeAvecLeTemps(finie), date: finie.Date };
           });
           const lien = lienDeKaah('resultat', donneesDesResultats(resultats));
           montrerLeQrCode(dialogueQr, `Résultats : ${resume.noir} – ${resume.blanc}`, lien, 'L’organisateur photographie ce QR code avec son téléphone : les résultats se notent dans son tournoi.');
@@ -7019,7 +7062,9 @@
     // La partie d'une table, toute reglee (interface/tournoi-table.js) : ▶ de la ronde, ou Partie suivante en fin de partie.
     function demarrerLaPartieDeLaTable(choisie) {
       // Une machine inscrite au tournoi joue sa partie (interface/tournoi-machines.js), sous son nom du tournoi.
-      definirPositionDepartSuivante(choisie.position, choisie.nom, { joueurs: choisie.joueurs, evenement: choisie.evenement, plateau: choisie.plateau, machines: choisie.machines ?? null, nomsDuTournoi: true });
+      // Les pendules du tournoi (interface/tournoi-pendules.js), sinon celles d'une partie neuve.
+      const pendules = choisie.reglagesPendules ? { reglagesPendules: choisie.reglagesPendules } : {};
+      definirPositionDepartSuivante(choisie.position, choisie.nom, { joueurs: choisie.joueurs, evenement: choisie.evenement, plateau: choisie.plateau, machines: choisie.machines ?? null, nomsDuTournoi: true, ...pendules });
       oublierPartieActive();
       demarrerRechargement();
     }
@@ -7649,6 +7694,11 @@
         ranger: document.getElementById('bouton-ranger-tournoi'),
         rondes: document.getElementById('rondes-tournoi'),
         parties: document.getElementById('parties-tournoi'),
+        format: document.getElementById('format-tournoi'),
+        pendules: document.getElementById('pendules-tournoi'),
+        // La boite des pendules habituelle (interface/pendules-mode.js), pour le tournoi (interface/tournoi-pendules.js).
+        choisirLesPendules: (valeurs) => choixModePendules.ouvrir(valeurs ?? REGLAGES_PENDULES_PAR_DEFAUT),
+        partiesMax: document.getElementById('parties-max-tournoi'),
         plateau: document.getElementById('plateau-tournoi'),
         variante: document.getElementById('variante-tournoi'),
         niveauxParBille: document.getElementById('niveaux-par-bille-tournoi'),
@@ -7685,13 +7735,17 @@
         else demarrerLaPartieDeLaTable(choisie);
       },
       (parties, table) =>
-        montrerLeQrCode(dialogueQr, `Table ${table} : ⚫ ${parties[0].joueurs.noir} – ⚪ ${parties[0].joueurs.blanc}`, lienDeKaah('table', donneesDeLaRencontre(parties, lireLeTournoi().choixDesMachines)), 'Le joueur photographie ce QR code avec son téléphone : KAAH ouvre la partie de cette table, puis les suivantes.')
+        montrerLeQrDeLaTable(dialogueQr, table, parties, lireLeTournoi())
     );
     // Un lien de QR code ouvert (interface/qr-lien.js) : la partie d'une table, ou un resultat pour l'organisateur.
     const lienRecu = lireLeLienRecu();
-    if (lienRecu?.cle === 'table') {
+    const partiesRecues = lienRecu?.cle === 'table' ? partiesDuQrDeTable(lienRecu.donnees) : [];
+    // Sa variante faite pour le tournoi, pas encore recue par son QR a part (interface/qr-lien.js).
+    const varianteInconnue = partiesRecues.find((partie) => !partie.position);
+    if (varianteInconnue) window.alert(`Variante « ${varianteInconnue.nom} » inconnue de ce téléphone : photographiez d’abord le QR de la variante (l’organisateur l’affiche avec celui de la table), puis de nouveau celui de la table.`);
+    else if (partiesRecues.length) {
       // Ce telephone devient celui d'un joueur pour ces parties (interface/rencontre-recue.js).
-      const parties = partiesDeLaRencontreRecue(lienRecu.donnees);
+      const parties = partiesRecues;
       memoriserLaRencontreRecue(parties);
       const choisie = parties[0];
       const question = `Jouer ${choisie.joueurs.noir} (Noir) contre ${choisie.joueurs.blanc} (Blanc) ? La partie en cours restera dans Mes parties.`;
@@ -7699,6 +7753,12 @@
       else demarrerLaPartieDeLaTable(choisie);
     }
     if (lienRecu?.cle === 'resultat') noterLeResultatRecu(lienRecu.donnees);
+    // La variante d'un tournoi (interface/rencontre-recue.js), avant le QR d'une table.
+    if (lienRecu?.cle === 'variante') {
+      const variante = varianteDuQr(lienRecu.donnees);
+      retenirLaVarianteRecue(variante);
+      window.alert(`Variante « ${variante.nom} » retenue : photographiez maintenant le QR de votre table.`);
+    }
     function noterLeResultatRecu(donnees) {
       let tournoi = lireLeTournoi();
       const resultats = resultatsRecus(donnees);

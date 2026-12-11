@@ -11,9 +11,17 @@
 const echapperResultat = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 
 // Le resume d'un fichier de partie finie, ou null (illisible, pas finie).
+// Avec le temps de chaque camp (moteur/sauvegarde-lecture.js) : le departage du tournoi (moteur/tournoi-classement.js).
+function resumeAvecLeTemps(donnees) {
+  const resume = resumeDeLaPartie('', donnees);
+  if (!resume) return null;
+  const temps = tempsJoueParCamp(donnees);
+  return { ...resume, tempsNoir: temps.noir, tempsBlanc: temps.blanc };
+}
+
 function resumeDuFichierDePartie(texte) {
   try {
-    return resumeDeLaPartie('', JSON.parse(texte));
+    return resumeAvecLeTemps(JSON.parse(texte));
   } catch {
     return null;
   }
@@ -28,8 +36,16 @@ function importerDesResultatsDeTournoi(tournoi, surFin) {
 }
 
 // Chaque partie a sa rencontre ; `fichiers` : [{ nom, texte }] (choisis, ou partages : interface/partage-recu.js).
-function noterLesFichiersDePartie(tournoi, fichiers) {
+function noterLesFichiersDePartie(tournoi, fichiersRecus) {
   let complete = tournoi;
+  // Un paquet (toutes les parties d'une rencontre, moteur/tournoi-envoi.js) : ses parties, une a une.
+  const fichiers = fichiersRecus.flatMap((fichier) => {
+    try {
+      return fichiersDuPaquet(JSON.parse(fichier.texte)) ?? [fichier];
+    } catch {
+      return [fichier];
+    }
+  });
   // Envoye d'un telephone Android, il arrive en .json.txt (interface/tournoi-envoi.js) : le meme fichier.
   const lignes = fichiers.map(({ nom: nomRecu, texte }) => {
     const nom = nomRecu.replace(/\.txt$/, '');
@@ -38,6 +54,13 @@ function noterLesFichiersDePartie(tournoi, fichiers) {
     const joueurs = `${echapperResultat(resume.noir)} – ${echapperResultat(resume.blanc)}`;
     // Deja jointe (le meme fichier importe deux fois) : pas une seconde place.
     if ((complete.fichiersDesParties ?? []).some((joint) => joint.nom === nom)) return `${joueurs} : déjà noté.`;
+    // Son resultat deja recu par QR (moteur/tournoi-suisse-resultats.js) : la partie s'y joint, sans le noter deux fois.
+    const identifiant = `${JSON.parse(texte).Date}|${resume.noir}|${resume.blanc}`;
+    const jointe = joindreLaPartieDuResultatRecu(complete, identifiant, { nom, texte });
+    if (jointe) {
+      complete = jointe.tournoi;
+      return `${joueurs} : partie jointe au résultat reçu par QR (ronde ${jointe.rangee.ronde}, table ${jointe.rangee.table}, partie ${jointe.rangee.partie}).`;
+    }
     const { tournoi: suivant, rangee } = placerLeResultatDUnePartie(complete, resume);
     if (!rangee) return `${joueurs} : aucune partie libre avec ces joueurs dans ces couleurs.`;
     // La partie elle-meme est gardee dans le tournoi, et s'exporte avec lui (moteur/tournoi-suisse-resultats.js).
@@ -54,7 +77,7 @@ const fichierDeLaPartieJouee = (donnees) => ({ nom: `${nomDeFichierKAAWA(donnees
 // { tournoi, rangee } si elle va a une rencontre (moteur/tournoi-suisse-resultats.js, placerLaPartieDuTournoi), sinon null.
 function placerLaPartieJoueeIci(tournoi, donnees) {
   if (!tournoi) return null;
-  return placerLaPartieDuTournoi(tournoi, evenementDuTournoiEnCours(tournoi), resumeDeLaPartie('', donnees), fichierDeLaPartieJouee(donnees));
+  return placerLaPartieDuTournoi(tournoi, evenementDuTournoiEnCours(tournoi), resumeAvecLeTemps(donnees), fichierDeLaPartieJouee(donnees));
 }
 
 // Sa place dans le tournoi, si elle y est jointe : { ronde, table, partie }, sinon null.

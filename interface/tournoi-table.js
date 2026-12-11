@@ -30,7 +30,9 @@ function brancherJouerLaTable(contenu, ongletActif, jouer, montrerLeQr) {
     const ligne = bouton.closest('tr');
     const table = Number(ligne.dataset.table);
     const tournoi = lireLeTournoi();
-    const numeros = Array.from({ length: tournoi.partiesParRencontre ?? 1 }, (_, rang) => rang + 1);
+    // Au format « gagner dans les 2 camps », toutes les parties possibles (moteur/tournoi-format.js).
+    const format = tournoi.rondes[ongletActif() - 1]?.format;
+    const numeros = Array.from({ length: format ? format.partiesMax : (tournoi.partiesParRencontre ?? 1) }, (_, rang) => rang + 1);
     if (bouton.classList.contains('qr-de-la-table')) montrerLeQr(numeros.map((numero) => partieDeLaTableAJouer(tournoi, ongletActif(), table, numero)).filter(Boolean), table);
     else {
       const partie = partieDeLaTableAJouer(tournoi, ongletActif(), table, Number(ligne.dataset.partie));
@@ -45,12 +47,14 @@ function brancherJouerLaTable(contenu, ongletActif, jouer, montrerLeQr) {
 function partieSuivanteDeLaRencontre(tournoi, resume) {
   if (resume && estDeLaRencontreRecue(resume)) return partieSuivanteDeLaRencontreRecue(resume);
   if (!tournoi || !resume || evenementDuTournoiEnCours(tournoi) !== resume.evenement) return null;
-  const jouees = fichiersDeLaRencontre(resume).length;
-  if (jouees >= (tournoi.partiesParRencontre ?? 1)) return null;
+  const jouees = resultatsJouesDeLaRencontre(resume);
   const memes = (rencontre) => new Set([rencontre.noir, rencontre.blanc, resume.noir, resume.blanc]).size === 2;
   for (let ronde = tournoi.rondes.length; ronde >= 1; ronde -= 1) {
     const table = tournoi.rondes[ronde - 1].rencontres.findIndex(memes) + 1;
-    if (table) return partieDeLaTableAJouer(tournoi, ronde, table, jouees + 1);
+    if (!table) continue;
+    // moteur/tournoi-format.js : au format, tant que la rencontre n'est pas decidee.
+    if (!encoreUnePartie(jouees, tournoi.rondes[ronde - 1].format, tournoi.partiesParRencontre ?? 1)) return null;
+    return partieDeLaTableAJouer(tournoi, ronde, table, jouees.length + 1);
   }
   return null;
 }

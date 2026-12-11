@@ -2,7 +2,7 @@
 // tournoi et le classement) : qui joue contre qui, et avec quelle couleur.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : bilansDesJoueurs,
-// classementDuTournoi, peutApparierLaRondeSuivante, partiesParRencontre,
+// peutApparierLaRondeSuivante, partiesParRencontre (moteur/tournoi-suisse.js), classementDuTournoi (moteur/tournoi-classement.js),
 // nombreDeRondesPossible (moteur/tournoi-suisse.js) viennent d'un fichier charge avant.
 
 // Ronde 1 : la moitie haute contre la moitie basse (1 contre n/2+1...), pour que
@@ -54,19 +54,22 @@ function rencontreEnCouleurs([haut, bas], table, bilans, parties) {
   return hautANoir ? { noir: haut, blanc: bas, resultats } : { noir: bas, blanc: haut, resultats };
 }
 
-function rondeApparieeDansLOrdre(ordre, bilans, apparier, parties) {
+// `format` : celui de la ronde (moteur/tournoi-format.js), ou null : `parties` par rencontre.
+function rondeApparieeDansLOrdre(ordre, bilans, apparier, parties, format = null) {
   const { paires, exempt } = apparierAvecExempt(ordre, apparier, bilans);
   if (!paires) return null;
-  return { rencontres: paires.map((paire, table) => rencontreEnCouleurs(paire, table, bilans, parties)), exempt };
+  const nombre = format ? 2 * format.parCamp : parties;
+  return { rencontres: paires.map((paire, table) => rencontreEnCouleurs(paire, table, bilans, nombre)), exempt, ...(format ? { format } : {}) };
 }
 
 // `parties` : par rencontre (1, ou 2 avec la revanche...) ; `billesPourGagner` : celles du plateau (FORME_ABALONE,
-// FORME_GRAND_ABALONE de moteur/plateau.js), comptees au gagnant d'un abandon.
-function commencerTournoi(nom, joueurs, rondesPrevues, niveaux = {}, parties = 1, billesPourGagner = FORME_ABALONE.ejectionsPourGagner) {
+// FORME_GRAND_ABALONE de moteur/plateau.js), comptees au gagnant d'un abandon ; `format` : celui de la 1re ronde
+// (moteur/tournoi-format.js), ou null.
+function commencerTournoi(nom, joueurs, rondesPrevues, niveaux = {}, parties = 1, billesPourGagner = FORME_ABALONE.ejectionsPourGagner, format = null) {
   const rondesBornees = Math.min(Math.max(1, rondesPrevues), nombreDeRondesPossible(joueurs.length));
   const partiesParRencontre = Math.max(1, parties);
   const vide = { nom, rondesPrevues: rondesBornees, partiesParRencontre, billesPourGagner, joueurs: [...joueurs], niveaux: { ...niveaux }, rondes: [] };
-  const ronde = rondeApparieeDansLOrdre(vide.joueurs, bilansDesJoueurs(vide), apparierLaPremiereRonde, partiesParRencontre);
+  const ronde = rondeApparieeDansLOrdre(vide.joueurs, bilansDesJoueurs(vide), apparierLaPremiereRonde, partiesParRencontre, format);
   return { ...vide, rondes: [ronde] };
 }
 
@@ -75,6 +78,7 @@ function apparierLaRondeSuivante(tournoi) {
   if (!peutApparierLaRondeSuivante(tournoi)) return null;
   const bilans = bilansDesJoueurs(tournoi);
   const ordre = classementDuTournoi(tournoi).map((ligne) => ligne.nom);
-  const ronde = rondeApparieeDansLOrdre(ordre, bilans, (restants) => apparierSansRevoir(restants, bilans), partiesParRencontre(tournoi));
+  // La ronde suivante garde le format de la derniere ; a changer avant d'y noter (moteur/tournoi-format.js).
+  const ronde = rondeApparieeDansLOrdre(ordre, bilans, (restants) => apparierSansRevoir(restants, bilans), partiesParRencontre(tournoi), tournoi.rondes.at(-1).format ?? null);
   return ronde ? { ...tournoi, rondes: [...tournoi.rondes, ronde] } : null;
 }

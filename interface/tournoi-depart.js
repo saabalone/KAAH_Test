@@ -16,11 +16,13 @@ const choixAgrandis = new Set();
 const cleDuChoix = (champ) => champ.id || champ.dataset.info;
 
 function htmlDuDepart() {
+  // Infobulles (saab, 2026-12-11 : « aussi sur les handicap »).
+  const infobulle = { noir: 'Billes noires déjà sorties au départ, pour tout le tournoi', blanc: 'Billes blanches déjà sorties au départ, pour tout le tournoi' };
   const compteur = (camp, signe) =>
-    `<span class="compteur-depart">${signe} <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input class="handicap-depart" type="number" min="0" max="${HANDICAP_MAX}" step="1" data-camp="${camp}" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></span>`;
+    `<span class="compteur-depart" title="${infobulle[camp]}">${signe} <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input class="handicap-depart" type="number" min="0" max="${HANDICAP_MAX}" step="1" data-camp="${camp}" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></span>`;
   return `<div class="depart-tournoi" hidden>
 <div class="ligne-depart-tournoi">Handicap ${compteur('noir', '⚫')} ${compteur('blanc', '⚪')}</div>
-<div class="ligne-depart-tournoi"><input class="case-a-enlever" type="text" maxlength="4" autocomplete="off" placeholder="Case (e5)" /><button class="bouton-dialogue enlever-la-case" type="button">Enlever</button><label class="bille-comptee"><input type="checkbox" checked /> comptée sortie</label><button class="bouton-dialogue remettre-le-depart" type="button" title="La variante telle quelle, sans handicap">Remettre</button></div>
+<div class="ligne-depart-tournoi"><input class="case-a-enlever" type="text" maxlength="4" autocomplete="off" placeholder="Case (e5)" title="Une case dont la bille est enlevée au départ : écrivez-la (e5) ou touchez-la sur le petit plateau agrandi" /><button class="bouton-dialogue enlever-la-case" type="button" title="Enlève la bille de la case écrite à gauche">Enlever</button><label class="bille-comptee" title="Cochée : la bille enlevée compte comme sortie (le joueur en a moins à perdre)"><input type="checkbox" checked /> comptée sortie</label><button class="bouton-dialogue remettre-le-depart" type="button" title="La variante telle quelle, sans handicap">Remettre</button></div>
 <p class="note-reglages texte-du-depart"></p>
 </div>`;
 }

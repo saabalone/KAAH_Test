@@ -51,6 +51,8 @@ const choixTransmis = (choix) =>
   );
 // La machine d'un choix recu (interface/qr-lien.js), complete par les valeurs par defaut.
 const machineDuChoixRecu = (choix) => machineDuChoix({ ...CHOIX_JOUEUR_PAR_DEFAUT, ...choix });
+// Son nom : le QR ne le porte pas quand ce choix le redonne (moteur/qr-tournoi.js).
+const nomDuChoixRecu = (choix) => nomDeLaMachine(machineDuChoixRecu(choix));
 
 // `bouton` : Ajouter une machine ; `dialogue` : sa boite ; `zone` : la liste tapee des joueurs ; `message` : celui de
 // l'inscription ; `plateauChoisi()` : le nom du plateau du tournoi (KAIGA au Grand Abalone, KAI++ sinon).

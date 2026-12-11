@@ -8072,3 +8072,13 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 .toucher-le-gagnant { display: none; }
 .ronde-tournoi tr.gagnant-a-toucher .toucher-le-gagnant { display: block; color: #d9b62b; font-size: 11px; white-space: nowrap; }
 .ronde-tournoi tr.gagnant-a-toucher .nom-tournoi { border: 2px dashed #d9b62b; }
+
+/* Le departage du classement d'un tournoi (interface/tournoi-classement.js) : une ligne par critere, ↑ a droite. */
+.departage-tournoi .critere-departage { display: flex; align-items: center; justify-content: space-between; max-width: 16em; min-height: var(--hauteur-ligne-liste); }
+
+/* Les absents de la phase finale (interface/tournoi-finale.js) : une case par joueur, cote a cote. */
+.absents-finale { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+
+/* La phase finale annoncee avant la fin du suisse (interface/tournoi-finale.js) : en italique, lisible
+   (saab, 2026-12-11 : grisee, « trop sombre »). */
+.phase-finale-a-venir { font-style: italic; color: inherit; }

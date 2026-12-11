@@ -21,6 +21,16 @@ const nomComparable = (nom) => String(nom).normalize('NFD').replace(/[̀-ͯ]/g, 
 // (ejecteesNoires : les billes noires sorties, donc ejectees par Blanc). Il va a la premiere partie encore vide, de
 // la derniere ronde a la premiere, qui a les memes joueurs dans les memes couleurs ; une nulle aussi. `rangee` : ou il
 // est alle, { ronde, table, partie }, ou null.
+// Le resultat d'une partie finie (`resume`, vainqueur ou nulle) tel que le tournoi le note. Ses tours et le temps de chaque
+// camp, quand on les connait : le departage (moteur/tournoi-classement.js).
+function resultatDuResume(resume) {
+  const nulle = resume.vainqueur === FIN_NULLE;
+  const fin = nulle ? FIN_NULLE : (FINS_PAR_STATUT[resume.statut] ?? 'billes');
+  const tours = resume.tours !== undefined ? { tours: resume.tours } : {};
+  const temps = resume.tempsNoir !== undefined ? { tempsNoir: resume.tempsNoir, tempsBlanc: resume.tempsBlanc } : {};
+  return { vainqueur: nulle ? null : resume.vainqueur, billesNoir: resume.ejecteesBlanches, billesBlanc: resume.ejecteesNoires, fin, ...tours, ...temps };
+}
+
 function placerLeResultatDUnePartie(tournoi, resume) {
   const nulle = resume.vainqueur === FIN_NULLE;
   if (resume.vainqueur !== 'noir' && resume.vainqueur !== 'blanc' && !nulle) return { tournoi, rangee: null };
@@ -32,10 +42,8 @@ function placerLeResultatDUnePartie(tournoi, resume) {
       for (let numeroPartie = 1; numeroPartie <= rencontre.resultats.length; numeroPartie += 1) {
         const { noir, blanc } = joueursDeLaPartie(rencontre, numeroPartie);
         if (rencontre.resultats[numeroPartie - 1] || !memes(noir, resume.noir) || !memes(blanc, resume.blanc)) continue;
-        const fin = nulle ? FIN_NULLE : (FINS_PAR_STATUT[resume.statut] ?? 'billes');
-        const resultat = { vainqueur: nulle ? null : resume.vainqueur, billesNoir: resume.ejecteesBlanches, billesBlanc: resume.ejecteesNoires, fin };
         return {
-          tournoi: noterResultat(tournoi, indexRonde + 1, indexTable + 1, resultat, numeroPartie),
+          tournoi: noterResultat(tournoi, indexRonde + 1, indexTable + 1, resultatDuResume(resume), numeroPartie),
           rangee: { ronde: indexRonde + 1, table: indexTable + 1, partie: numeroPartie },
         };
       }
@@ -74,5 +82,19 @@ function placerLaPartieDuTournoi(tournoi, evenement, resume, fichier) {
 function placerLeResultatRecu(tournoi, resume, identifiant) {
   if ((tournoi.resultatsRecus ?? []).includes(identifiant)) return null;
   const { tournoi: suivant, rangee } = placerLeResultatDUnePartie(tournoi, resume);
-  return rangee ? { tournoi: { ...suivant, resultatsRecus: [...(suivant.resultatsRecus ?? []), identifiant] }, rangee } : null;
+  if (!rangee) return null;
+  // Sa place aussi, pour y joindre sa partie si elle arrive ensuite par fichier (joindreLaPartieDuResultatRecu).
+  const placesDesResultatsRecus = { ...(suivant.placesDesResultatsRecus ?? {}), [identifiant]: rangee };
+  return { tournoi: { ...suivant, resultatsRecus: [...(suivant.resultatsRecus ?? []), identifiant], placesDesResultatsRecus }, rangee };
+}
+
+// La partie d'un resultat deja recu par QR, arrivee ensuite par fichier (saab, 2026-12-11 : « il suffit de n'envoyer que
+// les résultats, si besoin il enverra les parties autrement ») : elle se joint a la place de ce resultat, sans le
+// noter une seconde fois. null : aucun QR ne l'a annoncee, ou sa place a deja sa partie.
+function joindreLaPartieDuResultatRecu(tournoi, identifiant, fichier) {
+  const rangee = tournoi.placesDesResultatsRecus?.[identifiant];
+  if (!rangee) return null;
+  const memePlace = (joint) => joint.ronde === rangee.ronde && joint.table === rangee.table && joint.partie === rangee.partie;
+  if ((tournoi.fichiersDesParties ?? []).some(memePlace)) return null;
+  return { tournoi: joindreLeFichierDeLaPartie(tournoi, rangee, fichier), rangee };
 }
