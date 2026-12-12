@@ -8,7 +8,7 @@
 // d'affichage le retient sans autre question).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : NOM_PROFIL_AFFICHAGE_DE_DEPART, completerProfilDAffichage
-// (moteur/profil-affichage.js), renommerLAncienProfilDeDepart, lireStockageProfils, definirProfilActif (interface/reglages-profils.js) viennent de
+// (moteur/profil-affichage.js), renommerLAncienProfilDeDepart, fermerLesNomsDesIcones (meme fichier), lireStockageProfils, definirProfilActif (interface/reglages-profils.js) viennent de
 // fichiers charges avant ou apres celui-ci (appeles seulement une fois la page chargee).
 
 const CLE_PROFILS_AFFICHAGE = 'kaah-profils-affichage';
@@ -26,12 +26,13 @@ function lireLesProfilsDAffichage() {
   } catch {
     // Illisible : on repart du profil de depart.
   }
-  const profils = brut.profils ?? {};
+  // Enregistre avec la marque au prochain changement ; d'ici la, refait a chaque lecture.
+  const { nomsDesIconesFermes, profils } = fermerLesNomsDesIcones(brut);
   const depart = reglagesActuelsDesPlateaux();
   if (!(NOM_PROFIL_AFFICHAGE_DE_DEPART in profils)) profils[NOM_PROFIL_AFFICHAGE_DE_DEPART] = completerProfilDAffichage(undefined, depart);
   const actif = brut.actif in profils ? brut.actif : NOM_PROFIL_AFFICHAGE_DE_DEPART;
   for (const nom of Object.keys(profils)) profils[nom] = completerProfilDAffichage(profils[nom], depart);
-  return { actif, profils };
+  return { actif, profils, nomsDesIconesFermes };
 }
 
 function ecrireLesProfilsDAffichage(stockage) {

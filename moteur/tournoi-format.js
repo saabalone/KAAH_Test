@@ -76,11 +76,13 @@ function resultatsAuFormat(resultats, format) {
 }
 
 // Les points d'une rencontre au format (`ajouter(nom, points)`) : 1 au gagnant, la moitie chacun pour une nulle.
-function pointsDuMatch(rencontre, format, criteres, billesPourGagner, ajouter) {
+// `pointsDuBerserk` s'y ajoutent une seule fois, si le gagnant de la rencontre y a gagne une partie en Berserk.
+function pointsDuMatch(rencontre, format, criteres, billesPourGagner, ajouter, pointsDuBerserk = 0) {
   const { finie, gagnant } = decisionDuMatch(rencontre.resultats, format, criteres, billesPourGagner);
   if (!finie) return;
   const noms = { premier: rencontre.noir, second: rencontre.blanc };
-  if (gagnant) ajouter(noms[gagnant], POINTS_PAR_VICTOIRE);
+  const enBerserk = rencontre.resultats.some((resultat, index) => victoireEnBerserk(resultat) && campDuMatch(index, resultat.vainqueur) === gagnant);
+  if (gagnant) ajouter(noms[gagnant], POINTS_PAR_VICTOIRE + (enBerserk ? pointsDuBerserk : 0));
   else CAMPS_DU_MATCH.forEach((camp) => ajouter(noms[camp], POINTS_DE_LA_NULLE));
 }
 

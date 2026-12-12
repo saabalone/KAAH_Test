@@ -5,7 +5,7 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : QUALIFIES_POSSIBLES, commencerLaPhaseFinale, vainqueurDuTournoi,
 // peutApparierLeTourSuivantDeLaFinale, nomDuTourDeLaFinale (moteur/tournoi-finale.js), suisseFini (moteur/tournoi-suisse.js),
 // PARTIES_MAX_PAR_DEFAUT (moteur/tournoi-format.js), formatDuChoix, optionsDuFormat (interface/tournoi-format.js),
-// classementDuTournoi (moteur/tournoi-classement.js), echapperTournoi (interface/tournoi-affichage.js), estChezUnJoueur (interface/tournoi-joueurs.js) viennent de
+// ordreDesQualifies (moteur/tournoi-toutes-rondes.js), echapperTournoi (interface/tournoi-affichage.js), estChezUnJoueur (interface/tournoi-joueurs.js) viennent de
 // fichiers charges avant, ou ne servent qu'a l'affichage.
 
 const aUnePhaseFinale = (tournoi) => tournoi.rondes.some((ronde) => ronde.finale);
@@ -16,14 +16,14 @@ function htmlDeLaPhaseFinale(tournoi) {
   const annonce = vainqueur ? `<p class="vainqueur-tournoi"><b>Vainqueur du tournoi : ${echapperTournoi(vainqueur)}</b></p>` : '';
   if (aUnePhaseFinale(tournoi) || estChezUnJoueur(tournoi)) return annonce;
   // Annoncee des le debut (saab, 2026-12-11 : « oui ajoute »), pour qu'on sache qu'elle existe.
-  if (!suisseFini(tournoi)) return '<p class="note-reglages phase-finale-a-venir">Phase finale : possible une fois le suisse fini.</p>';
+  if (!suisseFini(tournoi)) return '<p class="note-reglages phase-finale-a-venir">Phase finale : possible une fois toutes les rondes notées.</p>';
   const qualifies = QUALIFIES_POSSIBLES.filter((nombre) => nombre <= tournoi.joueurs.length)
     .map((nombre) => `<option value="${nombre}">${nombre} premiers</option>`)
     .join('');
   const format = tournoi.rondes.at(-1).format;
   // Saab, 2026-12-11 : « qu'un joueur doit partir, on prend le 5eme? ».
-  const absents = classementDuTournoi(tournoi)
-    .map(({ nom, rang }) => `<label class="absent-finale"><input type="checkbox" data-joueur="${echapperTournoi(nom)}" /> ${rang}. ${echapperTournoi(nom)}</label>`)
+  const absents = ordreDesQualifies(tournoi)
+    .map((nom, index) => `<label class="absent-finale"><input type="checkbox" data-joueur="${echapperTournoi(nom)}" /> ${index + 1}. ${echapperTournoi(nom)}</label>`)
     .join('');
   return `${annonce}<div class="phase-finale-tournoi"><p class="note-reglages">Phase finale (facultative) : les premiers du classement, en élimination directe ; le 1er contre le dernier qualifié, le mieux classé avec Noir.</p>
 <label class="ligne-reglage" title="Combien de premiers du classement vont en phase finale">Qualifiés <select class="qualifies-finale">${qualifies}</select></label>

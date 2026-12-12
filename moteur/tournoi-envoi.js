@@ -5,9 +5,12 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : aucune dependance.
 
 // `parties` : [{ resume, ... }] (`resume` : moteur/historique-joueurs.js, resumeDeLaPartie ; null si pas finie).
-function partiesDeLaRencontre(parties, evenement, noir, blanc) {
+// `ronde` : celle de la rencontre, si la partie la dit (deux joueurs du suisse peuvent se retrouver en phase finale :
+// leurs parties d'alors ne comptent pas dans celle-ci).
+function partiesDeLaRencontre(parties, evenement, noir, blanc, ronde) {
+  const memeRonde = (resume) => ronde === undefined || resume.ronde === ronde;
   const memesJoueurs = (resume) => (resume.noir === noir && resume.blanc === blanc) || (resume.noir === blanc && resume.blanc === noir);
-  return parties.filter(({ resume }) => resume && resume.evenement === evenement && memesJoueurs(resume));
+  return parties.filter(({ resume }) => resume && resume.evenement === evenement && memesJoueurs(resume) && memeRonde(resume));
 }
 
 // Toutes les parties de la rencontre dans un seul fichier (saab, 2026-12-11 : « Regrouper les fichiers des parties en

@@ -531,7 +531,7 @@
       <!-- Phase 35 : l'historique des joueurs (interface/historique-joueurs.js). -->
       <button id="bouton-historique-joueurs" class="bouton-dialogue" type="button" title="G/N/P et records de chaque joueur, humain ou machine">Histo joueurs</button>
       <!-- Le tournoi suisse (saab, 2026-12-10 ; interface/tournoi.js). -->
-      <button id="bouton-tournoi" class="bouton-dialogue" type="button" title="Tournoi suisse : les noms, les rencontres de chaque ronde, les résultats, le classement">Tournoi</button>
+      <button id="bouton-tournoi" class="bouton-dialogue" type="button" title="Tournoi (suisse, toutes rondes, élimination directe) : les noms, les rencontres de chaque ronde, les résultats, le classement">Tournoi</button>
       <button id="bouton-fermer-mes-parties" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
     </div>
   </dialog>
@@ -658,7 +658,7 @@
   <!-- Le tournoi suisse (saab, 2026-12-10 : « on entre les noms ça affiche les rencontres, on rentre les résultats,
        etc... ») : interface/tournoi.js, moteur/tournoi-suisse.js. -->
   <dialog id="dialogue-tournoi" class="dialogue dialogue-grand">
-    <h2>Tournoi suisse</h2>
+    <h2>Tournoi</h2>
     <div id="inscription-tournoi">
       <input id="nom-tournoi" type="text" maxlength="40" autocomplete="off" placeholder="Nom du tournoi (vide : la date)" title="Le nom du tournoi ; vide : la date du jour" />
       <!-- Le lieu (saab, 2026-12-10) : pour retrouver les tournois d'un meme lieu dans Mes tournois. -->
@@ -685,9 +685,19 @@
         <p class="note-reglages">Un joueur par ligne ; son niveau après deux-points, s'il est connu (Ana : Verte, Bob : 2e Dan). Les ceintures des joueurs entraînés sur cet appareil se complètent seules.</p>
       </details>
       <button id="bouton-ranger-tournoi" class="bouton-dialogue" type="button" title="Range les joueurs du plus haut niveau au plus bas (ceux sans ceinture connue à la fin), et écrit les ceintures connues sur cet appareil">Ranger par niveau</button>
+      <button id="bouton-tirer-tournoi" class="bouton-dialogue" type="button" title="Mélange la liste au hasard : son ordre fait les poules, les têtes de série, et la ronde 1 du suisse">Tirer au sort</button>
+      <!-- Saab, 2026-12-12 : « plusieurs formats de tournoi, est ce qu'on pourrait en ajouter à suisse » (interface/tournoi-systeme.js). -->
+      <label class="ligne-reglage" title="Suisse : des adversaires du même nombre de points. Toutes rondes : chacun contre tous. Élimination directe : une rencontre perdue élimine">
+        Système
+        <select id="systeme-tournoi"><option value="suisse">Suisse</option><option value="toutesRondes">Toutes rondes (poules)</option><option value="elimination">Élimination directe</option></select>
+      </label>
       <label class="ligne-reglage" title="Le nombre de rondes du suisse ; KAAH en conseille selon le nombre de joueurs">
         Rondes
         <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="rondes-tournoi" type="number" min="1" step="1" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
+      </label>
+      <label class="ligne-reglage" title="1 : tous dans la même poule. Plusieurs : au moins 3 joueurs chacune, les premiers de la liste répartis entre elles ; la phase finale réunit ensuite leurs premiers">
+        Poules
+        <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="poules-tournoi" type="number" min="1" step="1" value="1" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
       </label>
       <!-- Le plateau : les billes d'une victoire, comptees au gagnant d'un abandon (saab, 2026-12-10). -->
       <label class="ligne-reglage" title="Un abandon, un temps écoulé ou un forfait compte au gagnant les billes d'une victoire : 6 à l'Abalone, 10 au Grand Abalone">
@@ -716,6 +726,11 @@
         Pendules
         <button id="pendules-tournoi" class="bouton-dialogue" type="button">sans limite</button>
       </label>
+      <!-- Saab, 2026-12-12 : le Berserk « en tournoi avec avantage de point » (interface/tournoi-berserk.js). -->
+      <label class="ligne-reglage" title="Avec une pendule, avant son premier coup, un joueur touche les ciseaux près de sa pendule : il laisse la moitié de son temps et ses bonus, et sa victoire vaut plus (partie d'au moins 7 coups)">
+        Berserk
+        <select id="berserk-tournoi"><option value="0">aucun point en plus</option><option value="0.5" selected>+½ point par victoire</option><option value="1">+1 point par victoire</option></select>
+      </label>
       <!-- Saab, 2026-12-11 : « le 1er qui gagne les 2 camp qui met fin à la table » ; par ronde (interface/tournoi-format.js). -->
       <label class="ligne-reglage" title="Gagner dans chaque camp : les couleurs alternent, la rencontre finit dès qu'un joueur a gagné avec Noir et avec Blanc ; elle vaut 1 point. Chaque ronde peut changer de format">
         Rencontre
@@ -726,9 +741,9 @@
         <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="parties-max-tournoi" type="number" min="2" max="20" step="1" value="6" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
       </label>
       <p id="conseil-tournoi" class="note-reglages"></p>
-      <p class="note-reglages">À chaque ronde, chacun joue un adversaire du même nombre de points, jamais deux fois le même. Nombre impair : un exempt, qui marque 1 point.</p>
+      <p id="explication-systeme-tournoi" class="note-reglages"></p>
       <p id="message-tournoi" class="note-reglages message-tournoi"></p>
-      <button id="bouton-commencer-tournoi" class="bouton-dialogue bouton-a-faire" type="button" title="Inscrit les joueurs et affiche les rencontres de la ronde 1">Apparier la ronde 1</button>
+      <button id="bouton-commencer-tournoi" class="bouton-dialogue bouton-a-faire" type="button" title="Inscrit les joueurs et affiche leurs rencontres">Apparier la ronde 1</button>
     </div>
     <div id="deroulement-tournoi" hidden>
       <div id="onglets-tournoi" class="ligne-onglets-entrainement"></div>
@@ -747,6 +762,17 @@
       <button id="bouton-liste-tournois" class="bouton-dialogue" type="button" title="Tous les tournois de cet appareil : chercher (lieu, nom, joueur…), trier, rouvrir">Mes tournois</button>
       <button id="bouton-nouveau-tournoi" class="bouton-dialogue" type="button" title="Commence un autre tournoi ; celui-ci reste dans Mes tournois">Nouveau tournoi</button>
       <button id="bouton-fermer-tournoi" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
+    </div>
+  </dialog>
+
+  <!-- Le recapitulatif avant d'apparier (interface/tournoi-recapitulatif.js). -->
+  <dialog id="dialogue-recapitulatif-tournoi" class="dialogue">
+    <h2>Vérifiez le tournoi</h2>
+    <table class="tableau-recapitulatif"><tbody class="lignes-recapitulatif"></tbody></table>
+    <p class="note-reglages oublis-recapitulatif"></p>
+    <div class="boutons-dialogue-cote-a-cote">
+      <button class="bouton-dialogue bouton-corriger-recapitulatif" type="button" title="Revient au formulaire sans rien perdre">Corriger</button>
+      <button class="bouton-dialogue bouton-a-faire bouton-confirmer-recapitulatif" type="button" title="Commence le tournoi avec ces réglages et affiche les rencontres">Confirmer</button>
     </div>
   </dialog>
 
@@ -1025,6 +1051,7 @@
       <p><button type="button" data-mot="Ajouts" data-point="aide-les-jeux-d-ajouts-p1-p2">Ajouts</button> Des réglages en plus d'une IA : Sv, Ec, Ef…</p>
       <p><button type="button" data-mot="Annuler" data-point="aide-annuler">Annuler</button> Supprimer le dernier coup.</p>
       <p><button type="button" data-mot="Base de coups" data-point="aide-reglages-la-base-de-coups">Base de coups</button> Les coups déjà joués dans beaucoup de parties.</p>
+      <p><button type="button" data-mot="Berserk" data-point="aide-berserk">Berserk</button> ✂ La moitié de son temps en moins ; en tournoi, sa victoire vaut plus.</p>
       <p><button type="button" data-mot="Branche" data-point="aide-les-branches">Branche</button> Une autre suite, jouée depuis une position passée.</p>
       <p><button type="button" data-mot="Buchholz" data-point="aide-tournoi-classement">Buchholz</button> La somme des points des adversaires : départage un tournoi.</p>
       <p data-icones="bouton-entrainement"><button type="button" data-mot="Ceinture" data-point="aide-ceinture">Ceinture</button> Un grade à gagner contre la machine.</p>
@@ -1069,7 +1096,7 @@
       <p data-icones="bouton-solveur-position"><button type="button" data-mot="Solveur" data-point="aide-bravo-ou-pas">Solveur</button> Ce qui vérifie la solution d'un puzzle.</p>
       <p><button type="button" data-mot="Suggestion" data-point="aide-demander-un-coup-a-la-machine">Suggestion</button> Un coup proposé par la machine.</p>
       <p><button type="button" data-mot="Sumito" data-point="aide-les-versions-1-a-5">Sumito</button> Pousser des billes adverses : 2 contre 1, 3 contre 1, 3 contre 2.</p>
-      <p><button type="button" data-mot="Tournoi" data-point="aide-tournoi-suisse">Tournoi</button> Un tournoi suisse : jamais deux fois le même adversaire.</p>
+      <p><button type="button" data-mot="Tournoi" data-point="aide-tournoi-suisse">Tournoi</button> Suisse, toutes rondes (poules) ou élimination directe.</p>
       <p data-icones="bouton-variantes"><button type="button" data-mot="Variantes" data-point="aide-variantes-et-puzzles">Variantes</button> Les positions de départ.</p>
     </details>
 
@@ -1265,6 +1292,24 @@
           Le petit cadre contre la pendule : le <b>temps total</b> de ce camp.<br>
           Il va jusqu'au coup regardé.</p>
       </details>
+      <details id="aide-berserk" class="aide-point">
+        <summary><span>Berserk (les ciseaux ✂)</span></summary>
+        <p>Pour donner de l’avance à l’autre joueur, à la pendule (pas en Chrono).<br>
+          Touchez les ciseaux près de votre pendule.<br>
+          Vous perdez la moitié de votre temps, et vos bonus (ou votre délai).<br>
+          Les ciseaux passent en orange ; avant le début de la partie, touchez-les encore pour annuler.<br>
+          Dès le premier coup de la partie, c’est définitif : on ne reprend plus son temps.<br>
+          KAAH demande alors de confirmer, contre un toucher par erreur.</p>
+        <p>En partie libre : quand vous voulez, par exemple si vous avez trop de temps contre un débutant.<br>
+          En tournoi : seulement avant votre premier coup ; ensuite les ciseaux sont grisés.<br>
+          Exception : 1 minute + 2 s devient 1 minute sans bonus.<br>
+          Une machine ne le prend jamais.</p>
+        <p>En tournoi, une victoire en Berserk vaut ½ point ou 1 point de plus, au choix de l’organisateur (Berserk, à la création ou dans Infos).<br>
+          La partie doit avoir au moins 7 coups.<br>
+          Au format « gagner dans chaque camp », une seule fois par rencontre, et seulement au gagnant de la rencontre.<br>
+          En élimination directe et en phase finale, il n’y a pas de points : il ne rapporte rien.<br>
+          Résultat noté à la main : touchez ✂ à côté du gagnant.</p>
+      </details>
       <details class="aide-point">
         <summary><span>Le vert : votre réponse est attendue</span></summary>
         <p>Vos billes jouables, sous un léger voile vert.<br>
@@ -1380,8 +1425,8 @@
           Un toucher en remet un.</p>
       </details>
       <details id="aide-tournoi-suisse" class="aide-point">
-        <summary data-icones="bouton-mes-parties"><span>Mes parties : un tournoi suisse</span></summary>
-        <p>Touchez <b>Tournoi</b> : un tournoi suisse, jamais deux fois le même adversaire.<br>
+        <summary data-icones="bouton-mes-parties"><span>Mes parties : un tournoi</span></summary>
+        <p>Touchez <b>Tournoi</b> : suisse, toutes rondes (poules) ou élimination directe.<br>
           Tout est expliqué dans le chapitre Tournoi :</p>
         <p><button type="button" class="lien-aide" data-point="aide-tournoi-creer">Créer le tournoi</button><br>
           <button type="button" class="lien-aide" data-point="aide-tournoi-handicap">Le handicap</button><br>
@@ -1591,7 +1636,7 @@
           le profil d'affichage choisi le retient.</p>
         <p><b>À l'ouverture</b> (Affichage) : une coche par fenêtre.<br>
           – l'Aide ;<br>
-          – le nom des icônes ;<br>
+          – le nom des icônes (décoché au départ : ☰ les montre) ;<br>
           – Mes parties, s'il y a une partie en cours.<br>
           L'Aide s'ouvre toujours après une nouvelle version.</p>
       </details>
@@ -1971,6 +2016,7 @@
         <p>Il est dans Nouvelle partie, Variantes et PZL.<br>
           <b>Pendule</b> le change en cours de partie.<br>
           Une nouvelle partie propose le type de la précédente.<br>
+          Après une partie de Tournoi ou une Ceinture, une nouvelle partie propose Amical ; la Revanche d’un Tournoi reste en Tournoi.<br>
           Revanche et Same le gardent.</p>
       </details>
       <details class="aide-point">
@@ -3164,17 +3210,28 @@
           <b>Variante</b> : la position de départ ; touchez-la pour la liste des variantes du plateau, son petit plateau s'affiche à côté.<br>
           Chaque champ propose les noms déjà utilisés : Ville, ceux du pays choisi ; Club, ceux de la ville.<br>
           Les premières lettres tapées ne gardent que les noms qui commencent ainsi ; touchez-en un pour le choisir.</p>
-        <p>Choisissez les rondes (le conseil s'affiche).<br>
+        <p><b>Système</b>, au choix :<br>
+          <b>Suisse</b> : à chaque ronde, un adversaire du même nombre de points, jamais deux fois le même.<br>
+          <b>Toutes rondes</b> : chacun joue contre tous ; idéal de 4 à 10 joueurs.<br>
+          Avec plusieurs <b>Poules</b>, chacun joue contre ceux de sa poule ; la phase finale réunit ensuite les premiers.<br>
+          <b>Élimination directe</b> : une rencontre perdue élimine, jusqu’à la finale.<br>
+          <b>Tirer au sort</b> mélange la liste : son ordre fait les poules et les têtes de série.</p>
+        <p>En suisse, choisissez les rondes (le conseil s'affiche).<br>
           Et les parties par rencontre : 2 pour l'aller et la revanche.<br>
           Puis <b>Apparier la ronde 1</b>.</p>
+        <p>Un récapitulatif s’ouvre avant d’apparier : en orange, ce qui n’est pas rempli.<br>
+          <b>Corriger</b> revient au formulaire ; <b>Confirmer</b> commence le tournoi.</p>
         <p>Ou une <b>Rencontre</b> « Gagner 1 fois (ou 2 fois) dans chaque camp » :<br>
           les couleurs alternent, et la rencontre finit dès qu’un joueur a gagné avec Noir et avec Blanc.<br>
           Elle vaut 1 point ; les parties s’ajoutent une à une dans la ronde.<br>
           <b>Parties au plus</b> : atteint sans vainqueur, le départage du Classement décide (sinon, nulle).<br>
           Chaque ronde garde le format de la précédente ; changez-le en tête de la ronde, avant d’y noter un résultat.</p>
-        <p>À chaque ronde, on joue un adversaire du même nombre de points.<br>
-          Jamais deux fois le même.<br>
-          Nombre impair : un exempt, qui marque les points d'une victoire.</p>
+        <p>Nombre impair, en suisse : un exempt, qui marque les points d'une victoire.<br>
+          En toutes rondes : chacun se repose une fois, sans point.<br>
+          En élimination directe : les premiers de la liste passent le premier tour sans jouer.</p>
+        <p><b>Marathon</b> : une variante différente à chaque ronde.<br>
+          En tête de la ronde, touchez <b>Variante de la ronde</b> et choisissez-la, avant d’y noter un résultat.<br>
+          Les autres rondes gardent celle du tournoi ; les QR et ▶ suivent.</p>
         <p>Le tournoi commencé, l'onglet <b>Infos</b> corrige tout : nom, lieu, variante, nom et niveau de chaque joueur.<br>
           Un joueur absent ne s'enlève pas (il a déjà des rencontres) : notez Forfait.</p>
       </details>
@@ -3254,16 +3311,18 @@
         <p>Les points d’abord ; à égalité, le <b>départage</b>, réglé en haut de l’onglet Classement.<br>
           Cochez les critères voulus, et montez-les avec ↑ : le plus haut compte d’abord.</p>
         <p><b>Buchholz</b> : la somme des points des adversaires rencontrés ; avoir affronté les plus forts passe devant.<br>
+          <b>Sonneborn</b> (toutes rondes, à la place de Buchholz) : les points des adversaires battus, la moitié de ceux des nulles.<br>
           <b>Billes</b> : éjectées moins perdues. Gagner en perdant peu, perdre en prenant beaucoup.<br>
           <b>Temps</b> : le temps joué sur toutes ses parties ; le moins passe devant.<br>
           <b>Coups</b> : gagner en peu de tours, perdre en tenant longtemps.<br>
           Temps et coups ne comptent que les parties jointes (📄) ou reçues par QR.<br>
           Par défaut : Buchholz, puis Billes.</p>
-        <p><b>Phase finale</b> (facultative) : le suisse fini, le Classement propose de la commencer.<br>
+        <p><b>Phase finale</b> (facultative, après un suisse ou des toutes rondes) : toutes les rondes notées, le Classement propose de la commencer.<br>
           Les 2, 4 ou 8 premiers, en élimination directe : le 1er contre le dernier qualifié, le mieux classé avec Noir.<br>
           Chaque match se joue en « gagner dans chaque camp » ; à égalité parfaite au maximum, le mieux classé passe.<br>
           <b>Tour suivant</b> apparie les gagnants, jusqu’à la finale ; son gagnant est le vainqueur du tournoi.<br>
-          Le classement du suisse ne compte pas la phase finale.<br>
+          Le classement des rondes ne compte pas la phase finale.<br>
+          Avec des poules, les premiers de chacune d’abord ; deux joueurs de la même poule ne se retrouvent pas au premier tour.<br>
           Un qualifié doit partir ? Cochez-le absent avant de commencer : le suivant du classement prend sa place.</p>
       </details>
       <details id="aide-tournoi-fichiers" class="aide-point">
@@ -3303,7 +3362,8 @@
           Le plateau ne bouge jamais.<br>
           Les noms, les coordonnées et les fenêtres se lisent de chaque côté.<br>
           À gauche du plateau, de bas en haut.<br>
-          À droite, de haut en bas.</p>
+          À droite, de haut en bas.<br>
+          Les questions d’ANNULER et du Berserk se tournent vers celui qui a touché.</p>
         <p>Menu ☰ déplié : les libellés se tournent vers Blanc quand c'est à lui.</p>
       </details>
       <details class="aide-point">
@@ -5126,6 +5186,7 @@
   <script src="./moteur/notation.js"></script>
   <script src="./moteur/notation-coup.js"></script>
   <script src="./moteur/pendules.js"></script>
+  <script src="./moteur/berserk.js"></script>
   <script src="./moteur/sauvegarde.js"></script>
   <script src="./moteur/sauvegarde-lecture.js"></script>
   <script src="./moteur/nom-partie.js"></script>
@@ -5190,7 +5251,10 @@
   <script src="./moteur/tournoi-suisse-appariement.js"></script>
   <script src="./moteur/tournoi-suisse-resultats.js"></script>
   <script src="./moteur/tournoi-format.js"></script>
+  <script src="./moteur/tournoi-toutes-rondes.js"></script>
   <script src="./moteur/tournoi-finale.js"></script>
+  <script src="./moteur/tournoi-elimination.js"></script>
+  <script src="./moteur/tournoi-marathon.js"></script>
   <script src="./moteur/tournois-liste.js"></script>
   <script src="./moteur/tournoi-inscription.js"></script>
   <script src="./moteur/tournoi-verification.js"></script>
@@ -5268,6 +5332,7 @@
   <script src="./rendu/ejections-apercu.js"></script>
   <script src="./rendu/pendule.js"></script>
   <script src="./rendu/pendule-horizontale.js"></script>
+  <script src="./rendu/bouton-berserk.js"></script>
   <script src="./rendu/place-options-fin.js"></script>
   <script src="./rendu/courroie.js"></script>
   <script src="./rendu/corde.js"></script>
@@ -5280,6 +5345,7 @@
   <script src="./rendu/conseils.js"></script>
   <script src="./rendu/menaces.js"></script>
   <script src="./interface/pendules.js"></script>
+  <script src="./interface/berserk.js"></script>
   <script src="./interface/profils-ia.js"></script>
   <script src="./interface/profils-kaiga.js"></script>
   <script src="./interface/noms-profils-ia.js"></script>
@@ -5314,6 +5380,10 @@
   <script src="./interface/tournoi-classement.js"></script>
   <script src="./interface/tournoi-format.js"></script>
   <script src="./interface/tournoi-finale.js"></script>
+  <script src="./interface/tournoi-systeme.js"></script>
+  <script src="./interface/tournoi-marathon.js"></script>
+  <script src="./interface/tournoi-berserk.js"></script>
+  <script src="./interface/tournoi-recapitulatif.js"></script>
   <script src="./interface/tournoi-pendules.js"></script>
   <script src="./interface/tournoi-handicap.js"></script>
   <script src="./interface/tournoi-resultats.js"></script>
@@ -5607,6 +5677,7 @@
       const pendulesReprises = donneesReprises?.Chrono && {
         tempsNoir: donneesReprises.Chrono.total_p1_remaining ?? reglagesPendules.tempsInitial,
         tempsBlanc: donneesReprises.Chrono.total_p2_remaining ?? reglagesDuCamp(reglagesPendules, 'blanc').tempsInitial,
+        berserk: donneesReprises.Berserk, // moteur/berserk.js
       };
       const arbreDepart = donneesReprises ? donneesVersArbre(donneesReprises) : undefined;
       // Plateau retourne de 180 degres (Revanche en face-a-face, phase 20bis, moteur/revanche.js).
@@ -5631,7 +5702,7 @@
       const essai = donneesReprises?.Essai === true;
       // Partie recue : le prefixe de son expediteur (saab, 2026-10-06), voir l'import.
       const prefixe = typeof donneesReprises?.Prefixe === 'string' ? donneesReprises.Prefixe : '';
-      return { positionChoisie, dateDebut, evenement, variantName, joueurs, reglagesPendules, pendulesReprises, arbreDepart, plateauRetourne, campsInverses, machines: machines ?? { noir: null, blanc: null }, essai, prefixe };
+      return { positionChoisie, dateDebut, evenement, variantName, joueurs, reglagesPendules, pendulesReprises, arbreDepart, plateauRetourne, campsInverses, machines: machines ?? { noir: null, blanc: null }, essai, prefixe, rondeDuTournoi: (donneesReprises ? donneesReprises.RondeDuTournoi : positionChoisie?.rondeDuTournoi) ?? null };
     }
 
     let donneesReprises = chargerPartieActive();
@@ -5647,7 +5718,7 @@
       donneesReprises = null;
       etatDepart = construireDonneesDepart(null);
     }
-    const { positionChoisie, dateDebut, variantName, joueurs, reglagesPendules, pendulesReprises, arbreDepart, plateauRetourne, campsInverses, machines, essai, prefixe } =
+    const { positionChoisie, dateDebut, variantName, joueurs, reglagesPendules, pendulesReprises, arbreDepart, plateauRetourne, campsInverses, machines, essai, prefixe, rondeDuTournoi } =
       etatDepart;
     // Le nom et la machine qui ont joue une partie finie, quand on change ensuite de machine ou de nom (moteur/revanche.js).
     let identiteGardee = RIEN_DE_GARDE;
@@ -6429,7 +6500,7 @@
             plateauRetourne: suite.plateauRetourne,
             machines: suite.machines,
             optionsPrecedentes: finie,
-            evenement: typeDePartieAReproposer(evenement), // une serie de Test reste en Test (interface/type-de-partie.js)
+            evenement: typeDeLaRevanche(evenement), // une serie de Test reste en Test (interface/type-de-partie.js)
             plateau: formeDuPlateau().nom, // une Revanche de Grand Abalone en reste une (phase 37)
           });
           if (refaite) supprimerPartieNommee(obtenirIdPartieActive());
@@ -6933,6 +7004,7 @@
         finDePartie,
         plateauRetourne: plateauRetourneVoulu,
         campsInverses,
+        rondeDuTournoi, // partie d'une table de tournoi (moteur/tournoi-table.js)
         // Les deux compteurs EN DIRECT, ecrits dans `Chrono` (voir
         // moteur.arbreVersDonnees) : c'est ce que `pendulesReprises`
         // plus haut relit au prochain demarrage, pour ne plus jamais
@@ -7064,7 +7136,7 @@
       // Une machine inscrite au tournoi joue sa partie (interface/tournoi-machines.js), sous son nom du tournoi.
       // Les pendules du tournoi (interface/tournoi-pendules.js), sinon celles d'une partie neuve.
       const pendules = choisie.reglagesPendules ? { reglagesPendules: choisie.reglagesPendules } : {};
-      definirPositionDepartSuivante(choisie.position, choisie.nom, { joueurs: choisie.joueurs, evenement: choisie.evenement, plateau: choisie.plateau, machines: choisie.machines ?? null, nomsDuTournoi: true, ...pendules });
+      definirPositionDepartSuivante(choisie.position, choisie.nom, { joueurs: choisie.joueurs, evenement: choisie.evenement, plateau: choisie.plateau, machines: choisie.machines ?? null, nomsDuTournoi: true, rondeDuTournoi: choisie.ronde, ...pendules });
       oublierPartieActive();
       demarrerRechargement();
     }
@@ -7692,10 +7764,16 @@
         lieu: ['pays-tournoi', 'ville-tournoi', 'club-tournoi'].map((id) => document.getElementById(id)),
         noms: document.getElementById('noms-tournoi'),
         ranger: document.getElementById('bouton-ranger-tournoi'),
+        tirer: document.getElementById('bouton-tirer-tournoi'),
+        systeme: document.getElementById('systeme-tournoi'),
+        poules: document.getElementById('poules-tournoi'),
+        explication: document.getElementById('explication-systeme-tournoi'),
         rondes: document.getElementById('rondes-tournoi'),
         parties: document.getElementById('parties-tournoi'),
         format: document.getElementById('format-tournoi'),
         pendules: document.getElementById('pendules-tournoi'),
+        berserk: document.getElementById('berserk-tournoi'),
+        recapitulatif: document.getElementById('dialogue-recapitulatif-tournoi'),
         // La boite des pendules habituelle (interface/pendules-mode.js), pour le tournoi (interface/tournoi-pendules.js).
         choisirLesPendules: (valeurs) => choixModePendules.ouvrir(valeurs ?? REGLAGES_PENDULES_PAR_DEFAUT),
         partiesMax: document.getElementById('parties-max-tournoi'),

@@ -8,10 +8,18 @@
 // buchholz : les points des adversaires ; billes : ejectees moins perdues (gagner en en perdant peu, perdre en en
 // prenant beaucoup) ; temps : le temps joue, le moins passe devant ; coups : gagner en peu de tours, perdre en beaucoup
 // (saab : « et aussi pour les perdues si il a tenu le plus longtps »).
-const CRITERES_DE_DEPARTAGE = ['buchholz', 'billes', 'temps', 'coups'];
-const DEPARTAGE_PAR_DEFAUT = ['buchholz', 'billes'];
+// En toutes rondes, tous ont les memes adversaires : le Buchholz n'y dit rien ; le sonneborn (Sonneborn-Berger, celui des
+// echecs) le remplace : les points des adversaires battus, la moitie de ceux des nulles — battre les mieux classes
+// passe devant. A plusieurs parties par rencontre : les points pris a chacun, multiplies par les siens.
+const CRITERES_PAR_SYSTEME = { suisse: ['buchholz', 'billes', 'temps', 'coups'], toutesRondes: ['sonneborn', 'billes', 'temps', 'coups'], elimination: ['billes', 'temps', 'coups'] };
+// En elimination directe, le departage ne sert qu'a un match arrive au maximum de parties (moteur/tournoi-format.js).
+const systemeDuTournoi = (tournoi) => tournoi.systeme ?? 'suisse';
+const criteresPossibles = (tournoi) => CRITERES_PAR_SYSTEME[systemeDuTournoi(tournoi)];
+// Les criteres coches, dans leur ordre ; par defaut les deux premiers du systeme.
+const criteresDuTournoi = (tournoi) => (tournoi.departage ?? criteresPossibles(tournoi).slice(0, 2)).filter((critere) => criteresPossibles(tournoi).includes(critere));
 const ECARTS_DE_DEPARTAGE = {
   buchholz: (a, b) => b.buchholz - a.buchholz,
+  sonneborn: (a, b) => b.sonneborn - a.sonneborn,
   billes: (a, b) => b.billes - a.billes,
   temps: (a, b) => a.temps - b.temps,
   coups: (a, b) => b.coups - a.coups,
@@ -30,14 +38,16 @@ function ajouterLeTempsEtLesCoups(bilans, resultat, noir, blanc) {
 }
 
 // A egalite parfaite, le meme rang (et l'ordre d'inscription).
-function classementDuTournoi(tournoi) {
+// `joueurs` : tous, ou ceux d'une poule (moteur/tournoi-toutes-rondes.js).
+function classementDuTournoi(tournoi, joueurs = tournoi.joueurs) {
   const bilans = bilansDesJoueurs(tournoi);
-  const lignes = tournoi.joueurs.map((nom) => {
+  const lignes = joueurs.map((nom) => {
     const bilan = bilans[nom];
     const buchholz = bilan.adversaires.reduce((somme, adversaire) => somme + bilans[adversaire].points, 0);
-    return { nom, points: bilan.points, buchholz, billes: bilan.billesPour - bilan.billesContre, temps: bilan.temps, coups: bilan.coups, parties: bilan.parties };
+    const sonneborn = Object.entries(bilan.pointsContre).reduce((somme, [adversaire, points]) => somme + points * bilans[adversaire].points, 0);
+    return { nom, points: bilan.points, buchholz, sonneborn, billes: bilan.billesPour - bilan.billesContre, temps: bilan.temps, coups: bilan.coups, parties: bilan.parties };
   });
-  const criteres = (tournoi.departage ?? DEPARTAGE_PAR_DEFAUT).filter((critere) => ECARTS_DE_DEPARTAGE[critere]);
+  const criteres = criteresDuTournoi(tournoi);
   const comparer = (a, b) => b.points - a.points || criteres.reduce((ecart, critere) => ecart || ECARTS_DE_DEPARTAGE[critere](a, b), 0);
   lignes.sort(comparer); // stable : l'ordre d'inscription departage le reste
   lignes.forEach((ligne, index) => {

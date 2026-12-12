@@ -255,6 +255,7 @@ function demarrerPartie(
   // Declare ICI, avant tout affichage : le premier actualiserAffichagePartie de
   // l'initialisation le lit deja.
 
+  let boutonsBerserk = null;
   const pendules = demarrerPendules(reglagesPendules, elementsPendules, (camp) => {
     jouerSon?.('game_over');
     perteAuTemps = { camp, chemin: arbre.chemin };
@@ -630,7 +631,8 @@ function demarrerPartie(
     // bloque comme d'habitude sauf en Test »).
     return annulationsPermises > 0 || !noeudCourant(arbre).estOrigine || Boolean(arbre.lignePrincipaleLibre);
   }
-  elementsNavigation.annuler.addEventListener('click', () => {
+  // `versLeHaut` : demande par le joueur du haut (interface/confirmation.js).
+  function annulerLeDernierCoup(versLeHaut) {
     if (!peutAnnuler()) return;
     demanderConfirmation('Annuler le dernier coup ? Cette action est irréversible.', () => {
       const surLaLigneJouee = noeudCourant(arbre).estOrigine;
@@ -643,12 +645,14 @@ function demarrerPartie(
         annulationsPermises = Math.max(0, annulationsPermises - 1);
         actualiserBoutonsNavigation();
       }
-    });
-  });
+    }, undefined, {}, { versLeHaut });
+  }
+  elementsNavigation.annuler.addEventListener('click', () => annulerLeDernierCoup(false));
   // Le bouton Annuler de chaque joueur, sur sa ligne (rendu/ligne-joueur.js,
   // saab 2026-10-02) : le meme geste que le bouton Annuler, garde cache.
   svg.addEventListener('click', (evenement) => {
-    if (evenement.target.closest('.bouton-annuler-joueur')) elementsNavigation.annuler.click();
+    const bouton = evenement.target.closest('.bouton-annuler-joueur');
+    if (bouton) annulerLeDernierCoup(bouton.closest('.nom-joueur').classList.contains('nom-joueur-en-haut'));
   });
 
   function gererClic(notation) {
@@ -938,7 +942,18 @@ function demarrerPartie(
       joueurAuTrait: noeud.etat.joueurAuTrait,
       cumul: tempsCumules(arbre),
     });
+    boutonsBerserk?.actualiser();
   }
+
+  // Les ciseaux de chaque joueur (interface/berserk.js).
+  boutonsBerserk = demarrerLesBoutonsBerserk(svg, {
+    obtenirArbre: () => arbre,
+    pendules,
+    auBoutDeLaPartie: () => cheminEgal(arbre.chemin, arbre.cheminOrigine) && finDeLaPartie(arbre) === null,
+    surChangement: () => notifierChangement(),
+    demanderConfirmation,
+  });
+  boutonsBerserk.actualiser();
 
   // Met a jour le nom de chaque camp (tour/trait/resultat, voir
   // rendu.actualiserTrait) et les pistes d'ejection — tout ce que
@@ -1075,8 +1090,11 @@ function demarrerPartie(
     changerModePendule: (nouveauxReglages) => {
       const applique = pendules.changerMode(nouveauxReglages);
       if (applique) notifierChangement();
+      boutonsBerserk.actualiser();
       return applique;
     },
+    // Une machine ne prend pas le Berserk (interface/ia.js) ; `predicat(camp)`.
+    definirMachinesSansBerserk: (predicat) => boutonsBerserk.definirMachines(predicat),
     jouerCoupTexte,
     // Aller a un coup, comme un clic dans la Sequence (Reflexion IA, interface/reflexion-ia.js).
     sauterVersNoeud,

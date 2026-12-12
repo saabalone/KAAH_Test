@@ -8082,3 +8082,30 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 /* La phase finale annoncee avant la fin du suisse (interface/tournoi-finale.js) : en italique, lisible
    (saab, 2026-12-11 : grisee, « trop sombre »). */
 .phase-finale-a-venir { font-style: italic; color: inherit; }
+
+/* La variante d'une ronde, repliee en tete de la ronde (interface/tournoi-marathon.js). */
+.variante-de-la-ronde { margin: 4px 0; }
+.variante-de-la-ronde summary { cursor: pointer; }
+/* Le classement de chaque poule (interface/tournoi-classement.js). */
+.titre-de-la-poule { margin: 8px 0 2px; font-size: 1em; }
+/* Les reglages des autres systemes (interface/tournoi-systeme.js) : caches, malgre le display des lignes. */
+#dialogue-tournoi .ligne-reglage[hidden] { display: none; }
+
+/* Le bouton Berserk, des ciseaux pres de la pendule (rendu/bouton-berserk.js) : gris entoure de vert, orange une fois pris. */
+.bouton-berserk { cursor: pointer; }
+.bouton-berserk-cache { display: none; }
+.bouton-berserk-fige { cursor: default; }
+.bouton-berserk-fige:not(.bouton-berserk-actif) { opacity: 0.35; }
+.bouton-berserk-toucher { fill: transparent; }
+.bouton-berserk-fond { fill: #4a4a4a; stroke: #3fcf7a; stroke-width: 0.8; }
+.bouton-berserk-dessin { stroke: #ffffff; pointer-events: none; }
+.bouton-berserk-actif .bouton-berserk-fond { fill: #c96a00; stroke: #ffffff; }
+/* Le Berserk d'une partie de tournoi, pres du gagnant (interface/tournoi-berserk.js). */
+.berserk-tournoi { display: none; background: none; border: 1px solid #777; border-radius: 4px; color: inherit; cursor: pointer; padding: 0 4px; margin-left: 2px; }
+.vainqueur-tournoi + .berserk-tournoi { display: inline-block; }
+.berserk-tournoi.bouton-actif { background: #c96a00; color: #fff; }
+#contenu-tournoi:not(.avec-berserk) .berserk-tournoi { display: none; }
+/* Le recapitulatif avant d'apparier (interface/tournoi-recapitulatif.js) : les champs vides en orange. */
+.tableau-recapitulatif th { text-align: left; padding-right: 12px; font-weight: normal; vertical-align: top; }
+.tableau-recapitulatif td { font-weight: bold; overflow-wrap: anywhere; }
+.champ-oublie :is(th, td), .oublis-recapitulatif { color: #f0a040; }

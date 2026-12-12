@@ -115,10 +115,14 @@ function dessinerPistesEjection(svg, noms = NOMS_PAR_DEFAUT, campDuHaut = 'blanc
     // Lu par rendu/ligne-joueur.js (ou poser « Gagné/Perdu Options »).
     svg.dataset.pendulesHorizontales = 'oui';
     const places = disposerPendulesHorizontales(svg, cadre, limites);
+    dessinerBoutonBerserk(svg, campDuHaut, placeDuBerserkCouche(cadre, places.haut)); // avant les pendules, qui prennent le toucher
+    dessinerBoutonBerserk(svg, campDuBas, placeDuBerserkCouche(cadre, places.bas));
     dessinerPenduleHorizontale(svg, campDuHaut, places.haut);
     dessinerPenduleHorizontale(svg, campDuBas, places.bas);
     return;
   }
+  dessinerBoutonBerserk(svg, campDuHaut, placeDuBerserk(cadre, limites, true));
+  dessinerBoutonBerserk(svg, campDuBas, placeDuBerserk(cadre, limites, false));
   const positionPenduleHaut = positionPendule(limites, true);
   dessinerPendule(svg, campDuHaut, positionPenduleHaut);
   const positionPenduleBas = positionPendule(limites, false);

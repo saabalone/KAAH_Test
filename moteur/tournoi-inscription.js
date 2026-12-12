@@ -86,6 +86,8 @@ function renommerLeJoueurDuTournoi(tournoi, ancien, nouveau) {
   const rondes = tournoi.rondes.map((ronde) => ({
     ...ronde,
     exempt: ronde.exempt ? changer(ronde.exempt) : ronde.exempt,
+    ...(ronde.repos && { repos: ronde.repos.map(changer) }),
+    ...(ronde.tableau && { tableau: ronde.tableau.map(changer) }),
     rencontres: ronde.rencontres.map((rencontre) => ({
       ...rencontre,
       noir: changer(rencontre.noir),
@@ -93,7 +95,9 @@ function renommerLeJoueurDuTournoi(tournoi, ancien, nouveau) {
       ...(rencontre.handicap && { handicap: { ...rencontre.handicap, joueur: changer(rencontre.handicap.joueur) } }),
     })),
   }));
-  return { ...tournoi, joueurs: tournoi.joueurs.map(changer), niveaux, rondes };
+  const poules = tournoi.poules ? { poules: tournoi.poules.map((poule) => poule.map(changer)) } : {};
+  const qualifies = tournoi.qualifiesDeLaFinale ? { qualifiesDeLaFinale: tournoi.qualifiesDeLaFinale.map(changer) } : {};
+  return { ...tournoi, joueurs: tournoi.joueurs.map(changer), niveaux, rondes, ...poules, ...qualifies };
 }
 
 // Son niveau change ; vide : il n'en a plus.

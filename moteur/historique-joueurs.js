@@ -45,6 +45,8 @@ function resumeDeLaPartie(id, donnees) {
     tours: titre.tours,
     demiCoups: cheminPartieDuFichier(donnees.Tree).length,
     statut: titre.statut,
+    ...(donnees.Berserk ? { berserk: Object.keys(donnees.Berserk) } : {}), // moteur/berserk.js
+    ...(donnees.RondeDuTournoi ? { ronde: donnees.RondeDuTournoi } : {}), // partie d'une table de tournoi (moteur/sauvegarde.js)
   };
 }
 

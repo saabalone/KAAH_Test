@@ -107,6 +107,9 @@ function ecoulerTemps(pendules, joueurAuTrait, secondes) {
   };
 }
 
+// Un camp en Berserk (moteur/berserk.js) n'a plus ni bonus ni delai.
+const estEnBerserk = (pendules, camp) => pendules.berserk?.[camp] !== undefined;
+
 // A appeler juste apres qu'un coup soit joue par `joueurQuiAJoue` : ajoute
 // les bonus a son temps (mode pendule), ou, en mode chrono, laisse affiche le
 // temps de son coup et fait partir de zero celui de l'adversaire (KAAWA). Le
@@ -117,12 +120,13 @@ function appliquerBonusDeCoup(pendules, joueurQuiAJoue, ejection) {
   const cleAdverse = joueurQuiAJoue === 'noir' ? 'tempsBlanc' : 'tempsNoir';
   const camps = pendules.camps ?? bonusDesCamps(pendules);
   const adverse = joueurQuiAJoue === 'noir' ? 'blanc' : 'noir';
-  const fin = { delaiRestant: camps[adverse].delai, dureeDernierCoup: pendules.dureeCoupEnCours, dureeCoupEnCours: 0 };
+  const fin = { delaiRestant: estEnBerserk(pendules, adverse) ? 0 : camps[adverse].delai, dureeDernierCoup: pendules.dureeCoupEnCours, dureeCoupEnCours: 0 };
 
   if (pendules.mode === 'chrono') {
     return { ...pendules, [cleAdverse]: 0, ...fin };
   }
 
+  if (estEnBerserk(pendules, joueurQuiAJoue)) return { ...pendules, ...fin };
   const bonus = camps[joueurQuiAJoue].bonusParCoup + (ejection ? camps[joueurQuiAJoue].bonusParEjection : 0);
   return { ...pendules, [cle]: pendules[cle] + bonus, ...fin };
 }
@@ -187,6 +191,7 @@ function reglagesDesPendulesEnCours(reglagesDeDepart, pendules) {
 // coup ou une ejection qui n'ajoute rien n'a rien a annoncer.
 // `camp` : celui dont la pendule porte ce libelle (phase 36 : chacun ses reglages).
 function libellePendule(pendules, camp = 'noir') {
+  if (estEnBerserk(pendules, camp)) return 'Berserk';
   const siens = pendules.camps?.[camp] ?? pendules;
   if (pendules.modeChoisi === 'delai') return `Délai | Coup+${siens.delai}s`;
   if (pendules.modeChoisi === 'bonus') {

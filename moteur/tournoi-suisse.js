@@ -2,7 +2,7 @@
 // suisse, on entre les noms ça affiche les rencontres, on rentre les résultats,
 // etc... »). Pur : interface/tournoi.js le garde et l'affiche.
 // Pas d'import ni d'export (voir moteur/plateau.js) : FORME_ABALONE (moteur/plateau.js), CEINTURES, PREMIER_DAN,
-// CEINTURE_LA_PLUS_HAUTE (moteur/entrainement.js) viennent de fichiers charges avant celui-ci.
+// CEINTURE_LA_PLUS_HAUTE (moteur/entrainement.js), victoireEnBerserk (moteur/berserk.js) viennent de fichiers charges avant celui-ci.
 //
 // Le principe du suisse : a chaque ronde, on joue contre un adversaire du meme
 // nombre de points, jamais deux fois le meme. Choix de saab (2026-12-10) :
@@ -114,7 +114,7 @@ function billesComptees(resultat, billesPourGagner) {
 
 function bilansDesJoueurs(tournoi) {
   const bilans = {};
-  for (const nom of tournoi.joueurs) bilans[nom] = { points: 0, billesPour: 0, billesContre: 0, parties: 0, temps: 0, coups: 0, adversaires: [], couleurs: [], exempte: false };
+  for (const nom of tournoi.joueurs) bilans[nom] = { points: 0, billesPour: 0, billesContre: 0, parties: 0, temps: 0, coups: 0, adversaires: [], pointsContre: {}, couleurs: [], exempte: false };
   for (const { rencontres, exempt, format } of rondesSuisses(tournoi)) {
     if (exempt) {
       bilans[exempt].exempte = true;
@@ -124,6 +124,7 @@ function bilansDesJoueurs(tournoi) {
     for (const rencontre of rencontres) {
       bilans[rencontre.noir].adversaires.push(rencontre.blanc);
       bilans[rencontre.blanc].adversaires.push(rencontre.noir);
+      const avant = { [rencontre.noir]: bilans[rencontre.noir].points, [rencontre.blanc]: bilans[rencontre.blanc].points };
       rencontre.resultats.forEach((resultat, index) => {
         const { noir, blanc } = joueursDeLaPartie(rencontre, index + 1);
         bilans[noir].couleurs.push('noir');
@@ -135,7 +136,7 @@ function bilansDesJoueurs(tournoi) {
         } else if (resultat.fin === FIN_NULLE) {
           bilans[noir].points += POINTS_DE_LA_NULLE;
           bilans[blanc].points += POINTS_DE_LA_NULLE;
-        } else bilans[resultat.vainqueur === 'noir' ? noir : blanc].points += POINTS_PAR_VICTOIRE;
+        } else bilans[resultat.vainqueur === 'noir' ? noir : blanc].points += POINTS_PAR_VICTOIRE + (victoireEnBerserk(resultat) ? (tournoi.pointsDuBerserk ?? 0) : 0);
         bilans[noir].billesPour += billesNoir;
         bilans[noir].billesContre += billesBlanc;
         bilans[blanc].billesPour += billesBlanc;
@@ -145,7 +146,10 @@ function bilansDesJoueurs(tournoi) {
         ajouterLeTempsEtLesCoups(bilans, resultat, noir, blanc);
       });
       const ajouter = (nom, points) => (bilans[nom].points += points);
-      if (format) pointsDuMatch(rencontre, format, tournoi.departage ?? [], tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner, ajouter);
+      if (format) pointsDuMatch(rencontre, format, tournoi.departage ?? [], tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner, ajouter, tournoi.pointsDuBerserk);
+      // Les points pris a cet adversaire : le Sonneborn-Berger (moteur/tournoi-classement.js).
+      bilans[rencontre.noir].pointsContre[rencontre.blanc] = bilans[rencontre.noir].points - avant[rencontre.noir];
+      bilans[rencontre.blanc].pointsContre[rencontre.noir] = bilans[rencontre.blanc].points - avant[rencontre.blanc];
     }
   }
   return bilans;
@@ -161,7 +165,8 @@ function peutApparierLaRondeSuivante(tournoi) {
   return suisses.length === tournoi.rondes.length && suisses.length < tournoi.rondesPrevues && rondeComplete(suisses.at(-1));
 }
 
-const suisseFini = (tournoi) => rondesSuisses(tournoi).length === tournoi.rondesPrevues && rondeComplete(rondesSuisses(tournoi).at(-1));
+// Toutes ses rondes : en toutes rondes (moteur/tournoi-toutes-rondes.js), elles se jouent dans l'ordre qu'on veut.
+const suisseFini = (tournoi) => rondesSuisses(tournoi).length === tournoi.rondesPrevues && rondesSuisses(tournoi).every(rondeComplete);
 
 // Avec une phase finale, fini quand sa finale est decidee (moteur/tournoi-finale.js).
 function tournoiFini(tournoi) {

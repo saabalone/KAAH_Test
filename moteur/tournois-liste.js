@@ -5,7 +5,8 @@
 // Chaque tournoi y reste, fini ou non : commencer un nouveau tournoi n'efface plus l'ancien. Il s'y retrouve par sa
 // cle (cleDuTournoi).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : estUnTournoiLisible (moteur/tournoi-suisse.js), vainqueurDuTournoi (moteur/tournoi-finale.js)
+// Pas d'import ni d'export (voir moteur/plateau.js) : estUnTournoiLisible, rondesSuisses, rondeComplete (moteur/tournoi-suisse.js),
+// systemeDuTournoi (moteur/tournoi-classement.js), vainqueurDuTournoi (moteur/tournoi-finale.js)
 // et FORME_ABALONE, FORME_GRAND_ABALONE (moteur/plateau.js) viennent de fichiers charges avant celui-ci.
 
 // Sa marque unique (donnee a sa creation : deux organisateurs ont chacun leur n° 1), sinon son numero ou son nom
@@ -19,7 +20,9 @@ const plateauDuTournoi = (tournoi) =>
 
 // Sa variante ; sans variante notee, celles des parties jointes (chacune une fois).
 function varianteDuTournoi(tournoi) {
-  if (tournoi.variante) return tournoi.variante;
+  // Celles des rondes aussi (moteur/tournoi-marathon.js).
+  const choisies = [...new Set([tournoi.variante, ...tournoi.rondes.map((ronde) => ronde.variante)].filter(Boolean))];
+  if (choisies.length) return choisies.join(', ');
   const variantes = new Set();
   for (const fichier of tournoi.fichiersDesParties ?? []) {
     try {
@@ -30,6 +33,13 @@ function varianteDuTournoi(tournoi) {
     }
   }
   return [...variantes].sort().join(', ');
+}
+
+// Les rondes appariees, sans la phase finale ; en toutes rondes, appariees des le debut : celles qui sont finies.
+function rondesAvancees(tournoi) {
+  if (systemeDuTournoi(tournoi) === 'elimination') return tournoi.rondes.length;
+  const rondes = rondesSuisses(tournoi);
+  return (systemeDuTournoi(tournoi) === 'toutesRondes' ? rondes.filter(rondeComplete) : rondes).length;
 }
 
 // Une ligne du tableau : ce qu'on cherche et ce qu'on trie.
@@ -43,7 +53,7 @@ function ligneDuTournoi(tournoi) {
     variante: varianteDuTournoi(tournoi),
     date: tournoi.date ?? '',
     joueurs: tournoi.joueurs.length,
-    rondes: `${tournoi.rondes.length}/${tournoi.rondesPrevues}`,
+    rondes: `${rondesAvancees(tournoi)}/${tournoi.rondesPrevues}`,
     premier: vainqueurDuTournoi(tournoi) ?? '', // moteur/tournoi-finale.js : celui de la finale s'il y en a une
   };
 }

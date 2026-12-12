@@ -213,6 +213,12 @@ function arbreVersDonnees(arbre, metadonnees) {
     // Champ propre a KAAH, ecrit seulement s'il est vrai : les camps inverses en cours de partie (moteur/inversion-camps.js) —
     // la corde et ce qui entoure le plateau changent de cote, pas le plateau.
     ...(metadonnees.campsInverses ? { CampsInverses: true } : {}),
+    // Champ propre a KAAH, partie d'une table de tournoi seulement : sa ronde (moteur/tournoi-table.js), car deux
+    // joueurs du suisse ou d'une poule peuvent se retrouver en phase finale.
+    ...(metadonnees.rondeDuTournoi ? { RondeDuTournoi: metadonnees.rondeDuTournoi } : {}),
+    // Champ propre a KAAH, ecrit seulement s'il y en a un : les camps en Berserk et le temps que chacun a laisse
+    // (moteur/berserk.js). Les bonus de Timer.settings restent ceux choisis.
+    ...(campsEnBerserk(pendulesActuelles).length ? { Berserk: pendulesActuelles.berserk } : {}),
     // Grand Abalone (phase 37) : champ propre a KAAH, ecrit seulement pour une
     // autre forme qu'Abalone — un fichier d'Abalone reste celui d'avant.
     ...(formeDuPlateau() !== FORME_ABALONE ? { Plateau: formeDuPlateau().nom, CoupsAuPremierTour: arbre.racine.etat.coupsRestantsAuTrait } : {}),

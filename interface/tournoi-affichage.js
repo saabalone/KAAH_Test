@@ -91,7 +91,7 @@ function htmlDeLaPartie(rencontre, table, numeroPartie, niveaux, billesMax, nive
   const score = `<span class="score-tournoi"><span>-</span>${champ('blanc', 'Billes noires sorties')}<span>-</span>${champ('noir', 'Billes blanches sorties')}</span>`;
   const numero = `${numeroPartie === 1 ? table : '↺'}${jointe ? ' <span class="partie-jointe">📄</span>' : ''} <button class="jouer-la-table" type="button" title="Jouer cette partie sur cet appareil : elle démarre toute réglée (joueurs, couleurs, départ, handicap) et son résultat se note tout seul">▶</button>${numeroPartie === 1 ? '<button class="qr-de-la-table" type="button" title="QR code de la table : le joueur le photographie avec son téléphone, la partie s’y ouvre (puis la revanche par Partie suivante)">QR</button>' : ''}`;
   const classes = [numeroPartie > 1 ? 'revanche-tournoi' : '', resultat ? '' : 'partie-a-noter'].filter(Boolean).join(' ');
-  return `<tr data-table="${table}" data-partie="${numeroPartie}"${classes ? ` class="${classes}"` : ''}><td>${numero}</td><td>${nom('noir')}</td><td>${score}</td><td>${nom('blanc')}</td><td>${menuDeLaFin(resultat, billesMax)}<span class="toucher-le-gagnant">Touchez le gagnant</span></td></tr>`;
+  return `<tr data-table="${table}" data-partie="${numeroPartie}"${classes ? ` class="${classes}"` : ''}><td>${numero}</td><td>${nom('noir')}${boutonDuBerserk(resultat, 'noir')}</td><td>${score}</td><td>${nom('blanc')}${boutonDuBerserk(resultat, 'blanc')}</td><td>${menuDeLaFin(resultat, billesMax)}<span class="toucher-le-gagnant">Touchez le gagnant</span></td></tr>`;
 }
 
 // `billesMax` : les billes d'une victoire, le plus qu'un camp puisse ejecter ; `niveauxParBille` : le handicap selon le
@@ -159,7 +159,7 @@ function htmlDesOngletsDuTournoi(tournoi, onglet, ongletClassement, ongletInfos)
   const lieu = [tournoi.lieu, tournoi.depart?.nom || tournoi.variante].filter(Boolean).map((texte) => ` · ${echapperTournoi(texte)}`).join('');
   const fichiers = tournoi.fichiersDesParties?.length ?? 0;
   const parties = fichiers ? ` · <span>${fichiers} ${avecPluriel(fichiers, 'partie')}</span>` : '';
-  return `<b>${echapperTournoi(evenementDuTournoiEnCours(tournoi))}</b>${lieu}${parties} ${rondes.join('')}${bouton(ongletClassement, 'Classement', 'Les points et le départage ; la phase finale une fois le suisse fini')}${bouton(ongletInfos, 'Infos', 'Le nom, le lieu, les joueurs, les pendules du tournoi')}`;
+  return `<b>${echapperTournoi(evenementDuTournoiEnCours(tournoi))}</b>${lieu}${parties} ${rondes.join('')}${bouton(ongletClassement, 'Classement', 'Les points et le départage ; la phase finale une fois toutes les rondes notées')}${bouton(ongletInfos, 'Infos', 'Le nom, le lieu, les joueurs, les pendules du tournoi')}`;
 }
 
 // Le message apres Exporter : ce qui manque, ronde par ronde ; vide si tout est note.

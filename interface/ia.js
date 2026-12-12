@@ -158,11 +158,12 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
   });
 
 
-  // Les noms (cadre vert d'une machine) et le tableau de reflexion, montre
+  // Les noms (cadre vert d'une machine), les ciseaux du Berserk et le tableau de reflexion, montre
   // seulement s'il y a une machine a la table.
   // Son nom en morceaux colores : ses valeurs par defaut en marron, son style dans la
   // couleur de ses reglages (interface/nom-machine-couleurs.js).
   function marquerNoms() {
+    partie.definirMachinesSansBerserk((camp) => Boolean(machines[camp]));
     for (const camp of ['noir', 'blanc']) {
       const machine = machines[camp];
       marquerNomMachine(svg, camp, { machine: Boolean(machine), enMarche: enMarche[camp] });

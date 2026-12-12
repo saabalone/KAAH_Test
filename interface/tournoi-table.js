@@ -7,17 +7,19 @@
 // NOM_MARGUERITE_BELGE (interface/variantes.js), evenementDuTournoiEnCours (interface/tournoi-affichage.js) viennent de
 // fichiers charges avant ou ne servent qu'au clic ; estDeLaRencontreRecue (interface/rencontre-recue.js) aussi.
 
-// Le depart du tournoi : celui choisi sous la variante (Infos), sinon la variante, sinon la Marguerite belge.
-function departDuTournoi(tournoi) {
-  if (tournoi.depart?.position) return { position: tournoi.depart.position, nom: tournoi.depart.nom };
+// Le depart d'une ronde (sa variante, ou celle du tournoi : moteur/tournoi-marathon.js) : celui choisi sous la variante,
+// sinon la variante, sinon la Marguerite belge.
+function departDeLaRonde(tournoi, numeroRonde) {
+  const { variante: nomDeLaVariante, depart } = varianteDeLaRonde(tournoi, numeroRonde);
+  if (depart?.position) return { position: depart.position, nom: depart.nom };
   const variantes = variantesDuTournoi(formeNommee(plateauDuTournoi(tournoi)));
-  const variante = variantes.find((autre) => autre.variant_name === (tournoi.variante || NOM_MARGUERITE_BELGE)) ?? variantes[0];
+  const variante = variantes.find((autre) => autre.variant_name === (nomDeLaVariante || NOM_MARGUERITE_BELGE)) ?? variantes[0];
   return { position: variante.pos, nom: variante.variant_name };
 }
 
 // { position, nom, joueurs, evenement, plateau } pour la ligne touchee, ou null.
 function partieDeLaTableAJouer(tournoi, numeroRonde, table, numeroPartie) {
-  const partie = partieDeLaTable(tournoi, numeroRonde, table, numeroPartie, departDuTournoi(tournoi));
+  const partie = partieDeLaTable(tournoi, numeroRonde, table, numeroPartie, departDeLaRonde(tournoi, numeroRonde));
   return partie && { ...partie, evenement: evenementDuTournoiEnCours(tournoi), plateau: plateauDuTournoi(tournoi) };
 }
 
@@ -50,6 +52,7 @@ function partieSuivanteDeLaRencontre(tournoi, resume) {
   const jouees = resultatsJouesDeLaRencontre(resume);
   const memes = (rencontre) => new Set([rencontre.noir, rencontre.blanc, resume.noir, resume.blanc]).size === 2;
   for (let ronde = tournoi.rondes.length; ronde >= 1; ronde -= 1) {
+    if (resume.ronde && resume.ronde !== ronde) continue;
     const table = tournoi.rondes[ronde - 1].rencontres.findIndex(memes) + 1;
     if (!table) continue;
     // moteur/tournoi-format.js : au format, tant que la rencontre n'est pas decidee.

@@ -17,7 +17,7 @@ const ECART_ENTRE_TELECHARGEMENTS_ENVOI_MS = 400;
 // Les parties de cette rencontre gardees dans Mes parties (la revanche comprise), en fichiers.
 function fichiersDeLaRencontre(resume) {
   const parties = listerPartiesEnregistrees().map(({ id, donnees }) => ({ donnees, resume: resumeDeLaPartie(id, donnees) }));
-  return partiesDeLaRencontre(parties, resume.evenement, resume.noir, resume.blanc).map(({ donnees }) => ({ donnees, nom: `${nomDeFichierKAAWA(donnees)}.json` }));
+  return partiesDeLaRencontre(parties, resume.evenement, resume.noir, resume.blanc, resume.ronde).map(({ donnees }) => ({ donnees, nom: `${nomDeFichierKAAWA(donnees)}.json` }));
 }
 
 // Leurs resultats, dans l'ordre ou elles ont ete jouees (moteur/tournoi-format.js, resultatsDesResumes).

@@ -62,6 +62,8 @@ function donneesDeLaRencontre(parties, choixDesMachines, positionDeLaVariante, n
   // Le format de la ronde (moteur/tournoi-format.js) : c fois dans chaque camp, x parties au plus.
   const format = parties[0].format ? { f: { c: parties[0].format.parCamp, x: parties[0].format.partiesMax } } : {};
   if (parties[0].reglagesPendules) format.r = traduireLesPendules(parties[0].reglagesPendules, CLEFS_COURTES_DES_PENDULES);
+  // Sa ronde (moteur/tournoi-table.js) ; les resultats la redisent.
+  if (parties[0].ronde) format.n = parties[0].ronde;
   return { e: parties[0].evenement, pl: parties[0].plateau, j: jEnvoye, t, vs, ...(ps.length ? { ps } : {}), ...(m.some(Boolean) ? { m } : {}), ...format };
 }
 
@@ -84,6 +86,7 @@ function partiesDeLaRencontreRecue(d, positionDeLaVariante, nomDuChoix = () => n
     positionsDesNoms.set(nom, position);
     const choix = { noir: machineDe(joueurs.noir), blanc: machineDe(joueurs.blanc) };
     const format = d.f ? { format: { parCamp: d.f.c, partiesMax: d.f.x } } : {};
+    if (d.t && d.n) format.ronde = d.n;
     if (d.r) format.reglagesPendules = traduireLesPendules(d.r, inverse(CLEFS_COURTES_DES_PENDULES));
     return { evenement: d.e, plateau: d.pl, joueurs, position, nom, ...format, choixDesMachines: choix.noir || choix.blanc ? choix : null };
   });
@@ -97,8 +100,9 @@ function donneesDesResultats(resultats) {
   return {
     e: premier.evenement,
     j,
+    ...(premier.ronde ? { n: premier.ronde } : {}),
     // Tours et temps de chaque camp (tn, tb) : le departage (moteur/tournoi-classement.js).
-    r: resultats.map(({ resume, date }) => ({ o: resume.noir === j[0] ? 0 : 1, w: resume.vainqueur, sn: resume.ejecteesNoires, sb: resume.ejecteesBlanches, s: resume.statut, d: date, c: resume.tours, tn: resume.tempsNoir, tb: resume.tempsBlanc })),
+    r: resultats.map(({ resume, date }) => ({ o: resume.noir === j[0] ? 0 : 1, w: resume.vainqueur, sn: resume.ejecteesNoires, sb: resume.ejecteesBlanches, s: resume.statut, d: date, c: resume.tours, tn: resume.tempsNoir, tb: resume.tempsBlanc, bk: resume.berserk })),
   };
 }
 
@@ -107,7 +111,7 @@ const resultatsRecus = (d) =>
   (d.r ?? [d]).map((r) => {
     const { noir, blanc } = d.j ? dansLOrdre(r.o, d.j) : { noir: r.n, blanc: r.b };
     return {
-      resume: { evenement: d.e, noir, blanc, vainqueur: r.w, ejecteesNoires: r.sn, ejecteesBlanches: r.sb, statut: r.s, tours: r.c, tempsNoir: r.tn, tempsBlanc: r.tb },
+      resume: { evenement: d.e, noir, blanc, vainqueur: r.w, ejecteesNoires: r.sn, ejecteesBlanches: r.sb, statut: r.s, tours: r.c, tempsNoir: r.tn, tempsBlanc: r.tb, ...(r.bk ? { berserk: r.bk } : {}), ...(d.r && d.n ? { ronde: d.n } : {}) },
       identifiant: d.j ? `${r.d}|${noir}|${blanc}` : r.i,
     };
   });

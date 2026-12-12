@@ -99,15 +99,16 @@ const lienDuQrDeLaVariante = (depart, plateau) => lienDeKaah('variante', donnees
 // tournoi a son QR a part, au bouton « QR de la variante » : a photographier d'abord quand celui de la table ne la porte
 // pas (saab, 2026-12-11 : « donner ce choix du QR », « une solution de secours qui évite des complications »).
 function montrerLeQrDeLaTable(dialogue, table, parties, tournoi) {
-  const { lien, sansLaVariante } = lienDuQrDeTable(parties, tournoi.choixDesMachines, tournoi.depart);
+  const { depart } = varianteDeLaRonde(tournoi, parties[0].ronde); // moteur/tournoi-marathon.js
+  const { lien, sansLaVariante } = lienDuQrDeTable(parties, tournoi.choixDesMachines, depart);
   const titre = `Table ${table} : ⚫ ${parties[0].joueurs.noir} – ⚪ ${parties[0].joueurs.blanc}`;
   const explication = sansLaVariante
     ? 'Le joueur photographie d’abord le QR de la variante (bouton ci-dessous), puis celui-ci : KAAH ouvre la partie de cette table, puis les suivantes.'
     : 'Le joueur photographie ce QR code avec son téléphone : KAAH ouvre la partie de cette table, puis les suivantes.';
   montrerLeQrCode(dialogue, titre, lien, explication);
   const bouton = dialogue.querySelector('.bouton-variante-qr');
-  bouton.hidden = varianteConnueDePartout(tournoi.depart, parties[0].plateau);
+  bouton.hidden = varianteConnueDePartout(depart, parties[0].plateau);
   bouton.onclick = () => {
-    montrerLeQrCode(dialogue, `Variante : ${tournoi.depart.nom}`, lienDuQrDeLaVariante(tournoi.depart, parties[0].plateau), 'À photographier avant le QR de la table, une fois par téléphone : KAAH retient cette variante.');
+    montrerLeQrCode(dialogue, `Variante : ${depart.nom}`, lienDuQrDeLaVariante(depart, parties[0].plateau), 'À photographier avant le QR de la table, une fois par téléphone : KAAH retient cette variante.');
   };
 }

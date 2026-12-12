@@ -68,7 +68,8 @@ const REGLAGES_CHRONO_ANALYSE = { mode: 'chrono', modeChoisi: 'chrono', tempsIni
 function demarrerPendules(reglagesPendules, elementsAffichage, surDefaite, tempsRepris, surAlerteTemps) {
   let pendules = creerPendules(reglagesPendules);
   if (tempsRepris) {
-    pendules = { ...pendules, tempsNoir: tempsRepris.tempsNoir, tempsBlanc: tempsRepris.tempsBlanc };
+    pendules = { ...pendules, tempsNoir: tempsRepris.tempsNoir, tempsBlanc: tempsRepris.tempsBlanc, ...(tempsRepris.berserk ? { berserk: tempsRepris.berserk } : {}) };
+    if (estEnBerserk(pendules, 'noir')) pendules.delaiRestant = 0;
   }
   let chronoAnalyse = creerPendules(REGLAGES_CHRONO_ANALYSE);
   // Le libelle de mode (phase 22bis) et le cumul (phase 30) vivent dans le
@@ -306,6 +307,13 @@ function demarrerPendules(reglagesPendules, elementsAffichage, surDefaite, temps
     return true;
   }
 
+  // Le Berserk d'un camp, pris ou annule (moteur/berserk.js ; quand : interface/berserk.js).
+  function basculerBerserk(camp) {
+    ecouler();
+    pendules = basculerLeBerserk(pendules, camp, { tempsInitial: reglagesDuCamp(reglagesPendules, camp).tempsInitial, auTrait: camp === joueurAuTrait });
+    afficherPendules();
+  }
+
   // Fond rouge sous le seuil d'alerte, comme KAAWA — seulement en mode
   // pendule (un chrono qui ne fait jamais perdre n'a rien a signaler) et
   // pas a zero pile (deja couvert par la defaite au temps, un autre
@@ -324,6 +332,7 @@ function demarrerPendules(reglagesPendules, elementsAffichage, surDefaite, temps
     basculerPauseManuelle,
     estEnPauseManuelle,
     changerMode,
+    basculerBerserk,
     suspendre,
   };
 }

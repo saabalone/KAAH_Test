@@ -10,6 +10,10 @@ const echangerLesCamps = (parCamp) => ({ ...parCamp, noir: parCamp.blanc, blanc:
 
 // `metadonnees` : celles de la sauvegarde (index.html, metadonneesActuelles). `campsInverses` dit au dessin que les joueurs ne
 // sont plus du cote de leur couleur d'origine : la corde et ce qui entoure le plateau changent de cote, pas le plateau.
+// Le Berserk (moteur/berserk.js) suit son joueur : un camp absent n'y est pas.
+const CAMP_INVERSE = { noir: 'blanc', blanc: 'noir' };
+const berserkInverse = (berserk) => Object.fromEntries(Object.entries(berserk).map(([camp, laisse]) => [CAMP_INVERSE[camp], laisse]));
+
 function metadonneesApresInversion(metadonnees) {
   const { reglagesPendules, pendulesActuelles } = metadonnees;
   return {
@@ -17,7 +21,7 @@ function metadonneesApresInversion(metadonnees) {
     joueurs: echangerLesCamps(metadonnees.joueurs),
     machines: metadonnees.machines ? echangerLesCamps(metadonnees.machines) : null,
     reglagesPendules: { ...reglagesPendules, camps: { noir: reglagesDuCamp(reglagesPendules, 'blanc'), blanc: reglagesDuCamp(reglagesPendules, 'noir') } },
-    pendulesActuelles: { ...pendulesActuelles, tempsNoir: pendulesActuelles.tempsBlanc, tempsBlanc: pendulesActuelles.tempsNoir },
+    pendulesActuelles: { ...pendulesActuelles, tempsNoir: pendulesActuelles.tempsBlanc, tempsBlanc: pendulesActuelles.tempsNoir, ...(pendulesActuelles.berserk ? { berserk: berserkInverse(pendulesActuelles.berserk) } : {}) },
     campsInverses: !metadonnees.campsInverses,
   };
 }

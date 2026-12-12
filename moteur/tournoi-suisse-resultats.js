@@ -28,7 +28,8 @@ function resultatDuResume(resume) {
   const fin = nulle ? FIN_NULLE : (FINS_PAR_STATUT[resume.statut] ?? 'billes');
   const tours = resume.tours !== undefined ? { tours: resume.tours } : {};
   const temps = resume.tempsNoir !== undefined ? { tempsNoir: resume.tempsNoir, tempsBlanc: resume.tempsBlanc } : {};
-  return { vainqueur: nulle ? null : resume.vainqueur, billesNoir: resume.ejecteesBlanches, billesBlanc: resume.ejecteesNoires, fin, ...tours, ...temps };
+  const berserk = resume.berserk?.length ? { berserk: resume.berserk } : {}; // moteur/berserk.js
+  return { vainqueur: nulle ? null : resume.vainqueur, billesNoir: resume.ejecteesBlanches, billesBlanc: resume.ejecteesNoires, fin, ...tours, ...temps, ...berserk };
 }
 
 function placerLeResultatDUnePartie(tournoi, resume) {
@@ -36,6 +37,8 @@ function placerLeResultatDUnePartie(tournoi, resume) {
   if (resume.vainqueur !== 'noir' && resume.vainqueur !== 'blanc' && !nulle) return { tournoi, rangee: null };
   const memes = (a, b) => nomComparable(a) === nomComparable(b);
   for (let indexRonde = tournoi.rondes.length - 1; indexRonde >= 0; indexRonde -= 1) {
+    // Une partie de table dit sa ronde (moteur/tournoi-table.js) : elle ne va que la.
+    if (resume.ronde && resume.ronde !== indexRonde + 1) continue;
     const rencontres = tournoi.rondes[indexRonde].rencontres;
     for (let indexTable = 0; indexTable < rencontres.length; indexTable += 1) {
       const rencontre = rencontres[indexTable];

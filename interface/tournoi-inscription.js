@@ -134,6 +134,7 @@ function afficherLesInfos(contenu, tournoi) {
 <div class="ligne-reglage ligne-variante-tournoi">Variante <input type="hidden" data-info="variante" value="${echapperTournoi(tournoi.variante ?? '')}" data-position="${echapperTournoi(tournoi.depart?.position ?? '')}" data-nom="${echapperTournoi(tournoi.depart?.nom ?? '')}" /></div>
 <label class="ligne-reglage" title="Le plus fort de chaque rencontre part avec 1 bille déjà sortie tous les N niveaux d’écart, au plus 5 ; 0 : aucun">Handicap : 1 bille tous les <span class="nombre-avec-boutons"><button class="bouton-pas pas-handicap" type="button" data-pas="-1" aria-label="Moins">−</button><input class="champ-info-tournoi" data-info="niveauxParBille" type="number" min="0" step="1" value="${tournoi.niveauxParBille ?? 0}" /><button class="bouton-pas pas-handicap" type="button" data-pas="1" aria-label="Plus">+</button></span> niveaux d'écart (0 : aucun)</label>
 ${htmlDesPendulesDesInfos(tournoi)}
+${htmlDuBerserkDesInfos(tournoi)}
 <p class="note-reglages">Un nom de tournoi changé change le type des parties : à dire aux joueurs.</p>
 ${joueurs.join('')}
 <p class="note-reglages">Un nom changé l'est dans toutes les rondes. Les parties déjà créées sur les téléphones gardent l'ancien : corrigez-le aussi là-bas, sinon Importer des résultats ne les reconnaîtra pas.</p>
@@ -151,6 +152,7 @@ function tournoiCorrige(tournoi, champ) {
   if (champ.dataset.info === 'nom') return { ...tournoi, nom: champ.value.trim() || tournoi.nom };
   if (champ.dataset.info === 'variante') return { ...tournoi, variante: champ.value.trim(), depart: departChoisi(champ).depart };
   if (champ.dataset.info === 'niveauxParBille') return { ...tournoi, niveauxParBille: Math.max(0, Number(champ.value) || 0) };
+  if (champ.dataset.info === 'pointsDuBerserk') return { ...tournoi, pointsDuBerserk: Number(champ.value) };
   if (champ.dataset.info) return { ...tournoi, lieu: lieu() };
   const joueur = champ.closest('[data-joueur]').dataset.joueur;
   if (champ.matches('.niveau-inscrit')) return changerLeNiveauDuJoueur(tournoi, joueur, champ.value);

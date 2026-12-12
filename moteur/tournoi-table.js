@@ -24,7 +24,8 @@ function partieDeLaTable(tournoi, numeroRonde, table, numeroPartie, depart) {
   const format = tournoi.rondes[numeroRonde - 1].format ? { format: tournoi.rondes[numeroRonde - 1].format } : {};
   // Les pendules du tournoi (saab, 2026-12-11 : « je ne vois pas le réglage des pendule ») : les memes a chaque table.
   if (tournoi.reglagesPendules) format.reglagesPendules = tournoi.reglagesPendules;
-  if (!handicap) return { ...depart, joueurs, machines, ...format };
+  const ronde = numeroRonde; // les memes joueurs peuvent se retrouver en phase finale (moteur/tournoi-envoi.js)
+  if (!handicap) return { ...depart, joueurs, machines, ronde, ...format };
   const camp = joueurs.noir === handicap.joueur ? 'noir' : 'blanc';
-  return { ...avecLeHandicap(depart.position, depart.nom, camp, handicap.billes), joueurs, machines, ...format };
+  return { ...avecLeHandicap(depart.position, depart.nom, camp, handicap.billes), joueurs, machines, ronde, ...format };
 }

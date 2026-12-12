@@ -72,7 +72,7 @@ function demarrerConfirmation(elements) {
   // defaut) : le mot du bouton de confirmation change selon l'action —
   // "Nouvelle partie" n'est pas une suppression (index.html,
   // #bouton-nouvelle-partie), garder "Supprimer" partout aurait ete faux.
-  // `refus` (facultatif, phase 23bis) : { texte, surRefus, cache } — pour une vraie
+  // `refus` (facultatif, phase 23bis) : { texte, titre (son infobulle), surRefus, cache } — pour une vraie
   // question a deux reponses (« Mini PZL » / « Garder PZL »), ou le refus fait
   // lui aussi quelque chose. Par defaut, "Refuser" ne fait que fermer.
   // Les couleurs (saab, 2026-10-19 : « toujours mettre en vert les boutons qui demandent une
@@ -86,12 +86,15 @@ function demarrerConfirmation(elements) {
   // expliquer ») — un complement, le message dit deja l'essentiel (rien d'important au survol seul).
   // `enCouleur` : [[morceau, classe]...], des morceaux qui ne se traduisent pas (un nom de version) mis en couleur (saab,
   // 2026-12-10 : « mettre le nom de la nouvelle version en couleur et l'ancienne d'une autre couleur »).
-  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null, enCouleur = null, titreConfirmer = '' } = {}) {
+  // `versLeHaut` : c'est le joueur du haut qui a touche ; en Face-a-face, la question se tourne vers lui (saab, 2026-12-12).
+  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null, enCouleur = null, titreConfirmer = '', versLeHaut = false } = {}) {
+    elements.dialogue.classList.toggle('dialogue-retourne', versLeHaut && document.body.classList.contains('face-a-face'));
     if (enCouleur) ecrireEnCouleur(message, enCouleur);
     else ecrireLeMessage(message, enRouge);
     elements.confirmer.textContent = texteConfirmer ?? 'Supprimer';
     elements.confirmer.title = titreConfirmer;
     elements.refuser.textContent = refus.texte ?? 'Refuser';
+    elements.refuser.title = refus.titre ?? 'Ne supprime rien';
     // `refus.cache` : une seule reponse possible (saab, 2026-11-30 : le passage aux reglages par plateau, quand
     // l'ancien reglage d'Abalone etait deja Mars, ne propose que « Garder »).
     elements.refuser.hidden = Boolean(refus.cache);

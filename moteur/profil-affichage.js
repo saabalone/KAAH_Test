@@ -10,8 +10,9 @@ const NOM_PROFIL_AFFICHAGE_DE_DEPART = 'KAAH';
 // Le nom du profil de depart en v69 : un appareil passe par v69 l'a enregistre sous ce nom.
 const ANCIEN_NOM_PROFIL_AFFICHAGE_DE_DEPART = 'saab';
 
-// Ce qui s'ouvrait deja au lancement avant ce profil : tout est coche au depart.
-const OUVERTURE_DE_DEPART = { aide: true, nomsDesIcones: true, mesParties: true };
+// Coche au depart : ce qui s'ouvrait deja au lancement, sauf le nom des icones (saab, 2026-12-12 : « Le nom des icones à
+// l'ouverture est gênant [...] comme c'est indiqué dans le bandeau ça suffit »).
+const OUVERTURE_DE_DEPART = { aide: true, nomsDesIcones: false, mesParties: true };
 
 // Le profil de depart enregistre sous son ancien nom garde ses reglages sous le nouveau.
 function renommerLAncienProfilDeDepart(stockage) {
@@ -20,6 +21,16 @@ function renommerLAncienProfilDeDepart(stockage) {
   const { [ANCIEN_NOM_PROFIL_AFFICHAGE_DE_DEPART]: ancien, ...autres } = profils;
   const actif = stockage.actif === ANCIEN_NOM_PROFIL_AFFICHAGE_DE_DEPART ? NOM_PROFIL_AFFICHAGE_DE_DEPART : stockage.actif;
   return { ...stockage, actif, profils: { [NOM_PROFIL_AFFICHAGE_DE_DEPART]: ancien, ...autres } };
+}
+
+// Un appareil d'avant le 2026-12-12 a pu enregistrer l'ancien depart (nom des icones coche) : le profil de depart le
+// decoche, une seule fois (`nomsDesIconesFermes`) ; recoche a la main ensuite, il le reste.
+function fermerLesNomsDesIcones(stockage) {
+  if (stockage.nomsDesIconesFermes) return stockage;
+  const profils = { ...stockage.profils };
+  const depart = profils[NOM_PROFIL_AFFICHAGE_DE_DEPART];
+  if (depart?.ouverture) profils[NOM_PROFIL_AFFICHAGE_DE_DEPART] = { ...depart, ouverture: { ...depart.ouverture, nomsDesIcones: false } };
+  return { ...stockage, profils, nomsDesIconesFermes: true };
 }
 
 // `brut` : un profil enregistre, peut-etre incomplet (ancien, ou vide) ; `reglagesDeDepart` : { abalone, grandAbalone }.

@@ -9,12 +9,17 @@
 
 // Ce qu'une nouvelle partie repropose : le type de la partie en cours (une serie de Test reste en Test), sauf celui
 // d'une partie qui ne commence jamais par cette boite — la Correspondance, une partie revue du banc (LabAl…), une partie de
-// Ceinture ou d'Entrainement (saab, 2026-12-09 : apres les Ceintures, une partie hors ceinture ne doit plus dire Ceinture).
+// Ceinture ou d'Entrainement (saab, 2026-12-09 : apres les Ceintures, une partie hors ceinture ne doit plus dire Ceinture), une partie de Tournoi
+// (saab, 2026-12-12 : « Je viens de mettre une nouvelle partie mais elle affiche Tournoi? ») : le tournoi se choisit, ou
+// vient de sa table (interface/tournoi-table.js).
 function typeDePartieAReproposer(evenement) {
   const texte = evenementDeLaPartie(evenement);
-  const jamaisParCetteBoite = texte === EVENEMENT_CORRESPONDANCE || texte.startsWith(PREFIXE_LABALONE) || Object.values(EVENEMENT_DU_MODE).includes(texte);
+  const jamaisParCetteBoite = texte === EVENEMENT_CORRESPONDANCE || texte.startsWith(PREFIXE_LABALONE) || partieDeTournoi(texte) || Object.values(EVENEMENT_DU_MODE).includes(texte);
   return jamaisParCetteBoite ? EVENEMENT_AMICAL : texte;
 }
+
+// La Revanche d'une partie de Tournoi en est encore une : memes joueurs, aides toujours cachees.
+const typeDeLaRevanche = (evenement) => (partieDeTournoi(evenement) ? evenement : typeDePartieAReproposer(evenement));
 
 // `elements` : { ligne, champ, rapides (les boutons Amical et Test, leur data-type), chrono (facultatif : le bouton
 // Chrono de la meme boite) }. Renvoie { proposer(texte), proposerPourUneNouvellePartie(evenement), lire(),
