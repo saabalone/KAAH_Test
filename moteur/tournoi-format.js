@@ -19,10 +19,11 @@ const CAMPS_DU_MATCH = ['premier', 'second']; // premier : Noir de la partie 1
 const campDuMatch = (index, couleur) => ((index % 2 === 0) === (couleur === 'noir') ? 'premier' : 'second');
 
 // Billes (ejectees moins perdues), temps joue et coups (tours des defaites moins tours des victoires) de chaque camp.
-function bilanDuMatch(joues, billesPourGagner) {
+// `billesDeLaPartie(index)` : celles qui gagnent cette partie ; un match peut melanger Abalone et Grand Abalone.
+function bilanDuMatch(joues, billesDeLaPartie) {
   const bilan = { premier: { billes: 0, temps: 0, coups: 0 }, second: { billes: 0, temps: 0, coups: 0 } };
   joues.forEach((resultat, index) => {
-    const { billesNoir, billesBlanc } = billesComptees(resultat, billesPourGagner);
+    const { billesNoir, billesBlanc } = billesComptees(resultat, billesDeLaPartie(index));
     const noir = campDuMatch(index, 'noir');
     const blanc = campDuMatch(index, 'blanc');
     bilan[noir].billes += billesNoir - billesBlanc;
@@ -40,8 +41,8 @@ function bilanDuMatch(joues, billesPourGagner) {
 }
 
 // Le maximum atteint sans vainqueur : les criteres coches du tournoi qui ont un sens dans une rencontre (sinon les billes).
-function departageDuMatch(joues, criteres, billesPourGagner) {
-  const { premier, second } = bilanDuMatch(joues, billesPourGagner);
+function departageDuMatch(joues, criteres, billesDeLaPartie) {
+  const { premier, second } = bilanDuMatch(joues, billesDeLaPartie);
   const retenus = criteres.filter((critere) => CRITERES_DU_MATCH.includes(critere));
   for (const critere of retenus.length ? retenus : ['billes']) {
     const ecart = critere === 'temps' ? second.temps - premier.temps : premier[critere] - second[critere];
@@ -62,7 +63,7 @@ function decisionDuMatch(resultats, format, criteres = [], billesPourGagner = FO
     victoires[gagnant][resultat.vainqueur] += 1;
     if (victoires[gagnant].noir >= format.parCamp && victoires[gagnant].blanc >= format.parCamp) return { finie: true, gagnant, parties: joues.length };
   }
-  if (joues.length >= format.partiesMax) return { finie: true, gagnant: departageDuMatch(joues, criteres, billesPourGagner), parties: format.partiesMax };
+  if (joues.length >= format.partiesMax) return { finie: true, gagnant: departageDuMatch(joues, criteres, () => billesPourGagner), parties: format.partiesMax };
   const dernierNote = resultats.reduce((dernier, resultat, index) => (resultat ? index + 1 : dernier), 0);
   return { finie: false, gagnant: null, parties: Math.min(format.partiesMax, Math.max(2 * format.parCamp, joues.length + 1, dernierNote)) };
 }

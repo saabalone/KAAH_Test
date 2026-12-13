@@ -24,6 +24,8 @@ function nomsDesVariantesDesParties(tournoi, numeroRonde) {
 
 function htmlDeLaVarianteDeLaRonde(tournoi, numeroRonde) {
   const ronde = tournoi.rondes[numeroRonde - 1];
+  // En finale, le choix est sous « Ce tour » (interface/tournoi-finale-variantes.js).
+  if (varianteDuTourModifiable(tournoi, numeroRonde)) return '';
   // Toutes a cette ronde : chacune est dite au-dessus de ses parties (interface/tournoi-affichage.js).
   if (joueToutesLesVariantes(tournoi, numeroRonde)) return '';
   const nom = echapperTournoi(departDeLaRonde(tournoi, numeroRonde).nom); // interface/tournoi-table.js

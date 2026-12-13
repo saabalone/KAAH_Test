@@ -8102,6 +8102,8 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 .variantes-suivantes.au-format .ligne-rythme-des-variantes { display: none; }
 .choix-des-pzl .limite-des-pzl { width: 4.5em; }
 .pzl-choisi { display: flex; align-items: center; gap: 6px; }
+.garder-une-serie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.garder-une-serie .nom-serie { flex: 1 1 140px; min-width: 0; }
 .nom-du-pzl-choisi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ronde-en-pzl .reussis-pzl, .ronde-en-pzl .reussis-avant-reprise { width: 3em; }
 .ronde-en-pzl .temps-pzl, .ronde-en-pzl .temps-avant-reprise { width: 4em; }
@@ -8124,9 +8126,12 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 .bouton-berserk-dessin { stroke: #ffffff; pointer-events: none; }
 .bouton-berserk-actif .bouton-berserk-fond { fill: #c96a00; stroke: #ffffff; }
 /* Le Berserk d'une partie de tournoi, pres du gagnant (interface/tournoi-berserk.js). */
-.berserk-tournoi { display: none; background: none; border: 1px solid #777; border-radius: 4px; color: inherit; cursor: pointer; padding: 0 4px; margin-left: 2px; }
+.berserk-tournoi { display: none; background: none; border: 0; cursor: pointer; padding: 2px 4px; margin-left: 2px; vertical-align: middle; }
+.icone-berserk { display: block; width: 22px; height: 22px; }
+.icone-berserk-fond { fill: #4a4a4a; stroke: #3fcf7a; }
 .vainqueur-tournoi + .berserk-tournoi { display: inline-block; }
-.berserk-tournoi.bouton-actif { background: #c96a00; color: #fff; }
+.berserk-tournoi.bouton-actif { background: none; }
+.berserk-tournoi.bouton-actif .icone-berserk-fond { fill: #c96a00; stroke: #ffffff; }
 #contenu-tournoi:not(.avec-berserk) .berserk-tournoi { display: none; }
 /* Le recapitulatif avant d'apparier (interface/tournoi-recapitulatif.js) : les champs vides en orange. */
 .tableau-recapitulatif th { text-align: left; padding-right: 12px; font-weight: normal; vertical-align: top; }

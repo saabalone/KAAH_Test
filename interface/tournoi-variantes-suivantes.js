@@ -22,8 +22,9 @@ const lireLesVariantesSuivantes = (zone) =>
     return { plateau: ligne.querySelector('.plateau-variante-suivante').value, variante: champ.value, ...departChoisi(champ) };
   });
 
-function htmlDeLaVarianteSuivante({ plateau, variante, depart }, index, prefixe) {
-  return `<div class="variante-suivante"><div class="tete-variante-suivante"><span>Variante ${index + PREMIER_NUMERO_DES_SUIVANTES}</span>
+// `premier` : le numero de la premiere ligne.
+function htmlDeLaVarianteSuivante({ plateau, variante, depart }, index, prefixe, premier = PREMIER_NUMERO_DES_SUIVANTES) {
+  return `<div class="variante-suivante"><div class="tete-variante-suivante"><span>Variante ${index + premier}</span>
 <select class="plateau-variante-suivante" aria-label="Plateau" title="Le plateau de cette variante : Abalone ou Grand Abalone">${optionsDuPlateau(plateau)}</select>
 <button class="bouton-dialogue bouton-danger enlever-variante-suivante" type="button" title="Enlève cette variante de la liste" aria-label="Enlever">✕</button></div>
 <input class="champ-variante-suivante" id="${prefixe}-${index}" type="hidden" value="${echapperTournoi(variante ?? '')}" data-position="${echapperTournoi(depart?.position ?? '')}" data-nom="${echapperTournoi(depart?.nom ?? '')}" /></div>`;

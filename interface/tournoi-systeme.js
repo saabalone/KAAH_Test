@@ -44,7 +44,7 @@ function montrerLesReglagesDuSysteme(elements, joueurs) {
   ligne(elements.rondes).hidden = !['suisse', SYSTEME_TOUT_EN_PZL].includes(systeme);
   for (const champ of [elements.plateau, elements.variante, elements.niveauxParBille, elements.format, elements.partiesMax, elements.pendules]) ligne(champ).hidden = toutEnPzl;
   elements.variantesSuivantes.hidden = toutEnPzl;
-  elements.pzlPrevus.closest('details').querySelector('summary').textContent = toutEnPzl ? 'PZL des rondes' : 'PZL des tours de finale';
+  elements.pzlPrevus.closest('details').querySelector('summary').textContent = toutEnPzl ? 'PZL des rondes' : 'Tours de finale : variantes ou PZL';
   ligne(elements.poules).hidden = systeme !== 'toutesRondes';
   ligne(elements.berserk).hidden = systeme === 'elimination' || toutEnPzl; // pas de points
   // Un match d'elimination a toujours un gagnant : pas de nombre de parties fixe.

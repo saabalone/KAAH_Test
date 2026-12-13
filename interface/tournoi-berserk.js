@@ -3,7 +3,7 @@
 // partie arrive par fichier ou par QR, a toucher quand le resultat est note a la main.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : basculerLeBerserkDuResultat (moteur/berserk.js), noterResultat
-// (moteur/tournoi-suisse.js) viennent de fichiers charges avant.
+// (moteur/tournoi-suisse.js), iconeDuBerserk (rendu/bouton-berserk.js) viennent de fichiers charges avant.
 
 const POINTS_DU_BERSERK_POSSIBLES = [
   [0, 'aucun point en plus'],
@@ -17,10 +17,10 @@ const libelleDuBerserk = (points) => POINTS_DU_BERSERK_POSSIBLES.find(([valeur])
 const htmlDuBerserkDesInfos = (tournoi) =>
   ['elimination', SYSTEME_TOUT_EN_PZL].includes(systemeDuTournoi(tournoi))
     ? ''
-    : `<label class="ligne-reglage" title="Les points en plus d’une victoire en Berserk (✂ près de la pendule : la moitié du temps, sans bonus)">Berserk <select class="berserk-infos-tournoi" data-info="pointsDuBerserk">${optionsDuBerserk(tournoi.pointsDuBerserk ?? 0)}</select></label>`;
+    : `<label class="ligne-reglage" title="Les points en plus d’une victoire en Berserk (le bouton rond près de la pendule : la moitié du temps, sans bonus)">Berserk <select class="berserk-infos-tournoi" data-info="pointsDuBerserk">${optionsDuBerserk(tournoi.pointsDuBerserk ?? 0)}</select></label>`;
 
 const boutonDuBerserk = (resultat, camp) =>
-  `<button class="berserk-tournoi${resultat?.berserk?.includes(camp) ? ' bouton-actif' : ''}" type="button" data-camp="${camp}" title="Gagné en Berserk : des points en plus. Allumé tout seul si la partie est jointe ou reçue par QR ; touchez-le pour un résultat noté à la main">✂</button>`;
+  `<button class="berserk-tournoi${resultat?.berserk?.includes(camp) ? ' bouton-actif' : ''}" type="button" data-camp="${camp}" title="Gagné en Berserk : des points en plus. Allumé tout seul si la partie est jointe ou reçue par QR ; touchez-le pour un résultat noté à la main">${iconeDuBerserk()}</button>`;
 
 // Les ciseaux ne se montrent que si ce tournoi compte le Berserk, et hors de la phase finale (elle n'a pas de points).
 function montrerLesBerserks(contenu, tournoi, onglet) {

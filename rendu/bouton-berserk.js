@@ -47,6 +47,13 @@ function dessinDesCiseaux(x, y, r) {
   return groupe;
 }
 
+// Le meme bouton, seul dans un petit <svg> : a cote du gagnant d'une partie de tournoi (interface/tournoi-berserk.js).
+function iconeDuBerserk() {
+  const icone = creerElementSVG('svg', { class: 'icone-berserk', viewBox: '-1.1 -1.1 2.2 2.2', 'aria-hidden': 'true' });
+  icone.append(creerElementSVG('circle', { class: 'icone-berserk-fond', cx: 0, cy: 0, r: 1, 'stroke-width': 0.14 }), dessinDesCiseaux(0, 0, 1));
+  return icone.outerHTML;
+}
+
 function dessinerBoutonBerserk(svg, camp, { x, y }) {
   const bouton = creerElementSVG('g', { class: 'bouton-berserk bouton-berserk-cache', 'data-camp': camp, role: 'button', 'aria-label': TITRE_DU_BOUTON_BERSERK });
   const titre = creerElementSVG('title', {});

@@ -190,18 +190,26 @@ function dessinDUnBouton(nom) {
   return icone ? dessinDeLIcone(icone) : null;
 }
 
-// Un bouton dessine sur le plateau : sa copie dans un petit <svg> cadre sur son carre de fond.
+// Le rond du Berserk, son contour compris (styles.css, .bouton-berserk-fond).
+const CONTOUR_DU_ROND = 0.5;
+function cadreDUnRond(rond) {
+  const [x, y, r] = ['cx', 'cy', 'r'].map((attribut) => Number(rond.getAttribute(attribut)));
+  const rayon = r + CONTOUR_DU_ROND;
+  return [x - rayon, y - rayon, rayon * 2, rayon * 2];
+}
+
+// Un bouton dessine sur le plateau : sa copie dans un petit <svg> cadre sur son fond.
 function dessinDUnBoutonDuPlateau(selecteur) {
   const bouton = document.querySelector(`#plateau ${selecteur}`);
-  const fond = bouton?.querySelector('rect');
+  const fond = bouton?.querySelector('rect, .bouton-berserk-fond');
   if (!fond) return null;
-  const cadre = ['x', 'y', 'width', 'height'].map((attribut) => fond.getAttribute(attribut)).join(' ');
+  const cadre = (fond.matches('circle') ? cadreDUnRond(fond) : ['x', 'y', 'width', 'height'].map((attribut) => fond.getAttribute(attribut))).join(' ');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', cadre);
   svg.setAttribute('class', 'icone-bouton');
   const copie = bouton.cloneNode(true);
   copie.removeAttribute('style');
-  copie.classList.remove('bouton-fin-piste-inactif');
+  copie.classList.remove('bouton-fin-piste-inactif', 'bouton-berserk-cache', 'bouton-berserk-actif', 'bouton-berserk-fige');
   copie.querySelector('title')?.remove();
   svg.append(copie);
   const dessin = document.createElement('span');

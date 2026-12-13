@@ -23,6 +23,7 @@ const optionsDuFormat = (parCamp) =>
 // En tete d'une ronde : son format, a changer tant que rien n'y est note ; et les rencontres deja decidees.
 function htmlDuFormatDeLaRonde(tournoi, numeroRonde) {
   const ronde = tournoi.rondes[numeroRonde - 1];
+  if (ronde.finale && ronde.suite) return htmlDuMatchEnVariantes(tournoi, numeroRonde); // interface/tournoi-finale-variantes.js
   const format = ronde.format ?? null;
   const modifiable = !estChezUnJoueur(tournoi) && !ronde.rencontres.some((rencontre) => rencontre.resultats.some(Boolean));
   const maximum = format

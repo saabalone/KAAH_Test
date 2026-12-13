@@ -105,6 +105,6 @@ function changerLesVariantes(tournoi, liste, toutesAChaqueRonde) {
     ...(liste.length ? { variantesSuivantes: liste } : {}),
     ...(toutesAChaqueRonde ? { partiesParVariante: parVariante } : {}),
     partiesParRencontre,
-    rondes: reste.rondes.map((ronde) => (ronde.format || !rondeSansResultat(ronde) ? ronde : { ...ronde, rencontres: ronde.rencontres.map(sansResultats) })),
+    rondes: reste.rondes.map((ronde) => (ronde.format || ronde.suite || !rondeSansResultat(ronde) ? ronde : { ...ronde, rencontres: ronde.rencontres.map(sansResultats) })),
   };
 }

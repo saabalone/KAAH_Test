@@ -45,11 +45,12 @@ function htmlDuChoixDUneSerie(pzl, modifiable, cacherLesPzl = false, toutEnPzl =
   const bloque = modifiable ? '' : ' disabled';
   // Tout en PZL (moteur/tournoi-tout-pzl.js) : rien a choisir.
   const genre = toutEnPzl ? '' : `<label class="ligne-reglage" title="Comment ce tour se joue : des parties entre les deux joueurs, ou les mêmes PZL pour chacun, en attaque, contre le solveur ; modifiable tant que rien n’est noté">Ce tour <select class="genre-du-tour"${bloque}><option value="parties">Parties</option><option value="pzl"${pzl ? ' selected' : ''}>PZL contre le solveur</option></select></label>`;
-  if (!pzl) return `<div class="choix-des-pzl">${genre}</div>`;
+  if (!pzl) return `<div class="choix-des-pzl">${genre}${modifiable ? HTML_DES_VARIANTES_DU_TOUR : ''}</div>`; // interface/tournoi-finale-variantes.js
   return `<div class="choix-des-pzl">${genre}
 <label class="ligne-reglage" title="Une seule pendule pour toute la série : un PZL raté se recommence et elle continue">Temps pour tous les PZL <input class="limite-des-pzl" type="number" min="1" max="120" step="1" inputmode="numeric" value="${pzl.limite / SECONDES_D_UNE_MINUTE}"${bloque} /> min</label>
+${modifiable ? htmlDuChoixDeLaSerie(pzl) : ''}
 ${cacherLesPzl ? '' : pzl.puzzles.map((puzzle, index) => htmlDuPzlChoisi(puzzle, index, modifiable)).join('')}
-${modifiable ? htmlDeLaListeDesPzl() : ''}
+${modifiable ? htmlDeLaListeDesPzl() + htmlPourGarderLaSerie(pzl) : ''}
 <p class="note-reglages">Chaque joueur attaque les mêmes PZL, dans cet ordre ; le solveur défend.</p>
 <p class="note-reglages">Raté : il recommence, la pendule continue. Réussi : il passe au suivant.</p>
 ${(toutEnPzl ? REGLES_DE_TOUT_EN_PZL : REGLES_D_UN_MATCH).map((regle) => `<p class="note-reglages">${regle}</p>`).join('\n')}</div>`;
@@ -74,15 +75,16 @@ function montrerUneSerie(contenu, pzl) {
 }
 
 // `changer(tournoi)` : le tour change, et se redessine.
-function brancherLeChoixDesPzl(contenu, lireLeTournoiAffiche, ongletActif, changer) {
+function brancherLeChoixDesPzl(contenu, lireLeTournoiAffiche, ongletActif, changer, confirmer) {
   brancherUneSerie(contenu, () => lireLeTournoiAffiche().rondes[ongletActif() - 1].pzl, (nouveau) => {
     const change = changerLesPzlDeLaRonde(lireLeTournoiAffiche(), ongletActif(), nouveau);
     if (change) changer(change);
-  });
+  }, confirmer);
 }
 
 // `pzl()` : la serie affichee ; `choisir(nouvelle)` : elle change (null : des parties), et se redessine.
-function brancherUneSerie(contenu, pzl, choisir) {
+function brancherUneSerie(contenu, pzl, choisir, confirmer) {
+  brancherLesSeriesPreparees(contenu, pzl, choisir, confirmer); // interface/tournoi-series-pzl.js
   contenu.addEventListener('toggle', (evenement) => {
     if (evenement.target.matches('.liste-des-pzl')) listeDesPzlOuverte = evenement.target.open;
   }, true); // « toggle » ne remonte pas

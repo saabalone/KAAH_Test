@@ -9,7 +9,7 @@
 // classementDuTournoi (moteur/tournoi-classement.js), decisionDuMatch (moteur/tournoi-format.js),
 // billesDeLaRonde (moteur/tournoi-marathon.js), ordreDesQualifies,
 // memePoule, aDesPoules (moteur/tournoi-toutes-rondes.js) viennent de fichiers
-// charges avant.
+// charges avant ; gagnantDuMatchEnVariantes (moteur/tournoi-finale-variantes.js) ne servent qu'a l'appel.
 
 const QUALIFIES_POSSIBLES = [2, 4, 8];
 
@@ -25,6 +25,8 @@ const placesDesTetesDeSerie = (classes, nombre) => ordreDesTetesDeSerie(nombre).
 // Les places d'un tour, deux a deux ; un tour d'avant ce champ n'avait que ses rencontres.
 const placesDuTour = (ronde) => ronde.tableau ?? ronde.rencontres.flatMap(({ noir, blanc }) => [noir, blanc]);
 const pairesDesPlaces = (places) => Array.from({ length: places.length / 2 }, (_, index) => [places[2 * index], places[2 * index + 1]]);
+// Un tour a plusieurs variantes garde son format de cote (moteur/tournoi-finale-variantes.js).
+const formatDuTour = (ronde) => ronde.format ?? ronde.formatDUneVariante;
 const estLaFinale = (ronde) => Boolean(ronde.finale) && placesDuTour(ronde).length === 2;
 
 // La meilleure tete de serie (`classes`) a Noir a la 1re partie (elle passe aussi a egalite parfaite, vainqueurDuMatch).
@@ -74,6 +76,11 @@ function commencerLaPhaseFinale(tournoi, nombre, format, absents = []) {
 function vainqueurDuMatch(tournoi, ronde, rencontre) {
   // Un tour en PZL (moteur/tournoi-pzl.js) : le gagnant est deja dans sa case.
   if (ronde.pzl) return rencontre[rencontre.resultats[0]?.vainqueur] ?? null;
+  // Plusieurs variantes dans le match (moteur/tournoi-finale-variantes.js).
+  if (ronde.suite) {
+    const camp = gagnantDuMatchEnVariantes(tournoi, tournoi.rondes.indexOf(ronde) + 1, rencontre.resultats);
+    return camp && (camp === 'second' ? rencontre.blanc : rencontre.noir);
+  }
   const { finie, gagnant } = decisionDuMatch(rencontre.resultats, ronde.format, tournoi.departage ?? [], billesDeLaRonde(tournoi, tournoi.rondes.indexOf(ronde) + 1));
   if (!finie) return null;
   return gagnant === 'second' ? rencontre.blanc : rencontre.noir;
@@ -94,7 +101,7 @@ function apparierLeTourSuivantDeLaFinale(tournoi) {
     const rencontre = dernier.rencontres.find(({ noir }) => paire.includes(noir));
     return rencontre ? vainqueurDuMatch(tournoi, dernier, rencontre) : paire.find(Boolean);
   });
-  return { ...tournoi, rondes: [...tournoi.rondes, tourDeLaFinale(gagnants, dernier.format, tournoi.qualifiesDeLaFinale ?? gagnants)] };
+  return { ...tournoi, rondes: [...tournoi.rondes, tourDeLaFinale(gagnants, formatDuTour(dernier), tournoi.qualifiesDeLaFinale ?? gagnants)] };
 }
 
 function finaleDecidee(tournoi) {

@@ -672,8 +672,8 @@
           <input class="nom-tournoi-prepare" type="text" maxlength="40" autocomplete="off" placeholder="Nom du tournoi préparé" title="Le même nom remplace l’ancien, après confirmation" />
           <div class="boutons-dialogue-cote-a-cote">
             <button class="bouton-dialogue bouton-a-faire garder-tournoi-prepare" type="button" title="Garde tous les réglages du formulaire sous ce nom : variantes, PZL, pendules, rondes… sauf les joueurs">Enregistrer</button>
-            <button class="bouton-dialogue exporter-tournois-prepares" type="button" title="Tous vos tournois préparés dans un fichier, pour un autre appareil">Exporter</button>
-            <button class="bouton-dialogue importer-tournois-prepares" type="button" title="Reprend les tournois préparés d’un fichier">Importer</button>
+            <button class="bouton-dialogue exporter-tournois-prepares" type="button" title="Tous vos tournois préparés et vos séries dans un fichier, pour un autre appareil">Exporter</button>
+            <button class="bouton-dialogue importer-tournois-prepares" type="button" title="Reprend les tournois préparés et les séries d’un fichier">Importer</button>
             <button class="bouton-dialogue bouton-danger enlever-tournoi-prepare" type="button" title="Supprime le tournoi préparé choisi ; les tournois déjà joués restent">Supprimer</button>
           </div>
         </details>
@@ -748,7 +748,7 @@
         <button id="pendules-tournoi" class="bouton-dialogue" type="button">sans limite</button>
       </label>
       <!-- Saab, 2026-12-12 : le Berserk « en tournoi avec avantage de point » (interface/tournoi-berserk.js). -->
-      <label class="ligne-reglage" title="Avec une pendule, avant son premier coup, un joueur touche les ciseaux près de sa pendule : il laisse la moitié de son temps et ses bonus, et sa victoire vaut plus (partie d'au moins 7 coups)">
+      <label class="ligne-reglage" title="Avec une pendule, avant son premier coup, un joueur touche le bouton rond près de sa pendule : il laisse la moitié de son temps et ses bonus, et sa victoire vaut plus (partie d'au moins 7 coups)">
         Berserk
         <select id="berserk-tournoi"><option value="0">aucun point en plus</option><option value="0.5" selected>+½ point par victoire</option><option value="1">+1 point par victoire</option></select>
       </label>
@@ -761,9 +761,9 @@
         Parties au plus
         <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="parties-max-tournoi" type="number" min="2" max="20" step="1" value="6" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
       </label>
-      <!-- Les PZL des tours de finale, choisis d'avance (interface/tournoi-pzl-prevus.js). -->
+      <!-- Les variantes et les PZL des tours de finale, choisis d'avance (interface/tournoi-pzl-prevus.js). -->
       <details class="pzl-prevus-tournoi">
-        <summary title="Facultatif : les PZL contre le solveur choisis d’avance, tour par tour ; vous pourrez encore les changer">PZL des tours de finale</summary>
+        <summary title="Facultatif : les variantes, ou les PZL contre le solveur, choisis d’avance tour par tour ; vous pourrez encore les changer">Tours de finale : variantes ou PZL</summary>
         <div id="pzl-prevus-tournoi"></div>
       </details>
       <p id="conseil-tournoi" class="note-reglages"></p>
@@ -1107,7 +1107,7 @@
       <p><button type="button" data-mot="Ajouts" data-point="aide-les-jeux-d-ajouts-p1-p2">Ajouts</button> Des réglages en plus d'une IA : Sv, Ec, Ef…</p>
       <p><button type="button" data-mot="Annuler" data-point="aide-annuler">Annuler</button> Supprimer le dernier coup.</p>
       <p><button type="button" data-mot="Base de coups" data-point="aide-reglages-la-base-de-coups">Base de coups</button> Les coups déjà joués dans beaucoup de parties.</p>
-      <p><button type="button" data-mot="Berserk" data-point="aide-berserk">Berserk</button> ✂ La moitié de son temps en moins ; en tournoi, sa victoire vaut plus.</p>
+      <p data-icones="plateau:.bouton-berserk"><button type="button" data-mot="Berserk" data-point="aide-berserk">Berserk</button> La moitié de son temps en moins ; en tournoi, sa victoire vaut plus.</p>
       <p><button type="button" data-mot="Branche" data-point="aide-les-branches">Branche</button> Une autre suite, jouée depuis une position passée.</p>
       <p><button type="button" data-mot="Buchholz" data-point="aide-tournoi-classement">Buchholz</button> La somme des points des adversaires : départage un tournoi.</p>
       <p data-icones="bouton-entrainement"><button type="button" data-mot="Ceinture" data-point="aide-ceinture">Ceinture</button> Un grade à gagner contre la machine.</p>
@@ -1350,22 +1350,22 @@
           Il va jusqu'au coup regardé.</p>
       </details>
       <details id="aide-berserk" class="aide-point">
-        <summary><span>Berserk (les ciseaux ✂)</span></summary>
+        <summary data-icones="plateau:.bouton-berserk"><span>Berserk</span></summary>
         <p>Pour donner de l’avance à l’autre joueur, à la pendule (pas en Chrono).<br>
-          Touchez les ciseaux près de votre pendule.<br>
+          Touchez ce bouton rond, près de votre pendule.<br>
           Vous perdez la moitié de votre temps, et vos bonus (ou votre délai).<br>
-          Les ciseaux passent en orange ; avant le début de la partie, touchez-les encore pour annuler.<br>
+          Il passe en orange ; avant le début de la partie, touchez-le encore pour annuler.<br>
           Dès le premier coup de la partie, c’est définitif : on ne reprend plus son temps.<br>
           KAAH demande alors de confirmer, contre un toucher par erreur.</p>
         <p>En partie libre : quand vous voulez, par exemple si vous avez trop de temps contre un débutant.<br>
-          En tournoi : seulement avant votre premier coup ; ensuite les ciseaux sont grisés.<br>
+          En tournoi : seulement avant votre premier coup ; ensuite le bouton est grisé.<br>
           Exception : 1 minute + 2 s devient 1 minute sans bonus.<br>
           Une machine ne le prend jamais.</p>
         <p>En tournoi, une victoire en Berserk vaut ½ point ou 1 point de plus, au choix de l’organisateur (Berserk, à la création ou dans Infos).<br>
           La partie doit avoir au moins 7 coups.<br>
           Au format « gagner dans chaque camp », une seule fois par rencontre, et seulement au gagnant de la rencontre.<br>
           En élimination directe et en phase finale, il n’y a pas de points : il ne rapporte rien.<br>
-          Résultat noté à la main : touchez ✂ à côté du gagnant.</p>
+          Résultat noté à la main : touchez ce même bouton à côté du gagnant.</p>
       </details>
       <details class="aide-point">
         <summary><span>Le vert : votre réponse est attendue</span></summary>
@@ -3255,9 +3255,17 @@
       <details id="aide-tournoi-creer" class="aide-point">
         <summary><span>L’organisateur : créer le tournoi</span></summary>
         <p><b>Préparer un tournoi</b> à l’avance : remplissez le formulaire sans les joueurs, donnez un nom, <b>Enregistrer</b>.<br>
-          Tout est gardé : variantes, rondes, pendules, et les PZL des tours de finale.<br>
+          Tout est gardé : variantes, rondes, pendules, et ce qui est prévu pour les tours de finale.<br>
           Le jour venu : choisissez-le dans <b>Tournoi préparé</b>, ajoutez les joueurs, appariez.<br>
           Préparé sur l’ordinateur, il passe au téléphone avec <b>Exporter</b> et <b>Importer</b>.</p>
+        <p><b>Préparer des séries de PZL</b>, à choisir en cours de tournoi :<br>
+          Dans le formulaire, ouvrez <b>Tours de finale : variantes ou PZL</b>, puis choisissez <b>PZL contre le solveur</b>.<br>
+          Ajoutez les PZL et leur temps, donnez un nom (« Faciles », « Finale GA »), puis <b>Garder la série</b>.<br>
+          Recommencez pour chaque série.<br>
+          Rien n’est encore décidé pour ce tour ? Remettez <b>Parties</b> : vos séries restent gardées.<br>
+          Pendant le tournoi, en tête du tour : <b>PZL contre le solveur</b>, puis <b>Série préparée</b>.<br>
+          C’est possible tant que rien n’est noté dans ce tour ; choisissez avant de montrer les QR.<br>
+          <b>Exporter</b>, dans <b>Préparer un tournoi</b>, emporte aussi vos séries de PZL et de variantes.</p>
         <p>Touchez <b>Tournoi</b>.<br>
           Tapez les joueurs, un par ligne, humains ou machines.<br>
           Son niveau après deux-points, s'il est connu : Ana : Verte.<br>
@@ -3314,10 +3322,15 @@
           Le QR de la table porte toutes les parties ; s’il est trop long, seulement la première variante. Le QR de la suivante n’apparaît sur sa ligne que quand les parties d’avant, à cette table, sont notées.<br>
           En « Gagner dans chaque camp » et en élimination directe : une seule variante par ronde.<br>
           Les billes d’une victoire suivent le plateau : 6 à l’Abalone, 10 au Grand Abalone.<br>
-          Une machine inscrite joue partout : KAI++ à l’Abalone, KAIGA au Grand Abalone, du même niveau (KAIGA s’arrête au niveau 5).<br>
+          Une machine inscrite joue partout : KAI++ à l’Abalone, KAIGA au Grand Abalone, du même niveau.<br>
+          KAIGA va jusqu’au niveau 10 (5), mais il est très lent : en tournoi, ne dépassez pas le 7 (3+).<br>
+          KAAH s’y arrête de lui-même quand KAIGA remplace KAI++ : un KAI++ 4 ou plus devient KAIGA 7 (3+).<br>
           La liste se corrige dans Infos ; une ronde déjà notée garde sa variante.</p>
         <p>Le tournoi commencé, l'onglet <b>Infos</b> corrige tout : nom, lieu, variante, nom et niveau de chaque joueur.<br>
           Un joueur absent ne s'enlève pas (il a déjà des rencontres) : notez Forfait.</p>
+        <p><b>Un joueur arrive en retard</b> (suisse, ou tout en PZL) : <b>Infos</b>, tout en bas, tapez son nom, puis <b>Ajouter</b>.<br>
+          Il entre avec 0 point et joue dès la ronde suivante, s’il en reste une.<br>
+          En toutes rondes et en élimination directe, ce n’est pas possible : les rencontres dépendent des inscrits du début.</p>
       </details>
       <details id="aide-tournoi-handicap" class="aide-point">
         <summary><span>Le handicap</span></summary>
@@ -3429,6 +3442,14 @@
           Le classement des rondes ne compte pas la phase finale.<br>
           Avec des poules, les premiers de chacune d’abord ; deux joueurs de la même poule ne se retrouvent pas au premier tour.<br>
           Un qualifié doit partir ? Cochez-le absent avant de commencer : le suivant du classement prend sa place.</p>
+        <p><b>La variante d’un tour de finale</b> : en tête du tour, sous <b>Parties</b>, ou d’avance dans le formulaire (<b>Tours de finale : variantes ou PZL</b>).<br>
+          Aucune : le tour joue la variante du tournoi.<br>
+          Une seule : le match se joue sur elle, en « gagner dans chaque camp ».<br>
+          Plusieurs, d’Abalone ou de Grand Abalone : toutes se jouent dans le même match, 2 parties chacune, une fois Noir et une fois Blanc.<br>
+          Toutes les parties se jouent ; passe celui qui en gagne le plus.<br>
+          À égalité : le départage du Classement, puis le mieux classé.<br>
+          <b>Préparer des séries de variantes</b> : ajoutez les variantes, donnez un nom (« Finale mixte »), puis <b>Garder la série</b>.<br>
+          Pendant le tournoi, en tête du tour : <b>Série préparée</b>, tant que rien n’est noté.</p>
         <p><b>Un tour en PZL</b> : en tête d’un tour de la phase finale (ou de l’élimination directe), choisissez <b>PZL contre le solveur</b>.<br>
           Ajoutez un ou plusieurs PZL, d’Abalone ou de Grand Abalone, et le temps pour tous.<br>
           Vos PZL à vous (My) aussi : leur position voyage dans le QR.<br>
@@ -5375,6 +5396,7 @@
   <script src="./moteur/tournoi-format.js"></script>
   <script src="./moteur/tournoi-toutes-rondes.js"></script>
   <script src="./moteur/tournoi-finale.js"></script>
+  <script src="./moteur/tournoi-finale-variantes.js"></script>
   <script src="./moteur/tournoi-elimination.js"></script>
   <script src="./moteur/tournoi-marathon.js"></script>
   <script src="./moteur/tournoi-pzl.js"></script>
@@ -5383,6 +5405,7 @@
   <script src="./moteur/tournois-prepares.js"></script>
   <script src="./moteur/tournois-liste.js"></script>
   <script src="./moteur/tournoi-inscription.js"></script>
+  <script src="./moteur/tournoi-retard.js"></script>
   <script src="./moteur/tournoi-verification.js"></script>
   <script src="./moteur/tournoi-fusion.js"></script>
   <script src="./moteur/tournoi-envoi.js"></script>
@@ -5512,6 +5535,9 @@
   <script src="./interface/tournoi-marathon.js"></script>
   <script src="./interface/tournoi-pzl-reprise.js"></script>
   <script src="./interface/tournoi-pzl.js"></script>
+  <script src="./interface/tournoi-retard.js"></script>
+  <script src="./interface/tournoi-series-pzl.js"></script>
+  <script src="./interface/tournoi-finale-variantes.js"></script>
   <script src="./interface/tournoi-pzl-choix.js"></script>
   <script src="./interface/tournoi-pzl-prevus.js"></script>
   <script src="./interface/tournois-prepares.js"></script>

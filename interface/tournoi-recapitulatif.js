@@ -21,6 +21,7 @@ function lignesDuRecapitulatif(tournoi, nomTape, texteDuSysteme) {
     ligne('Rondes', ['suisse', SYSTEME_TOUT_EN_PZL].includes(systeme) ? String(tournoi.rondesPrevues) : texteDuConseil(systeme, tournoi.joueurs, tournoi.poules?.length ?? 1)),
     ...(systeme === SYSTEME_TOUT_EN_PZL ? [] : lignesDesParties(tournoi, systeme, ligne)),
     ...lignesDesPzl(tournoi, systeme, ligne),
+    ...lignesDesVariantesDeFinale(tournoi, ligne),
   ];
 }
 
@@ -33,6 +34,9 @@ function lignesDesPzl(tournoi, systeme, ligne) {
     return ligne(nomDuTourPrevu(cle), prevus ? `${prevus.puzzles.length} PZL, ${prevus.limite / SECONDES_D_UNE_MINUTE} min` : 'PZL à choisir', !prevus);
   });
 }
+
+// Les variantes choisies d'avance pour la phase finale (interface/tournoi-finale-variantes.js).
+const lignesDesVariantesDeFinale = (tournoi, ligne) => Object.entries(tournoi.variantesPrevues ?? {}).map(([cle, liste]) => ligne(nomDuTourPrevu(cle), texteDesVariantesPrevues(liste), false));
 
 // Ce qu'un tournoi tout en PZL n'a pas.
 function lignesDesParties(tournoi, systeme, ligne) {

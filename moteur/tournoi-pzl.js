@@ -27,7 +27,7 @@ function changerLesPzlDeLaRonde(tournoi, numeroRonde, pzl) {
   // Tout en PZL (moteur/tournoi-tout-pzl.js) : une autre serie, jamais des parties.
   if (ronde.seuls) return pzl && avecLaRonde(tournoi, numeroRonde, { ...ronde, pzl });
   const { pzl: ancien, ...sansPzl } = ronde;
-  const cases = pzl ? 1 : 2 * ronde.format.parCamp;
+  const cases = pzl ? 1 : ronde.suite ? ronde.suite.length * ronde.partiesParVariante : 2 * ronde.format.parCamp; // moteur/tournoi-finale-variantes.js
   const rencontres = ronde.rencontres.map(({ scores, ...rencontre }) => ({ ...rencontre, resultats: Array(cases).fill(null) }));
   return avecLaRonde(tournoi, numeroRonde, { ...sansPzl, ...(pzl ? { pzl } : {}), rencontres });
 }

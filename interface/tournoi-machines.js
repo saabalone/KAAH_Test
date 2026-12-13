@@ -56,13 +56,18 @@ const nomDuChoixRecu = (choix) => nomDeLaMachine(machineDuChoixRecu(choix));
 
 // Un tournoi qui melange les plateaux (saab, 2026-12-13 : « pouvoir mélanger abalone et GA ») : KAI++ ne joue qu'a
 // l'Abalone, KAIGA qu'au Grand Abalone. A la ronde de l'autre plateau, la machine de meme niveau joue a sa place, sous le
-// nom inscrit ; KAIGA s'arrete plus bas que KAI++ : au-dela, son plus haut niveau (moteur/niveaux-kaiga.js).
+// nom inscrit ; KAIGA s'arrete au 7 (3+) : plus haut, il est trop lent pour un tournoi (saab, 2026-12-13 : « oui limite à KAIGA7 »).
+// Une KAIGA inscrite telle quelle garde le niveau choisi.
+const RANG_MAX_DE_KAIGA_REMPLACANTE = 7;
 function choixPourLePlateau(choix, plateau) {
   const role = plateau === FORME_GRAND_ABALONE.nom ? MOTEUR_DU_GRAND_ABALONE : MOTEUR_PROPOSE_IA;
   if ((choix.role === MOTEUR_DU_GRAND_ABALONE) === (role === MOTEUR_DU_GRAND_ABALONE)) return choix;
   if (role === MOTEUR_PROPOSE_IA) return { role, niveau: niveauKaigaDuRang(choix.niveau ?? CHOIX_JOUEUR_PAR_DEFAUT.niveau).tours };
+  const voulu = choix.niveau ?? CHOIX_JOUEUR_PAR_DEFAUT.niveau;
+  const plafond = niveauKaigaDuRang(RANG_MAX_DE_KAIGA_REMPLACANTE);
+  if (voulu > plafond.tours) return { role, niveau: RANG_MAX_DE_KAIGA_REMPLACANTE };
   const entiers = NIVEAUX_KAIGA.filter(({ nom }) => /^\d+$/.test(nom));
-  const niveau = entiers.findLast(({ tours }) => tours <= (choix.niveau ?? CHOIX_JOUEUR_PAR_DEFAUT.niveau)) ?? entiers[0];
+  const niveau = entiers.findLast(({ tours }) => tours <= voulu) ?? entiers[0];
   return { role, niveau: rangDuNiveauKaiga(niveau.tours, niveau.elagage) };
 }
 // Le tournoi dont chaque machine est celle de ce plateau ; celles qui conviennent restent telles quelles.

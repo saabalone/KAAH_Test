@@ -29,7 +29,7 @@ function poserLesChampsPrepares(elements, { champs, lieu = [], variante = '', de
   elements.variante.dataset.nom = depart?.nom ?? '';
 }
 
-// `zone` : #tournois-prepares ; `formulaire` : { lire() (tous les reglages), poser(prepare) } ; `confirmer(question, oui, mot)`.
+// `zone` : #tournois-prepares ; `formulaire` : { lire() (tous les reglages), poser(prepare), seriesImportees() } ; `confirmer(question, oui, mot)`.
 function brancherLesTournoisPrepares(zone, formulaire, confirmer) {
   const chercher = (classe) => zone.querySelector(`.${classe}`);
   const choix = chercher('choix-tournoi-prepare');
@@ -42,7 +42,6 @@ function brancherLesTournoisPrepares(zone, formulaire, confirmer) {
     choix.disabled = !liste.length;
     nom.value = choisi;
     chercher('enlever-tournoi-prepare').disabled = !choisi;
-    chercher('exporter-tournois-prepares').disabled = !liste.length;
   }
   const ranger = (liste, choisi, texte) => {
     ecrireStockageEntrainement(CLE_TOURNOIS_PREPARES, liste);
@@ -68,18 +67,33 @@ function brancherLesTournoisPrepares(zone, formulaire, confirmer) {
     const choisi = choix.value;
     if (choisi) confirmer(`Supprimer le tournoi préparé « ${choisi} » ? Les tournois déjà joués restent.`, () => ranger(sansLeTournoiPrepare(lireLesTournoisPrepares(), choisi), '', `« ${choisi} » supprimé.`), 'Supprimer');
   });
-  chercher('exporter-tournois-prepares').addEventListener('click', () => telechargerTexte(JSON.stringify(paquetDesTournoisPrepares(lireLesTournoisPrepares()), null, 1), FICHIER_DES_TOURNOIS_PREPARES, 'application/json'));
+  chercher('exporter-tournois-prepares').addEventListener('click', () => {
+    const [tournois, series, variantes] = [lireLesTournoisPrepares(), lireLesSeriesDePzl(), lireLesSeriesDeVariantes()];
+    if (!tournois.length && !series.length && !variantes.length) return (message.textContent = 'Rien à exporter : enregistrez d’abord un tournoi, ou gardez une série.');
+    telechargerTexte(JSON.stringify(paquetDesTournoisPrepares(tournois, series, variantes), null, 1), FICHIER_DES_TOURNOIS_PREPARES, 'application/json');
+  });
   chercher('importer-tournois-prepares').addEventListener('click', () =>
     choisirFichiersTexte('.json,.txt,application/json,text/plain', false, ([fichier]) => {
       let lus = [];
+      let series = [];
+      let variantes = [];
       try {
-        lus = tournoisPreparesDuFichier(JSON.parse(fichier.texte));
+        const contenu = JSON.parse(fichier.texte);
+        lus = tournoisPreparesDuFichier(contenu);
+        series = seriesDePzlDuFichier(contenu);
+        variantes = seriesDeVariantesDuFichier(contenu);
       } catch {
         // illisible : dit plus bas
       }
-      if (!lus.length) return (message.textContent = 'Aucun tournoi préparé dans ce fichier.');
-      const dejaLa = lus.filter((lu) => lireLesTournoisPrepares().some((autre) => nomSansAccentNiCasse(autre.nom) === nomSansAccentNiCasse(lu.nom)));
-      const importer = () => ranger(lus.reduce(rangerUnTournoiPrepare, lireLesTournoisPrepares()), '', `Tournois préparés importés : ${lus.length}.`);
+      if (!lus.length && !series.length && !variantes.length) return (message.textContent = 'Aucun tournoi préparé dans ce fichier.');
+      const dejaDans = (liste) => (lu) => liste.some((autre) => nomSansAccentNiCasse(autre.nom) === nomSansAccentNiCasse(lu.nom));
+      const dejaLa = [...lus.filter(dejaDans(lireLesTournoisPrepares())), ...series.filter(dejaDans(lireLesSeriesDePzl())), ...variantes.filter(dejaDans(lireLesSeriesDeVariantes()))];
+      const importer = () => {
+        garderLesSeriesDePzl(series.reduce(rangerUnTournoiPrepare, lireLesSeriesDePzl())); // interface/tournoi-series-pzl.js
+        garderLesSeriesDeVariantes(variantes.reduce(rangerUnTournoiPrepare, lireLesSeriesDeVariantes())); // interface/tournoi-finale-variantes.js
+        formulaire.seriesImportees();
+        ranger(lus.reduce(rangerUnTournoiPrepare, lireLesTournoisPrepares()), '', `Importés : tournois préparés ${lus.length}, séries de PZL ${series.length}, séries de variantes ${variantes.length}.`);
+      };
       if (dejaLa.length) confirmer(`Remplacer ceux du même nom : ${dejaLa.map((lu) => lu.nom).join(', ')} ?`, importer, 'Remplacer');
       else importer();
     })
