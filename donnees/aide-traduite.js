@@ -3,6 +3,10 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js).
 const AIDE_TRADUITE = [
+  ["Son but s’affiche en grand à côté du plateau (Noir gagne en 3 tours), avec les tours qui restent.", "Its goal is shown large next to the board (Black wins in 3 turns), with the turns left.", "Su objetivo aparece en grande junto al tablero (Negro gana en 3 turnos), con los turnos que quedan."],
+  ["En Pause, le but est aussi écrit sur le vert ; contre une machine, le plateau reste visible.", "In Pause, the goal is also written on the green; against a machine, the board stays visible.", "En Pausa, el objetivo también se escribe sobre el verde; contra una máquina, el tablero sigue visible."],
+  ["Un joueur absent : notez 0 sur sa ligne.", "An absent player: enter 0 on their line.", "Un jugador ausente: anote 0 en su línea."],
+  ["Page fermée par erreur ? Rouvrez KAAH : le PZL est proposé de nouveau, la pendule a continué.", "Page closed by mistake? Reopen KAAH: the PZL is offered again, the clock kept running.", "¿Página cerrada por error? Vuelva a abrir KAAH: el PZL se propone de nuevo, el reloj siguió corriendo."],
   ["<b>Tout en PZL</b> : pas d’adversaire ; à chaque ronde, tous attaquent la même série de PZL contre le solveur.", "<b>All PZL</b>: no opponent; in every round, everyone attacks the same series of PZL against the solver.", "<b>Todo en PZL</b>: sin rival; en cada ronda, todos atacan la misma serie de PZL contra el solver."],
   ["Classement : le plus de PZL réussis, puis le moins de temps ; une phase finale peut suivre.", "Ranking: most PZL solved, then least time; a final stage can follow.", "Clasificación: más PZL resueltos, luego menos tiempo; puede seguir una fase final."],
   ["Ses PZL se choisissent d’avance dans le formulaire (<b>PZL des rondes</b>), ou au début de chaque ronde.", "Its PZL are chosen in advance in the form (<b>PZL of the rounds</b>), or at the start of each round.", "Sus PZL se eligen de antemano en el formulario (<b>PZL de las rondas</b>), o al principio de cada ronda."],
