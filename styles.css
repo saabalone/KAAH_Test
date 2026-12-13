@@ -6273,6 +6273,27 @@ body.mode-tournoi :is(#panneau-conseils, #fleches-conseils, #fleches-menaces, #a
   display: none !important;
 }
 
+/* Une partie en direct sur deux appareils, tant qu'elle se joue (interface/direct.js) : ni aides, ni machine, ni pendules changees
+   d'un seul cote. Tourner le plateau reste permis : chacun a le sien. */
+body.mode-direct :is(#bouton-conseils, #bouton-menaces, #bouton-solveur-position, #bouton-correspondance, #bouton-mode-pendules) {
+  pointer-events: none;
+  opacity: 0.3;
+}
+body.mode-direct :is(#panneau-conseils, #fleches-conseils, #fleches-menaces, #reflexion-ia, .cadre-evaluation, #machine-nom-joueur, #ligne-handicap-nom) {
+  display: none !important;
+}
+/* La partie suivante d'une serie en direct recouvre la page qui tient la liaison (interface/direct-liaison.js). */
+.cadre-partie-suivante { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000000; z-index: 2147483647; }
+.etat-direct { font-weight: bold; text-align: center; padding: 4px; border-radius: 4px; }
+.etat-direct:empty { display: none; }
+.temoin-direct { flex: 0 0 auto; padding: 2px 6px; border: 0; background: #1a1a1a; color: #e8e8e8; font: 12px sans-serif; text-align: center; }
+:is(.etat-direct, .temoin-direct).direct-connecte { background: #1f7a3a; color: #ffffff; }
+:is(.etat-direct, .temoin-direct).direct-coupe { background: #c96a00; color: #ffffff; }
+.temoin-direct.direct-connecte::after { content: '  ✕'; }
+.bouton-direct-vert { background: #1f7a3a; color: #ffffff; }
+.video-direct { width: 100%; max-height: 45vh; }
+.lien-direct { width: 100%; box-sizing: border-box; background: #2b2b2b; color: #e8e8e8; font-size: 12px; }
+
 /* Le nom obligatoire (boite du nom, interface/noms-joueurs.js). */
 .message-nom-obligatoire { color: #e0832a; font-size: 13px; margin: 4px 0; }
 

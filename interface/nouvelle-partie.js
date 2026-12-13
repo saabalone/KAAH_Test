@@ -11,15 +11,15 @@
 const TITRE_DE_LA_BOITE_DES_PENDULES = 'Mode de pendule';
 const TITRE_DE_LA_NOUVELLE_PARTIE = 'Nouvelle partie';
 
-// `elements` : { dialogue, titre, section, variante, boutonsPosition, variantes, puzzles, correspondance } ;
+// `elements` : { dialogue, titre, section, variante, boutonsPosition, variantes, puzzles, correspondance, direct } ;
 // `choixModePendules` : la boite (interface/pendules-mode.js) ; `choixDesJoueurs` : sa rubrique Joueurs ;
 // `typeDePartie` : sa ligne Type. Renvoie { ouvrir(reglages, { variante, choixDeLaPosition, evenement }) } : une
 // Promise de { ...reglages, machines, noms, evenement, ailleurs } — `ailleurs` : 'variantes', 'puzzles' ou
 // 'correspondance' si l'on est parti en choisir une autre position (rien ne demarre alors ; le type tape revient
-// avec elle), null sinon.
+// avec elle), 'direct' pour jouer CETTE partie sur deux appareils (interface/direct.js), null sinon.
 function demarrerNouvellePartie(elements, choixModePendules, choixDesJoueurs, typeDePartie) {
   let ailleurs = null;
-  for (const [cle, bouton] of [['variantes', elements.variantes], ['puzzles', elements.puzzles], ['correspondance', elements.correspondance]]) {
+  for (const [cle, bouton] of [['variantes', elements.variantes], ['puzzles', elements.puzzles], ['correspondance', elements.correspondance], ['direct', elements.direct]]) {
     bouton.addEventListener('click', () => {
       ailleurs = cle;
       elements.dialogue.close();
@@ -38,7 +38,7 @@ function demarrerNouvellePartie(elements, choixModePendules, choixDesJoueurs, ty
     elements.titre.textContent = TITRE_DE_LA_BOITE_DES_PENDULES;
     elements.section.hidden = true;
     const choisi = typeDePartie.lire();
-    if (ailleurs) typeDePartie.garderPourLaPositionChoisie(choisi);
+    if (ailleurs && ailleurs !== 'direct') typeDePartie.garderPourLaPositionChoisie(choisi);
     return { ...choisis, noms: choixDesJoueurs.noms(), evenement: choisi, ailleurs };
   }
 

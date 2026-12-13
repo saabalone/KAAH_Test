@@ -248,6 +248,8 @@ function demarrerPartie(
   // nouveau, consomme par Annuler ; faux au chargement, comme KAAWA. Un NOMBRE depuis le Grand Abalone (phase 37,
   // moteur/arbre.js, rangDansLeDemiTour) : apres le 2e coup d'un demi-tour, Annuler retire le 2e puis le 1er ; 1 en Abalone.
   let annulationsPermises = 0;
+  // En direct (interface/direct-annulation.js) : Annuler devient une demande a l'autre joueur. { camp, possible(), demander() }, ou null.
+  let annulationDemandee = null;
   // L'Entrainement (phase 36 ; saab, 2026-10-10 : « ne pas activer la barre de
   // Navig tant qu'un PZL n'est pas terminé, sinon on peut faire des Br ») : pas
   // de navigation tant que le jeu n'est pas fini.
@@ -256,7 +258,12 @@ function demarrerPartie(
   // l'initialisation le lit deja.
 
   let boutonsBerserk = null;
-  const pendules = demarrerPendules(reglagesPendules, elementsPendules, (camp) => {
+  // Partie en direct sur deux appareils (interface/direct.js) : seul l'appareil d'un joueur le declare perdant au temps (l'autre
+  // aurait quelques centiemes d'avance) ; les temps qui viennent avec un coup recu ; a qui dire une pause.
+  let defaiteAuTempsAdmise = () => true;
+  let tempsRecus = null;
+  let surPause = null;
+  function perdreAuTemps(camp) {
     jouerSon?.('game_over');
     perteAuTemps = { camp, chemin: arbre.chemin };
     arbre = marquerStatutFin(arbre, arbre.chemin, 'T');
@@ -267,7 +274,8 @@ function demarrerPartie(
     commentaires.actualiser(arbre);
     occurrences.actualiser(arbre);
     notifierChangement();
-  }, pendulesReprises, () => jouerSon?.('time_alert'));
+  }
+  const pendules = demarrerPendules(reglagesPendules, elementsPendules, (camp) => defaiteAuTempsAdmise(camp) && perdreAuTemps(camp), pendulesReprises, () => jouerSon?.('time_alert'));
 
   // Instantane de depart (avant le tout premier coup) : sans lui, revenir
   // au debut apres avoir joue afficherait un instantane manquant plutot
@@ -468,7 +476,9 @@ function demarrerPartie(
     if (penduleTouchee) {
       // La pendule de la machine peut prendre le clic (sa pause, interface/ia.js).
       const camp = /^bouton-pendule-(noir|blanc)$/.exec(penduleTouchee.id)?.[1] ?? null;
-      if (!clicSurPendule(camp, pendules.estEnPauseManuelle())) basculerPause();
+      const enPause = pendules.estEnPauseManuelle();
+      if (!clicSurPendule(camp, enPause)) basculerPause();
+      if (pendules.estEnPauseManuelle() !== enPause) surPause?.(!enPause);
       return;
     }
     // Garde explicite, pas seulement visuelle : le grand bouton rond
@@ -628,6 +638,7 @@ function demarrerPartie(
   // est acceptee sans poser la question (saab) ; entre humains, jamais.
   let nulleAutomatique = () => false;
   function peutAnnuler() {
+    if (annulationDemandee) return annulationDemandee.possible();
     if (suppressionsInterdites || !peutSupprimerNoeud(arbre, arbre.chemin)) return false;
     // En Test, la ligne jouee reste libre (moteur/arbre.js, peutSupprimerNoeud) : rien ne bloque (saab, 2026-11-29 : « puis on
     // bloque comme d'habitude sauf en Test »).
@@ -636,6 +647,7 @@ function demarrerPartie(
   // `versLeHaut` : demande par le joueur du haut (interface/confirmation.js).
   function annulerLeDernierCoup(versLeHaut) {
     if (!peutAnnuler()) return;
+    if (annulationDemandee) return annulationDemandee.demander();
     demanderConfirmation('Annuler le dernier coup ? Cette action est irréversible.', () => {
       const surLaLigneJouee = noeudCourant(arbre).estOrigine;
       naviguer((a) => {
@@ -654,7 +666,7 @@ function demarrerPartie(
   // saab 2026-10-02) : le meme geste que le bouton Annuler, garde cache.
   svg.addEventListener('click', (evenement) => {
     const bouton = evenement.target.closest('.bouton-annuler-joueur');
-    if (bouton) annulerLeDernierCoup(bouton.closest('.nom-joueur').classList.contains('nom-joueur-en-haut'));
+    if (bouton && !bouton.classList.contains('bouton-annuler-inactif')) annulerLeDernierCoup(bouton.closest('.nom-joueur').classList.contains('nom-joueur-en-haut'));
   });
 
   function gererClic(notation) {
@@ -761,6 +773,7 @@ function demarrerPartie(
     // KAAWA : le son d'ejection REMPLACE celui du coup, jamais les deux.
     jouerSon?.(ejection ? 'eject' : 'move');
     pendules.surCoupJoue(joueurQuiJoue, ejection);
+    if (tempsRecus) pendules.recaler(tempsRecus);
     if (resultat.etat.vainqueur) {
       // 6 billes ejectees : position definitive (voir l'en-tete du
       // fichier) ; le gel des pendules vient de synchroniserPendulesAvecEtat
@@ -1030,7 +1043,10 @@ function demarrerPartie(
     // d'origine deja depasse, que la securite de moteur.peutSupprimerNoeud
     // interdirait de toute facon de supprimer.
     elementsNavigation.annuler.disabled = !peutAnnuler();
-    for (const bouton of svg.querySelectorAll('.bouton-annuler-joueur')) bouton.classList.toggle('bouton-annuler-inactif', elementsNavigation.annuler.disabled);
+    for (const bouton of svg.querySelectorAll('.bouton-annuler-joueur')) {
+      const aLAutre = annulationDemandee !== null && bouton.dataset.camp !== annulationDemandee.camp;
+      bouton.classList.toggle('bouton-annuler-inactif', elementsNavigation.annuler.disabled || aLAutre);
+    }
     elementsNavigation.suivant.disabled = alaFin;
     elementsNavigation.fin.disabled = alaFin;
     elementsNavigation.lecture.disabled = alaFin;
@@ -1062,7 +1078,40 @@ function demarrerPartie(
     if (coup) jouerCoup(coup, reflexionIA, commentaire);
   }
 
+  // Partie en direct : ce qui vient de l'autre appareil se joue sur le dernier coup de la partie, meme si l'on en revoit un autre.
+  function revenirAuDernierCoup() {
+    if (!cheminEgal(arbre.chemin, arbre.cheminOrigine)) naviguer(auDernierCoupReel);
+  }
+
   return {
+    // `coup` : deja verifie (moteur/partie-en-direct.js, lireLeCoupRecu) ; `temps` : { tempsNoir, tempsBlanc }, ou null.
+    jouerCoupRecu: (coup, temps) => {
+      revenirAuDernierCoup();
+      tempsRecus = temps;
+      jouerCoup(coup);
+      tempsRecus = null;
+    },
+    terminerLaPartie: (statut, perdantAuTemps) => {
+      revenirAuDernierCoup();
+      if (statut === 'T') perdreAuTemps(perdantAuTemps);
+      else terminerPartie(statut);
+    },
+    mettreEnPause: (oui) => {
+      revenirAuDernierCoup();
+      if (estPointVivant() && pendules.estEnPauseManuelle() !== oui) basculerPause();
+    },
+    retirerDesCoups: (nombre) => naviguer((a) => retirerLesDerniersCoups(a, nombre)),
+    definirAnnulationDemandee: (demande) => {
+      annulationDemandee = demande;
+      actualiserBoutonsNavigation();
+    },
+    recalerLesPendules: (temps) => pendules.recaler(temps),
+    definirSurPause: (rappel) => {
+      surPause = rappel;
+    },
+    definirDefaiteAuTempsAdmise: (predicat) => {
+      defaiteAuTempsAdmise = predicat;
+    },
     obtenirArbre: () => arbre,
     definirPositionSansSuite: (predicat) => {
       sansSuite = predicat;

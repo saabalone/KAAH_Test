@@ -244,6 +244,9 @@ function arbreVersDonnees(arbre, metadonnees) {
     // comme KAAWA (saab : le coup essaye est souvent dans une branche, et la
     // copie semblait une autre partie).
     ...(metadonnees.essai ? { Essai: true, CheminRegarde: arbre.chemin } : {}),
+    // Partie en direct (saab, 2026-12-13) : champ propre a KAAH, { cle, camp, hote } — la partie commune aux deux appareils, et le
+    // camp que tient celui-ci (moteur/partie-en-direct.js) : elle se reprend apres une coupure.
+    ...(metadonnees.direct ? { Direct: metadonnees.direct } : {}),
     // Partie recue (saab, 2026-10-06) : champ propre a KAAH, le prefixe de son
     // expediteur, tout devant le titre (moteur/nom-partie.js).
     ...(metadonnees.prefixe ? { Prefixe: metadonnees.prefixe } : {}),

@@ -853,6 +853,49 @@
     <button class="bouton-dialogue bouton-fermer-qr" type="button">Fermer</button>
   </dialog>
 
+  <!-- Une partie en direct sur deux appareils (saab, 2026-12-13) : interface/direct-boite.js. -->
+  <dialog id="dialogue-direct" class="dialogue">
+    <h2>Partie en direct</h2>
+    <p id="etat-direct" class="etat-direct"></p>
+    <div id="creation-direct" hidden>
+      <p class="note-reglages">Chacun son appareil, chacun son camp.<br>Les deux appareils sur le même Wi-Fi.</p>
+      <p>Vous jouez :</p>
+      <div class="boutons-dialogue-cote-a-cote">
+        <button id="bouton-direct-noir" class="bouton-dialogue" type="button" title="Vous jouez Noir sur cet appareil ; l'autre joueur aura Blanc">Noir</button>
+        <button id="bouton-direct-blanc" class="bouton-dialogue" type="button" title="Vous jouez Blanc sur cet appareil ; l'autre joueur aura Noir">Blanc</button>
+        <button id="bouton-direct-hasard" class="bouton-dialogue" type="button" title="KAAH tire votre camp au sort">Au hasard</button>
+      </div>
+    </div>
+    <div id="invitation-direct" hidden>
+      <p id="explication-direct" class="note-reglages"></p>
+      <p class="note-reglages">La caméra sert à lire le QR de l'autre.<br>Sans elle, les appareils ne se trouvent pas toujours.<br>Aucune image n'est envoyée.</p>
+      <button id="bouton-direct-inviter" class="bouton-dialogue bouton-direct-vert" type="button" title="Autorise la caméra, puis montre le QR à faire photographier par l'autre joueur">Montrer le QR</button>
+    </div>
+    <div id="qr-direct" hidden>
+      <div id="image-direct" class="contenu-qr"></div>
+      <p id="consigne-direct" class="note-reglages"></p>
+      <div class="boutons-dialogue-cote-a-cote">
+        <button id="bouton-direct-copier" class="bouton-dialogue" type="button" title="Le même lien que le QR, à envoyer par message à l'autre joueur">Copier le lien</button>
+      </div>
+      <textarea id="lien-direct" class="lien-direct" rows="2" readonly title="Le lien du QR"></textarea>
+    </div>
+    <div id="retour-direct" hidden>
+      <button id="bouton-direct-scanner" class="bouton-dialogue bouton-direct-vert" type="button" title="Lit avec la caméra le QR que l'autre joueur vous montre">Scanner sa réponse</button>
+      <div id="cadre-video-direct" hidden><video id="video-direct" class="video-direct" muted playsinline></video></div>
+      <p class="note-reglages">Sans caméra : collez ici le lien de l'autre.</p>
+      <textarea id="colle-direct" class="lien-direct" rows="2" spellcheck="false" autocomplete="off" title="Le lien envoyé par l'autre joueur"></textarea>
+      <button id="bouton-direct-connecter" class="bouton-dialogue" type="button" title="Relie les deux appareils avec le lien collé">Connecter</button>
+    </div>
+    <div id="depart-direct" hidden>
+      <p class="note-reglages">La partie reste enregistrée sur les deux appareils : elle peut se reprendre plus tard.</p>
+      <div class="boutons-dialogue-cote-a-cote">
+        <button id="bouton-direct-deconnecter" class="bouton-dialogue" type="button" title="Coupe la liaison avec l'autre appareil ; KAAH reste ouvert">Déconnecter</button>
+        <button id="bouton-direct-quitter" class="bouton-dialogue" type="button" title="Coupe la liaison, puis ferme KAAH sur cet appareil">Fermer KAAH</button>
+      </div>
+    </div>
+    <button id="bouton-fermer-direct" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
+  </dialog>
+
   <dialog id="dialogue-tournois" class="dialogue dialogue-grand">
     <h2>Mes tournois</h2>
     <input id="recherche-tournois" type="search" autocomplete="off" placeholder="Chercher : lieu, nom, joueur, date… (plusieurs mots : tous)" />
@@ -1407,6 +1450,30 @@
       <details class="aide-point">
         <summary><span><span data-icone="bouton-nouvelle-partie">Nouvelle partie</span></span></summary>
         <p>La partie en cours reste dans Mes parties.</p>
+      </details>
+      <details id="aide-partie-en-direct" class="aide-point">
+        <summary><span><span data-icone="bouton-nouvelle-partie">Partie en direct, sur deux appareils</span></span></summary>
+        <p>Deux téléphones, ou un téléphone et un PC, dans la même pièce.<br>
+          Le coup joué sur l’un apparaît sur l’autre.<br>
+          Il faut <b>Chrome</b> et le <b>même Wi-Fi</b> sur les deux ; Opera ne sait pas se relier.</p>
+        <p>1) <b>Nouvelle partie</b> : choisissez la variante, les noms, les pendules, puis <b>En direct…</b> et votre camp.<br>
+          2) <b>Montrer le QR</b> : l’autre joueur le photographie, KAAH s’ouvre chez lui.<br>
+          3) Il vous montre son QR : touchez <b>Scanner sa réponse</b>.<br>
+          4) Touchez une pendule : elles partent sur les deux.</p>
+        <p>Avec un PC, créez la partie sur le téléphone : c’est lui qui scanne le mieux.<br>
+          Un PC Windows ou un iPhone ne sait pas scanner dans KAAH : il faut lui envoyer le lien.<br>
+          Sans QR : <b>Copier le lien</b>, envoyez-le, et collez celui que l’autre vous renvoie.<br>
+          Autorisez la caméra même sans scanner : elle aide les deux appareils à se trouver. Aucune image n’est envoyée.</p>
+        <p>Chacun ne joue que son camp, avec ses couleurs et son sens de plateau.<br>
+          Les Conseils, les Menaces, le Solveur et les machines sont bloqués jusqu’à la fin.<br>
+          <b>Annuler</b> demande à l’autre joueur de reprendre votre dernier coup.<br>
+          S’il a déjà répondu, sa réponse part avec ; les pendules ne reviennent pas en arrière.<br>
+          La nulle est une proposition : elle ne compte que si l’autre l’accepte.</p>
+        <p><b>Une autre partie</b> : Revanche, Same, une variante, le Grand Abalone ou un PZL, comme d’habitude.<br>
+          L’autre joueur l’accepte ou la refuse ; elle s’ouvre chez les deux, sans refaire les QR.</p>
+        <p><b>Le cadre « En direct avec… »</b>, en haut : vert, vous êtes reliés ; orange, la liaison est coupée.<br>
+          Vert, touchez-le pour <b>Déconnecter</b> ou <b>Fermer KAAH</b>.<br>
+          Orange, touchez-le pour refaire les QR : la partie reprend où elle en était, pendules comprises.</p>
       </details>
       <details id="aide-correspondance" class="aide-point">
         <summary><span><span data-icone="bouton-correspondance">Correspondance</span></span></summary>
@@ -4594,6 +4661,7 @@
         <button id="bouton-np-variantes" class="bouton-dialogue" type="button" title="Choisir une autre position de départ parmi les variantes">Variante…</button>
         <button id="bouton-np-puzzles" class="bouton-dialogue" type="button" title="Choisir un puzzle">PZL…</button>
         <button id="bouton-np-correspondance" class="bouton-dialogue" type="button" title="Jouer à distance en s'envoyant des codes KAA1">Correspondance…</button>
+        <button id="bouton-np-direct" class="bouton-dialogue" type="button" title="Jouer cette partie sur deux appareils à la fois, chacun le sien, dans la même pièce : les coups passent tout seuls">En direct…</button>
       </div>
     </div>
     <!-- Le type de la partie (saab, 2026-10-30 : « mettre le choix du type directement dans Nouvelle partie, et
@@ -4938,6 +5006,8 @@
            interface/position-copiable.js) — AU-DESSUS du nom de la partie,
            avec de la marge (choix de saab), pour ne jamais la confondre avec
            un clic sur "Depart" dans la Sequence. -->
+      <!-- Partie en direct : reliee ou non (interface/direct-boite.js). -->
+      <button id="temoin-direct" class="temoin-direct" type="button" hidden title="Partie en direct : reliée à l'autre appareil ou non ; touchez pour la relier, la déconnecter ou fermer KAAH"></button>
       <div id="position-copiable" title="Copier la position en notation compressée"></div>
       <!-- Le nom de la partie active, EXACTEMENT comme KAAWA l'ecrirait
            (voir moteur/nom-partie.js) — saab a signale ne voir aucune
@@ -5555,6 +5625,13 @@
   <script src="./interface/tournoi-joueurs.js"></script>
   <script src="./interface/partage-recu.js"></script>
   <script src="./interface/qr-lien.js"></script>
+  <script src="./moteur/connexion-directe.js"></script>
+  <script src="./moteur/partie-en-direct.js"></script>
+  <script src="./interface/direct-liaison.js"></script>
+  <script src="./interface/direct-boite.js"></script>
+  <script src="./interface/direct-suite.js"></script>
+  <script src="./interface/direct-annulation.js"></script>
+  <script src="./interface/direct.js"></script>
   <script src="./interface/rencontre-recue.js"></script>
   <script src="./interface/tournoi-machines.js"></script>
   <script src="./interface/tournois-liste.js"></script>
@@ -5889,6 +5966,8 @@
     let evenement = etatDepart.evenement;
     // Partie par correspondance (phase 24, interface/correspondance.js), ou null.
     const correspondanceActive = correspondanceDesDonnees(donneesReprises);
+    // Partie en direct (interface/direct.js) : { cle, camp, hote }, ou null.
+    const directActif = donneesReprises?.Direct ?? positionChoisie?.direct ?? null;
     // L'Entrainement (phase 36, interface/entrainement-partie.js) : le jeu que
     // cette partie joue, ou null ; son resultat se note une seule fois.
     if (positionChoisie) marquerDebutDEntrainement(positionChoisie, dateDebut);
@@ -6086,9 +6165,9 @@
     // le viewBox (voir rendu/plateau-svg.js, fixerProportionsPlateau).
     fixerProportionsPlateau(svg);
     // L'arrivee du plateau devant Orion (interface/arrivee-plateau.js), a l'ouverture et a chaque changement de plateau.
-    // La case Orion decochee : pas d'arrivee, quelle que soit sa duree. Ni pendant les PZL d'une finale : la pendule peut courir deja.
+    // La case Orion decochee : pas d'arrivee, quelle que soit sa duree. Ni pendant les PZL d'une finale, ni en direct : la pendule peut courir deja.
     const reglagesArrivee = bornerReglages(reglages).kaah;
-    preparerLArriveeDuPlateau(svg, reglagesArrivee.board_arrival && !epreuveEnCours ? reglagesArrivee.arrival_sec : 0, document.getElementById('message-demarrage-pendules'));
+    preparerLArriveeDuPlateau(svg, reglagesArrivee.board_arrival && !epreuveEnCours && !directActif ? reglagesArrivee.arrival_sec : 0, document.getElementById('message-demarrage-pendules'));
     // La corde autour du plateau et de ses groupes (rendu/corde.js) : mesuree
     // sur ce qui est dessine, donc une fois tout pose et le viewBox definitif.
     // PUREMENT decorative : un `try` autour (saab a signale un plateau sans
@@ -6129,6 +6208,8 @@
     // de interface/mes-parties.js, qui recoit ce meme drapeau) : jamais un
     // `location.reload()` nu ailleurs dans ce fichier desormais.
     function demarrerRechargement() {
+      // En direct, la partie suivante se propose d'abord a l'autre joueur (interface/direct.js).
+      if (!rechargementImminent && partieDirecte?.proposerLaSuite()) return;
       rechargementImminent = true;
       signalerRechargementVolontaire();
       location.reload();
@@ -6138,6 +6219,7 @@
     // s'execute apres chaque coup) en a besoin, mais `conseils` lui-meme
     // n'est cree qu'apres `partie` (il a besoin de partie.jouerCoupTexte).
     let conseils;
+    let partieDirecte; // interface/direct.js, branchee plus bas
     // Meme raison : le panneau Solveur (interface/solveur-position.js) reprend la position apres chaque coup.
     let solveurPosition;
     // Meme raison (phase 19) : `menaces` a aussi besoin de `partie` pour
@@ -6696,6 +6778,7 @@
             // pendules ne sont pas restées en Chrono ») — moteur/pendules.js.
             reglagesPendules: reglagesDesPendulesEnCours(reglagesPendules, partie.obtenirPendulesActuelles()),
             plateauRetourne: suite.plateauRetourne,
+            echangeDesCamps: choix === 'revanche',
             machines: suite.machines,
             optionsPrecedentes: finie,
             evenement: typeDeLaRevanche(evenement), // une serie de Test reste en Test (interface/type-de-partie.js)
@@ -6834,6 +6917,7 @@
         menaces?.actualiser();
         actualiserBandeauPuzzle(arbre);
         surChangementCorrespondance(arbre);
+        partieDirecte?.surChangement();
         // Le graphique des 4 groupes suit chaque coup et chaque navigation (cree plus bas).
         graphiqueDesGroupes?.actualiser();
       },
@@ -6966,7 +7050,8 @@
     // Decoche (case Solveur de la boite Puzzles, version de travail) : aucun
     // verdict, le puzzle se juge seulement gagne ou perdu dans ses tours.
     // Au Grand Abalone : sa verification a lui, par le solveur du Grand Abalone (interface/verification-puzzle-kaiga.js).
-    const verificationPuzzle = !solveurDesPuzzlesActif()
+    // Ni en direct : un seul des deux joueurs aurait le verdict du solveur en jouant.
+    const verificationPuzzle = !solveurDesPuzzlesActif() || directActif
       ? puzzleEnCours && { suivre: () => null }
       : puzzleEnCours && formeDuPlateau() !== FORME_ABALONE
       ? demarrerVerificationPuzzleKaiga(puzzleEnCours, ecrirePosition(partie.obtenirArbre().racine.etat), {
@@ -7211,6 +7296,7 @@
         pendulesActuelles: partie.obtenirPendulesActuelles(),
         // Les champs corr_* de KAAWA doivent survivre a chaque sauvegarde.
         correspondance: correspondanceActive,
+        direct: directActif,
         // Contre la machine (phases 29 et 32) : leurs reglages survivent a chaque sauvegarde.
         machines: identite.machines.noir || identite.machines.blanc ? identite.machines : null,
         essai,
@@ -7392,7 +7478,7 @@
     // Inverser les camps (rendu/bouton-inverser-camps.js, moteur/inversion-camps.js ; saab, 2026-12-09) : chacun garde son nom,
     // sa machine et son temps, en changeant de couleur ; le coup regarde le note en commentaire ; la partie se rouvre ainsi.
     // Seulement en partie ordinaire en cours : ni puzzle, ni Entrainement (ses resultats comptent), ni correspondance.
-    document.body.classList.toggle('sans-inversion-des-camps', Boolean(puzzleOriginal || entrainementEnCours || correspondanceActive));
+    document.body.classList.toggle('sans-inversion-des-camps', Boolean(puzzleOriginal || entrainementEnCours || correspondanceActive || directActif));
     svg.addEventListener('click', (evenement) => {
       if (!evenement.target.closest('.bouton-inverser-camps') || document.body.classList.contains('mode-tournoi')) return;
       if (finDeLaPartie(partie.obtenirArbre()) !== null) {
@@ -7478,6 +7564,7 @@
         variantes: document.getElementById('bouton-np-variantes'),
         puzzles: document.getElementById('bouton-np-puzzles'),
         correspondance: document.getElementById('bouton-np-correspondance'),
+        direct: document.getElementById('bouton-np-direct'),
       },
       choixModePendules,
       choixDesJoueurs,
@@ -7499,6 +7586,7 @@
       // Au Grand Abalone, la position garde son plateau (phase 37) ; pas de machine (elles ne jouent qu'a Abalone).
       const position = puzzleEnCours || entrainementEnCours ? { texte: MARGUERITE_BELGE, nom: 'Marguerite Belge' } : { texte: ecrirePosition(partie.obtenirArbre().racine.etat), nom: variantName, plateau: formeDuPlateau().nom };
       const { machines: machinesChoisies, noms, evenement: evenementChoisi, ailleurs, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: position.nom, choixDeLaPosition: true, evenement, grandAbalone: formeNommee(position.plateau) !== FORME_ABALONE });
+      if (ailleurs === 'direct') return partieDirecte.creer({ nom: position.nom, position: position.texte, plateau: position.plateau ?? FORME_ABALONE.nom, joueurs: joueursTapes(noms), evenement: evenementChoisi, reglagesPendules: reglagesChoisis });
       if (ailleurs) return document.getElementById(BOUTONS_D_UNE_AUTRE_POSITION[ailleurs]).click();
       const demarrer = () => {
         // Meme mecanique que Revanche/Same (interface/sauvegarde.js,
@@ -8038,6 +8126,62 @@
       (parties, table) =>
         montrerLeQrDeLaTable(dialogueQr, table, parties, lireLeTournoi())
     );
+    // La partie en direct sur deux appareils (interface/direct.js).
+    partieDirecte = demarrerDirect(
+      {
+        dialogue: document.getElementById('dialogue-direct'),
+        etat: document.getElementById('etat-direct'),
+        temoin: document.getElementById('temoin-direct'),
+        creation: document.getElementById('creation-direct'),
+        noir: document.getElementById('bouton-direct-noir'),
+        blanc: document.getElementById('bouton-direct-blanc'),
+        hasard: document.getElementById('bouton-direct-hasard'),
+        invitation: document.getElementById('invitation-direct'),
+        explication: document.getElementById('explication-direct'),
+        inviter: document.getElementById('bouton-direct-inviter'),
+        qr: document.getElementById('qr-direct'),
+        image: document.getElementById('image-direct'),
+        consigne: document.getElementById('consigne-direct'),
+        copier: document.getElementById('bouton-direct-copier'),
+        lien: document.getElementById('lien-direct'),
+        retour: document.getElementById('retour-direct'),
+        scanner: document.getElementById('bouton-direct-scanner'),
+        cadreVideo: document.getElementById('cadre-video-direct'),
+        video: document.getElementById('video-direct'),
+        colle: document.getElementById('colle-direct'),
+        connecter: document.getElementById('bouton-direct-connecter'),
+        depart: document.getElementById('depart-direct'),
+        deconnecter: document.getElementById('bouton-direct-deconnecter'),
+        quitter: document.getElementById('bouton-direct-quitter'),
+        fermer: document.getElementById('bouton-fermer-direct'),
+      },
+      partie,
+      directActif,
+      {
+        descriptionDeLaPartie: () => ({ nom: variantName, position: ecrirePosition(partie.obtenirArbre().racine.etat), plateau: formeDuPlateau().nom, joueurs, evenement, reglagesPendules }),
+        ouvrirPartie: (id) => {
+          definirIdPartieActive(id);
+          definirRepriseDejaConfirmee();
+          demarrerRechargement();
+        },
+        demarrerLaPartie: ({ nom, position, plateau, joueurs: lesJoueurs, evenement: leType, reglagesPendules: lesPendules }, direct, ouvrir) => {
+          // Chacun a ses billes en bas.
+          definirPositionDepartSuivante(position, nom, { reglagesPendules: lesPendules, joueurs: lesJoueurs, evenement: leType, plateau, plateauRetourne: direct.camp === 'blanc', direct });
+          oublierPartieActive();
+          if (!ouvrir) return demarrerRechargement();
+          rechargementImminent = true; // cette page ne s'enregistre plus : la suivante la recouvre
+          signalerRechargementVolontaire();
+          ouvrir();
+        },
+        confirmer: confirmation.demander,
+      }
+    );
+    // Gardee des maintenant : une page rechargee avant le 1er coup doit retrouver la meme partie que l'autre appareil.
+    if (positionChoisie?.direct) sauvegarderMaintenant(partie.obtenirArbre(), null);
+    setTimeout(() => partieDirecte.reprendre(), 0);
+    const lienDirectRecu = lireLeLienDirect();
+    if (lienDirectRecu) setTimeout(() => partieDirecte.ouvrirLeLien(lienDirectRecu), 0);
+
     // Ce qu'un QR ouvre passe devant l'Aide du demarrage (interface/aide.js), ouverte elle aussi une fois la page prete.
     const devantLAide = (ouvrir) => setTimeout(ouvrir, 0);
     // Un lien de QR code ouvert (interface/qr-lien.js) : la partie d'une table, ou un resultat pour l'organisateur.

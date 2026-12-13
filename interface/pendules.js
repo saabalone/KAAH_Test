@@ -212,6 +212,13 @@ function demarrerPendules(reglagesPendules, elementsAffichage, surDefaite, temps
     afficherPendules();
   }
 
+  // Les temps donnes par l'autre appareil d'une partie en direct (interface/direct.js) : ils remplacent ceux comptes ici.
+  function recaler({ tempsNoir, tempsBlanc }) {
+    pendules = { ...pendules, tempsNoir, tempsBlanc };
+    dernierInstant = Date.now();
+    afficherPendules();
+  }
+
   // L'instantane de l'horloge qui mesure le coup en cours, pour que interface/saisie.js le pose sur le noeud qui vient d'etre cree
   // (voir moteur.marquerPendulesSnapshot).
   function etatActuel() {
@@ -326,6 +333,7 @@ function demarrerPendules(reglagesPendules, elementsAffichage, surDefaite, temps
   return {
     surCoupJoue,
     suivre,
+    recaler,
     etatActuel,
     penduleDeLaPartie,
     arreter,
