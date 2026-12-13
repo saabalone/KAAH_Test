@@ -107,5 +107,7 @@ function demarrerLaLangue() {
       else if (changement.type === 'attributes') traduireLesAttributs(changement.target);
       else changement.addedNodes.forEach(traduireUnElement);
     }
+    // Les cadres de « Tour n » et d'ANNULER se mesurent sur leur texte (rendu/ligne-joueur.js) : il vient peut-etre de changer.
+    document.querySelectorAll('.nom-joueur').forEach(disposerLigneNom);
   }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTS_TRADUITS });
 }

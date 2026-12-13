@@ -1,6 +1,6 @@
 // Le recapitulatif avant d'apparier (saab, 2026-12-12 : « qd on clic sur Apparier, il faudrait un récapitulatif des
 // réglages disant les champs non rempli ou oublié qui permettrai de confirmer, non? ») : chaque reglage du tournoi tel
-// qu'il sera, les champs laisses vides en orange avec ce qui les remplace ; Confirmer l'apparie, Corriger revient au
+// qu'il sera, les champs laisses vides en orange avec ce qui les remplace ; Commencer l'apparie, Corriger revient au
 // formulaire.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : echapperTournoi (interface/tournoi-affichage.js), libelleDuBerserk
@@ -57,8 +57,11 @@ function demanderLaConfirmationDuTournoi(dialogue, lignes, confirmer) {
   dialogue.querySelector('.lignes-recapitulatif').innerHTML = lignes
     .map(({ nom, valeur, oublie }) => `<tr${oublie ? ' class="champ-oublie"' : ''}><th>${nom}</th><td>${echapperTournoi(valeur)}</td></tr>`)
     .join('');
-  dialogue.querySelector('.oublis-recapitulatif').textContent = oublis ? 'En orange : pas rempli. Corrigez, ou confirmez tel quel.' : 'Tout est rempli.';
-  dialogue.querySelector('.bouton-confirmer-recapitulatif').onclick = () => {
+  dialogue.querySelector('.oublis-recapitulatif').textContent = oublis ? 'En orange : pas rempli. Corrigez, ou commencez tel quel.' : 'Tout est rempli.';
+  montrerLaBatterieDuTournoi(dialogue.querySelector('.batterie-recapitulatif')); // interface/batterie.js
+  const bouton = dialogue.querySelector('.bouton-confirmer-recapitulatif');
+  montrerLesRappels(dialogue.querySelector('.verifications-recapitulatif'), [...VERIFICATIONS_D_UNE_RONDE, VERIFICATION_DU_DEBUT]); // interface/tournoi-verifications.js
+  bouton.onclick = () => {
     dialogue.close();
     confirmer();
   };

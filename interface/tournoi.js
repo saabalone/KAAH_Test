@@ -138,8 +138,12 @@ function demarrerTournoi(elements, ouvrirLaListe) {
   function rondeSuivante() {
     const suivant = aUnePhaseFinale(tournoi) ? apparierLeTourSuivantDeLaFinale(tournoi) : apparierLaRondeSuivante(tournoi);
     if (suivant) {
-      changer(avecLesPzlPrevus(suivant));
-      onglet = suivant.rondes.length;
+      // interface/tournoi-verifications.js : une liste a cocher d'abord.
+      return verifierAvantLaRonde(elements.verifications, suivant, (verifie) => {
+        changer(avecLesPzlPrevus(verifie));
+        onglet = verifie.rondes.length;
+        afficher();
+      });
     } else {
       window.alert("Plus aucun appariement possible sans revoir un adversaire : le tournoi s'arrête ici.");
       changer({ ...tournoi, rondesPrevues: tournoi.rondes.length });

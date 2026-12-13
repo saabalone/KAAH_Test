@@ -43,7 +43,7 @@ function demarrerAbandonNulle(svg, lecture) {
   }
 
   function nomDuJoueur(camp) {
-    return svg.querySelector(`#nom-${camp} .nom-texte`).textContent;
+    return svg.querySelector(`#nom-${camp}`).dataset.nom; // entier, meme raccourci a l'ecran
   }
 
   // `camp` : celui qui demande, le proprietaire du bouton.

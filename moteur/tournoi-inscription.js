@@ -87,6 +87,7 @@ function renommerLeJoueurDuTournoi(tournoi, ancien, nouveau) {
     ...ronde,
     exempt: ronde.exempt ? changer(ronde.exempt) : ronde.exempt,
     ...(ronde.repos && { repos: ronde.repos.map(changer) }),
+    ...(ronde.suivis && { suivis: Object.fromEntries(Object.entries(ronde.suivis).map(([joueur, suivi]) => [changer(joueur), suivi])) }),
     ...(ronde.seuls && { seuls: ronde.seuls.map((seul) => ({ ...seul, joueur: changer(seul.joueur) })) }),
     ...(ronde.tableau && { tableau: ronde.tableau.map(changer) }),
     rencontres: ronde.rencontres.map((rencontre) => ({

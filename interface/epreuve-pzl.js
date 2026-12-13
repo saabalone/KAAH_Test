@@ -13,7 +13,9 @@ const MODE_EPREUVE = 'epreuve'; // dans le jeu d'entrainement en cours
 const RAFRAICHIR_LA_PENDULE_MS = 250;
 const lireLEpreuve = () => lireStockageEntrainement(CLE_EPREUVE_PZL, null);
 const ecrireLEpreuve = (epreuve) => ecrireStockageEntrainement(CLE_EPREUVE_PZL, epreuve);
-const memeEpreuve = (une, autre) => Boolean(une) && ['evenement', 'ronde', 'joueur'].every((champ) => une[champ] === autre[champ]) && JSON.stringify([une.limite, une.puzzles]) === JSON.stringify([autre.limite, autre.puzzles]);
+// Une reprise decidee par l'organisateur (moteur/tournoi-pzl-reprise.js) est une autre epreuve : elle remplace celle d'ici.
+const memeSerie = ({ limite, puzzles, reprise }) => JSON.stringify([limite, puzzles, reprise?.reussis ?? 0, reprise?.temps ?? 0]);
+const memeEpreuve = (une, autre) => Boolean(une) && ['evenement', 'ronde', 'joueur'].every((champ) => une[champ] === autre[champ]) && memeSerie(une) === memeSerie(autre);
 
 const essaiInterrompu = (epreuve, maintenant) => Boolean(epreuve) && epreuve.depuis !== null && !epreuveFinie(epreuve, maintenant);
 

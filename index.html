@@ -671,7 +671,7 @@
           <p class="note-reglages">Remplissez le formulaire, sans les joueurs, puis enregistrez-le sous un nom.</p>
           <input class="nom-tournoi-prepare" type="text" maxlength="40" autocomplete="off" placeholder="Nom du tournoi préparé" title="Le même nom remplace l’ancien, après confirmation" />
           <div class="boutons-dialogue-cote-a-cote">
-            <button class="bouton-dialogue bouton-valider garder-tournoi-prepare" type="button" title="Garde tous les réglages du formulaire sous ce nom : variantes, PZL, pendules, rondes… sauf les joueurs">Enregistrer</button>
+            <button class="bouton-dialogue bouton-a-faire garder-tournoi-prepare" type="button" title="Garde tous les réglages du formulaire sous ce nom : variantes, PZL, pendules, rondes… sauf les joueurs">Enregistrer</button>
             <button class="bouton-dialogue exporter-tournois-prepares" type="button" title="Tous vos tournois préparés dans un fichier, pour un autre appareil">Exporter</button>
             <button class="bouton-dialogue importer-tournois-prepares" type="button" title="Reprend les tournois préparés d’un fichier">Importer</button>
             <button class="bouton-dialogue bouton-danger enlever-tournoi-prepare" type="button" title="Supprime le tournoi préparé choisi ; les tournois déjà joués restent">Supprimer</button>
@@ -796,9 +796,39 @@
     <h2>Vérifiez le tournoi</h2>
     <table class="tableau-recapitulatif"><tbody class="lignes-recapitulatif"></tbody></table>
     <p class="note-reglages oublis-recapitulatif"></p>
+    <p>À vérifier avant la ronde 1 :</p>
+    <ul class="rappels-ronde verifications-recapitulatif"></ul>
+    <p class="note-reglages batterie-recapitulatif"></p>
     <div class="boutons-dialogue-cote-a-cote">
       <button class="bouton-dialogue bouton-corriger-recapitulatif" type="button" title="Revient au formulaire sans rien perdre">Corriger</button>
-      <button class="bouton-dialogue bouton-a-faire bouton-confirmer-recapitulatif" type="button" title="Commence le tournoi avec ces réglages et affiche les rencontres">Confirmer</button>
+      <button class="bouton-dialogue bouton-a-faire bouton-confirmer-recapitulatif" type="button" title="Commence le tournoi avec ces réglages et affiche les rencontres">Tout est bon : commencer</button>
+    </div>
+  </dialog>
+
+  <!-- La meme, pour chaque joueur sur son telephone. -->
+  <dialog id="dialogue-verifications-joueur" class="dialogue">
+    <h2>Avant de jouer</h2>
+    <p class="texte-joueur"></p>
+    <p>Cochez tout pour commencer :</p>
+    <div class="verifications-joueur"></div>
+    <p class="note-reglages champ-oublie batterie-joueur"></p>
+    <p class="note-reglages"><span>Version ici :</span> <span class="version-joueur"></span></p>
+    <div class="boutons-dialogue-cote-a-cote">
+      <button class="bouton-dialogue bouton-attendre-joueur" type="button" title="Rien ne commence ; photographiez de nouveau le QR quand vous êtes prêt">Pas maintenant</button>
+      <button class="bouton-dialogue bouton-commencer-joueur" type="button" title="Ouvre votre partie ou vos PZL, une fois tout coché">Commencer</button>
+    </div>
+  </dialog>
+
+  <!-- La liste a cocher avant une ronde suivante (interface/tournoi-verifications.js). -->
+  <dialog id="dialogue-verifications-ronde" class="dialogue">
+    <h2>Avant la ronde suivante</h2>
+    <p>À vérifier :</p>
+    <ul class="rappels-ronde verifications-ronde"></ul>
+    <p class="note-reglages batterie-ronde"></p>
+    <label class="ligne-verification note-reglages" title="Les rondes suivantes de ce tournoi commencent sans cette liste"><input class="ne-plus-verifier" type="checkbox" /> <span>Ne plus demander dans ce tournoi</span></label>
+    <div class="boutons-dialogue-cote-a-cote">
+      <button class="bouton-dialogue bouton-attendre-ronde" type="button" title="Revient au tournoi : la ronde n’est pas commencée">Attendre</button>
+      <button class="bouton-dialogue bouton-a-faire bouton-commencer-ronde" type="button" title="Affiche les rencontres de la ronde">Tout est bon : commencer</button>
     </div>
   </dialog>
 
@@ -1201,7 +1231,8 @@
           Elle nomme le joueur qui demande.<br>
           Seul le joueur qui a la main peut abandonner.<br>
           Chacun peut proposer nulle.<br>
-          Le cadre orange <b>Tour n</b> dit à qui de jouer.</p>
+          Le cadre orange <b>Tr n</b> (tour n) dit à qui de jouer.<br>
+          Un nom trop long finit par « … » : survolez-le, ou appuyez longtemps dessus, pour le voir entier.</p>
       </details>
       <details id="aide-tourner-le-plateau" class="aide-point">
         <summary data-icones="plateau:.bouton-tourner-plateau"><span>Tourner le plateau</span></summary>
@@ -1223,7 +1254,7 @@
           Le plateau se retourne, avec sa corde.<br>
           Les pendules, compteurs et noms ne changent pas de côté.</p>
         <p>Trompé d'Option ?<br>
-          Tant que personne n'a joué, touchez <b>Tour 1 Options</b>.<br>
+          Tant que personne n'a joué, touchez <b>Tr 1 Options</b>.<br>
           Choisissez de nouveau : la partie vide est oubliée.<br>
           Le premier coup d'une machine ne compte pas.</p>
       </details>
@@ -1458,6 +1489,7 @@
           <button type="button" class="lien-aide" data-point="aide-tournoi-handicap">Le handicap</button><br>
           <button type="button" class="lien-aide" data-point="aide-tournoi-tables">Donner sa table à chaque joueur (QR, fichier)</button><br>
           <button type="button" class="lien-aide" data-point="aide-tournoi-jouer">Le joueur : jouer sa partie</button><br>
+          <button type="button" class="lien-aide" data-point="aide-tournoi-telephone">Un téléphone lâche, ou la table est perdue</button><br>
           <button type="button" class="lien-aide" data-point="aide-tournoi-rendre">Le joueur : rendre le résultat</button><br>
           <button type="button" class="lien-aide" data-point="aide-tournoi-recevoir">Recevoir les résultats</button><br>
           <button type="button" class="lien-aide" data-point="aide-tournoi-noter">Noter à la main</button><br>
@@ -3256,7 +3288,12 @@
           Et les parties par rencontre : 2 pour l'aller et la revanche.<br>
           Puis <b>Apparier la ronde 1</b>.</p>
         <p>Un récapitulatif s’ouvre avant d’apparier : en orange, ce qui n’est pas rempli.<br>
-          <b>Corriger</b> revient au formulaire ; <b>Confirmer</b> commence le tournoi.</p>
+          <b>Corriger</b> revient au formulaire ; <b>Tout est bon : commencer</b> affiche la ronde 1.</p>
+        <p>Avant chaque ronde, un rappel : joueurs présents, téléphones chargés, chacun prévenu de venir aussitôt en cas de problème.<br>
+          Rien à cocher : un seul bouton, <b>Tout est bon : commencer</b>.<br>
+          <b>Ne plus demander dans ce tournoi</b> l’enlève dès la ronde suivante.<br>
+          Chaque joueur coche sa propre liste sur son téléphone, après le QR ou ▶, avant que sa pendule parte.<br>
+          Toutes les cases sont obligatoires : il s’engage aussi à accepter la décision de l’organisateur en cas de panne.</p>
         <p>Ou une <b>Rencontre</b> « Gagner 1 fois (ou 2 fois) dans chaque camp » :<br>
           les couleurs alternent, et la rencontre finit dès qu’un joueur a gagné avec Noir et avec Blanc.<br>
           Elle vaut 1 point ; les parties s’ajoutent une à une dans la ronde.<br>
@@ -3318,6 +3355,27 @@
           Le numéro augmente à chaque tournoi ; sans nom, le tournoi prend la date : Tournoi_2_20261210.<br>
           Le bouton Tournoi de Créer partie l'écrit tout seul sur l'appareil de l'organisateur.<br>
           Donnez aux joueurs les mêmes noms que dans le tournoi.</p>
+      </details>
+      <details id="aide-tournoi-telephone" class="aide-point">
+        <summary><span>Un téléphone lâche, ou la table est perdue</span></summary>
+        <p><b>Avant</b> : vérifiez la batterie de chaque téléphone.<br>
+          Sous Android et sur ordinateur, KAAH prévient si elle est basse et pas en charge ; un iPhone ne le permet pas.</p>
+        <p><b>Au début</b> : dites à chaque joueur de venir aussitôt si son téléphone a un problème ; KAAH le rappelle sous le QR.<br>
+          En PZL, qu’il commence dès son QR : en cas de panne, le temps compte depuis ce moment.</p>
+        <p><b>Même téléphone</b> : la partie commencée est dans <b>Mes parties</b> ; rouvrez-la et continuez.<br>
+          Ne photographiez pas de nouveau le QR : il démarre une partie neuve.</p>
+        <p><b>Téléphone mort</b> : l’organisateur affiche de nouveau le <b>QR</b> de la table, un autre téléphone le photographie.<br>
+          La partie en cours recommence au début : ses coups étaient dans le téléphone mort.<br>
+          La première partie était finie ? Notez-la à la main, puis <b>▶</b> sur la ligne de la revanche, chez l’organisateur.</p>
+        <p><b>PZL, même téléphone</b> : le même QR reprend la série, avec le temps qui restait.<br>
+          <b>PZL, autre téléphone</b> : touchez <b>Reprendre</b> sur la ligne du joueur, une fois son QR déjà montré.<br>
+          Tapez les PZL déjà réussis et le temps déjà pris ; <b>Valider</b>, puis donnez-lui son nouveau QR.<br>
+          Le temps proposé est celui passé depuis son QR, le plus qu’il ait pu prendre ; corrigez-le si quelqu’un a vu sa pendule.</p>
+        <p><b>Une pénalité ?</b> L’organisateur décide avec les joueurs ; KAAH n’en met jamais tout seul.<br>
+          Conseil, à annoncer avant le tournoi : la 1re fois, la partie recommence et le joueur en panne part avec 1 bille déjà sortie ; la 2e fois, forfait.<br>
+          La bille : <b>Handicap</b>, sous la ronde, sur la ligne de sa table, avant de redonner le QR.<br>
+          En PZL, le temps perdu compté par <b>Reprendre</b> suffit.<br>
+          Pas de faute du joueur : pas de pénalité.</p>
       </details>
       <details id="aide-tournoi-rendre" class="aide-point">
         <summary><span>Le joueur : rendre le résultat</span></summary>
@@ -3604,7 +3662,7 @@
     <!-- Les PZL d'un tour de finale (interface/epreuve-pzl.js) : le suivant, ou le resultat. -->
     <div id="options-epreuve-pzl" class="options-fin" hidden>
       <p id="message-epreuve-pzl" class="message-fin-entrainement"></p>
-      <p title="Une seule pendule pour tous les PZL ; un PZL raté ne l’arrête pas"><span>Temps restant</span> <b id="temps-epreuve-pzl"></b></p>
+      <p title="Une seule pendule pour tous les PZL ; un PZL raté ne l’arrête pas"><span>Temps restant</span> <b id="temps-epreuve-pzl"></b><br><span>Un problème avec le téléphone ? Venez aussitôt voir l’organisateur : le temps perdu compte.</span></p>
       <button id="bouton-jouer-epreuve-pzl" class="bouton-dialogue bouton-valider" type="button" title="Ouvre le PZL à jouer : le plateau reste caché jusqu’à ce que vous le touchiez, puis votre pendule part"></button>
       <button id="bouton-qr-epreuve-pzl" class="bouton-dialogue bouton-valider" type="button" title="Le QR code de votre résultat, à montrer à l’organisateur">QR du résultat</button>
       <button id="bouton-arreter-epreuve-pzl" class="bouton-dialogue bouton-danger" type="button" title="Finit maintenant, avec les PZL déjà réussis">Arrêter là</button>
@@ -5320,6 +5378,7 @@
   <script src="./moteur/tournoi-elimination.js"></script>
   <script src="./moteur/tournoi-marathon.js"></script>
   <script src="./moteur/tournoi-pzl.js"></script>
+  <script src="./moteur/tournoi-pzl-reprise.js"></script>
   <script src="./moteur/tournoi-tout-pzl.js"></script>
   <script src="./moteur/tournois-prepares.js"></script>
   <script src="./moteur/tournois-liste.js"></script>
@@ -5388,6 +5447,8 @@
   <script src="./rendu/fleche-dernier-coup.js"></script>
   <script src="./rendu/ejections.js"></script>
   <script src="./rendu/compteur-occurrences.js"></script>
+  <script src="./moteur/nom-raccourci.js"></script>
+  <script src="./rendu/nom-affiche.js"></script>
   <script src="./rendu/ligne-joueur.js"></script>
   <script src="./rendu/abandon-nulle.js"></script>
   <script src="./rendu/boutons-fin-piste.js"></script>
@@ -5449,6 +5510,7 @@
   <script src="./interface/tournoi-finale.js"></script>
   <script src="./interface/tournoi-systeme.js"></script>
   <script src="./interface/tournoi-marathon.js"></script>
+  <script src="./interface/tournoi-pzl-reprise.js"></script>
   <script src="./interface/tournoi-pzl.js"></script>
   <script src="./interface/tournoi-pzl-choix.js"></script>
   <script src="./interface/tournoi-pzl-prevus.js"></script>
@@ -5456,6 +5518,8 @@
   <script src="./interface/epreuve-pzl.js"></script>
   <script src="./interface/tournoi-variantes-suivantes.js"></script>
   <script src="./interface/tournoi-berserk.js"></script>
+  <script src="./interface/batterie.js"></script>
+  <script src="./interface/tournoi-verifications.js"></script>
   <script src="./interface/tournoi-recapitulatif.js"></script>
   <script src="./interface/tournoi-pendules.js"></script>
   <script src="./interface/tournoi-handicap.js"></script>
@@ -6526,6 +6590,13 @@
       document.getElementById('options-fin-entrainement').hidden = false;
       document.getElementById('bouton-continuer-entrainement').hidden = true;
       document.getElementById('message-fin-entrainement').textContent = 'Entraînement : choisissez la suite.';
+    }
+    // Chaque joueur controle son telephone d'abord (interface/tournoi-verifications.js). Une serie deja commencee reprend sans
+    // attendre : sa pendule court peut-etre.
+    const verificationsDuJoueur = document.getElementById('dialogue-verifications-joueur');
+    function ouvrirLesPzlDuJoueur(epreuve) {
+      if (memeEpreuve(lireLEpreuve(), epreuve)) epreuvePzl.ouvrir(epreuve);
+      else verifierAvantDeJouer(verificationsDuJoueur, `PZL de ${epreuve.joueur}`, () => epreuvePzl.ouvrir(epreuve));
     }
     const epreuvePzl = demarrerLEpreuvePzl(
       {
@@ -7907,6 +7978,7 @@
         resultats: document.getElementById('bouton-resultats-tournoi'),
         rapport: document.getElementById('rapport-tournoi'),
         suivante: document.getElementById('bouton-ronde-suivante-tournoi'),
+        verifications: document.getElementById('dialogue-verifications-ronde'),
         exporter: document.getElementById('bouton-exporter-tournoi'),
         exporterSansParties: document.getElementById('bouton-exporter-tournoi-sans-parties'),
         importer: document.getElementById('bouton-importer-tournoi'),
@@ -7916,7 +7988,8 @@
         dialogueQr,
         jouerLesPzl: (epreuve) => {
           document.getElementById('dialogue-tournoi').close();
-          epreuvePzl.ouvrir(epreuve);
+          if (estChezUnJoueur(lireLeTournoi())) ouvrirLesPzlDuJoueur(epreuve);
+          else epreuvePzl.ouvrir(epreuve);
         },
       },
       () => listeDesTournois.ouvrir()
@@ -7932,12 +8005,15 @@
       (choisie) => {
         document.getElementById('dialogue-tournoi').close();
         const question = `Jouer ${choisie.joueurs.noir} (Noir) contre ${choisie.joueurs.blanc} (Blanc) ? La partie en cours restera dans Mes parties.`;
-        if (obtenirIdPartieActive()) confirmation.demander(question, () => demarrerLaPartieDeLaTable(choisie), 'Jouer', {}, { confirmerVert: true });
+        if (estChezUnJoueur(lireLeTournoi())) verifierAvantDeJouer(verificationsDuJoueur, question, () => demarrerLaPartieDeLaTable(choisie));
+        else if (obtenirIdPartieActive()) confirmation.demander(question, () => demarrerLaPartieDeLaTable(choisie), 'Jouer', {}, { confirmerVert: true });
         else demarrerLaPartieDeLaTable(choisie);
       },
       (parties, table) =>
         montrerLeQrDeLaTable(dialogueQr, table, parties, lireLeTournoi())
     );
+    // Ce qu'un QR ouvre passe devant l'Aide du demarrage (interface/aide.js), ouverte elle aussi une fois la page prete.
+    const devantLAide = (ouvrir) => setTimeout(ouvrir, 0);
     // Un lien de QR code ouvert (interface/qr-lien.js) : la partie d'une table, ou un resultat pour l'organisateur.
     const lienRecu = lireLeLienRecu();
     const partiesRecues = lienRecu?.cle === 'table' ? partiesDuQrDeTable(lienRecu.donnees) : [];
@@ -7950,13 +8026,10 @@
       memoriserLaRencontreRecue(parties);
       const choisie = parties[0];
       const question = `Jouer ${choisie.joueurs.noir} (Noir) contre ${choisie.joueurs.blanc} (Blanc) ? La partie en cours restera dans Mes parties.`;
-      if (obtenirIdPartieActive()) confirmation.demander(question, () => demarrerLaPartieDeLaTable(choisie), 'Jouer', {}, { confirmerVert: true });
-      else demarrerLaPartieDeLaTable(choisie);
+      devantLAide(() => verifierAvantDeJouer(verificationsDuJoueur, question, () => demarrerLaPartieDeLaTable(choisie)));
     }
     if (puzzleEnCours) partie.definirButDuPuzzle(lignesDeLObjectif(puzzleEnCours)); // interface/puzzles-bandeau.js
     if (epreuveEnCours) faireDebuterLEssai(partie, entrainementEnCours, reglagesDuCamp(reglagesPendules, entrainementEnCours.campDuJoueur).tempsInitial); // interface/epreuve-pzl.js
-    // Ce qu'un QR ouvre passe devant l'Aide du demarrage (interface/aide.js), ouverte elle aussi une fois la page prete.
-    const devantLAide = (ouvrir) => setTimeout(ouvrir, 0);
     if (lienRecu?.cle === 'resultat') devantLAide(() => noterLeResultatRecu(lienRecu.donnees));
     // Les PZL d'un tour de finale (interface/epreuve-pzl.js) : ceux d'un joueur, ou son score pour l'organisateur. La page
     // rouverte sur un essai deja fini : la suite se montre de nouveau.
@@ -7965,7 +8038,7 @@
     if (lienRecu?.cle === 'pzl') {
       const epreuve = epreuveDuQr(lienRecu.donnees, pzlConnuDePartout);
       if (epreuve.puzzles.some(({ position }) => !position)) window.alert('Un de ces PZL est inconnu de ce téléphone : mettez KAAH à jour, puis photographiez de nouveau le QR code.');
-      else devantLAide(() => epreuvePzl.ouvrir(epreuve));
+      else devantLAide(() => ouvrirLesPzlDuJoueur(epreuve));
     }
     if (lienRecu?.cle === 'score') {
       const recu = scoreDuQr(lienRecu.donnees);

@@ -5,7 +5,7 @@
 //     sa saisie (interface/noms-joueurs.js). Le nom passe en rouge quand ce
 //     camp est en danger ;
 //   - a sa GAUCHE, seulement pour le camp qui a la main, un cadre ORANGE
-//     ("Tour N", ou "Gagne"/"Nulle" en fin de partie) : le meme orange que les
+//     ("Tr N", ou "Gagne"/"Nulle" en fin de partie) : le meme orange que les
 //     boutons actifs. Il s'ajoute a cote du nom sans jamais le deplacer ;
 //     abandon et nulle ont leurs boutons a part, pres du compteur d'ejections
 //     (rendu/boutons-fin-piste.js).
@@ -42,10 +42,10 @@ function dessinerNomJoueur(svg, camp, y, nom, enHaut) {
   groupe.dataset.camp = camp;
   groupe.dataset.y = y;
   groupe.style.transformOrigin = `0px ${y}px`;
-  groupe.appendChild(creerElementSVG('rect', { class: 'nom-fond', rx: RAYON_COIN_NOM }));
+  groupe.appendChild(creerElementSVG('rect', { class: 'nom-fond', role: 'button', rx: RAYON_COIN_NOM }));
   groupe.appendChild(creerElementSVG('rect', { class: 'nom-machine-fond', rx: RAYON_COIN_NOM / 2 }));
   const texte = creerElementSVG('text', { class: 'nom-texte' });
-  texte.textContent = nom;
+  groupe.dataset.nom = nom;
   groupe.appendChild(texte);
   groupe.appendChild(creerElementSVG('rect', { class: 'nom-tour-cadre', rx: RAYON_COIN_NOM }));
   const tour = creerElementSVG('text', { class: 'nom-tour' });
@@ -85,37 +85,8 @@ function marquerNomMachine(svg, camp, { machine, enMarche = true }) {
 // Change le nom affiche (saisie, interface/noms-joueurs.js).
 function afficherNomJoueur(svg, camp, nom) {
   const groupe = svg.querySelector(`#nom-${camp}`);
-  ecrireSiChange(groupe.querySelector('.nom-texte'), nom);
-  poserCouleursDuNom(groupe);
+  groupe.dataset.nom = nom;
   disposerLigneNom(groupe);
-}
-
-// Le nom d'une machine en morceaux colores (interface/nom-machine-couleurs.js) :
-// [{ texte, couleur }], couleur 'defaut' (marron), 'modifie', 'dernier', 'ancien'
-// (moteur/couleurs-profil-ia.js) ou null ; [] pour un humain. Retenus sur le groupe :
-// un nom change ensuite (afficherNomJoueur) les garde, s'il est toujours le leur.
-function colorerLeNom(svg, camp, morceaux) {
-  const groupe = svg.querySelector(`#nom-${camp}`);
-  groupe.dataset.morceauxColores = JSON.stringify(morceaux);
-  poserCouleursDuNom(groupe);
-}
-
-// Un <tspan> par morceau colore : meme police, donc meme largeur — le cadre du nom
-// ne bouge pas. Un nom tape a la main (pas celui des morceaux) reste sans couleur.
-function poserCouleursDuNom(groupe) {
-  const texte = groupe.querySelector('.nom-texte');
-  const nom = texte.textContent;
-  const morceaux = JSON.parse(groupe.dataset.morceauxColores || '[]');
-  if (!morceaux.some(({ couleur }) => couleur) || morceaux.map(({ texte: morceau }) => morceau).join('') !== nom) {
-    if (texte.children.length > 0) texte.textContent = nom;
-    return;
-  }
-  texte.replaceChildren(...morceaux.map(({ texte: morceau, couleur }) => {
-    if (!couleur) return morceau;
-    const colore = creerElementSVG('tspan', { class: `nom-style-${couleur}` });
-    colore.textContent = morceau;
-    return colore;
-  }));
 }
 
 // Dimensionne et place les cadres d'apres la largeur REELLE des textes : un
@@ -124,21 +95,34 @@ function poserCouleursDuNom(groupe) {
 // plateau). `centreDeLEncre` (rendu/coordonnees-bord.js) centre chaque texte
 // verticalement sur son encre reelle, pas sur sa boite de ligne.
 function disposerLigneNom(groupe) {
+  const faceAFace = document.body.classList.contains('face-a-face');
+  const morceaux = morceauxDuNomAffiche(groupe); // rendu/nom-affiche.js
+  // Rien n'a change depuis la derniere disposition ? On ne touche a rien : cette
+  // fonction est appelee plusieurs fois par coup, et chaque setAttribute redessine.
+  const textes = ['.nom-tour', '.bouton-annuler-joueur'].map((classe) => groupe.querySelector(classe).textContent); // traduits apres coup (interface/langue.js)
+  const etats = ['nom-en-danger', 'nom-machine', 'resultat-fin'].map((classe) => groupe.classList.contains(classe));
+  const cle = JSON.stringify([morceaux, textes, etats, faceAFace]);
+  if (groupe.dataset.cle === cle) return;
+  groupe.dataset.cle = cle;
+  ecrireLeNom(groupe, morceaux);
+  const trop = depassementDeLaLigne(groupe, poserLaLigne(groupe, faceAFace), groupe.classList.contains('nom-joueur-en-haut') && faceAFace);
+  poserLInfobulleDuNom(groupe, trop > 0 ? groupe.dataset.nom : null);
+  if (trop <= 0) return;
+  raccourcirLeNom(groupe, morceaux, trop);
+  poserLaLigne(groupe, faceAFace);
+}
+
+// Pose chaque cadre ; renvoie les bords de la ligne entiere, ANNULER compris : { xGauche, xDroite }.
+function poserLaLigne(groupe, faceAFace) {
   const y = Number(groupe.dataset.y);
   const texte = groupe.querySelector('.nom-texte');
   const tour = groupe.querySelector('.nom-tour');
   const fond = groupe.querySelector('.nom-fond');
   const cadreTour = groupe.querySelector('.nom-tour-cadre');
   const aTour = tour.textContent !== '';
-  // Rien n'a change depuis la derniere disposition ? On ne touche a rien : cette
-  // fonction est appelee plusieurs fois par coup, et chaque setAttribute redessine.
   const fondMachine = groupe.querySelector('.nom-machine-fond');
   const machine = groupe.classList.contains('nom-machine');
   const resultat = groupe.classList.contains('resultat-fin');
-  const faceAFace = document.body.classList.contains('face-a-face');
-  const cle = `${texte.textContent}|${tour.textContent}|${groupe.classList.contains('nom-en-danger')}|${machine}|${resultat}|${faceAFace}`;
-  if (groupe.dataset.cle === cle) return;
-  groupe.dataset.cle = cle;
   const haut = y - HAUTEUR_BANDE / 2;
 
   // Un <text> masque (display: none) se mesure a 0 : visible avant de mesurer.
@@ -190,7 +174,9 @@ function disposerLigneNom(groupe) {
     xDroite: tourADroite ? Number(cadreTour.getAttribute('x')) + Number(cadreTour.getAttribute('width')) : xFond + largeurFond,
     xGauche: tourAGauche ? Number(cadreTour.getAttribute('x')) : xFond,
   };
-  disposerBoutonsAbandonNulle(groupe, poserAnnulerJoueur(groupe, y, bords, retourneeEnFaceAFace));
+  const ligneEntiere = poserAnnulerJoueur(groupe, y, bords, retourneeEnFaceAFace);
+  disposerBoutonsAbandonNulle(groupe, ligneEntiere);
+  return ligneEntiere;
 }
 
 // Redispose les deux lignes (le face-a-face retourne celle du haut :
@@ -207,14 +193,14 @@ function actualiserNomJoueur(svg, camp, nombreEjecteesDeCeCamp) {
   disposerLigneNom(groupe); // le rouge est en gras : la largeur change
 }
 
-// Le cadre orange ne montre que le camp qui a la main ("Tour N"), ou le
+// Le cadre orange ne montre que le camp qui a la main ("Tr N"), ou le
 // resultat de la partie :
 //   - le camp qui vient de gagner (`gagnant`) : "Gagne" ;
 //   - le camp qui a perdu (ejections ou abandon, jamais une nulle) : "Perdu" —
 //     meme cadre, meme clic pour ouvrir les Options, mais en ROUGE (styles.css,
 //     .perdant) : demande de saab, pour que le perdant puisse lui aussi
 //     proposer Revanche/Same/Change, sans devoir passer par le gagnant ;
-//   - sinon, le camp au trait (`joueurAuTrait`) : "Tour N" ;
+//   - sinon, le camp au trait (`joueurAuTrait`) : "Tr N" ;
 //   - `optionsFin` (phase 20bis) : la partie est finie sur son noeud final, le cadre
 //     porte " Options" et ouvre « Fin de partie : Options » (interface/fin-de-partie.js) ;
 //   - l'autre camp : rien, pas de cadre orange.
@@ -224,7 +210,7 @@ function actualiserNomJoueur(svg, camp, nombreEjecteesDeCeCamp) {
 // "Nulle".
 // `actionnable` : la partie est vivante sur la position regardee (les boutons d'abandon
 // et de nulle sont alors utilisables).
-// « Tour 3² » : au Grand Abalone, le petit chiffre dit le coup du demi-tour a jouer (moteur/arbre-marques.js,
+// « Tr 3² » : au Grand Abalone, le petit chiffre dit le coup du demi-tour a jouer (moteur/arbre-marques.js,
 // coupDuTourAMontrer ; saab, 2026-12-09) ; `coup` null : le numero seul.
 const PETITS_CHIFFRES_DU_COUP = { 1: '¹', 2: '²' };
 function texteDuTour(tour, coup) {
@@ -241,7 +227,7 @@ function actualiserTrait(svg, joueurAuTrait, tour, gagnant, actionnable = false,
     if (gagnant === 'nul') numero = 'Nulle';
     else if (gagnant === camp) numero = 'Gagné';
     else if (perdant) numero = 'Perdu';
-    else if (estAuTrait) numero = `Tour ${tour}`;
+    else if (estAuTrait) numero = `Tr ${tour}`; // court, le meme dans toutes les langues (saab, 2026-12-13)
     ecrireSiChange(groupe.querySelector('.nom-tour-numero'), numero);
     groupe.classList.toggle('perdant', perdant);
     // « Gagné » / « Perdu » / « Nulle » : un resultat, qui doit se voir (saab)

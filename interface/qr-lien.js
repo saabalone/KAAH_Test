@@ -51,14 +51,16 @@ function svgDuQrCode(texte) {
 
 // La boite du QR : `titre`, puis le QR du lien, puis `explication` (`tropLong` s'il ne tient pas).
 const TROP_LONG_POUR_UN_QR = 'Trop long pour un QR code : raccourcissez les noms des joueurs (Infos du tournoi), ou passez par Exporter les tables, ou Envoyer à l’organisateur.';
-function montrerLeQrCode(dialogue, titre, lien, explication, tropLong = TROP_LONG_POUR_UN_QR) {
+// `consigne` : ce que l'organisateur dit au joueur en lui donnant le QR (saab, 2026-12-13 : « il faut informer au début de vite
+// venir en cas de pb »).
+function montrerLeQrCode(dialogue, titre, lien, explication, tropLong = TROP_LONG_POUR_UN_QR, consigne = null) {
   dialogue.querySelector('.titre-qr').textContent = titre;
   dialogue.querySelector('.bouton-variante-qr').hidden = true;
   const svg = svgDuQrCode(lien);
   dialogue.querySelector('.contenu-qr').innerHTML = svg;
   // Deux textes separes : chacun se traduit en entier (interface/langue.js).
   const versLePublie = lienQrPossible() ? [] : [document.createElement('br'), 'Le téléphone ouvre KAAH publié (KAAH_Test).'];
-  if (svg) dialogue.querySelector('.explication-qr').replaceChildren(explication, ...versLePublie);
+  if (svg) dialogue.querySelector('.explication-qr').replaceChildren(explication, ...(consigne ? [document.createElement('br'), consigne] : []), ...versLePublie);
   else dialogue.querySelector('.explication-qr').replaceChildren(tropLong);
   if (!dialogue.open) dialogue.showModal();
 }
@@ -128,7 +130,7 @@ function montrerLeQrDeLaTable(dialogue, table, toutes, tournoi) {
     : sansLaVariante
     ? 'Le joueur photographie d’abord le QR de la variante (bouton ci-dessous), puis celui-ci : KAAH ouvre la partie de cette table, puis les suivantes.'
     : 'Le joueur photographie ce QR code avec son téléphone : KAAH ouvre la partie de cette table, puis les suivantes.';
-  montrerLeQrCode(dialogue, titre, lien, explication);
+  montrerLeQrCode(dialogue, titre, lien, explication, undefined, 'Dites-lui de venir aussitôt si son téléphone a un problème.');
   const bouton = dialogue.querySelector('.bouton-variante-qr');
   // Plusieurs variantes inconnues : le bouton passe de l'une a la suivante.
   const proposerLaVariante = (rang) => {

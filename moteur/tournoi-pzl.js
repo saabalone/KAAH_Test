@@ -22,7 +22,7 @@ const avecLaRonde = (tournoi, numeroRonde, nouvelle) => ({ ...tournoi, rondes: t
 
 // `pzl` null : le tour revient aux parties, a son format. null : refuse (pas un tour de finale, ou deja un resultat).
 function changerLesPzlDeLaRonde(tournoi, numeroRonde, pzl) {
-  const ronde = tournoi.rondes[numeroRonde - 1];
+  const { suivis, ...ronde } = tournoi.rondes[numeroRonde - 1]; // une autre serie : moteur/tournoi-pzl-reprise.js
   if (!pzlModifiables(ronde)) return null;
   // Tout en PZL (moteur/tournoi-tout-pzl.js) : une autre serie, jamais des parties.
   if (ronde.seuls) return pzl && avecLaRonde(tournoi, numeroRonde, { ...ronde, pzl });
@@ -72,7 +72,12 @@ function noterLeScoreDesPzl(tournoi, numeroRonde, joueur, score) {
 // L'epreuve sur le telephone d'un joueur : { evenement, ronde, joueur, limite, puzzles }, et son etat : `reussis` (le PZL a jouer
 // est le suivant), `utilise` (secondes deja prises), `temps` (celles du dernier reussi), `depuis` (ms : la pendule court depuis
 // cet instant sans partie finie pour la mesurer), `arretee`.
-const epreuveNeuve = (epreuve) => ({ ...epreuve, reussis: 0, utilise: 0, temps: 0, depuis: null, arretee: false });
+// `reprise` (moteur/tournoi-pzl-reprise.js) : commencee sur un autre telephone. L'heure du dernier reussi n'est pas connue :
+// tout le temps pris compte.
+function epreuveNeuve(recue) {
+  const { reussis, temps } = recue.reprise ?? { reussis: 0, temps: 0 };
+  return { ...recue, reussis, utilise: temps, temps: reussis ? temps : 0, depuis: null, arretee: false };
+}
 const utiliseJusqua = ({ utilise, depuis }, maintenant) => utilise + (depuis === null ? 0 : (maintenant - depuis) / MILLISECONDES_D_UNE_SECONDE);
 const resteDeLEpreuve = (epreuve, maintenant) => Math.max(0, epreuve.limite - utiliseJusqua(epreuve, maintenant));
 const epreuveFinie = (epreuve, maintenant) => epreuve.arretee || epreuve.reussis === epreuve.puzzles.length || resteDeLEpreuve(epreuve, maintenant) === 0;
@@ -99,12 +104,12 @@ function placerLeScoreRecu(tournoi, { ronde: numeroRonde, joueur, score }) {
 
 // Le QR d'un joueur, le plus court possible (moteur/qr-tournoi.js) : un PZL que tout telephone a (`trouver(nom)` :
 // { position, plateau }, ou null) n'y est que par son nom.
-function donneesDeLEpreuve({ evenement, ronde, joueur, limite, puzzles }, trouver) {
+function donneesDeLEpreuve({ evenement, ronde, joueur, limite, puzzles, reprise }, trouver) {
   const z = puzzles.map(({ nom, position, plateau }) => {
     const connu = trouver(nom);
     return connu?.position === position && connu.plateau === plateau ? nom : { n: nom, p: position, g: plateau };
   });
-  return { e: evenement, n: ronde, j: joueur, l: limite, z };
+  return { e: evenement, n: ronde, j: joueur, l: limite, z, ...(reprise ? { r: [reprise.reussis, reprise.temps] } : {}) };
 }
 // Un PZL absent de ce telephone y a `position` null.
 function epreuveDuQr(d, trouver) {
@@ -113,7 +118,7 @@ function epreuveDuQr(d, trouver) {
     const connu = trouver(z);
     return { nom: z, position: connu?.position ?? null, plateau: connu?.plateau ?? null };
   });
-  return { evenement: d.e, ronde: d.n, joueur: d.j, limite: d.l, puzzles };
+  return { evenement: d.e, ronde: d.n, joueur: d.j, limite: d.l, puzzles, ...(d.r ? { reprise: { reussis: d.r[0], temps: d.r[1] } } : {}) };
 }
 
 const donneesDuScore = ({ evenement, ronde, joueur }, { reussis, temps }) => ({ e: evenement, n: ronde, j: joueur, g: reussis, t: temps });

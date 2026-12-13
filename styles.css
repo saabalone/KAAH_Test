@@ -5201,6 +5201,9 @@ body.face-a-face > #barre-annuler {
   pointer-events: none;
 }
 
+/* DESHACER est plus long qu'ANNULER : la meme place sur la ligne (saab, 2026-12-13 : « réduit »). */
+:lang(es) .bouton-annuler-joueur-texte { font-size: 4.6px; }
+
 /* Forfait (rendu/bouton-forfait.js) : cache (mesurable) hors tournoi ou une fois un coup joue. */
 .bouton-forfait-joueur { display: none; cursor: pointer; }
 body.mode-tournoi.partie-sans-coup .bouton-forfait-joueur { display: inline; }
@@ -8058,13 +8061,13 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 .bouton-suivante-tournoi { display: block; margin: 6px auto; }
 
 /* Le tournoi chez un joueur (interface/tournoi-joueurs.js) : sans les boutons de l'organisateur. */
-.tournoi-des-joueurs :is(.qr-de-la-table, #bouton-ronde-suivante-tournoi, #bouton-exporter-tournoi, #bouton-exporter-tournoi-sans-parties, #bouton-nouveau-tournoi, #bouton-resultats-tournoi, #bouton-tables-tournoi, .handicaps-tournoi, [data-onglet="infos"], .bouton-pas) {
+.tournoi-des-joueurs :is(.qr-de-la-table, .reprendre-les-pzl, .reprise-pzl, #bouton-ronde-suivante-tournoi, #bouton-exporter-tournoi, #bouton-exporter-tournoi-sans-parties, #bouton-nouveau-tournoi, #bouton-resultats-tournoi, #bouton-tables-tournoi, .handicaps-tournoi, [data-onglet="infos"], .bouton-pas) {
   display: none !important;
 }
 .tournoi-des-joueurs .ronde-tournoi :is(input, select, .nom-tournoi):disabled { opacity: 1; cursor: default; }
 /* Le QR code (interface/qr-lien.js) : grand, pour l'appareil photo. */
 .qr-code { display: block; width: min(80vw, 320px); height: auto; margin: 8px auto; }
-.qr-de-la-table { min-height: 0; height: 22px; padding: 0 4px; margin-left: 2px; font-size: 0.75em; background: #ffffff; color: #000000; border: 1px solid #888888; border-radius: 4px; cursor: pointer; }
+.qr-de-la-table, .reprendre-les-pzl { min-height: 0; height: 22px; padding: 0 4px; margin-left: 2px; font-size: 0.75em; background: #ffffff; color: #000000; border: 1px solid #888888; border-radius: 4px; cursor: pointer; }
 .compte-a-noter { color: #d9b62b; font-weight: bold; }
 .bouton-actif .compte-a-noter { color: #fff3b0; }
 .a-noter-tournoi { color: #d9b62b; }
@@ -8100,8 +8103,10 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 .choix-des-pzl .limite-des-pzl { width: 4.5em; }
 .pzl-choisi { display: flex; align-items: center; gap: 6px; }
 .nom-du-pzl-choisi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.ronde-en-pzl .reussis-pzl { width: 3em; }
-.ronde-en-pzl .temps-pzl { width: 4em; }
+.ronde-en-pzl .reussis-pzl, .ronde-en-pzl .reussis-avant-reprise { width: 3em; }
+.ronde-en-pzl .temps-pzl, .ronde-en-pzl .temps-avant-reprise { width: 4em; }
+/* Un telephone lache (interface/tournoi-pzl-reprise.js). */
+.ronde-en-pzl .reprise-pzl td { text-align: left; }
 #options-epreuve-pzl > .bouton-dialogue { width: 100%; }
 .titre-de-variante td { padding-top: 6px; font-weight: bold; text-align: left; }
 /* Le classement de chaque poule (interface/tournoi-classement.js). */
@@ -8126,4 +8131,10 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 /* Le recapitulatif avant d'apparier (interface/tournoi-recapitulatif.js) : les champs vides en orange. */
 .tableau-recapitulatif th { text-align: left; padding-right: 12px; font-weight: normal; vertical-align: top; }
 .tableau-recapitulatif td { font-weight: bold; overflow-wrap: anywhere; }
-.champ-oublie :is(th, td), .oublis-recapitulatif { color: #f0a040; }
+.champ-oublie :is(th, td), p.note-reglages.champ-oublie, .oublis-recapitulatif { color: #f0a040; }
+
+/* Le controle avant une ronde (interface/tournoi-verifications.js). */
+.rappels-ronde { margin: 4px 0; padding-left: 20px; line-height: 1.5; }
+.ligne-verification { display: flex; align-items: center; gap: 8px; min-height: var(--hauteur-commande); cursor: pointer; }
+.ligne-verification input { flex: none; width: 18px; height: 18px; }
+.bouton-commencer-joueur:disabled { opacity: 0.4; cursor: default; }
