@@ -37,8 +37,11 @@ function traduireLesPendules(reglages, table) {
 
 const dansLOrdre = (o, j) => (o ? { noir: j[1], blanc: j[0] } : { noir: j[0], blanc: j[1] });
 
+// Deux plateaux peuvent avoir une variante du meme nom.
+const cleDeLaVariante = (nom, plateau) => `${plateau}|${nom}`;
+
 // `parties` : [{ evenement, plateau, joueurs, position, nom }] ; `choixDesMachines` : { nom: choix } (interface/tournoi-machines.js) ;
-// `positionDeLaVariante(nom)` : sa position, ou null si ce telephone ne la connait pas ; `nomDuChoix(choix)` : le nom de la
+// `positionDeLaVariante(nom, plateau)` : sa position, ou null si ce telephone ne la connait pas ; `nomDuChoix(choix)` : le nom de la
 // machine de ce choix (interface/tournoi-machines.js).
 function donneesDeLaRencontre(parties, choixDesMachines, positionDeLaVariante, nomDuChoix = () => null) {
   const j = [parties[0].joueurs.noir, parties[0].joueurs.blanc];
@@ -48,12 +51,16 @@ function donneesDeLaRencontre(parties, choixDesMachines, positionDeLaVariante, n
   const ps = [];
   const rangDans = (liste, valeur) => (liste.includes(valeur) ? liste.indexOf(valeur) : liste.push(valeur) - 1);
   const positionsDesNoms = new Map();
+  // Une rencontre sur plusieurs plateaux (moteur/tournoi-marathon.js) : leurs noms (pls), et le rang quand il change (b).
+  const pls = [...new Set(parties.map(({ plateau }) => plateau))];
   const t = parties.map((partie, rang) => {
-    const memeVariante = parties[rang - 1]?.nom === partie.nom;
-    const positionConnue = positionsDesNoms.has(partie.nom) ? positionsDesNoms.get(partie.nom) : positionDeLaVariante(partie.nom);
-    positionsDesNoms.set(partie.nom, partie.position);
+    const avant = parties[rang - 1] ?? { plateau: parties[0].plateau };
+    const memeVariante = avant.nom === partie.nom;
+    const cle = cleDeLaVariante(partie.nom, partie.plateau);
+    const positionConnue = positionsDesNoms.has(cle) ? positionsDesNoms.get(cle) : positionDeLaVariante(partie.nom, partie.plateau);
+    positionsDesNoms.set(cle, partie.position);
     const o = partie.joueurs.noir === j[0] ? 0 : 1;
-    const plus = { ...(memeVariante ? {} : { v: rangDans(vs, partie.nom) }), ...(positionConnue === partie.position ? {} : { p: rangDans(ps, partie.position) }) };
+    const plus = { ...(avant.plateau === partie.plateau ? {} : { b: pls.indexOf(partie.plateau) }), ...(memeVariante ? {} : { v: rangDans(vs, partie.nom) }), ...(positionConnue === partie.position ? {} : { p: rangDans(ps, partie.position) }) };
     return Object.keys(plus).length ? { o, ...plus } : o;
   });
   const choix = j.map((nom) => choixDesMachines?.[nom] ?? 0);
@@ -64,7 +71,9 @@ function donneesDeLaRencontre(parties, choixDesMachines, positionDeLaVariante, n
   if (parties[0].reglagesPendules) format.r = traduireLesPendules(parties[0].reglagesPendules, CLEFS_COURTES_DES_PENDULES);
   // Sa ronde (moteur/tournoi-table.js) ; les resultats la redisent.
   if (parties[0].ronde) format.n = parties[0].ronde;
-  return { e: parties[0].evenement, pl: parties[0].plateau, j: jEnvoye, t, vs, ...(ps.length ? { ps } : {}), ...(m.some(Boolean) ? { m } : {}), ...format };
+  // Le QR d'une variante suivante de la rencontre : des parties y ont deja ete jouees (interface/rencontre-recue.js).
+  if (parties[0].numeroPartie > 1) format.k = 1;
+  return { e: parties[0].evenement, pl: parties[0].plateau, ...(pls.length > 1 ? { pls } : {}), j: jEnvoye, t, vs, ...(ps.length ? { ps } : {}), ...(m.some(Boolean) ? { m } : {}), ...format };
 }
 
 // Les parties d'un QR de table, chacune avec choixDesMachines ({ noir, blanc }, ou null entre humains).
@@ -77,18 +86,22 @@ function partiesDeLaRencontreRecue(d, positionDeLaVariante, nomDuChoix = () => n
   const lire = (liste, valeur) => (typeof valeur === 'number' ? liste[valeur] : valeur);
   const positionsDesNoms = new Map();
   let nom = null;
+  let plateau = d.pl;
   return (d.t ?? [d]).map((brut) => {
     const entree = typeof brut === 'number' ? { o: brut } : brut;
     const joueurs = ancien ? { noir: entree.n, blanc: entree.b } : dansLOrdre(entree.o, j);
     if (entree.v !== undefined) nom = lire(d.vs, entree.v);
-    const connue = positionsDesNoms.has(nom) ? positionsDesNoms.get(nom) : positionDeLaVariante(nom);
+    if (entree.b !== undefined && d.pls) plateau = d.pls[entree.b];
+    const cle = cleDeLaVariante(nom, plateau);
+    const connue = positionsDesNoms.has(cle) ? positionsDesNoms.get(cle) : positionDeLaVariante(nom, plateau);
     const position = entree.p !== undefined ? lire(d.ps, entree.p) : connue;
-    positionsDesNoms.set(nom, position);
+    positionsDesNoms.set(cle, position);
     const choix = { noir: machineDe(joueurs.noir), blanc: machineDe(joueurs.blanc) };
     const format = d.f ? { format: { parCamp: d.f.c, partiesMax: d.f.x } } : {};
     if (d.t && d.n) format.ronde = d.n;
+    if (d.k) format.suiteDeRencontre = true;
     if (d.r) format.reglagesPendules = traduireLesPendules(d.r, inverse(CLEFS_COURTES_DES_PENDULES));
-    return { evenement: d.e, plateau: d.pl, joueurs, position, nom, ...format, choixDesMachines: choix.noir || choix.blanc ? choix : null };
+    return { evenement: d.e, plateau, joueurs, position, nom, ...format, choixDesMachines: choix.noir || choix.blanc ? choix : null };
   });
 }
 
@@ -102,7 +115,7 @@ function donneesDesResultats(resultats) {
     j,
     ...(premier.ronde ? { n: premier.ronde } : {}),
     // Tours et temps de chaque camp (tn, tb) : le departage (moteur/tournoi-classement.js).
-    r: resultats.map(({ resume, date }) => ({ o: resume.noir === j[0] ? 0 : 1, w: resume.vainqueur, sn: resume.ejecteesNoires, sb: resume.ejecteesBlanches, s: resume.statut, d: date, c: resume.tours, tn: resume.tempsNoir, tb: resume.tempsBlanc, bk: resume.berserk })),
+    r: resultats.map(({ resume, date }) => ({ o: resume.noir === j[0] ? 0 : 1, w: resume.vainqueur, sn: resume.ejecteesNoires, sb: resume.ejecteesBlanches, s: resume.statut, d: date, c: resume.tours, tn: resume.tempsNoir, tb: resume.tempsBlanc, bk: resume.berserk, pl: resume.plateau })),
   };
 }
 
@@ -111,7 +124,7 @@ const resultatsRecus = (d) =>
   (d.r ?? [d]).map((r) => {
     const { noir, blanc } = d.j ? dansLOrdre(r.o, d.j) : { noir: r.n, blanc: r.b };
     return {
-      resume: { evenement: d.e, noir, blanc, vainqueur: r.w, ejecteesNoires: r.sn, ejecteesBlanches: r.sb, statut: r.s, tours: r.c, tempsNoir: r.tn, tempsBlanc: r.tb, ...(r.bk ? { berserk: r.bk } : {}), ...(d.r && d.n ? { ronde: d.n } : {}) },
+      resume: { evenement: d.e, noir, blanc, vainqueur: r.w, ejecteesNoires: r.sn, ejecteesBlanches: r.sb, statut: r.s, tours: r.c, tempsNoir: r.tn, tempsBlanc: r.tb, ...(r.bk ? { berserk: r.bk } : {}), ...(r.pl ? { plateau: r.pl } : {}), ...(d.r && d.n ? { ronde: d.n } : {}) },
       identifiant: d.j ? `${r.d}|${noir}|${blanc}` : r.i,
     };
   });

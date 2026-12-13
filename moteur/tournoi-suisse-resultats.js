@@ -2,7 +2,8 @@
 // format du tournoi et le classement ; interface/tournoi-resultats.js choisit les fichiers).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : joueursDeLaPartie, noterResultat, FIN_NULLE (moteur/tournoi-suisse.js)
-// viennent d'un fichier charge avant celui-ci.
+// viennent d'un fichier charge avant celui-ci ; joueToutesLesVariantes, plateauDeLaRonde, varianteDeLaRonde
+// (moteur/tournoi-marathon.js), nomSansLesHandicaps (moteur/handicap.js) ne servent qu'a l'appel.
 
 // Comment une partie a fini (saab : « il peut y avoir des parties qui se terminent manque de tps, abandon etc. donc le
 // noter ») : toutes les billes, abandon, temps ecoule, ou forfait (absent). Une partie exportee le dit par son statut
@@ -32,6 +33,16 @@ function resultatDuResume(resume) {
   return { vainqueur: nulle ? null : resume.vainqueur, billesNoir: resume.ejecteesBlanches, billesBlanc: resume.ejecteesNoires, fin, ...tours, ...temps, ...berserk };
 }
 
+// Une ronde qui joue toutes les variantes (moteur/tournoi-marathon.js) : la partie ne va qu'a une case de son plateau
+// (sans plateau dit : Abalone), de preference celle de sa variante. Plus c'est grand, mieux elle convient ; null : non.
+function convenanceDeLaCase(tournoi, numeroRonde, numeroPartie, resume) {
+  if (!joueToutesLesVariantes(tournoi, numeroRonde)) return 0;
+  if (plateauDeLaRonde(tournoi, numeroRonde, numeroPartie) !== (resume.plateau ?? FORME_ABALONE.nom)) return null;
+  const { variante } = varianteDeLaRonde(tournoi, numeroRonde, numeroPartie);
+  if (!variante) return 1; // la position habituelle : son nom n'est pas note
+  return resume.variante && nomComparable(nomSansLesHandicaps(resume.variante)) === nomComparable(variante) ? 2 : 0;
+}
+
 function placerLeResultatDUnePartie(tournoi, resume) {
   const nulle = resume.vainqueur === FIN_NULLE;
   if (resume.vainqueur !== 'noir' && resume.vainqueur !== 'blanc' && !nulle) return { tournoi, rangee: null };
@@ -39,17 +50,22 @@ function placerLeResultatDUnePartie(tournoi, resume) {
   for (let indexRonde = tournoi.rondes.length - 1; indexRonde >= 0; indexRonde -= 1) {
     // Une partie de table dit sa ronde (moteur/tournoi-table.js) : elle ne va que la.
     if (resume.ronde && resume.ronde !== indexRonde + 1) continue;
+    if (tournoi.rondes[indexRonde].pzl) continue; // ses scores viennent des PZL (moteur/tournoi-pzl.js)
     const rencontres = tournoi.rondes[indexRonde].rencontres;
     for (let indexTable = 0; indexTable < rencontres.length; indexTable += 1) {
       const rencontre = rencontres[indexTable];
+      let choisie = null;
       for (let numeroPartie = 1; numeroPartie <= rencontre.resultats.length; numeroPartie += 1) {
         const { noir, blanc } = joueursDeLaPartie(rencontre, numeroPartie);
         if (rencontre.resultats[numeroPartie - 1] || !memes(noir, resume.noir) || !memes(blanc, resume.blanc)) continue;
-        return {
-          tournoi: noterResultat(tournoi, indexRonde + 1, indexTable + 1, resultatDuResume(resume), numeroPartie),
-          rangee: { ronde: indexRonde + 1, table: indexTable + 1, partie: numeroPartie },
-        };
+        const convenance = convenanceDeLaCase(tournoi, indexRonde + 1, numeroPartie, resume);
+        if (convenance !== null && convenance > (choisie?.convenance ?? -1)) choisie = { numeroPartie, convenance };
       }
+      if (!choisie) continue;
+      return {
+        tournoi: noterResultat(tournoi, indexRonde + 1, indexTable + 1, resultatDuResume(resume), choisie.numeroPartie),
+        rangee: { ronde: indexRonde + 1, table: indexTable + 1, partie: choisie.numeroPartie },
+      };
     }
   }
   return { tournoi, rangee: null };

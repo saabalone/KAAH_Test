@@ -7,7 +7,8 @@
 // Ou en est un puzzle en cours ? Prend tous les coups joues depuis la
 // position de depart, dans l'ordre (Noir d'abord, toujours — CLAUDE.md),
 // et renvoie :
-//   { resultat: 'en cours' | 'resolu' | 'perdu', tour, tropTot, verification }
+//   { resultat: 'en cours' | 'resolu' | 'perdu', tour, tropTot, verification }, avec `toursRestants`
+// (ceux que le gagnant peut encore jouer) sans fin decidee.
 // `verification` est celle de verifierSolutionPuzzle sur les seuls coups du
 // camp qui doit gagner.
 //
@@ -48,7 +49,8 @@ function etatDuPuzzle(puzzle, { coupsJoues, ejectionsDuGagnant, vainqueur }) {
       ejectionsDuGagnant,
     });
 
-  return { resultat: perdu ? 'perdu' : 'en cours', tour, tropTot: false, verification };
+  const toursRestants = puzzle.toursMaximum - toursFinisDuGagnant(coupsJoues.length, puzzle.campGagnant);
+  return { resultat: perdu ? 'perdu' : 'en cours', tour, toursRestants, tropTot: false, verification };
 }
 
 // Les tours que `campGagnant` a finis apres `nombreDeCoups` coups d'un PZL (moteur/entrainement.js, plisUtilesDuPuzzle) : au Grand

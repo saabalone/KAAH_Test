@@ -1,7 +1,7 @@
 // LE TOURNOI SUISSE (saab, 2026-12-10 : « on pourrait ajouter la création de tournoi
 // suisse, on entre les noms ça affiche les rencontres, on rentre les résultats,
 // etc... »). Pur : interface/tournoi.js le garde et l'affiche.
-// Pas d'import ni d'export (voir moteur/plateau.js) : FORME_ABALONE (moteur/plateau.js), CEINTURES, PREMIER_DAN,
+// Pas d'import ni d'export (voir moteur/plateau.js) : billesDeLaRonde (moteur/tournoi-marathon.js), CEINTURES, PREMIER_DAN,
 // CEINTURE_LA_PLUS_HAUTE (moteur/entrainement.js), victoireEnBerserk (moteur/berserk.js) viennent de fichiers charges avant celui-ci.
 //
 // Le principe du suisse : a chaque ronde, on joue contre un adversaire du meme
@@ -101,6 +101,8 @@ function joueursDeLaPartie(rencontre, numeroPartie) {
 }
 
 const partiesParRencontre = (tournoi) => tournoi.partiesParRencontre ?? 1;
+// Celles d'une ronde : une ronde notee garde les siennes quand la liste des variantes change (moteur/tournoi-marathon.js).
+const partiesDeLaRonde = (tournoi, ronde) => ronde.rencontres[0]?.resultats.length ?? partiesParRencontre(tournoi);
 
 // Un abandon ou un forfait (saab : « un abandon rapporte au gagnant le nb de billes nécessaires d'une vraie partie, pour
 // les calculs ») : le gagnant compte les billes d'une victoire (6, ou 10 au Grand Abalone). Le temps ecoule aussi
@@ -112,14 +114,27 @@ function billesComptees(resultat, billesPourGagner) {
   return { ...resultat, [cle]: Math.max(resultat[cle], billesPourGagner) };
 }
 
+// Tout en PZL (moteur/tournoi-tout-pzl.js) : un point par PZL reussi, et son temps.
+function ajouterLesSeuls(bilans, ronde) {
+  for (const { joueur, score } of ronde.seuls ?? []) {
+    if (!score) continue;
+    bilans[joueur].points += score.reussis;
+    bilans[joueur].temps += score.temps;
+    bilans[joueur].parties += 1;
+  }
+}
+
 function bilansDesJoueurs(tournoi) {
   const bilans = {};
   for (const nom of tournoi.joueurs) bilans[nom] = { points: 0, billesPour: 0, billesContre: 0, parties: 0, temps: 0, coups: 0, adversaires: [], pointsContre: {}, couleurs: [], exempte: false };
-  for (const { rencontres, exempt, format } of rondesSuisses(tournoi)) {
+  for (const ronde of rondesSuisses(tournoi)) {
+    ajouterLesSeuls(bilans, ronde);
+    const { rencontres, exempt, format } = ronde;
+    const billesDeLaPartie = (numeroPartie) => billesDeLaRonde(tournoi, tournoi.rondes.indexOf(ronde) + 1, numeroPartie); // moteur/tournoi-marathon.js
     if (exempt) {
       bilans[exempt].exempte = true;
       // Au format « gagner dans les 2 camps », une rencontre vaut 1 point (moteur/tournoi-format.js).
-      bilans[exempt].points += POINTS_DE_L_EXEMPTION * (format ? 1 : partiesParRencontre(tournoi));
+      bilans[exempt].points += POINTS_DE_L_EXEMPTION * (format ? 1 : partiesDeLaRonde(tournoi, ronde));
     }
     for (const rencontre of rencontres) {
       bilans[rencontre.noir].adversaires.push(rencontre.blanc);
@@ -130,7 +145,7 @@ function bilansDesJoueurs(tournoi) {
         bilans[noir].couleurs.push('noir');
         bilans[blanc].couleurs.push('blanc');
         if (!resultat) return;
-        const { billesNoir, billesBlanc } = billesComptees(resultat, tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner);
+        const { billesNoir, billesBlanc } = billesComptees(resultat, billesDeLaPartie(index + 1));
         if (format) {
           // Les points vont a la rencontre, plus bas.
         } else if (resultat.fin === FIN_NULLE) {
@@ -146,7 +161,7 @@ function bilansDesJoueurs(tournoi) {
         ajouterLeTempsEtLesCoups(bilans, resultat, noir, blanc);
       });
       const ajouter = (nom, points) => (bilans[nom].points += points);
-      if (format) pointsDuMatch(rencontre, format, tournoi.departage ?? [], tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner, ajouter, tournoi.pointsDuBerserk);
+      if (format) pointsDuMatch(rencontre, format, tournoi.departage ?? [], billesDeLaPartie(1), ajouter, tournoi.pointsDuBerserk);
       // Les points pris a cet adversaire : le Sonneborn-Berger (moteur/tournoi-classement.js).
       bilans[rencontre.noir].pointsContre[rencontre.blanc] = bilans[rencontre.noir].points - avant[rencontre.noir];
       bilans[rencontre.blanc].pointsContre[rencontre.noir] = bilans[rencontre.blanc].points - avant[rencontre.blanc];
@@ -158,7 +173,8 @@ function bilansDesJoueurs(tournoi) {
 // La phase finale (moteur/tournoi-finale.js) a ses rondes a part : le suisse ne les compte pas.
 const rondesSuisses = (tournoi) => tournoi.rondes.filter((ronde) => !ronde.finale);
 
-const rondeComplete = (ronde) => ronde.rencontres.every((rencontre) => rencontre.resultats.every(Boolean));
+// `seuls` : les joueurs d'un tournoi tout en PZL (moteur/tournoi-tout-pzl.js).
+const rondeComplete = (ronde) => ronde.rencontres.every((rencontre) => rencontre.resultats.every(Boolean)) && (ronde.seuls ?? []).every(({ score }) => score);
 
 function peutApparierLaRondeSuivante(tournoi) {
   const suisses = rondesSuisses(tournoi);
@@ -182,6 +198,7 @@ function estUnTournoiLisible(objet) {
     (ronde) =>
       Array.isArray(ronde?.rencontres) &&
       (ronde.exempt === null || inscrit(ronde.exempt)) &&
+      (ronde.seuls ?? []).every((seul) => inscrit(seul?.joueur)) &&
       ronde.rencontres.every((rencontre) => inscrit(rencontre?.noir) && inscrit(rencontre?.blanc) && Array.isArray(rencontre.resultats))
   );
 }

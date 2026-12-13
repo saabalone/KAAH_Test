@@ -33,7 +33,10 @@ function resultatDeLaLigne({ billesNoir, billesBlanc, billesPourGagner, fin, vai
 
 // Les parties de la ronde sans resultat : { table, partie }, a partir de 1.
 function partiesANoter(ronde) {
-  return ronde.rencontres.flatMap((rencontre, index) =>
+  const desTables = ronde.rencontres.flatMap((rencontre, index) =>
     rencontre.resultats.flatMap((resultat, partie) => (resultat ? [] : [{ table: index + 1, partie: partie + 1 }]))
   );
+  // Un tournoi tout en PZL (moteur/tournoi-tout-pzl.js) : chaque joueur a sa ligne.
+  const desSeuls = (ronde.seuls ?? []).flatMap(({ score }, index) => (score ? [] : [{ table: index + 1, partie: 1 }]));
+  return [...desTables, ...desSeuls];
 }

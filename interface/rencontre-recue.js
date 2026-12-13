@@ -24,6 +24,7 @@ function lireLaRencontreRecue() {
   }
 }
 
+const nomDeBaseComparable = (nom) => nomComparable(nomSansLesHandicaps(String(nom)));
 const memesJoueursQue = (partie, resume) =>
   (partie.joueurs.noir === resume.noir && partie.joueurs.blanc === resume.blanc) || (partie.joueurs.noir === resume.blanc && partie.joueurs.blanc === resume.noir);
 
@@ -35,7 +36,9 @@ const estDeLaRencontreRecue = (resume) => lireLaRencontreRecue().some((partie) =
 function partieSuivanteDeLaRencontreRecue(resume) {
   if (!estDeLaRencontreRecue(resume)) return null;
   const parties = lireLaRencontreRecue();
-  const jouees = resultatsJouesDeLaRencontre(resume);
+  // Le QR d'une variante suivante : les parties des variantes d'avant ne comptent pas.
+  const deCesVariantes = (jouee) => parties.some((partie) => partie.plateau === (jouee.plateau ?? FORME_ABALONE.nom) && nomDeBaseComparable(partie.nom) === nomDeBaseComparable(jouee.variante));
+  const jouees = resultatsJouesDeLaRencontre(resume, parties[0].suiteDeRencontre ? deCesVariantes : undefined);
   if (!encoreUnePartie(jouees, parties[0].format, parties.length)) return null;
   return parties[jouees.length] ?? null;
 }
@@ -51,10 +54,15 @@ function lireLesVariantesRecues() {
   }
 }
 function retenirLaVarianteRecue({ nom, position, plateau }) {
+  const cle = `${plateau}|${nom}`;
+  const { [cle]: ancienne, ...autres } = lireLesVariantesRecues(); // recue a nouveau : elle redevient la derniere
   try {
-    window.localStorage.setItem(CLE_VARIANTES_RECUES, JSON.stringify({ ...lireLesVariantesRecues(), [`${plateau}|${nom}`]: position }));
+    window.localStorage.setItem(CLE_VARIANTES_RECUES, JSON.stringify({ ...autres, [cle]: position }));
   } catch {
     // Stockage plein ou interdit : le QR de la table devra porter la position.
   }
 }
-const positionDeLaVarianteRecue = (plateau, nom) => lireLesVariantesRecues()[`${plateau}|${nom}`] ?? null;
+// Les positions recues pour `nomDeBase`, la derniere recue d'abord : des billes enlevees changent le nom (« _1_X _0(13_14) »),
+// la variante reste celle de X (moteur/handicap.js, nomSansLesHandicaps).
+const positionsDesVariantesRecues = (plateau, nomDeBase) =>
+  Object.entries(lireLesVariantesRecues()).filter(([cle]) => cle.startsWith(`${plateau}|`) && nomSansLesHandicaps(cle.slice(plateau.length + 1)) === nomDeBase).map(([, position]) => position).reverse();

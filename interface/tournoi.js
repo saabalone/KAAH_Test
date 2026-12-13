@@ -10,7 +10,7 @@
 const ONGLET_CLASSEMENT = 'classement';
 const ONGLET_INFOS = 'infos'; // interface/tournoi-inscription.js : tout se corrige, une fois le tournoi commence
 
-// `elements` : { bouton, dialogue, inscription, nom, lieu (Pays, Ville, Club), variante, niveauxParBille, noms, ranger, rondes, parties, plateau, conseil, message,
+// `elements` : { bouton, dialogue, inscription, nom, lieu (Pays, Ville, Club), variante, variantesSuivantes, pzlPrevus, prepares (zones), confirmer(question, oui, mot), niveauxParBille, noms, ranger, rondes, parties, plateau, conseil, message,
 // commencer, deroulement, onglets, contenu, resultats, rapport, suivante, exporter, exporterSansParties, importer, liste, nouveau,
 // fermer } ;
 // `ouvrirLaListe()` : la boite « Mes tournois ». Renvoie { ouvrir(tournoi, montrer), cleEnCours(), oublier() }.
@@ -47,10 +47,19 @@ function demarrerTournoi(elements, ouvrirLaListe) {
     if (!tournoi) return;
     elements.onglets.innerHTML = htmlDesOngletsDuTournoi(tournoi, onglet, ONGLET_CLASSEMENT, ONGLET_INFOS);
     if (onglet === ONGLET_INFOS && estChezUnJoueur(tournoi)) onglet = rondeAOuvrir(tournoi); // interface/tournoi-joueurs.js
-    if (onglet === ONGLET_INFOS) afficherLesInfos(elements.contenu, tournoi);
-    else elements.contenu.innerHTML = onglet === ONGLET_CLASSEMENT ? htmlDuClassement(tournoi) : htmlDeLaVarianteDeLaRonde(tournoi, onglet) + htmlDuFormatDeLaRonde(tournoi, onglet) + htmlDesReposEtDesPoules(tournoi, tournoi.rondes[onglet - 1]) + htmlDeLaRonde(tournoi.rondes[onglet - 1], tournoi.niveaux ?? {}, tournoi.rondes[onglet - 1].format ? 1 : (tournoi.partiesParRencontre ?? 1), evenementDuTournoiEnCours(tournoi), tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner, tournoi.niveauxParBille, (tournoi.fichiersDesParties ?? []).filter((fichier) => fichier.ronde === onglet));
-    proposerLaVarianteDeLaRonde(elements.contenu, tournoi); // interface/tournoi-marathon.js
+    if (onglet === ONGLET_INFOS) {
+      afficherLesInfos(elements.contenu, tournoi);
+      montrerLesVariantesDesInfos(elements.contenu, tournoi, (liste, toutes) => {
+        changer(changerLesVariantesDesInfos(tournoi, liste, toutes));
+        elements.onglets.innerHTML = htmlDesOngletsDuTournoi(tournoi, onglet, ONGLET_CLASSEMENT, ONGLET_INFOS);
+      }); // interface/tournoi-variantes-suivantes.js
+    }
+    // Un tour de finale en PZL (interface/tournoi-pzl.js) : ni variante, ni format, ni handicap.
+    else if (tournoi.rondes[onglet - 1]?.pzl) elements.contenu.innerHTML = htmlDuChoixDesPzl(tournoi, onglet) + htmlDeLaRondeEnPzl(tournoi.rondes[onglet - 1], tournoi.niveaux ?? {});
+    else elements.contenu.innerHTML = onglet === ONGLET_CLASSEMENT ? htmlDuClassement(tournoi) : htmlDuChoixDesPzl(tournoi, onglet) + htmlDeLaVarianteDeLaRonde(tournoi, onglet) + htmlDuFormatDeLaRonde(tournoi, onglet) + htmlDesReposEtDesPoules(tournoi, tournoi.rondes[onglet - 1]) + htmlDeLaRonde(tournoi.rondes[onglet - 1], tournoi.niveaux ?? {}, tournoi.rondes[onglet - 1].format ? 1 : partiesDeLaRonde(tournoi, tournoi.rondes[onglet - 1]), evenementDuTournoiEnCours(tournoi), (numeroPartie) => billesDeLaRonde(tournoi, onglet, numeroPartie), tournoi.niveauxParBille, (tournoi.fichiersDesParties ?? []).filter((fichier) => fichier.ronde === onglet), nomsDesVariantesDesParties(tournoi, onglet), (table, partie) => qrAMontrer(tournoi, onglet, table, partie));
+    proposerLaVarianteDeLaRonde(elements.contenu, tournoi, onglet); // interface/tournoi-marathon.js
     montrerLesBerserks(elements.contenu, tournoi, onglet); // interface/tournoi-berserk.js
+    montrerLeChoixDesPzl(elements.contenu, tournoi, onglet); // interface/tournoi-pzl-choix.js
     montrerLaVueDesJoueurs(elements.dialogue, elements.contenu, tournoi);
   }
 
@@ -60,7 +69,7 @@ function demarrerTournoi(elements, ouvrirLaListe) {
     const table = Number(ligne.dataset.table);
     const partie = Number(ligne.dataset.partie);
     const actuel = tournoi.rondes[onglet - 1].rencontres[table - 1].resultats[partie - 1];
-    const billesPourGagner = tournoi.billesPourGagner ?? FORME_ABALONE.ejectionsPourGagner;
+    const billesPourGagner = billesDeLaRonde(tournoi, onglet, partie); // moteur/tournoi-marathon.js
     const vainqueur = campTouche ? vainqueurDuNomTouche(ligne, campTouche, actuel, billesPourGagner) : (actuel?.vainqueur ?? null);
     const billesNoir = Number(ligne.querySelector('[data-camp="noir"].billes-tournoi').value) || 0;
     const billesBlanc = Number(ligne.querySelector('[data-camp="blanc"].billes-tournoi').value) || 0;
@@ -69,7 +78,8 @@ function demarrerTournoi(elements, ouvrirLaListe) {
     const resultat = lu && actuel?.berserk ? { ...lu, berserk: actuel.berserk } : lu;
     changer(noterResultat(tournoi, onglet, table, resultat, partie));
     // Au format « gagner dans les 2 camps », une partie de plus ou de moins (interface/tournoi-format.js) : tout se redessine.
-    if (tournoi.rondes[onglet - 1].format) return afficher();
+    // Toutes les variantes a cette ronde : le QR a donner change (moteur/tournoi-marathon.js, qrAMontrer).
+    if (tournoi.rondes[onglet - 1].format || (joueToutesLesVariantes(tournoi, onglet) && Boolean(resultat) !== Boolean(actuel))) return afficher();
     montrerLeResultatDeLaLigne(ligne, resultat, finsPermises(billesNoir, billesBlanc, billesPourGagner));
     elements.contenu.querySelector('.a-noter-tournoi').textContent = texteDesPartiesANoter(tournoi.rondes[onglet - 1]);
     elements.onglets.innerHTML = htmlDesOngletsDuTournoi(tournoi, onglet, ONGLET_CLASSEMENT, ONGLET_INFOS);
@@ -79,9 +89,21 @@ function demarrerTournoi(elements, ouvrirLaListe) {
   function proposerLesRondes() {
     const { noms, doublons } = lireLesNomsDuTournoi(elements.noms.value);
     elements.message.textContent = doublons.length ? messageDesDoublons(doublons) : '';
-    elements.rondes.max = String(nombreDeRondesPossible(Math.max(2, noms.length)));
-    if (!rondesTapeesALaMain) elements.rondes.value = String(nombreDeRondesConseille(Math.max(2, noms.length)));
+    const toutEnPzl = elements.systeme.value === SYSTEME_TOUT_EN_PZL; // moteur/tournoi-tout-pzl.js : autant de series qu'on veut
+    if (noms.length && !toutEnPzl) elements.rondes.max = String(nombreDeRondesPossible(Math.max(2, noms.length)));
+    else elements.rondes.removeAttribute('max'); // un tournoi qu'on prepare (interface/tournois-prepares.js)
+    if (!rondesTapeesALaMain) elements.rondes.value = toutEnPzl ? '1' : String(nombreDeRondesConseille(Math.max(2, noms.length)));
+    montrerLesRondesPrevues();
     montrerLesReglagesDuSysteme(elements, noms); // interface/tournoi-systeme.js
+  }
+
+  const montrerLesRondesPrevues = () => pzlPrevus.montrerLesRondes(elements.systeme.value === SYSTEME_TOUT_EN_PZL ? Number(elements.rondes.value) || 1 : 0);
+
+  function montrerLesVariantesDuFormulaire(liste, toutesVoulues) {
+    montrerLesVariantesSuivantes(elements.variantesSuivantes, liste, toutesVoulues, () => elements.plateau.value, (_, toutes) => {
+      // Toutes a chaque ronde : chacune avec sa revanche, a changer ensuite.
+      if (toutes && elements.parties.value === '1') elements.parties.value = String(PARTIES_AVEC_REVANCHE);
+    });
   }
 
   function commencer() {
@@ -97,12 +119,16 @@ function demarrerTournoi(elements, ouvrirLaListe) {
       const numero = dernierNumeroDeTournoi() + 1;
       const lieu = lieuDesChamps(elements.lieu.map((champ) => champ.value));
       const plateau = elements.plateau.value;
-      const pret = { identifiant: nouvelIdentifiantDeTournoi(), numero, lieu, plateau, variante: elements.variante.value.trim(), ...departChoisi(elements.variante), niveauxParBille: Number(elements.niveauxParBille.value) || 0, date: nomDuTournoiParDefaut(new Date()), ...tournoiDuSysteme(elements, elements.nom.value.trim() || nomDuTournoiParDefaut(new Date()), noms, niveauxCompletes(noms, niveaux), billesDuPlateau(plateau)), ...machinesDesInscrits(noms), ...(pendulesDuFormulaire.lire() ? { reglagesPendules: pendulesDuFormulaire.lire() } : {}), pointsDuBerserk: Number(elements.berserk.value) };
+      const toutEnPzl = elements.systeme.value === SYSTEME_TOUT_EN_PZL; // ses champs de variante sont caches
+      const variantesSuivantes = toutEnPzl ? [] : lireLesVariantesSuivantes(elements.variantesSuivantes);
+      const inscrit = { identifiant: nouvelIdentifiantDeTournoi(), numero, lieu, plateau, ...(toutEnPzl ? { variante: '', niveauxParBille: 0 } : { variante: elements.variante.value.trim(), ...departChoisi(elements.variante), niveauxParBille: Number(elements.niveauxParBille.value) || 0 }), date: nomDuTournoiParDefaut(new Date()), ...tournoiDuSysteme(elements, elements.nom.value.trim() || nomDuTournoiParDefaut(new Date()), noms, niveauxCompletes(noms, niveaux), billesDuPlateau(plateau)), ...machinesDesInscrits(noms), ...(pendulesDuFormulaire.lire() && !toutEnPzl ? { reglagesPendules: pendulesDuFormulaire.lire() } : {}), pointsDuBerserk: toutEnPzl ? 0 : Number(elements.berserk.value), ...(pzlPrevus.lire() ? { pzlPrevus: pzlPrevus.lire() } : {}) };
+      // Une rencontre au format « gagner dans chaque camp » ne joue qu'une variante (moteur/tournoi-marathon.js).
+      const pret = variantesSuivantes.length ? changerLesVariantes(inscrit, variantesSuivantes, veutToutesLesVariantes(elements.variantesSuivantes) && !inscrit.rondes[0].format) : inscrit;
       // interface/tournoi-recapitulatif.js : rien ne commence sans confirmer.
       const lignes = lignesDuRecapitulatif(pret, elements.nom.value.trim(), elements.systeme.selectedOptions[0].textContent);
       demanderLaConfirmationDuTournoi(elements.recapitulatif, lignes, () => {
         retenirLeNumeroDeTournoi(numero);
-        changer(pret);
+        changer(avecLesPzlPrevus(pret)); // moteur/tournoi-pzl.js
         onglet = 1;
         afficher();
       });
@@ -112,7 +138,7 @@ function demarrerTournoi(elements, ouvrirLaListe) {
   function rondeSuivante() {
     const suivant = aUnePhaseFinale(tournoi) ? apparierLeTourSuivantDeLaFinale(tournoi) : apparierLaRondeSuivante(tournoi);
     if (suivant) {
-      changer(suivant);
+      changer(avecLesPzlPrevus(suivant));
       onglet = suivant.rondes.length;
     } else {
       window.alert("Plus aucun appariement possible sans revoir un adversaire : le tournoi s'arrête ici.");
@@ -150,15 +176,36 @@ function demarrerTournoi(elements, ouvrirLaListe) {
     changer(change);
     afficher();
   });
+  // Un tour de finale en PZL : ses PZL, puis ses scores (interface/tournoi-pzl-choix.js, interface/tournoi-pzl.js).
+  const changerLaRonde = (change) => {
+    changer(change);
+    afficher();
+  };
+  brancherLeChoixDesPzl(elements.contenu, () => tournoi, () => onglet, changerLaRonde);
+  brancherLesScoresDesPzl(elements.contenu, elements.dialogueQr, () => tournoi, () => onglet, { changer: changerLaRonde, jouer: elements.jouerLesPzl });
   // Les pendules du tournoi (interface/tournoi-pendules.js) : a la creation, puis dans Infos.
   const pendulesDuFormulaire = brancherLesPendulesDuFormulaire(elements.pendules, elements.choisirLesPendules);
   brancherLesPendulesDesInfos(elements.contenu, elements.choisirLesPendules, () => tournoi, (corrige) => {
     changer(corrige);
     afficher();
   });
+  // Les PZL de ses tours, choisis d'avance (interface/tournoi-pzl-prevus.js), et les tournois prepares (interface/tournois-prepares.js).
+  const pzlPrevus = brancherLesPzlPrevus(elements.pzlPrevus);
+  brancherLesTournoisPrepares(elements.prepares, {
+    lire: () => ({ ...lireLesChampsPrepares(elements), rondesTapees: rondesTapeesALaMain, variantesSuivantes: lireLesVariantesSuivantes(elements.variantesSuivantes), toutes: veutToutesLesVariantes(elements.variantesSuivantes), reglagesPendules: pendulesDuFormulaire.lire(), pzlPrevus: pzlPrevus.lire() }),
+    poser(prepare) {
+      poserLesChampsPrepares(elements, prepare);
+      rondesTapeesALaMain = Boolean(prepare.rondesTapees);
+      proposerLesVariantes(elements.variante, elements.plateau.value);
+      montrerLesVariantesDuFormulaire(prepare.variantesSuivantes ?? [], Boolean(prepare.toutes));
+      pendulesDuFormulaire.poser(prepare.reglagesPendules ?? null);
+      pzlPrevus.poser(prepare.pzlPrevus);
+      proposerLesRondes();
+    },
+  }, elements.confirmer);
   // La phase finale, depuis le Classement (interface/tournoi-finale.js).
   brancherLaPhaseFinale(elements.contenu, () => tournoi, (commence) => {
-    changer(commence);
+    changer(avecLesPzlPrevus(commence));
     onglet = commence.rondes.length;
     afficher();
   });
@@ -175,17 +222,26 @@ function demarrerTournoi(elements, ouvrirLaListe) {
     else window.alert(`« ${evenement.target.value.trim()} » : vide, ou déjà le nom d'un autre joueur.`);
     afficher();
   });
-  for (const champ of [elements.noms, elements.systeme, elements.poules]) champ.addEventListener('input', proposerLesRondes);
+  elements.poules.addEventListener('input', () => delete elements.poules.dataset.voulues);
+  for (const champ of [elements.noms, elements.systeme, elements.poules, elements.format]) champ.addEventListener('input', proposerLesRondes);
   elements.plateau.addEventListener('change', () => proposerLesVariantes(elements.variante, elements.plateau.value));
+  // Plusieurs variantes (interface/tournoi-variantes-suivantes.js) : aucune de plus au depart.
+  montrerLesVariantesDuFormulaire([], false);
   for (const champ of elements.lieu) champ.addEventListener('input', () => proposerLesLieux(elements.lieu));
-  elements.rondes.addEventListener('input', () => (rondesTapeesALaMain = true));
+  elements.rondes.addEventListener('input', () => {
+    rondesTapeesALaMain = true;
+    montrerLesRondesPrevues();
+  });
   for (const champ of [elements.rondes, elements.poules, elements.parties, elements.partiesMax, elements.niveauxParBille]) {
     for (const bouton of champ.parentElement.querySelectorAll('[data-pas]')) {
       bouton.addEventListener('click', () => {
         if (champ === elements.rondes) rondesTapeesALaMain = true;
         if (Number(bouton.dataset.pas) > 0) champ.stepUp();
         else champ.stepDown();
-        if (champ === elements.poules) proposerLesRondes();
+        if (champ === elements.rondes) montrerLesRondesPrevues();
+        if (champ !== elements.poules) return;
+        delete champ.dataset.voulues;
+        proposerLesRondes();
       });
     }
   }
@@ -229,7 +285,8 @@ function demarrerTournoi(elements, ouvrirLaListe) {
   }
   elements.bouton.addEventListener('click', () => {
     proposerLesRondes();
-    if (!tournoi) elements.plateau.value = formeDuPlateau().nom;
+    // Le plateau affiche, mais jamais a la place d'un reglage deja fait.
+    if (!tournoi && !elements.variante.value && !lireLesVariantesSuivantes(elements.variantesSuivantes).length) elements.plateau.value = formeDuPlateau().nom;
     proposerLesVariantes(elements.variante, elements.plateau.value);
     proposerLesLieux(elements.lieu);
     afficher();

@@ -660,6 +660,25 @@
   <dialog id="dialogue-tournoi" class="dialogue dialogue-grand">
     <h2>Tournoi</h2>
     <div id="inscription-tournoi">
+      <!-- Saab, 2026-12-13 : « préparer des suites de tournoi il n'aurai qu'à choisir » (interface/tournois-prepares.js). -->
+      <div id="tournois-prepares">
+        <label class="ligne-reglage" title="Remplit tous les réglages d’un tournoi que vous avez préparé ; il ne reste que les joueurs">
+          Tournoi préparé
+          <select class="choix-tournoi-prepare"></select>
+        </label>
+        <details>
+          <summary title="Enregistrer les réglages du formulaire sous un nom, ou passer vos tournois préparés à un autre appareil">Préparer un tournoi</summary>
+          <p class="note-reglages">Remplissez le formulaire, sans les joueurs, puis enregistrez-le sous un nom.</p>
+          <input class="nom-tournoi-prepare" type="text" maxlength="40" autocomplete="off" placeholder="Nom du tournoi préparé" title="Le même nom remplace l’ancien, après confirmation" />
+          <div class="boutons-dialogue-cote-a-cote">
+            <button class="bouton-dialogue bouton-valider garder-tournoi-prepare" type="button" title="Garde tous les réglages du formulaire sous ce nom : variantes, PZL, pendules, rondes… sauf les joueurs">Enregistrer</button>
+            <button class="bouton-dialogue exporter-tournois-prepares" type="button" title="Tous vos tournois préparés dans un fichier, pour un autre appareil">Exporter</button>
+            <button class="bouton-dialogue importer-tournois-prepares" type="button" title="Reprend les tournois préparés d’un fichier">Importer</button>
+            <button class="bouton-dialogue bouton-danger enlever-tournoi-prepare" type="button" title="Supprime le tournoi préparé choisi ; les tournois déjà joués restent">Supprimer</button>
+          </div>
+        </details>
+        <p class="note-reglages message-tournoi-prepare"></p>
+      </div>
       <input id="nom-tournoi" type="text" maxlength="40" autocomplete="off" placeholder="Nom du tournoi (vide : la date)" title="Le nom du tournoi ; vide : la date du jour" />
       <!-- Le lieu (saab, 2026-12-10) : pour retrouver les tournois d'un meme lieu dans Mes tournois. -->
       <div class="lieu-tournoi" title="Pour retrouver les tournois d'un même lieu dans Mes tournois ; les lieux déjà utilisés se choisissent dans la liste de chaque champ">
@@ -687,11 +706,11 @@
       <button id="bouton-ranger-tournoi" class="bouton-dialogue" type="button" title="Range les joueurs du plus haut niveau au plus bas (ceux sans ceinture connue à la fin), et écrit les ceintures connues sur cet appareil">Ranger par niveau</button>
       <button id="bouton-tirer-tournoi" class="bouton-dialogue" type="button" title="Mélange la liste au hasard : son ordre fait les poules, les têtes de série, et la ronde 1 du suisse">Tirer au sort</button>
       <!-- Saab, 2026-12-12 : « plusieurs formats de tournoi, est ce qu'on pourrait en ajouter à suisse » (interface/tournoi-systeme.js). -->
-      <label class="ligne-reglage" title="Suisse : des adversaires du même nombre de points. Toutes rondes : chacun contre tous. Élimination directe : une rencontre perdue élimine">
+      <label class="ligne-reglage" title="Suisse : des adversaires du même nombre de points. Toutes rondes : chacun contre tous. Élimination directe : une rencontre perdue élimine. Tout en PZL : tous les mêmes PZL contre le solveur">
         Système
-        <select id="systeme-tournoi"><option value="suisse">Suisse</option><option value="toutesRondes">Toutes rondes (poules)</option><option value="elimination">Élimination directe</option></select>
+        <select id="systeme-tournoi"><option value="suisse">Suisse</option><option value="toutesRondes">Toutes rondes (poules)</option><option value="elimination">Élimination directe</option><option value="pzl">Tout en PZL</option></select>
       </label>
-      <label class="ligne-reglage" title="Le nombre de rondes du suisse ; KAAH en conseille selon le nombre de joueurs">
+      <label class="ligne-reglage" title="Le nombre de rondes ; en suisse, KAAH en conseille selon le nombre de joueurs">
         Rondes
         <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="rondes-tournoi" type="number" min="1" step="1" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
       </label>
@@ -710,6 +729,8 @@
         <!-- Le choix, son petit plateau et sa liste : interface/tournoi-variante.js. -->
         <input id="variante-tournoi" type="hidden" />
       </div>
+      <!-- Saab, 2026-12-13 : « plusieurs variantes », « mélanger abalone et GA » (interface/tournoi-variantes-suivantes.js). -->
+      <div id="variantes-suivantes-tournoi" class="variantes-suivantes"></div>
       <!-- Saab, 2026-12-10 : « il faut donc mettre un compteur » : le plus fort part avec des billes deja sorties (interface/tournoi-handicap.js). -->
       <label class="ligne-reglage" title="Le plus fort de chaque rencontre part avec 1 bille déjà sortie tous les N ceintures ou Dan d'écart, au plus 5 ; à changer ensuite table par table">
         Handicap : 1 bille tous les
@@ -740,6 +761,11 @@
         Parties au plus
         <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="parties-max-tournoi" type="number" min="2" max="20" step="1" value="6" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span>
       </label>
+      <!-- Les PZL des tours de finale, choisis d'avance (interface/tournoi-pzl-prevus.js). -->
+      <details class="pzl-prevus-tournoi">
+        <summary title="Facultatif : les PZL contre le solveur choisis d’avance, tour par tour ; vous pourrez encore les changer">PZL des tours de finale</summary>
+        <div id="pzl-prevus-tournoi"></div>
+      </details>
       <p id="conseil-tournoi" class="note-reglages"></p>
       <p id="explication-systeme-tournoi" class="note-reglages"></p>
       <p id="message-tournoi" class="note-reglages message-tournoi"></p>
@@ -3194,6 +3220,10 @@
       <summary data-icones="bouton-mes-parties">Tournoi</summary>
       <details id="aide-tournoi-creer" class="aide-point">
         <summary><span>L’organisateur : créer le tournoi</span></summary>
+        <p><b>Préparer un tournoi</b> à l’avance : remplissez le formulaire sans les joueurs, donnez un nom, <b>Enregistrer</b>.<br>
+          Tout est gardé : variantes, rondes, pendules, et les PZL des tours de finale.<br>
+          Le jour venu : choisissez-le dans <b>Tournoi préparé</b>, ajoutez les joueurs, appariez.<br>
+          Préparé sur l’ordinateur, il passe au téléphone avec <b>Exporter</b> et <b>Importer</b>.</p>
         <p>Touchez <b>Tournoi</b>.<br>
           Tapez les joueurs, un par ligne, humains ou machines.<br>
           Son niveau après deux-points, s'il est connu : Ana : Verte.<br>
@@ -3215,6 +3245,9 @@
           <b>Toutes rondes</b> : chacun joue contre tous ; idéal de 4 à 10 joueurs.<br>
           Avec plusieurs <b>Poules</b>, chacun joue contre ceux de sa poule ; la phase finale réunit ensuite les premiers.<br>
           <b>Élimination directe</b> : une rencontre perdue élimine, jusqu’à la finale.<br>
+          <b>Tout en PZL</b> : pas d’adversaire ; à chaque ronde, tous attaquent la même série de PZL contre le solveur.<br>
+          Classement : le plus de PZL réussis, puis le moins de temps ; une phase finale peut suivre.<br>
+          Ses PZL se choisissent d’avance dans le formulaire (<b>PZL des rondes</b>), ou au début de chaque ronde.<br>
           <b>Tirer au sort</b> mélange la liste : son ordre fait les poules et les têtes de série.</p>
         <p>En suisse, choisissez les rondes (le conseil s'affiche).<br>
           Et les parties par rencontre : 2 pour l'aller et la revanche.<br>
@@ -3232,6 +3265,17 @@
         <p><b>Marathon</b> : une variante différente à chaque ronde.<br>
           En tête de la ronde, touchez <b>Variante de la ronde</b> et choisissez-la, avant d’y noter un résultat.<br>
           Les autres rondes gardent celle du tournoi ; les QR et ▶ suivent.</p>
+        <p><b>Plusieurs variantes</b> : sous la variante, touchez <b>Ajouter une variante</b>.<br>
+          Chacune a son plateau : un tournoi peut mélanger Abalone et Grand Abalone.<br>
+          <b>Les jouer</b> : Une par ronde, ou Toutes à chaque ronde.<br>
+          Une par ronde : elles se suivent, puis recommencent ; toutes les tables d’une ronde jouent la même.<br>
+          Toutes à chaque ronde : par exemple 2 parties à l’Abalone (aller et revanche), puis 2 au Grand Abalone, contre le même adversaire.<br>
+          « Parties par rencontre » vaut alors pour chaque variante.<br>
+          Le QR de la table porte toutes les parties ; s’il est trop long, seulement la première variante. Le QR de la suivante n’apparaît sur sa ligne que quand les parties d’avant, à cette table, sont notées.<br>
+          En « Gagner dans chaque camp » et en élimination directe : une seule variante par ronde.<br>
+          Les billes d’une victoire suivent le plateau : 6 à l’Abalone, 10 au Grand Abalone.<br>
+          Une machine inscrite joue partout : KAI++ à l’Abalone, KAIGA au Grand Abalone, du même niveau (KAIGA s’arrête au niveau 5).<br>
+          La liste se corrige dans Infos ; une ronde déjà notée garde sa variante.</p>
         <p>Le tournoi commencé, l'onglet <b>Infos</b> corrige tout : nom, lieu, variante, nom et niveau de chaque joueur.<br>
           Un joueur absent ne s'enlève pas (il a déjà des rencontres) : notez Forfait.</p>
       </details>
@@ -3324,6 +3368,14 @@
           Le classement des rondes ne compte pas la phase finale.<br>
           Avec des poules, les premiers de chacune d’abord ; deux joueurs de la même poule ne se retrouvent pas au premier tour.<br>
           Un qualifié doit partir ? Cochez-le absent avant de commencer : le suivant du classement prend sa place.</p>
+        <p><b>Un tour en PZL</b> : en tête d’un tour de la phase finale (ou de l’élimination directe), choisissez <b>PZL contre le solveur</b>.<br>
+          Ajoutez un ou plusieurs PZL, d’Abalone ou de Grand Abalone, et le temps pour tous.<br>
+          Vos PZL à vous (My) aussi : leur position voyage dans le QR.<br>
+          Chaque joueur attaque les mêmes PZL, quand il veut : sur son téléphone (son QR), ou sur le vôtre (▶).<br>
+          Le plateau reste caché, avec le but du PZL écrit dessus, jusqu’à ce qu’il le touche : sa pendule part alors.<br>
+          Une seule pendule pour toute la série. Raté : il recommence, elle continue. Réussi : elle attend le PZL suivant.<br>
+          Passe celui qui en réussit le plus ; à égalité, le plus rapide ; encore à égalité, le mieux classé.<br>
+          À la fin, vous photographiez le QR de son résultat.</p>
       </details>
       <details id="aide-tournoi-fichiers" class="aide-point">
         <summary><span>Exporter, Importer, Mes tournois</span></summary>
@@ -3540,11 +3592,19 @@
   <!-- Fin de partie : Options (phase 20bis, interface/fin-de-partie.js) : ouverte en
        touchant le cadre orange du resultat une fois la partie finie. -->
   <dialog id="dialogue-fin-de-partie" class="dialogue dialogue-grand">
-    <h2>Fin de partie : Options</h2>
+    <h2 id="titre-fin-de-partie">Fin de partie : Options</h2>
     <!-- Une partie de Tournoi (saab, 2026-12-10 : « On pourrait récupérer les résultats par bluetooth si possible sinon
          chaque tél montre un tableau facile à recopier » ; une page web ne peut pas parler a un autre telephone) : le
          resultat, a recopier dans Mes parties > Tournoi (interface/fin-de-partie.js). -->
     <div id="resultat-tournoi-fin" class="resultat-tournoi-fin" hidden></div>
+    <!-- Les PZL d'un tour de finale (interface/epreuve-pzl.js) : le suivant, ou le resultat. -->
+    <div id="options-epreuve-pzl" class="options-fin" hidden>
+      <p id="message-epreuve-pzl" class="message-fin-entrainement"></p>
+      <p title="Une seule pendule pour tous les PZL ; un PZL raté ne l’arrête pas"><span>Temps restant</span> <b id="temps-epreuve-pzl"></b></p>
+      <button id="bouton-jouer-epreuve-pzl" class="bouton-dialogue bouton-valider" type="button" title="Ouvre le PZL à jouer : le plateau reste caché jusqu’à ce que vous le touchiez, puis votre pendule part"></button>
+      <button id="bouton-qr-epreuve-pzl" class="bouton-dialogue bouton-valider" type="button" title="Le QR code de votre résultat, à montrer à l’organisateur">QR du résultat</button>
+      <button id="bouton-arreter-epreuve-pzl" class="bouton-dialogue bouton-danger" type="button" title="Finit maintenant, avec les PZL déjà réussis">Arrêter là</button>
+    </div>
     <!-- Un jeu d'Entrainement (interface/fin-entrainement.js) : son resultat et la
          suite, a la place des options ordinaires. -->
     <div id="options-fin-entrainement" class="options-fin" hidden>
@@ -5255,6 +5315,9 @@
   <script src="./moteur/tournoi-finale.js"></script>
   <script src="./moteur/tournoi-elimination.js"></script>
   <script src="./moteur/tournoi-marathon.js"></script>
+  <script src="./moteur/tournoi-pzl.js"></script>
+  <script src="./moteur/tournoi-tout-pzl.js"></script>
+  <script src="./moteur/tournois-prepares.js"></script>
   <script src="./moteur/tournois-liste.js"></script>
   <script src="./moteur/tournoi-inscription.js"></script>
   <script src="./moteur/tournoi-verification.js"></script>
@@ -5382,6 +5445,12 @@
   <script src="./interface/tournoi-finale.js"></script>
   <script src="./interface/tournoi-systeme.js"></script>
   <script src="./interface/tournoi-marathon.js"></script>
+  <script src="./interface/tournoi-pzl.js"></script>
+  <script src="./interface/tournoi-pzl-choix.js"></script>
+  <script src="./interface/tournoi-pzl-prevus.js"></script>
+  <script src="./interface/tournois-prepares.js"></script>
+  <script src="./interface/epreuve-pzl.js"></script>
+  <script src="./interface/tournoi-variantes-suivantes.js"></script>
   <script src="./interface/tournoi-berserk.js"></script>
   <script src="./interface/tournoi-recapitulatif.js"></script>
   <script src="./interface/tournoi-pendules.js"></script>
@@ -5739,6 +5808,9 @@
     // chaque aide bloquee a sa case dans le profil d'Entrainement (bloque-<aide>).
     const optionsEntrainement = entrainementEnCours ? reglagesDeLEntrainement().options : null;
     document.body.classList.toggle('mode-entrainement', Boolean(entrainementEnCours));
+    // Les PZL d'un tour de finale (interface/epreuve-pzl.js) : le solveur et les solutions sont caches aussi.
+    const epreuveEnCours = entrainementEnCours?.mode === MODE_EPREUVE;
+    document.body.classList.toggle('mode-epreuve', epreuveEnCours);
     for (const aide of optionsEntrainement?.bloquer ?? []) document.body.classList.add(`bloque-${aide}`);
     // Les ceintures rouges (saab, 2026-10-09) : pas d'Annuler.
     document.body.classList.toggle('bloque-annuler', entrainementEnCours?.annuler === false);
@@ -5920,9 +5992,9 @@
     // le viewBox (voir rendu/plateau-svg.js, fixerProportionsPlateau).
     fixerProportionsPlateau(svg);
     // L'arrivee du plateau devant Orion (interface/arrivee-plateau.js), a l'ouverture et a chaque changement de plateau.
-    // La case Orion decochee : pas d'arrivee, quelle que soit sa duree.
+    // La case Orion decochee : pas d'arrivee, quelle que soit sa duree. Ni pendant les PZL d'une finale : la pendule peut courir deja.
     const reglagesArrivee = bornerReglages(reglages).kaah;
-    preparerLArriveeDuPlateau(svg, reglagesArrivee.board_arrival ? reglagesArrivee.arrival_sec : 0, document.getElementById('message-demarrage-pendules'));
+    preparerLArriveeDuPlateau(svg, reglagesArrivee.board_arrival && !epreuveEnCours ? reglagesArrivee.arrival_sec : 0, document.getElementById('message-demarrage-pendules'));
     // La corde autour du plateau et de ses groupes (rendu/corde.js) : mesuree
     // sur ce qui est dessine, donc une fois tout pose et le viewBox definitif.
     // PUREMENT decorative : un `try` autour (saab a signale un plateau sans
@@ -6451,6 +6523,31 @@
       document.getElementById('bouton-continuer-entrainement').hidden = true;
       document.getElementById('message-fin-entrainement').textContent = 'Entraînement : choisissez la suite.';
     }
+    const epreuvePzl = demarrerLEpreuvePzl(
+      {
+        dialogue: document.getElementById('dialogue-fin-de-partie'),
+        section: document.getElementById('options-epreuve-pzl'),
+        autres: ['options-fin-normales', 'options-fin-entrainement', 'resultat-tournoi-fin'].map((id) => document.getElementById(id)),
+        titre: document.getElementById('titre-fin-de-partie'),
+        message: document.getElementById('message-epreuve-pzl'),
+        temps: document.getElementById('temps-epreuve-pzl'),
+        jouer: document.getElementById('bouton-jouer-epreuve-pzl'),
+        arreter: document.getElementById('bouton-arreter-epreuve-pzl'),
+        qr: document.getElementById('bouton-qr-epreuve-pzl'),
+      },
+      {
+        recharger: () => demarrerRechargement(),
+        confirmer: (question, oui) => confirmation.demander(question, oui, 'Arrêter', {}, { enRouge: true }),
+        montrerLeQr: (titre, lien, explication) => montrerLeQrCode(document.getElementById('dialogue-qr'), titre, lien, explication),
+        // Joue chez l'organisateur : note tout seul dans son tournoi.
+        finie: (recu) => {
+          const tournoi = lireLeTournoi();
+          if (!tournoi || estChezUnJoueur(tournoi) || evenementDuTournoiEnCours(tournoi) !== recu.evenement) return;
+          const { tournoi: complete } = noterLeScoreDesPzlRecu(tournoi, recu);
+          if (complete) tournoiSuisse.ouvrir(complete, false);
+        },
+      }
+    );
     const finDePartie = demarrerFinDePartie(
       svg,
       {
@@ -6465,7 +6562,7 @@
       {
         // Une partie de Tournoi finie : son resume (moteur/historique-joueurs.js), a recopier ; sinon null.
         resultatDeTournoi: () =>
-          partieDeTournoi(evenement) ? resumeDeLaPartie('', arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()))) : null,
+          partieDeTournoi(evenement) && !epreuveEnCours ? resumeDeLaPartie('', arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()))) : null,
         // Ou la partie est notee dans le tournoi en cours (interface/tournoi-resultats.js), ou null : a recopier.
         partieSuivanteDuTournoi: (resume) => partieSuivanteDeLaRencontre(lireLeTournoi(), resume),
         jouerLaPartieSuivante: (suivante) => demarrerLaPartieDeLaTable(suivante),
@@ -6649,6 +6746,7 @@
     // `game_position_name` a chaque fois plutot que de garder un drapeau a
     // jour. Une partie reprise retrouve donc son puzzle toute seule.
     const objectifPuzzle = lireNomPuzzle(variantName);
+    definirLesPzlDuTournoi(puzzlesDisponibles); // interface/tournoi-pzl-choix.js
     const puzzleOriginal = puzzlesDisponibles.find((puzzle) => puzzle.nom === variantName);
     // Permutation aleatoire (phase 16bis, interface/puzzles-permutations.js) :
     // quelle orientation est REELLEMENT chargee, deduite en comparant la racine
@@ -7073,6 +7171,18 @@
     const STATUT_TEMPS_ECOULE = 'T'; // Term de KAAWA (moteur/nom-partie.js, STATUTS_PERDUS_PAR_LE_TRAIT)
     function suivreEntrainement(arbre, donnees) {
       if (!entrainementEnCours || entrainementNote) return;
+      if (epreuveEnCours) {
+        // Temps ecoule ou abandon : la partie est finie sans que le PZL soit resolu.
+        const issue = issueDuPuzzle(true, etatDuPuzzleCourant(arbre)) ?? (resumeDeLaPartie('', donnees) ? false : null);
+        if (issue === null) return;
+        entrainementNote = true;
+        oublierJeuDEntrainement(entrainementEnCours);
+        // Ce que sa pendule a perdu dans cet essai, la reflexion du dernier coup aussi.
+        const camp = entrainementEnCours.campDuJoueur;
+        const secondes = reglagesDuCamp(reglagesPendules, camp).tempsInitial - partie.obtenirPendulesActuelles()[camp === 'noir' ? 'tempsNoir' : 'tempsBlanc'];
+        setTimeout(() => epreuvePzl.essaiFini(issue, secondes), DELAI_MESSAGE_ENTRAINEMENT_MS);
+        return;
+      }
       const reussi =
         entrainementEnCours.sorte === 'pzl'
           ? puzzleEnCours ? issueDuPuzzle(attaqueDansLePuzzle(entrainementEnCours.sens, puzzleEnCours.campGagnant), etatDuPuzzleCourant(arbre), optionsEntrainement.pzlDernierTour) : null
@@ -7688,7 +7798,7 @@
       const vientDeFinir = finie && !partieDejaFinie;
       partieDejaFinie = finie;
       // En tournoi, la boite de fin s'ouvre seule (saab : « qd une partie est finie, la boite Fin de partie doit s'ouvrir »).
-      if (vientDeFinir && partieDeTournoi(evenement)) setTimeout(() => finDePartie.ouvrir(), DELAI_FIN_DE_TOURNOI_MS);
+      if (vientDeFinir && partieDeTournoi(evenement) && !epreuveEnCours) setTimeout(() => finDePartie.ouvrir(), DELAI_FIN_DE_TOURNOI_MS);
       const sansNom = campsSansNom();
       if (!vientDeFinir || sansNom.length === 0 || entrainementEnCours) return;
       nomsDeFin.ouvrir(sansNom);
@@ -7779,6 +7889,10 @@
         partiesMax: document.getElementById('parties-max-tournoi'),
         plateau: document.getElementById('plateau-tournoi'),
         variante: document.getElementById('variante-tournoi'),
+        variantesSuivantes: document.getElementById('variantes-suivantes-tournoi'),
+        pzlPrevus: document.getElementById('pzl-prevus-tournoi'),
+        prepares: document.getElementById('tournois-prepares'),
+        confirmer: (question, oui, mot) => confirmation.demander(question, oui, mot, {}, { enRouge: true }),
         niveauxParBille: document.getElementById('niveaux-par-bille-tournoi'),
         conseil: document.getElementById('conseil-tournoi'),
         message: document.getElementById('message-tournoi'),
@@ -7795,6 +7909,11 @@
         liste: document.getElementById('bouton-liste-tournois'),
         nouveau: document.getElementById('bouton-nouveau-tournoi'),
         fermer: document.getElementById('bouton-fermer-tournoi'),
+        dialogueQr,
+        jouerLesPzl: (epreuve) => {
+          document.getElementById('dialogue-tournoi').close();
+          epreuvePzl.ouvrir(epreuve);
+        },
       },
       () => listeDesTournois.ouvrir()
     );
@@ -7830,7 +7949,33 @@
       if (obtenirIdPartieActive()) confirmation.demander(question, () => demarrerLaPartieDeLaTable(choisie), 'Jouer', {}, { confirmerVert: true });
       else demarrerLaPartieDeLaTable(choisie);
     }
-    if (lienRecu?.cle === 'resultat') noterLeResultatRecu(lienRecu.donnees);
+    if (puzzleEnCours) partie.definirButDuPuzzle(lignesDeLObjectif(puzzleEnCours)); // interface/puzzles-bandeau.js
+    if (epreuveEnCours) faireDebuterLEssai(partie, entrainementEnCours, reglagesDuCamp(reglagesPendules, entrainementEnCours.campDuJoueur).tempsInitial); // interface/epreuve-pzl.js
+    // Ce qu'un QR ouvre passe devant l'Aide du demarrage (interface/aide.js), ouverte elle aussi une fois la page prete.
+    const devantLAide = (ouvrir) => setTimeout(ouvrir, 0);
+    if (lienRecu?.cle === 'resultat') devantLAide(() => noterLeResultatRecu(lienRecu.donnees));
+    // Les PZL d'un tour de finale (interface/epreuve-pzl.js) : ceux d'un joueur, ou son score pour l'organisateur. La page
+    // rouverte sur un essai deja fini : la suite se montre de nouveau.
+    // Ou rouverte avant le premier coup : la partie n'etait pas gardee, mais la pendule court.
+    if (!lienRecu && !epreuveEnCours && ((puzzleEnCours && lireLEpreuve()?.evenement === evenement) || essaiInterrompu(lireLEpreuve(), Date.now()))) devantLAide(() => epreuvePzl.montrer());
+    if (lienRecu?.cle === 'pzl') {
+      const epreuve = epreuveDuQr(lienRecu.donnees, pzlConnuDePartout);
+      if (epreuve.puzzles.some(({ position }) => !position)) window.alert('Un de ces PZL est inconnu de ce téléphone : mettez KAAH à jour, puis photographiez de nouveau le QR code.');
+      else devantLAide(() => epreuvePzl.ouvrir(epreuve));
+    }
+    if (lienRecu?.cle === 'score') {
+      const recu = scoreDuQr(lienRecu.donnees);
+      const tournoi = lireLeTournoi();
+      if (!tournoi || estChezUnJoueur(tournoi) || evenementDuTournoiEnCours(tournoi) !== recu.evenement) {
+        window.alert(`Ce résultat est du tournoi ${recu.evenement} : ouvrez-le d’abord (Mes parties > Tournoi > Mes tournois), puis photographiez de nouveau le QR code.`);
+      } else {
+        const { tournoi: complete, texte } = noterLeScoreDesPzlRecu(tournoi, recu);
+        devantLAide(() => {
+          tournoiSuisse.ouvrir(complete ?? tournoi);
+          document.getElementById('rapport-tournoi').textContent = texte;
+        });
+      }
+    }
     // La variante d'un tournoi (interface/rencontre-recue.js), avant le QR d'une table.
     if (lienRecu?.cle === 'variante') {
       const variante = varianteDuQr(lienRecu.donnees);
@@ -8553,7 +8698,8 @@
       // compte cache le plateau meme contre la machine.
       if (entrainementEnCours) {
         partie.definirPauseSansRideau(() => false);
-        partie.definirLimiteDesPauses(reglagesDeLEntrainement().pausesMax);
+        // Ni pause pendant les PZL d'une finale : la pendule departage (interface/epreuve-pzl.js).
+        partie.definirLimiteDesPauses(epreuveEnCours ? 0 : reglagesDeLEntrainement().pausesMax);
         // Seul son propre Abandonner : la machine n'abandonne pas, et une nulle se
         // proposerait a soi-meme (c'est le joueur qui repondrait pour la machine).
         partie.definirFinPermise((camp, action) => camp === entrainementEnCours.campDuJoueur && action === 'abandon');

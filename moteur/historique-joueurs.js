@@ -46,6 +46,7 @@ function resumeDeLaPartie(id, donnees) {
     demiCoups: cheminPartieDuFichier(donnees.Tree).length,
     statut: titre.statut,
     ...(donnees.Berserk ? { berserk: Object.keys(donnees.Berserk) } : {}), // moteur/berserk.js
+    ...(donnees.Plateau ? { plateau: donnees.Plateau } : {}), // absent : Abalone (moteur/sauvegarde.js)
     ...(donnees.RondeDuTournoi ? { ronde: donnees.RondeDuTournoi } : {}), // partie d'une table de tournoi (moteur/sauvegarde.js)
   };
 }

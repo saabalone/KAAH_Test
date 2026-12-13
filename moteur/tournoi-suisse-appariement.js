@@ -76,6 +76,7 @@ function commencerTournoi(nom, joueurs, rondesPrevues, niveaux = {}, parties = 1
 // null si la ronde en cours n'est pas finie, si toutes les rondes prevues sont jouees, ou si personne ne peut plus s'apparier.
 function apparierLaRondeSuivante(tournoi) {
   if (!peutApparierLaRondeSuivante(tournoi)) return null;
+  if (tournoi.rondes.at(-1).seuls) return avecLaSerieSuivante(tournoi); // moteur/tournoi-tout-pzl.js
   const bilans = bilansDesJoueurs(tournoi);
   const ordre = classementDuTournoi(tournoi).map((ligne) => ligne.nom);
   // La ronde suivante garde le format de la derniere ; a changer avant d'y noter (moteur/tournoi-format.js).

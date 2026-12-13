@@ -132,6 +132,8 @@ function afficherLesInfos(contenu, tournoi) {
 <label class="ligne-reglage" title="Le nom du tournoi ; vide : la date du jour">Nom ${champ('nom', tournoi.nom)}</label>
 <div class="lieu-tournoi" title="Le lieu du tournoi : pays, ville, club (gardés pour les prochains)">${champ('pays', pays, 'list="pays-connus-tournoi" placeholder="Pays" ')}${champ('ville', ville, 'list="villes-connues-tournoi" placeholder="Ville" ')}${champ('club', club, 'list="clubs-connus-tournoi" placeholder="Club" ')}</div>
 <div class="ligne-reglage ligne-variante-tournoi">Variante <input type="hidden" data-info="variante" value="${echapperTournoi(tournoi.variante ?? '')}" data-position="${echapperTournoi(tournoi.depart?.position ?? '')}" data-nom="${echapperTournoi(tournoi.depart?.nom ?? '')}" /></div>
+<div class="variantes-suivantes" data-prefixe="infos"></div>
+${tournoi.variantesSuivantes?.length ? '<p class="note-reglages">Une ronde déjà notée garde la variante qu’elle a jouée.</p>' : ''}
 <label class="ligne-reglage" title="Le plus fort de chaque rencontre part avec 1 bille déjà sortie tous les N niveaux d’écart, au plus 5 ; 0 : aucun">Handicap : 1 bille tous les <span class="nombre-avec-boutons"><button class="bouton-pas pas-handicap" type="button" data-pas="-1" aria-label="Moins">−</button><input class="champ-info-tournoi" data-info="niveauxParBille" type="number" min="0" step="1" value="${tournoi.niveauxParBille ?? 0}" /><button class="bouton-pas pas-handicap" type="button" data-pas="1" aria-label="Plus">+</button></span> niveaux d'écart (0 : aucun)</label>
 ${htmlDesPendulesDesInfos(tournoi)}
 ${htmlDuBerserkDesInfos(tournoi)}

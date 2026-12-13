@@ -518,19 +518,21 @@ function demarrerPartie(
   let pauseSansRideau = () => false;
   // Le nombre de pauses permises (l'Entrainement, phase 36 : 3 ; sinon sans limite).
   let pausesMax = Infinity;
+  // Le but du PZL en cours, en lignes, ecrit dans le vert de la pause (rendu/pendule.js).
+  let butDuPuzzle = [];
   // clicSurPendule(camp, enPause) : vrai si le clic sur la pendule de `camp` est pris
   // ailleurs (la pause de la machine, interface/ia.js) — il ne bascule alors pas la pause.
   let clicSurPendule = () => false;
   function basculerPause() {
     const pauseDemandee = !pendules.estEnPauseManuelle();
     if (pauseDemandee && nombreDePauses >= pausesMax) {
-      window.alert(`Plus de pause : ${pausesMax} au plus par partie ou puzzle en Entraînement.`);
+      window.alert(pausesMax === 0 ? 'Pas de pause pendant ces PZL : la pendule départage.' : `Plus de pause : ${pausesMax} au plus par partie ou puzzle en Entraînement.`);
       return;
     }
     if (!pendules.basculerPauseManuelle()) return;
     const limitee = Number.isFinite(pausesMax);
     if (limitee && pauseDemandee && pendules.estEnPauseManuelle()) nombreDePauses++;
-    if (pendules.estEnPauseManuelle() && !pauseSansRideau()) afficherPause(svg, limitee ? nombreDePauses : ++nombreDePauses, limitee ? pausesMax - nombreDePauses : null);
+    if (pendules.estEnPauseManuelle() && !pauseSansRideau()) afficherPause(svg, limitee ? nombreDePauses : ++nombreDePauses, limitee ? pausesMax - nombreDePauses : null, null, butDuPuzzle);
     else masquerPause(svg);
   }
 
@@ -1141,6 +1143,16 @@ function demarrerPartie(
     },
     definirLimiteDesPauses: (nombre) => {
       pausesMax = nombre;
+    },
+    // Le plateau cache jusqu'au toucher qui fait partir la pendule, ou la pendule qui part seule (interface/epreuve-pzl.js).
+    cacherJusquAuDepart: () => {
+      if (pendules.estEnPauseManuelle()) afficherPause(svg, 0, null, 'Touchez pour commencer', butDuPuzzle);
+    },
+    definirButDuPuzzle: (lignes) => {
+      butDuPuzzle = lignes;
+    },
+    demarrerLaPendule: () => {
+      if (pendules.estEnPauseManuelle()) basculerPause();
     },
     definirClicSurPendule: (fonction) => {
       clicSurPendule = fonction;

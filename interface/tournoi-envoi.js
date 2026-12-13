@@ -20,10 +20,11 @@ function fichiersDeLaRencontre(resume) {
   return partiesDeLaRencontre(parties, resume.evenement, resume.noir, resume.blanc, resume.ronde).map(({ donnees }) => ({ donnees, nom: `${nomDeFichierKAAWA(donnees)}.json` }));
 }
 
-// Leurs resultats, dans l'ordre ou elles ont ete jouees (moteur/tournoi-format.js, resultatsDesResumes).
-function resultatsJouesDeLaRencontre(resume) {
+// Leurs resultats, dans l'ordre ou elles ont ete jouees (moteur/tournoi-format.js, resultatsDesResumes) ; `garder(resume)` :
+// seulement celles-la.
+function resultatsJouesDeLaRencontre(resume, garder = () => true) {
   const parDate = fichiersDeLaRencontre(resume).sort((une, autre) => String(une.donnees.Date).localeCompare(String(autre.donnees.Date)));
-  return resultatsDesResumes(parDate.map(({ donnees }) => resumeDeLaPartie('', donnees)));
+  return resultatsDesResumes(parDate.map(({ donnees }) => resumeDeLaPartie('', donnees)).filter(garder));
 }
 
 function fichiersAPartager(fichiers, extension) {

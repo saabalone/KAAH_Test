@@ -6,7 +6,8 @@
 // finale gagne le tournoi.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : suisseFini (moteur/tournoi-suisse.js),
-// classementDuTournoi (moteur/tournoi-classement.js), decisionDuMatch (moteur/tournoi-format.js), ordreDesQualifies,
+// classementDuTournoi (moteur/tournoi-classement.js), decisionDuMatch (moteur/tournoi-format.js),
+// billesDeLaRonde (moteur/tournoi-marathon.js), ordreDesQualifies,
 // memePoule, aDesPoules (moteur/tournoi-toutes-rondes.js) viennent de fichiers
 // charges avant.
 
@@ -71,7 +72,9 @@ function commencerLaPhaseFinale(tournoi, nombre, format, absents = []) {
 // Le gagnant d'un match de la phase finale, ou null s'il n'est pas decide. A egalite parfaite (le maximum atteint, le
 // departage egal), la meilleure tete de serie passe : elle a Noir a la 1re partie.
 function vainqueurDuMatch(tournoi, ronde, rencontre) {
-  const { finie, gagnant } = decisionDuMatch(rencontre.resultats, ronde.format, tournoi.departage ?? [], tournoi.billesPourGagner);
+  // Un tour en PZL (moteur/tournoi-pzl.js) : le gagnant est deja dans sa case.
+  if (ronde.pzl) return rencontre[rencontre.resultats[0]?.vainqueur] ?? null;
+  const { finie, gagnant } = decisionDuMatch(rencontre.resultats, ronde.format, tournoi.departage ?? [], billesDeLaRonde(tournoi, tournoi.rondes.indexOf(ronde) + 1));
   if (!finie) return null;
   return gagnant === 'second' ? rencontre.blanc : rencontre.noir;
 }

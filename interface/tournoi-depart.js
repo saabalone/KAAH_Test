@@ -17,7 +17,7 @@ const cleDuChoix = (champ) => champ.id || champ.dataset.info;
 
 function htmlDuDepart() {
   // Infobulles (saab, 2026-12-11 : « aussi sur les handicap »).
-  const infobulle = { noir: 'Billes noires déjà sorties au départ, pour tout le tournoi', blanc: 'Billes blanches déjà sorties au départ, pour tout le tournoi' };
+  const infobulle = { noir: 'Billes noires déjà sorties au départ, à chaque table de cette variante', blanc: 'Billes blanches déjà sorties au départ, à chaque table de cette variante' };
   const compteur = (camp, signe) =>
     `<span class="compteur-depart" title="${infobulle[camp]}">${signe} <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input class="handicap-depart" type="number" min="0" max="${HANDICAP_MAX}" step="1" data-camp="${camp}" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></span>`;
   return `<div class="depart-tournoi" hidden>

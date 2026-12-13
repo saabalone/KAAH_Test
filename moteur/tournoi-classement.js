@@ -11,7 +11,7 @@
 // En toutes rondes, tous ont les memes adversaires : le Buchholz n'y dit rien ; le sonneborn (Sonneborn-Berger, celui des
 // echecs) le remplace : les points des adversaires battus, la moitie de ceux des nulles — battre les mieux classes
 // passe devant. A plusieurs parties par rencontre : les points pris a chacun, multiplies par les siens.
-const CRITERES_PAR_SYSTEME = { suisse: ['buchholz', 'billes', 'temps', 'coups'], toutesRondes: ['sonneborn', 'billes', 'temps', 'coups'], elimination: ['billes', 'temps', 'coups'] };
+const CRITERES_PAR_SYSTEME = { suisse: ['buchholz', 'billes', 'temps', 'coups'], toutesRondes: ['sonneborn', 'billes', 'temps', 'coups'], elimination: ['billes', 'temps', 'coups'], pzl: ['temps'] };
 // En elimination directe, le departage ne sert qu'a un match arrive au maximum de parties (moteur/tournoi-format.js).
 const systemeDuTournoi = (tournoi) => tournoi.systeme ?? 'suisse';
 const criteresPossibles = (tournoi) => CRITERES_PAR_SYSTEME[systemeDuTournoi(tournoi)];

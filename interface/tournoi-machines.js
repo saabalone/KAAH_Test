@@ -54,6 +54,25 @@ const machineDuChoixRecu = (choix) => machineDuChoix({ ...CHOIX_JOUEUR_PAR_DEFAU
 // Son nom : le QR ne le porte pas quand ce choix le redonne (moteur/qr-tournoi.js).
 const nomDuChoixRecu = (choix) => nomDeLaMachine(machineDuChoixRecu(choix));
 
+// Un tournoi qui melange les plateaux (saab, 2026-12-13 : « pouvoir mélanger abalone et GA ») : KAI++ ne joue qu'a
+// l'Abalone, KAIGA qu'au Grand Abalone. A la ronde de l'autre plateau, la machine de meme niveau joue a sa place, sous le
+// nom inscrit ; KAIGA s'arrete plus bas que KAI++ : au-dela, son plus haut niveau (moteur/niveaux-kaiga.js).
+function choixPourLePlateau(choix, plateau) {
+  const role = plateau === FORME_GRAND_ABALONE.nom ? MOTEUR_DU_GRAND_ABALONE : MOTEUR_PROPOSE_IA;
+  if ((choix.role === MOTEUR_DU_GRAND_ABALONE) === (role === MOTEUR_DU_GRAND_ABALONE)) return choix;
+  if (role === MOTEUR_PROPOSE_IA) return { role, niveau: niveauKaigaDuRang(choix.niveau ?? CHOIX_JOUEUR_PAR_DEFAUT.niveau).tours };
+  const entiers = NIVEAUX_KAIGA.filter(({ nom }) => /^\d+$/.test(nom));
+  const niveau = entiers.findLast(({ tours }) => tours <= (choix.niveau ?? CHOIX_JOUEUR_PAR_DEFAUT.niveau)) ?? entiers[0];
+  return { role, niveau: rangDuNiveauKaiga(niveau.tours, niveau.elagage) };
+}
+// Le tournoi dont chaque machine est celle de ce plateau ; celles qui conviennent restent telles quelles.
+function avecLesMachinesDuPlateau(tournoi, plateau) {
+  if (!tournoi.choixDesMachines) return tournoi;
+  const choixDesMachines = Object.fromEntries(Object.entries(tournoi.choixDesMachines).map(([nom, choix]) => [nom, choixPourLePlateau(choix, plateau)]));
+  const machines = Object.fromEntries(Object.entries(choixDesMachines).map(([nom, choix]) => [nom, choix === tournoi.choixDesMachines[nom] ? tournoi.machines[nom] : machineDuChoixRecu(choix)]));
+  return { ...tournoi, choixDesMachines, machines };
+}
+
 // `bouton` : Ajouter une machine ; `dialogue` : sa boite ; `zone` : la liste tapee des joueurs ; `message` : celui de
 // l'inscription ; `plateauChoisi()` : le nom du plateau du tournoi (KAIGA au Grand Abalone, KAI++ sinon).
 function demarrerLAjoutDesMachines(bouton, dialogue, zone, message, plateauChoisi) {

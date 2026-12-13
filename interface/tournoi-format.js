@@ -4,7 +4,7 @@
 // n'y est note.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : PARTIES_MAX_PAR_DEFAUT, decisionDuMatch, changerLeFormatDeLaRonde
-// (moteur/tournoi-format.js), vainqueurDuMatch (moteur/tournoi-finale.js), echapperTournoi (interface/tournoi-affichage.js), estChezUnJoueur (interface/tournoi-joueurs.js)
+// (moteur/tournoi-format.js), billesDeLaRonde (moteur/tournoi-marathon.js), vainqueurDuMatch (moteur/tournoi-finale.js), echapperTournoi (interface/tournoi-affichage.js), estChezUnJoueur (interface/tournoi-joueurs.js)
 // viennent de fichiers charges avant, ou ne servent qu'a l'affichage.
 
 // `parCamp` : 0 (N parties), 1 ou 2 fois dans chaque camp.
@@ -31,7 +31,7 @@ function htmlDuFormatDeLaRonde(tournoi, numeroRonde) {
   const decidees = format
     ? ronde.rencontres
         .map((rencontre, index) => {
-          const { finie, gagnant } = decisionDuMatch(rencontre.resultats, format, tournoi.departage ?? [], tournoi.billesPourGagner);
+          const { finie, gagnant } = decisionDuMatch(rencontre.resultats, format, tournoi.departage ?? [], billesDeLaRonde(tournoi, numeroRonde));
           if (!finie) return '';
           const noms = { premier: rencontre.noir, second: rencontre.blanc };
           // En phase finale, une egalite parfaite qualifie la meilleure tete de serie (moteur/tournoi-finale.js).

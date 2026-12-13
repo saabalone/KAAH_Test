@@ -2016,6 +2016,10 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
   border-bottom: 1px solid #3a3a3a;
 }
 
+/* En cours : le but et les tours qui restent, lisibles d'un coup d'oeil (saab, 2026-12-13). */
+.but-du-puzzle { font-size: 16px; font-weight: bold; }
+.tours-restants-du-puzzle { font-size: 18px; font-weight: bold; color: #ffb454; }
+
 #bandeau-puzzle[hidden] {
   display: none;
 }
@@ -6251,6 +6255,8 @@ body.bloque-occurrences #bouton-occurrences,
 body.bloque-reglages #bouton-reglages,
 body.mode-entrainement #bouton-correspondance,
 /* Une partie de Tournoi (saab, 2026-12-10) : les memes aides cachees, sur chaque appareil qui la joue. */
+/* Les PZL d'un tour de finale (interface/epreuve-pzl.js) : ni solveur, ni liste des PZL. */
+body.mode-epreuve :is(#bouton-solveur-position, #bouton-puzzles) { pointer-events: none; opacity: 0.3; }
 body.mode-tournoi :is(#bouton-conseils, #bouton-menaces, #bouton-sequence, #bouton-commentaires, #bouton-occurrences, #bouton-reglages, #bouton-correspondance) {
   pointer-events: none;
   opacity: 0.3;
@@ -8086,6 +8092,18 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 /* La variante d'une ronde, repliee en tete de la ronde (interface/tournoi-marathon.js). */
 .variante-de-la-ronde { margin: 4px 0; }
 .variante-de-la-ronde summary { cursor: pointer; }
+/* Plusieurs variantes (interface/tournoi-variantes-suivantes.js) : un cadre par ronde. */
+.variante-suivante { border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; padding: 4px; margin: 4px 0; }
+.tete-variante-suivante { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.tete-variante-suivante select { flex: 1; min-width: 0; }
+.variantes-suivantes.au-format .ligne-rythme-des-variantes { display: none; }
+.choix-des-pzl .limite-des-pzl { width: 4.5em; }
+.pzl-choisi { display: flex; align-items: center; gap: 6px; }
+.nom-du-pzl-choisi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ronde-en-pzl .reussis-pzl { width: 3em; }
+.ronde-en-pzl .temps-pzl { width: 4em; }
+#options-epreuve-pzl > .bouton-dialogue { width: 100%; }
+.titre-de-variante td { padding-top: 6px; font-weight: bold; text-align: left; }
 /* Le classement de chaque poule (interface/tournoi-classement.js). */
 .titre-de-la-poule { margin: 8px 0 2px; font-size: 1em; }
 /* Les reglages des autres systemes (interface/tournoi-systeme.js) : caches, malgre le display des lignes. */

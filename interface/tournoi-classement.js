@@ -37,6 +37,14 @@ function htmlDuDepartage(tournoi, departage) {
 
 const CELLULES_DE_TITRE = '<th title="Le rang au classement">Rang</th><th title="Le joueur et son niveau">Joueur</th>';
 
+// Tout en PZL (moteur/tournoi-tout-pzl.js) : un point par PZL reussi, et son temps ; rien d'autre a departager.
+const EXPLICATION_DU_TEMPS_DES_PZL = 'À égalité de PZL réussis : le moins de temps, celui de la pendule au dernier PZL réussi, ajouté de ronde en ronde.';
+function htmlDuClassementToutEnPzl(tournoi) {
+  const lignes = classementDuTournoi(tournoi).map((ligne) => `<tr><td>${ligne.rang}</td><td>${nomAffiche(ligne.nom, tournoi.niveaux ?? {})}</td><td><b>${ligne.points}</b></td><td>${ecrireLeTemps(ligne.temps)}</td></tr>`);
+  return `<table class="tableau-historique tableau-tournoi classement-tournoi"><tr>${CELLULES_DE_TITRE}<th title="Les PZL réussis, toutes rondes comprises">Réussis</th><th title="${EXPLICATION_DU_TEMPS_DES_PZL}">Temps</th></tr>${lignes.join('')}</table>
+<p class="note-reglages">${EXPLICATION_DU_TEMPS_DES_PZL}</p>`;
+}
+
 function htmlDuTableauDuClassement(tournoi, classement, colonnes) {
   const lignes = classement.map(
     (ligne) =>
@@ -58,6 +66,7 @@ function htmlDuClassement(tournoi) {
   const colonnes = departage;
   const fin = tournoiFini(tournoi) ? '<p class="note-reglages">Tournoi fini.</p>' : '';
   const titre = aUnePhaseFinale(tournoi) && !elimination ? '<p class="note-reglages">Classement des rondes (sans la phase finale) :</p>' : '';
+  if (systemeDuTournoi(tournoi) === SYSTEME_TOUT_EN_PZL) return `${htmlDeLaPhaseFinale(tournoi)}${fin}${titre}${htmlDuClassementToutEnPzl(tournoi)}`;
   const reglage = estChezUnJoueur(tournoi) ? '' : htmlDuDepartage(tournoi, departage);
   const explications = colonnes.map((critere) => `<p class="note-reglages">${EXPLICATIONS_DES_CRITERES[critere]}</p>`).join('');
   const sansDonnees = colonnes.some((critere) => critere === 'temps' || critere === 'coups') ? '<p class="note-reglages">Temps et coups : seulement les parties jointes (📄) ou reçues par QR ; un résultat tapé à la main n\'en a pas.</p>' : '';

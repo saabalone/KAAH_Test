@@ -18,10 +18,17 @@ const cleDuTournoi = (tournoi) => String(tournoi.identifiant ?? tournoi.numero ?
 const plateauDuTournoi = (tournoi) =>
   tournoi.plateau ?? (tournoi.billesPourGagner === FORME_GRAND_ABALONE.ejectionsPourGagner ? FORME_GRAND_ABALONE : FORME_ABALONE).nom;
 
+// Tous les { plateau, variante } du tournoi apres le premier : les suivants, ceux de chaque ronde (moteur/tournoi-marathon.js).
+const choixDuTournoi = (tournoi) => [...(tournoi.variantesSuivantes ?? []), ...tournoi.rondes.flatMap((ronde) => [ronde, ...(ronde.suite ?? [])])];
+// Ceux de ses variantes suivantes et de ses rondes aussi (moteur/tournoi-marathon.js) : « Abalone, Grand Abalone ».
+// Tout en PZL : ceux de ses PZL (moteur/tournoi-tout-pzl.js).
+const plateauxDesPzl = (tournoi) => (systemeDuTournoi(tournoi) === 'pzl' ? tournoi.rondes.flatMap(({ pzl }) => (pzl?.puzzles ?? []).map(({ plateau }) => plateau)) : []);
+const plateauxDuTournoi = (tournoi) => [...new Set(plateauxDesPzl(tournoi))].join(', ') || [...new Set([plateauDuTournoi(tournoi), ...choixDuTournoi(tournoi).map(({ plateau }) => plateau).filter(Boolean)])].join(', ');
+
 // Sa variante ; sans variante notee, celles des parties jointes (chacune une fois).
 function varianteDuTournoi(tournoi) {
-  // Celles des rondes aussi (moteur/tournoi-marathon.js).
-  const choisies = [...new Set([tournoi.variante, ...tournoi.rondes.map((ronde) => ronde.variante)].filter(Boolean))];
+  // Les suivantes et celles des rondes aussi (moteur/tournoi-marathon.js).
+  const choisies = [...new Set([tournoi, ...choixDuTournoi(tournoi)].map(({ variante }) => variante).filter(Boolean))];
   if (choisies.length) return choisies.join(', ');
   const variantes = new Set();
   for (const fichier of tournoi.fichiersDesParties ?? []) {
@@ -49,7 +56,7 @@ function ligneDuTournoi(tournoi) {
     numero: tournoi.numero ?? null,
     nom: tournoi.nom,
     lieu: tournoi.lieu ?? '',
-    plateau: plateauDuTournoi(tournoi),
+    plateau: plateauxDuTournoi(tournoi),
     variante: varianteDuTournoi(tournoi),
     date: tournoi.date ?? '',
     joueurs: tournoi.joueurs.length,
@@ -65,7 +72,7 @@ const sansAccent = (texte) => String(texte).normalize('NFD').replace(/[̀-ͯ]/g,
 function tournoisCorrespondants(tournois, recherche) {
   const mots = sansAccent(recherche).split(/\s+/).filter(Boolean);
   return tournois.filter((tournoi) => {
-    const texte = sansAccent([tournoi.numero ?? '', tournoi.nom, tournoi.lieu ?? '', plateauDuTournoi(tournoi), varianteDuTournoi(tournoi), tournoi.date ?? '', ...tournoi.joueurs].join(' '));
+    const texte = sansAccent([tournoi.numero ?? '', tournoi.nom, tournoi.lieu ?? '', plateauxDuTournoi(tournoi), varianteDuTournoi(tournoi), tournoi.date ?? '', ...tournoi.joueurs].join(' '));
     return mots.every((mot) => texte.includes(mot));
   });
 }

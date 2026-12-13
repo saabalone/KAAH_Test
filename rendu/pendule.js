@@ -108,8 +108,10 @@ function dessinerPendule(svg, camp, { x, y }) {
 // prise entre-temps.
 // `restantes` (l'Entrainement, phase 36 ; saab : « 3 pauses maxi ... indiquer en
 // plus sur gros btn Pause » ; « mettre plus que 2 ») : les pauses qui restent, ou
-// null sans limite.
-function afficherPause(svg, numeroDePause, restantes = null) {
+// null sans limite. `texte` : a la place du numero (le depart d'un PZL de tournoi, interface/epreuve-pzl.js). `but` :
+// celui d'un PZL, en lignes, ecrit en grand au-dessus des barres (saab, 2026-12-13 : « indiquer clairement le but du PZL [...]
+// l'afficher dans le vert de Pause »).
+function afficherPause(svg, numeroDePause, restantes = null, texte = null, but = []) {
   if (svg.querySelector('#pause-plateau')) return;
 
   const [xMin, yMin, largeur, hauteur] = svg.getAttribute('viewBox').split(' ').map(Number);
@@ -137,11 +139,14 @@ function afficherPause(svg, numeroDePause, restantes = null) {
   // ne rendrait pas forcement le meme caractere partout). Plus petites que dans le rond d'avant : l'hexagone est moins
   // haut que large, le numero doit tenir dessous.
   const largeurBarre = rayon * 0.18;
-  const hauteurBarre = rayon * 0.66;
+  const hauteurBarre = rayon * (but.length ? 0.4 : 0.66); // le but prend la place
   // Les barres et le numero dessous forment un bloc centre dans l'hexagone (saab : « Pause et || ne sont pas centré »).
   const tailleNumero = rayon * 0.1;
   const ecartNumero = rayon * 0.1;
-  const hautDesBarres = cy - (hauteurBarre + ecartNumero + tailleNumero) / 2;
+  const tailleDuBut = rayon * 0.2;
+  const hauteurDuBut = but.length * tailleDuBut * 1.2 + (but.length ? ecartNumero : 0);
+  const hautDuBloc = cy - (hauteurDuBut + hauteurBarre + ecartNumero + tailleNumero) / 2;
+  const hautDesBarres = hautDuBloc + hauteurDuBut;
   const ecart = rayon * 0.13;
   for (const xGauche of [cx - ecart - largeurBarre, cx + ecart]) {
     groupe.appendChild(
@@ -155,16 +160,13 @@ function afficherPause(svg, numeroDePause, restantes = null) {
     );
   }
 
-  const numero = creerElementSVG('text', {
-    x: cx,
-    y: hautDesBarres + hauteurBarre + ecartNumero + tailleNumero / 2,
-    'font-size': tailleNumero,
-    'text-anchor': 'middle',
-    'dominant-baseline': 'middle',
-    class: 'numero-pause',
-  });
-  numero.textContent = restantes === null ? `Pause n° ${numeroDePause}` : `Pause n° ${numeroDePause} · ${restantes > 0 ? `plus que ${restantes}` : "plus aucune"}`;
-  groupe.appendChild(numero);
+  const ecrire = (y, taille, contenu) => {
+    const ligne = creerElementSVG('text', { x: cx, y, 'font-size': taille, 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: 'numero-pause' });
+    ligne.textContent = contenu;
+    groupe.appendChild(ligne);
+  };
+  but.forEach((ligne, index) => ecrire(hautDuBloc + (index + 0.5) * tailleDuBut * 1.2, tailleDuBut, ligne));
+  ecrire(hautDesBarres + hauteurBarre + ecartNumero + tailleNumero / 2, tailleNumero, texte ?? (restantes === null ? `Pause n° ${numeroDePause}` : `Pause n° ${numeroDePause} · ${restantes > 0 ? `plus que ${restantes}` : "plus aucune"}`));
 }
 
 function masquerPause(svg) {

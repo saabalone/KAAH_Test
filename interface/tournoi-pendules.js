@@ -15,7 +15,7 @@ function libelleDesPendulesDuTournoi(reglages) {
   return noir === blanc ? noir : `⚫ ${noir} · ⚪ ${blanc}`;
 }
 
-// Le bouton du formulaire de creation : `choisir(valeurs)` ouvre la boite des pendules (une Promise). Renvoie { lire, oublier }.
+// Le bouton du formulaire de creation : `choisir(valeurs)` ouvre la boite des pendules (une Promise). Renvoie { lire, poser }.
 function brancherLesPendulesDuFormulaire(bouton, choisir) {
   let reglages = null;
   const montrer = () => (bouton.textContent = libelleDesPendulesDuTournoi(reglages));
@@ -26,8 +26,8 @@ function brancherLesPendulesDuFormulaire(bouton, choisir) {
   montrer();
   return {
     lire: () => reglages,
-    oublier: () => {
-      reglages = null;
+    poser: (nouveaux) => {
+      reglages = nouveaux;
       montrer();
     },
   };

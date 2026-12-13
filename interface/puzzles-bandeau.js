@@ -6,10 +6,12 @@
 
 // "Noir gagne en 3 tours" plutot que "xtr3x1" : le marqueur de KAAWA est
 // une convention de nom de fichier, pas une phrase pour un joueur.
-function decrireObjectif(puzzle) {
+const decrireObjectif = (puzzle) => lignesDeLObjectif(puzzle).join(' ');
+// En deux lignes, pour l'ecrire en grand.
+function lignesDeLObjectif(puzzle) {
   const camp = puzzle.campGagnant === 'noir' ? 'Noir' : 'Blanc';
   const tours = puzzle.toursMaximum === 1 ? '1 tour' : `${puzzle.toursMaximum} tours`;
-  return `${camp} gagne en ${tours}`;
+  return [`${camp} gagne`, `en ${tours}`];
 }
 
 // Le bandeau qui suit un puzzle EN COURS de partie : l'objectif, puis le
@@ -51,8 +53,17 @@ function afficherEtatPuzzle(element, puzzle, etat, verdict = null, etiquette = '
   // visible, le faire clignoter") — gros, fond de couleur, clignotant (styles.css).
   element.className = `bandeau-puzzle bandeau-puzzle-${ton}${etat.resultat === 'en cours' ? '' : ' bandeau-puzzle-final'}`;
   const suffixe = etiquette ? ` ${etiquette}` : '';
-  element.textContent = `${decrireObjectif(puzzle)} — ${phraseDeResultat(puzzle, etat, verdict)}${suffixe}`;
+  if (etat.resultat !== 'en cours') {
+    element.textContent = `${decrireObjectif(puzzle)} — ${phraseDeResultat(etat, verdict)}${suffixe}`;
+    return;
+  }
+  // En grand, le but puis les tours qui restent (saab, 2026-12-13 : « il n'apparait qu'en petit », « afficher "plus que n tours" »).
+  const ligne = (classe, texte) => Object.assign(document.createElement('div'), { className: classe, textContent: texte });
+  element.replaceChildren(ligne('but-du-puzzle', decrireObjectif(puzzle)), ligne('tours-restants-du-puzzle', texteDesToursRestants(etat.toursRestants)), ...(suffixe ? [ligne('', suffixe)] : []));
 }
+
+// 0 : le gagnant a joue son dernier tour, le verdict suit.
+const texteDesToursRestants = (restants) => (restants > 1 ? `Plus que ${restants} tours` : 'Dernier tour');
 
 // La couleur d'une fin de puzzle, partagee par ce bandeau et le cadre de fin
 // sur le plateau (index.html) : 'solution' (vert, Bravo), 'refus' (rouge, tout
@@ -79,13 +90,12 @@ function tonDuPuzzle(etat, verdict) {
 // Les textes de fin sont ceux de KAAWA, mot pour mot (demande de saab ;
 // kaa_board_widget_ClO_Co.py, show_end_options et _apply_sol_result), accents
 // en plus.
-function phraseDeResultat(puzzle, etat, verdict) {
+function phraseDeResultat(etat, verdict) {
   if (etat.resultat === 'resolu') {
     if (etat.tropTot) return "Trop rapide, ce n'est pas la solution! L'adversaire a mal joué!";
     return phraseDuVerdict(verdict);
   }
-  if (etat.resultat === 'perdu') return "Ce n'est pas la solution! Nombre de tours dépassé sans atteindre l'objectif.";
-  return `tour ${etat.tour}/${puzzle.toursMaximum}`;
+  return "Ce n'est pas la solution! Nombre de tours dépassé sans atteindre l'objectif.";
 }
 
 const DEMANDE_D_ENVOI = 'Copie-colle le nom du PZL et la séquence et envoie-les sur mon WhatsApp.';

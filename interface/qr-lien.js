@@ -29,7 +29,7 @@ const lienDeKaah = (cle, donnees) => `${adresseDeCettePage()}#${cle}=${enBase64U
 
 // Le lien recu a l'ouverture ({ cle, donnees }), oublie aussitot (un rechargement ne le rejoue pas) ; sinon null.
 function lireLeLienRecu() {
-  const morceaux = /^#(table|resultat|variante)=(.+)$/.exec(window.location.hash);
+  const morceaux = /^#(table|resultat|variante|pzl|score)=(.+)$/.exec(window.location.hash);
   if (!morceaux) return null;
   window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   try {
@@ -49,8 +49,9 @@ function svgDuQrCode(texte) {
   return `<svg class="qr-code" viewBox="0 0 ${cote} ${cote}" shape-rendering="crispEdges"><rect width="${cote}" height="${cote}" fill="#fff"/><path d="${carres.join('')}" fill="#000"/></svg>`;
 }
 
-// La boite du QR : `titre`, puis le QR du lien, puis `explication`.
-function montrerLeQrCode(dialogue, titre, lien, explication) {
+// La boite du QR : `titre`, puis le QR du lien, puis `explication` (`tropLong` s'il ne tient pas).
+const TROP_LONG_POUR_UN_QR = 'Trop long pour un QR code : raccourcissez les noms des joueurs (Infos du tournoi), ou passez par Exporter les tables, ou Envoyer à l’organisateur.';
+function montrerLeQrCode(dialogue, titre, lien, explication, tropLong = TROP_LONG_POUR_UN_QR) {
   dialogue.querySelector('.titre-qr').textContent = titre;
   dialogue.querySelector('.bouton-variante-qr').hidden = true;
   const svg = svgDuQrCode(lien);
@@ -58,57 +59,84 @@ function montrerLeQrCode(dialogue, titre, lien, explication) {
   // Deux textes separes : chacun se traduit en entier (interface/langue.js).
   const versLePublie = lienQrPossible() ? [] : [document.createElement('br'), 'Le téléphone ouvre KAAH publié (KAAH_Test).'];
   if (svg) dialogue.querySelector('.explication-qr').replaceChildren(explication, ...versLePublie);
-  else dialogue.querySelector('.explication-qr').replaceChildren('Trop long pour un QR code : raccourcissez les noms des joueurs (Infos du tournoi), ou passez par Exporter les tables, ou Envoyer à l’organisateur.');
+  else dialogue.querySelector('.explication-qr').replaceChildren(tropLong);
   if (!dialogue.open) dialogue.showModal();
 }
 
 // Ce que portent les QR : moteur/qr-tournoi.js. Les variantes y passent par leur code (donnees/codes-des-variantes.js).
 // La position d'une variante (`nom` : court ou entier), d'apres la liste des variantes de son plateau (celle que tout
-// telephone a), un depart a handicap aussi (moteur/handicap.js) ; `avecLesRecues` : aussi celles recues par leur QR a
-// part (interface/rencontre-recue.js) ; null si ce telephone ne la connait pas.
-const positionDeLaVarianteDuPlateau = (plateau, avecLesRecues = true) => (nomRecu) => {
+// telephone a), un depart a handicap aussi (moteur/handicap.js) ; aussi celles recues par leur QR a
+// part (interface/rencontre-recue.js), ou `recues(plateau, nomDeBase)` ; null si ce telephone ne la connait pas. La 1re
+// variante qui redonne ce nom, celles de la liste d'abord : l'organisateur et le joueur cherchent dans le meme ordre.
+const positionDeLaVarianteDuPlateau = (recues = positionsDesVariantesRecues) => (nomRecu, plateau = FORME_ABALONE.nom) => {
   const nom = nomEntierDeLaVariante(nomRecu, CODES_DES_VARIANTES);
   const nomDeBase = nomSansLesHandicaps(nom);
-  const connue = variantesDuTournoi(formeNommee(plateau ?? FORME_ABALONE.nom)).find(({ variant_name }) => variant_name === nomDeBase)?.pos;
-  const position = connue ?? (avecLesRecues ? positionDeLaVarianteRecue(plateau, nomDeBase) : null);
-  return position ? positionDuNomAvecLesHandicaps(position, nomDeBase, nom) : null;
+  const connue = variantesDuTournoi(formeNommee(plateau)).find(({ variant_name }) => variant_name === nomDeBase)?.pos;
+  return avecLaForme(formeNommee(plateau), () => {
+    for (const position of [...(connue ? [connue] : []), ...recues(plateau, nomDeBase)]) {
+      const trouvee = positionDuNomAvecLesHandicaps(position, nomDeBase, nom);
+      if (trouvee) return trouvee;
+    }
+    return null;
+  });
 };
+const AUCUNE_RECUE = () => [];
 // Le depart du tournoi (`depart` : { nom, position }) est-il une variante que tout telephone connait ?
-const varianteConnueDePartout = (depart, plateau) => !depart || positionDeLaVarianteDuPlateau(plateau, false)(depart.nom) === depart.position;
-// Les parties d'un QR de table, chaque machine refaite d'apres son choix (interface/tournoi-machines.js).
+const varianteConnueDePartout = (depart, plateau) => !depart || positionDeLaVarianteDuPlateau(AUCUNE_RECUE)(depart.nom, plateau) === depart.position;
+// Les parties d'un QR de table, chaque machine refaite d'apres son choix, pour le plateau de la partie
+// (interface/tournoi-machines.js).
 const partiesDuQrDeTable = (d) =>
-  partiesDeLaRencontreRecue(d, positionDeLaVarianteDuPlateau(d.pl), nomDuChoixRecu).map(({ choixDesMachines, nom, ...partie }) => ({
+  partiesDeLaRencontreRecue(d, positionDeLaVarianteDuPlateau(), nomDuChoixRecu).map(({ choixDesMachines, nom, ...partie }) => ({
     ...partie,
     nom: nomEntierDeLaVariante(nom, CODES_DES_VARIANTES),
-    machines: choixDesMachines && { noir: choixDesMachines.noir && machineDuChoixRecu(choixDesMachines.noir), blanc: choixDesMachines.blanc && machineDuChoixRecu(choixDesMachines.blanc) },
+    machines: choixDesMachines && { noir: choixDesMachines.noir && machineDuChoixRecu(choixPourLePlateau(choixDesMachines.noir, partie.plateau)), blanc: choixDesMachines.blanc && machineDuChoixRecu(choixPourLePlateau(choixDesMachines.blanc, partie.plateau)) },
   }));
 // Le lien du QR d'une table : { lien, sansLaVariante }. Trop long avec la position d'une variante faite pour le tournoi
-// (`depart`), il ne porte que son nom : le telephone doit d'abord photographier le QR de la variante (sansLaVariante).
-function lienDuQrDeTable(parties, choixDesMachines, depart) {
+// (`departsInconnus` : [{ nom, position, plateau }]), il ne porte que son nom : le telephone doit d'abord photographier le
+// QR de la variante (sansLaVariante).
+function lienDuQrDeTable(parties, choixDesMachines, departsInconnus) {
   const courtes = parties.map((partie) => ({ ...partie, nom: nomCourtDeLaVariante(partie.nom, CODES_DES_VARIANTES) }));
-  const plateau = parties[0].plateau;
   const lienAvec = (positionDeLaVariante) => lienDeKaah('table', donneesDeLaRencontre(courtes, choixDesMachines ?? {}, positionDeLaVariante, nomDuChoixRecu));
-  const lien = lienAvec(positionDeLaVarianteDuPlateau(plateau, false));
-  if (versionPourOctets(lien.length) || varianteConnueDePartout(depart, plateau)) return { lien, sansLaVariante: false };
-  const avecLaVariante = (nom) => positionDeLaVarianteDuPlateau(plateau, false)(nom) ?? (nomSansLesHandicaps(nomEntierDeLaVariante(nom, CODES_DES_VARIANTES)) === depart.nom ? positionDuNomAvecLesHandicaps(depart.position, depart.nom, nomEntierDeLaVariante(nom, CODES_DES_VARIANTES)) : null);
+  const lien = lienAvec(positionDeLaVarianteDuPlateau(AUCUNE_RECUE));
+  if (versionPourOctets(lien.length) || !departsInconnus.length) return { lien, sansLaVariante: false };
+  const avecLaVariante = positionDeLaVarianteDuPlateau((plateau, nomDeBase) =>
+    departsInconnus.filter((inconnu) => inconnu.plateau === plateau && nomSansLesHandicaps(inconnu.nom) === nomDeBase).map(({ position }) => position));
   return { lien: lienAvec(avecLaVariante), sansLaVariante: true };
 }
-const lienDuQrDeLaVariante = (depart, plateau) => lienDeKaah('variante', donneesDeLaVariante({ ...depart, plateau }));
+const lienDuQrDeLaVariante = (depart) => lienDeKaah('variante', donneesDeLaVariante(depart));
+// Les variantes faites pour le tournoi que ces parties jouent, chacune une fois : [{ nom, position, plateau }].
+function departsInconnusDesParties(tournoi, parties) {
+  const departs = parties.map(({ ronde, plateau, numeroPartie }) => ({ ...varianteDeLaRonde(tournoi, ronde, numeroPartie).depart, plateau })); // moteur/tournoi-marathon.js
+  const inconnus = departs.filter((depart) => depart.nom && !varianteConnueDePartout(depart, depart.plateau));
+  return inconnus.filter((depart, index) => inconnus.findIndex((autre) => autre.nom === depart.nom && autre.plateau === depart.plateau) === index);
+}
 
 // Le QR d'une table (`parties` : toute la rencontre ; `tournoi` : celui de l'organisateur). Sa variante faite pour le
 // tournoi a son QR a part, au bouton « QR de la variante » : a photographier d'abord quand celui de la table ne la porte
 // pas (saab, 2026-12-11 : « donner ce choix du QR », « une solution de secours qui évite des complications »).
-function montrerLeQrDeLaTable(dialogue, table, parties, tournoi) {
-  const { depart } = varianteDeLaRonde(tournoi, parties[0].ronde); // moteur/tournoi-marathon.js
-  const { lien, sansLaVariante } = lienDuQrDeTable(parties, tournoi.choixDesMachines, depart);
+// Trop long avec toutes les variantes de la rencontre, il ne porte que la premiere (saab, 2026-12-13 : « 2 QR pour une ronde
+// double, càd qd la ronde abalone est fini on donne le QR pour GA ») : chacune des suivantes a son bouton QR dans la ronde.
+function montrerLeQrDeLaTable(dialogue, table, toutes, tournoi) {
+  const parVariante = partiesParVarianteDeLaRonde(tournoi, tournoi.rondes[toutes[0].ronde - 1]);
+  const enUnSeul = !parVariante || toutes.length <= parVariante || versionPourOctets(lienDuQrDeTable(toutes, tournoi.choixDesMachines, departsInconnusDesParties(tournoi, toutes)).lien.length) !== null;
+  const parties = enUnSeul ? toutes : toutes.slice(0, parVariante);
+  const inconnus = departsInconnusDesParties(tournoi, parties);
+  const { lien, sansLaVariante } = lienDuQrDeTable(parties, tournoi.choixDesMachines, inconnus);
   const titre = `Table ${table} : ⚫ ${parties[0].joueurs.noir} – ⚪ ${parties[0].joueurs.blanc}`;
-  const explication = sansLaVariante
+  const explication = !enUnSeul
+    ? 'Trop long pour un seul QR : celui-ci donne la première variante. Une fois ses parties notées, le QR de la variante suivante apparaît sur sa ligne.'
+    : sansLaVariante
     ? 'Le joueur photographie d’abord le QR de la variante (bouton ci-dessous), puis celui-ci : KAAH ouvre la partie de cette table, puis les suivantes.'
     : 'Le joueur photographie ce QR code avec son téléphone : KAAH ouvre la partie de cette table, puis les suivantes.';
   montrerLeQrCode(dialogue, titre, lien, explication);
   const bouton = dialogue.querySelector('.bouton-variante-qr');
-  bouton.hidden = varianteConnueDePartout(depart, parties[0].plateau);
-  bouton.onclick = () => {
-    montrerLeQrCode(dialogue, `Variante : ${depart.nom}`, lienDuQrDeLaVariante(depart, parties[0].plateau), 'À photographier avant le QR de la table, une fois par téléphone : KAAH retient cette variante.');
+  // Plusieurs variantes inconnues : le bouton passe de l'une a la suivante.
+  const proposerLaVariante = (rang) => {
+    bouton.hidden = rang >= inconnus.length;
+    bouton.onclick = () => {
+      montrerLeQrCode(dialogue, `Variante : ${inconnus[rang].nom}`, lienDuQrDeLaVariante(inconnus[rang]), 'À photographier avant le QR de la table, une fois par téléphone : KAAH retient cette variante.');
+      proposerLaVariante(rang + 1);
+    };
   };
+  proposerLaVariante(0);
 }

@@ -13,9 +13,9 @@ const POINTS_DU_BERSERK_POSSIBLES = [
 const optionsDuBerserk = (points) => POINTS_DU_BERSERK_POSSIBLES.map(([valeur, texte]) => `<option value="${valeur}"${valeur === points ? ' selected' : ''}>${texte}</option>`).join('');
 const libelleDuBerserk = (points) => POINTS_DU_BERSERK_POSSIBLES.find(([valeur]) => valeur === points)[1];
 
-// En elimination directe, pas de points : pas de reglage.
+// En elimination directe ou tout en PZL, pas de points : pas de reglage.
 const htmlDuBerserkDesInfos = (tournoi) =>
-  systemeDuTournoi(tournoi) === 'elimination'
+  ['elimination', SYSTEME_TOUT_EN_PZL].includes(systemeDuTournoi(tournoi))
     ? ''
     : `<label class="ligne-reglage" title="Les points en plus d’une victoire en Berserk (✂ près de la pendule : la moitié du temps, sans bonus)">Berserk <select class="berserk-infos-tournoi" data-info="pointsDuBerserk">${optionsDuBerserk(tournoi.pointsDuBerserk ?? 0)}</select></label>`;
 
