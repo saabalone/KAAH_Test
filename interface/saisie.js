@@ -377,6 +377,7 @@ function demarrerPartie(
   const abandonNulle = demarrerAbandonNulle(svg, {
     peutTerminer: () => estPointVivant() && !sansSuite(),
     terminer: (statut) => finDemandee(statut, terminerPartie),
+    nulleDemandeeAilleurs: () => annulationDemandee !== null && finDeLaPartie(arbre) === null, // en direct
     // Forfait d'un tournoi (rendu/bouton-forfait.js) : l'absent perd, comme au temps (son camp, ici) — statut F.
     peutDeclarerForfait: () => arbre.racine.enfants.length === 0 && estPointVivant(),
     declarerForfait: (camp) => {

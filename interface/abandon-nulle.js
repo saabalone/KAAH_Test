@@ -21,7 +21,7 @@
 // (moteur/regles.js), afficherConfirmationFin, masquerBoutonsFin
 // (rendu/abandon-nulle.js) viennent de fichiers charges avant celui-ci dans index.html.
 
-// `lecture` : { peutTerminer(), terminer(statut), peutDeclarerForfait(), declarerForfait(camp) } — `peutTerminer` dit si la partie
+// `lecture` : { peutTerminer(), terminer(statut), nulleDemandeeAilleurs(), peutDeclarerForfait(), declarerForfait(camp) } — `peutTerminer` dit si la partie
 // est encore vivante sur la position regardee, `terminer` recoit 'R' (abandon) ou 'D'
 // (nulle).
 function demarrerAbandonNulle(svg, lecture) {
@@ -74,6 +74,8 @@ function demarrerAbandonNulle(svg, lecture) {
       const dejaDemande = bouton.classList.contains('demande-en-cours');
       reinitialiser();
       if (dejaDemande) return;
+      // L'autre joueur est sur un autre appareil : c'est la-bas qu'on lui demande (interface/direct.js).
+      if (bouton.dataset.action === 'nulle' && lecture.nulleDemandeeAilleurs()) return lecture.terminer('D');
       demanderConfirmation(bouton.dataset.action, bouton.dataset.camp);
       bouton.classList.add('demande-en-cours');
       return;

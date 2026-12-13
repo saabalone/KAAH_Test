@@ -1162,6 +1162,7 @@
       <p data-icones="bouton-correspondance"><button type="button" data-mot="Correspondance" data-point="aide-correspondance">Correspondance</button> Jouer à distance, par codes.</p>
       <p><button type="button" data-mot="Dan" data-point="aide-les-grades">Dan</button> Un grade après la ceinture marron.</p>
       <p><button type="button" data-mot="Élagage" data-point="aide-l-elagage-el">Élagage</button> Ne chercher que les meilleurs coups.</p>
+      <p data-icones="bouton-nouvelle-partie"><button type="button" data-mot="En direct" data-point="aide-direct-relier">En direct</button> Jouer la même partie sur deux appareils.</p>
       <p><button type="button" data-mot="Évaluation" data-point="aide-l-evaluation">Évaluation</button> La valeur d'une position pour un camp.</p>
       <p data-icones="bouton-exporter"><button type="button" data-mot="Exporter" data-point="aide-exporter">Exporter</button> Garder une partie dans un fichier.</p>
       <p data-icones="bouton-face-a-face"><button type="button" data-mot="Face-à-face" data-point="aide-jouer-en-face-a-face">Face-à-face</button> Deux joueurs autour du même téléphone.</p>
@@ -1421,6 +1422,61 @@
       </details>
     </details>
 
+    <details id="aide-chapitre-direct">
+      <summary data-icones="bouton-nouvelle-partie">Partie en direct, sur deux appareils</summary>
+      <details id="aide-direct-relier" class="aide-point">
+        <summary><span>Relier les deux appareils</span></summary>
+        <p>Deux téléphones, ou un téléphone et un PC, dans la même pièce.<br>
+          Le coup joué sur l’un apparaît sur l’autre.<br>
+          Il faut <b>Chrome</b> et le <b>même Wi-Fi</b> sur les deux ; Opera ne sait pas se relier.</p>
+        <p>1) <b>Nouvelle partie</b> : choisissez la variante, les noms, les pendules, puis <b>En direct…</b> et votre camp.<br>
+          2) <b>Montrer le QR</b> : l’autre joueur le photographie, KAAH s’ouvre chez lui.<br>
+          Le téléphone demande avec quoi ouvrir le lien ? Choisissez KAAH ou Chrome, pas Opera.<br>
+          3) Il vous montre son QR : touchez <b>Scanner sa réponse</b>.<br>
+          4) Touchez une pendule : elles partent sur les deux.</p>
+        <p>Avec un PC, créez la partie sur le téléphone : c’est lui qui scanne le mieux.</p>
+      </details>
+      <details id="aide-direct-wifi" class="aide-point">
+        <summary><span>Le Wi-Fi et internet, ce n’est pas pareil</span></summary>
+        <p>Le <b>Wi-Fi</b> relie les appareils de la maison entre eux, par la box.<br>
+          <b>Internet</b> relie la box au reste du monde.<br>
+          On peut donc avoir le Wi-Fi sans internet : la box est allumée, mais la ligne est en panne.</p>
+        <p><b>Pendant la partie</b>, seul le Wi-Fi sert : les coups vont d’un appareil à l’autre, sans passer par internet.<br>
+          Si internet tombe, la partie continue ; si le Wi-Fi tombe, elle s’arrête, et se reprend en se reliant.<br>
+          Les données mobiles (4G, 5G) sont internet, pas le Wi-Fi : elles ne suffisent pas.</p>
+        <p><b>Internet sert avant</b> : pour ouvrir KAAH la première fois sur chaque appareil, et pour envoyer un lien par message.</p>
+        <p><b>Pas de box</b> : un téléphone peut faire le Wi-Fi (son <b>partage de connexion</b>), l’autre appareil s’y connecte. Pas encore essayé : dites si ça marche.</p>
+      </details>
+      <details id="aide-direct-sans-scanner" class="aide-point">
+        <summary><span>Sans QR, ou avec un PC ou un iPhone</span></summary>
+        <p>Un PC Windows ou un iPhone ne sait pas scanner dans KAAH : il faut lui envoyer le lien.<br>
+          Sans QR : <b>Copier le lien</b>, envoyez-le, et collez celui que l’autre vous renvoie.</p>
+        <p>Autorisez la caméra même sans scanner : elle aide les deux appareils à se trouver. Aucune image n’est envoyée.</p>
+      </details>
+      <details id="aide-direct-jouer" class="aide-point">
+        <summary><span>Pendant la partie</span></summary>
+        <p>Chacun ne joue que son camp, avec ses couleurs et son sens de plateau.<br>
+          Les Conseils, les Menaces, le Solveur et les machines sont bloqués jusqu’à la fin.</p>
+      </details>
+      <details id="aide-direct-annuler-nulle" class="aide-point">
+        <summary><span>Annuler un coup, proposer nulle</span></summary>
+        <p><b>Annuler</b> demande à l’autre joueur de reprendre votre dernier coup.<br>
+          S’il a déjà répondu, sa réponse part avec ; les pendules ne reviennent pas en arrière.</p>
+        <p>La nulle est une proposition : elle ne compte que si l’autre l’accepte.</p>
+      </details>
+      <details id="aide-direct-suite" class="aide-point">
+        <summary><span>Revanche, ou une autre partie</span></summary>
+        <p><b>Une autre partie</b> : Revanche, Same, une variante, le Grand Abalone ou un PZL, comme d’habitude.<br>
+          L’autre joueur l’accepte ou la refuse ; elle s’ouvre chez les deux, sans refaire les QR.</p>
+      </details>
+      <details id="aide-direct-coupure" class="aide-point">
+        <summary><span>Le cadre vert ou orange : déconnecter, reprendre</span></summary>
+        <p><b>Le cadre « En direct avec… »</b>, en haut : vert, vous êtes reliés ; orange, la liaison est coupée.<br>
+          Vert, touchez-le pour <b>Déconnecter</b> ou <b>Fermer KAAH</b>.<br>
+          Orange, touchez-le pour refaire les QR : la partie reprend où elle en était, pendules comprises.</p>
+      </details>
+    </details>
+
     <details>
       <summary>Les boutons de la colonne de gauche</summary>
       <details class="aide-point">
@@ -1450,30 +1506,6 @@
       <details class="aide-point">
         <summary><span><span data-icone="bouton-nouvelle-partie">Nouvelle partie</span></span></summary>
         <p>La partie en cours reste dans Mes parties.</p>
-      </details>
-      <details id="aide-partie-en-direct" class="aide-point">
-        <summary><span><span data-icone="bouton-nouvelle-partie">Partie en direct, sur deux appareils</span></span></summary>
-        <p>Deux téléphones, ou un téléphone et un PC, dans la même pièce.<br>
-          Le coup joué sur l’un apparaît sur l’autre.<br>
-          Il faut <b>Chrome</b> et le <b>même Wi-Fi</b> sur les deux ; Opera ne sait pas se relier.</p>
-        <p>1) <b>Nouvelle partie</b> : choisissez la variante, les noms, les pendules, puis <b>En direct…</b> et votre camp.<br>
-          2) <b>Montrer le QR</b> : l’autre joueur le photographie, KAAH s’ouvre chez lui.<br>
-          3) Il vous montre son QR : touchez <b>Scanner sa réponse</b>.<br>
-          4) Touchez une pendule : elles partent sur les deux.</p>
-        <p>Avec un PC, créez la partie sur le téléphone : c’est lui qui scanne le mieux.<br>
-          Un PC Windows ou un iPhone ne sait pas scanner dans KAAH : il faut lui envoyer le lien.<br>
-          Sans QR : <b>Copier le lien</b>, envoyez-le, et collez celui que l’autre vous renvoie.<br>
-          Autorisez la caméra même sans scanner : elle aide les deux appareils à se trouver. Aucune image n’est envoyée.</p>
-        <p>Chacun ne joue que son camp, avec ses couleurs et son sens de plateau.<br>
-          Les Conseils, les Menaces, le Solveur et les machines sont bloqués jusqu’à la fin.<br>
-          <b>Annuler</b> demande à l’autre joueur de reprendre votre dernier coup.<br>
-          S’il a déjà répondu, sa réponse part avec ; les pendules ne reviennent pas en arrière.<br>
-          La nulle est une proposition : elle ne compte que si l’autre l’accepte.</p>
-        <p><b>Une autre partie</b> : Revanche, Same, une variante, le Grand Abalone ou un PZL, comme d’habitude.<br>
-          L’autre joueur l’accepte ou la refuse ; elle s’ouvre chez les deux, sans refaire les QR.</p>
-        <p><b>Le cadre « En direct avec… »</b>, en haut : vert, vous êtes reliés ; orange, la liaison est coupée.<br>
-          Vert, touchez-le pour <b>Déconnecter</b> ou <b>Fermer KAAH</b>.<br>
-          Orange, touchez-le pour refaire les QR : la partie reprend où elle en était, pendules comprises.</p>
       </details>
       <details id="aide-correspondance" class="aide-point">
         <summary><span><span data-icone="bouton-correspondance">Correspondance</span></span></summary>

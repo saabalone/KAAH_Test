@@ -209,10 +209,14 @@ function demarrerDirect(elements, partie, direct, rappels) {
       envoyer({ t: 'nulle' });
       window.alert(`Nulle proposée à ${nomDeLAutre()} : elle ne compte que s'il l'accepte.`);
     });
+    // Les ronds de l'adversaire en gris, comme ceux d'une machine (saab, 2026-12-13) : ses billes ne se jouent pas d'ici.
+    partie.definirTraitDeLaMachine(() => !finie() && etatCourant(arbre()).joueurAuTrait !== direct.camp);
     actualiserLePlateau();
     montrerLEtat('Pas relié : touchez ici', 'direct-coupe');
     liaison.ecouter({ surEtat, surMessage });
-    if (connecte) return;
+    // Une partie qui suit (Revanche...) : deja relies, l'autre appareil finit seulement d'ouvrir la sienne (saab, 2026-12-13 : « la
+    // fenêtre "Montrer le QR" s'affiche inutilement »).
+    if (liaison.estOuverte()) return connecte || montrerLEtat('En attente de l’autre appareil');
     const recue = JSON.parse(sessionStorage.getItem(CLE_INVITATION_RECUE) ?? 'null');
     sessionStorage.removeItem(CLE_INVITATION_RECUE);
     if (recue?.cle === direct.cle) repondreALInvitation(recue.connexion);

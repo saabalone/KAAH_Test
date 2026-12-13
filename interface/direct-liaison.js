@@ -72,6 +72,7 @@ function demarrerLiaisonDirecte() {
       surEtat('connecte');
       for (const message of enAttente.splice(0)) surMessage(message);
     },
+    estOuverte: () => canal?.readyState === 'open',
     neplusEcouter() {
       ecoute = null;
     },
