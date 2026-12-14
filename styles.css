@@ -7989,8 +7989,12 @@ summary::-webkit-details-marker {
   color: #cc6a00 !important;
 }
 
-/* L'explication de l'orange, dans l'en-tete de l'Aide : en jaune, pour qu'on la voie (saab, 2026-12-10). */
+/* L'en-tete de l'Aide : « En orange : ce qui a change » s'ecrit dans l'orange dont elle parle, et la ligne de la version ordinateur ou
+   telephone prend son jaune (saab, 2026-12-14 ; l'inverse depuis le 2026-12-10). */
 .aide-version.aide-ligne-orange {
+  color: #e0832a;
+}
+.aide-version:is(.banc-ordinateur, .banc-telephone) {
   color: #e6c300;
 }
 

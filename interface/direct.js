@@ -16,13 +16,15 @@ const DELAI_DU_DEPART_MS = 200; // le temps que le dernier message parte avant d
 // `partie` : celle affichee (interface/saisie.js) ; `direct` : { cle, camp, hote }, ou null si elle n'est pas en direct.
 // `rappels` : { descriptionDeLaPartie() → partie de ecrireLInvitation, ouvrirPartie(id), demarrerLaPartie(partie, direct),
 // confirmer(...) de interface/confirmation.js, sonnerLeMessage(), aidesPermises() (pas en Tournoi),
-// aidesOuvertes(), machineDe(camp) et machineEnMarche(camp), nommer(camp, nom), definirNomsPermis(predicat) }.
+// aidesOuvertes(), machineDe(camp) et machineEnMarche(camp), nommer(camp, nom), definirNomsPermis(predicat),
+// montrerLeLienAilleurs(cle, texte) de interface/direct-lien-ailleurs.js }.
 function demarrerDirect(elements, partie, direct, rappels) {
   let connecte = false;
   let coupsPartages = 0;
   let enReception = false;
   let coupure = null; // 'silence', 'coupe'... tant que l'autre n'est pas revenu
   let finPartagee = false;
+  let dejaRelies = false; // au moins une fois, depuis que cette page est ouverte
 
   const arbre = () => partie.obtenirArbre();
   const finie = () => finDeLaPartie(arbre()) !== null;
@@ -36,7 +38,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
   };
   const liaison = liaisonDirecteDeKaah();
   const { envoyer } = liaison;
-  const boite = demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPartie: rappels.descriptionDeLaPartie, estRelie: () => connecte, estFinie: finie, deconnecter });
+  const boite = demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPartie: rappels.descriptionDeLaPartie, estRelie: () => connecte, estFinie: finie, dejaCommencee: () => dejaRelies || directADistance(direct.cle) || coupsDeLaPartie(arbre()).length > 0, deconnecter });
   const { montrerLEtat, montrerLaReconnexion, repondreALInvitation } = boite;
   const nomDeLAutre = () => rappels.descriptionDeLaPartie().joueurs[couleurAdverse(direct.camp)];
 
@@ -90,8 +92,8 @@ function demarrerDirect(elements, partie, direct, rappels) {
       navigator.vibrate?.(VIBRATION_DE_LA_COUPURE_MS);
       return montrerLEtat(texteDuSilence(secondes), 'direct-coupe');
     }
-    montrerLEtat(etat === 'deconnecte' ? 'Déconnecté : touchez ici pour se relier' : etait || etat === 'coupe' ? 'Coupé : touchez ici pour se relier' : liaison.estADistance() ? 'Liaison bloquée : essayez un autre réseau, ou la Correspondance' : 'Les deux appareils ne se trouvent pas', 'direct-coupe');
-    if (etat === 'echec') montrerLaReconnexion();
+    montrerLEtat(etat === 'deconnecte' ? 'Déconnecté : touchez ici pour reprendre' : etait || etat === 'coupe' ? 'Coupé : touchez ici pour reprendre' : liaison.estADistance() ? 'Liaison bloquée : essayez un autre réseau, ou la Correspondance' : 'Les deux appareils ne se trouvent pas', 'direct-coupe');
+    if (etat === 'echec' || etat === 'coupe') montrerLaReconnexion(etat === 'echec' && liaison.estADistance());
   }
   const expliquerLaPause = (etat) => PAUSES_DU_DIRECT[etat] && partie.expliquerLaPause(...PAUSES_DU_DIRECT[etat](nomDeLAutre()));
   const texteDuSilence = (secondes) => (navigator.onLine ? `Plus de nouvelles de ${nomDeLAutre()} depuis ${secondes} s` : `Votre appareil n’a plus de réseau (${secondes} s)`);
@@ -149,6 +151,8 @@ function demarrerDirect(elements, partie, direct, rappels) {
     coupsPartages = Math.max(miens.length, coups.length);
     finPartagee = Boolean(fin);
     connecte = true;
+    dejaRelies = true;
+    retenirLaDistance(direct.cle, liaison.estADistance());
     // Les deux repartent ensemble : le premier qui touche une pendule la lance chez l'autre aussi.
     partie.mettreEnPause(true);
     actualiserLePlateau();
@@ -192,6 +196,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
       liaison.fermer();
       surEtat('deconnecte');
       window.alert(`${nomDeLAutre()} s'est déconnecté.`);
+      if (!finie()) montrerLaReconnexion();
     } else if (message.t.startsWith('annuler')) {
       annulation.recevoir(message);
     } else {

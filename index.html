@@ -869,6 +869,7 @@
   <dialog id="dialogue-direct" class="dialogue">
     <h2>Partie en direct</h2>
     <p id="etat-direct" class="etat-direct"></p>
+    <div id="reseaux-direct" class="note-reglages"></div>
     <div id="creation-direct" hidden>
       <p class="note-reglages">Chacun son appareil, chacun son camp.<br>Dans la même pièce, ou chacun chez soi.</p>
       <p>Vous jouez :</p>
@@ -893,6 +894,11 @@
       <p class="note-reglages">Par deux liens, envoyés par message.<br>Un service public (Cloudflare, Google) donne à chaque appareil son adresse internet.<br>Les coups et les messages ne passent pas par lui.</p>
       <button id="bouton-direct-distance" class="bouton-dialogue bouton-direct-vert" type="button" title="Prépare un lien à envoyer à un joueur qui est ailleurs ; il vous en renvoie un, à coller ici">Préparer le lien (avec internet)</button>
       </section>
+    </div>
+    <div id="reprise-direct" hidden>
+      <p id="texte-reprise-direct"></p>
+      <button id="bouton-reprendre-direct" class="bouton-dialogue" type="button" title="Refait le lien ou le QR : la partie reprend où elle en était, pendules comprises">Reprendre</button>
+      <button id="bouton-autrement-direct" class="bouton-dialogue" type="button" title="Choisir à nouveau : dans la même pièce (sans internet) ou à distance (avec internet)">Autrement…</button>
     </div>
     <div id="qr-direct" hidden>
       <div id="image-direct" class="contenu-qr"></div>
@@ -919,6 +925,16 @@
       </div>
     </div>
     <button id="bouton-fermer-direct" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
+  </dialog>
+
+  <!-- Un lien ouvert dans un navigateur qui ne peut rien en faire : interface/direct-lien-ailleurs.js. -->
+  <dialog id="dialogue-lien-ailleurs" class="dialogue">
+    <h2>Lien à ouvrir ailleurs</h2>
+    <div id="etapes-lien-ailleurs"></div>
+    <button id="bouton-copier-ailleurs" class="bouton-dialogue bouton-direct-vert" type="button" title="Copie ce lien, à coller là où c'est écrit">Copier le lien</button>
+    <button id="bouton-chrome-ailleurs" class="bouton-dialogue" type="button" title="Demande à Android d'ouvrir ce lien dans Chrome ; si rien ne se passe, copiez le lien">Ouvrir dans Chrome</button>
+    <textarea id="lien-ailleurs" class="lien-direct" rows="2" readonly title="Le lien reçu"></textarea>
+    <button id="bouton-fermer-ailleurs" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
   </dialog>
 
   <dialog id="dialogue-tournois" class="dialogue dialogue-grand">
@@ -1147,7 +1163,7 @@
              en dernière ligne de la version, et au 1er clic ça se replie sur version »
              (interface/aide.js). -->
         <p class="aide-version aide-modes">Modes Entraînement et Ceinture : l'icône ceinture, sous Puzzles (rubrique « Entraînement et Ceintures »).</p>
-        <!-- Saab, 2026-12-10 : l'explication de l'orange visible des l'ouverture, en jaune « pour qu'on le voit »
+        <!-- Saab, 2026-12-10 : l'explication de l'orange visible des l'ouverture, en orange depuis le 2026-12-14
              (interface/aide-nouveautes.js). -->
         <p class="aide-version aide-ligne-orange">En orange : ce qui a changé depuis votre dernière lecture (fermez une rubrique pour l'enlever).</p>
       </div>
@@ -1463,14 +1479,18 @@
       </details>
       <details id="aide-direct-distance" class="aide-point">
         <summary><span>Jouer à distance, chacun chez soi</span></summary>
-        <p>Par internet : le Wi-Fi de chacun, ou les données mobiles (4G, 5G). Il faut <b>Chrome</b> sur les deux appareils.</p>
+        <p>Par internet : le Wi-Fi de chacun, ou les données mobiles (4G, 5G). Il faut <b>Chrome</b>, Edge, ou <b>Safari</b> sur iPhone.</p>
         <p>1) <b>Nouvelle partie</b>, <b>En direct…</b>, votre camp, puis <b>Préparer le lien (avec internet)</b>.<br>
           2) <b>Copier le lien</b> ou <b>Partager le lien</b> : envoyez-le par message à l’autre joueur.<br>
           3) Il l’ouvre : KAAH prépare un deuxième lien, qu’il vous renvoie.<br>
-          4) Collez-le, puis <b>Connecter</b>.</p>
+          4) Ne l’ouvrez pas : copiez-le, collez-le dans KAAH, puis <b>Connecter</b>.<br>
+          La connexion prend parfois 1 ou 2 minutes.</p>
+        <p><b>Le lien s’ouvre dans Opera</b>, ou dans un autre navigateur que celui de la partie ? KAAH le dit et donne le bouton <b>Copier le lien</b>.<br>
+          Une page ne peut pas lancer Chrome sur un ordinateur : collez le lien vous-même là où c’est écrit.</p>
         <p>Gardez KAAH ouvert sur les deux appareils jusqu’à la connexion : un lien ne sert qu’une fois.<br>
           Boîte fermée par erreur ? Touchez le cadre « En attente… » en haut : le lien est toujours là.</p>
-        <p><b>Liaison bloquée</b> : certains réseaux refusent. Essayez un autre Wi-Fi ou les données mobiles, sinon la Correspondance.</p>
+        <p><b>Liaison bloquée</b> : certains réseaux refusent. Essayez un autre Wi-Fi ou les données mobiles, sinon la Correspondance.<br>
+          Elle s’affiche après 2 minutes d’essais, avec ce que KAAH voit des deux réseaux.</p>
         <p><b>Un service public</b> (Cloudflare, Google) dit à chaque appareil son adresse internet. Il ne voit ni les coups, ni les messages.<br>
           Cette adresse est dans le lien : envoyez-le à l’autre joueur seulement, pas sur un forum.</p>
       </details>
@@ -1533,7 +1553,12 @@
         <summary><span>Le cadre vert ou orange : déconnecter, reprendre</span></summary>
         <p><b>Le cadre « En direct avec… »</b>, en haut : vert, vous êtes reliés ; orange, la liaison est coupée.<br>
           Vert, touchez-le pour <b>Déconnecter</b> ou <b>Fermer KAAH</b>.<br>
-          Orange, touchez-le pour refaire les QR ou les liens : la partie reprend où elle en était, pendules comprises.</p>
+          Orange, touchez-le pour <b>Reprendre</b> : la partie continue où elle en était, pendules comprises.</p>
+        <p><b>Reprendre</b>, en 3 gestes :<br>
+          1) Celui qui avait invité touche <b>Reprendre</b> et envoie le nouveau lien (ou montre le nouveau QR).<br>
+          2) L’autre l’ouvre : il retrouve la même partie, et renvoie son lien.<br>
+          3) Le premier le colle, puis <b>Connecter</b>.<br>
+          KAAH écrit sur chaque appareil qui doit commencer. Les anciens liens ne servent plus.</p>
         <p><b>Coupure</b> : sans nouvelles de l’autre pendant 6 secondes, KAAH le dit et met les pendules en pause ; c’est écrit aussi dans le vert de la pause.<br>
           Souvent, la liaison revient toute seule : le cadre repasse au vert, touchez une pendule pour reprendre.</p>
       </details>
@@ -5729,6 +5754,8 @@
   <script src="./interface/direct-veille.js"></script>
   <script src="./interface/direct-liaison.js"></script>
   <script src="./interface/direct-camera.js"></script>
+  <script src="./interface/direct-reprise.js"></script>
+  <script src="./interface/direct-lien-ailleurs.js"></script>
   <script src="./interface/direct-boite.js"></script>
   <script src="./interface/direct-suite.js"></script>
   <script src="./interface/direct-annulation.js"></script>
@@ -8245,6 +8272,13 @@
         hasard: document.getElementById('bouton-direct-hasard'),
         invitation: document.getElementById('invitation-direct'),
         explication: document.getElementById('explication-direct'),
+        reseaux: document.getElementById('reseaux-direct'),
+        reprise: document.getElementById('reprise-direct'),
+        repriseDuDirect: {
+          texte: document.getElementById('texte-reprise-direct'),
+          reprendre: document.getElementById('bouton-reprendre-direct'),
+          autrement: document.getElementById('bouton-autrement-direct'),
+        },
         inviter: document.getElementById('bouton-direct-inviter'),
         inviterADistance: document.getElementById('bouton-direct-distance'),
         partager: document.getElementById('bouton-direct-partager'),
@@ -8316,6 +8350,14 @@
           if (nomsJoueurs.nommer(camp, nomJoueurAutorise(nom) || NOMS_PAR_DEFAUT[camp])) sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
         },
         definirNomsPermis: nomsJoueurs.definirOuverturePermise,
+        montrerLeLienAilleurs: demarrerLeLienAilleurs({
+          dialogue: document.getElementById('dialogue-lien-ailleurs'),
+          etapes: document.getElementById('etapes-lien-ailleurs'),
+          lien: document.getElementById('lien-ailleurs'),
+          copier: document.getElementById('bouton-copier-ailleurs'),
+          chrome: document.getElementById('bouton-chrome-ailleurs'),
+          fermer: document.getElementById('bouton-fermer-ailleurs'),
+        }),
       }
     );
     // Gardee des maintenant : une page rechargee avant le 1er coup doit retrouver la meme partie que l'autre appareil.

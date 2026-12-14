@@ -5,16 +5,35 @@
 // Rien des regles ni de la partie ici : des messages partent et arrivent (interface/direct.js).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : resumerLaConnexion, reconstruireLaConnexion,
-// candidatsDeLaConnexion (moteur/connexion-directe.js),
+// candidatsDeLaConnexion, natureDuReseau (moteur/connexion-directe.js),
 // demarrerLaVeille (interface/direct-veille.js).
 
 const DELAI_DES_ADRESSES_MS = 5000; // le temps laisse au navigateur pour trouver ses adresses
 const SERVICES_D_ADRESSE = ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302']; // l'un remplace l'autre en panne
 const DELAI_DES_ADRESSES_A_DISTANCE_MS = 8000;
 const DELAI_ENTRE_DEUX_RELANCES_MS = 5000;
-const DELAI_POUR_SE_TROUVER_MS = 45000; // a distance, une fois les deux liens echanges
+const DELAI_POUR_SE_TROUVER_MS = 120000; // a distance, une fois les deux liens echanges : certains reseaux n'y arrivent qu'apres une minute ou plus
 
 const liaisonDirectePossible = () => 'RTCPeerConnection' in window;
+
+// Vrai des que ce navigateur trouve une adresse a donner ; Opera n'en donne pas. Avant d'ouvrir la partie d'une invitation : elle
+// n'y servirait a rien.
+async function navigateurSaitSeRelier(parInternet) {
+  if (!liaisonDirectePossible()) return false;
+  const essai = new RTCPeerConnection({ iceServers: parInternet ? [{ urls: SERVICES_D_ADRESSE }] : [] });
+  const trouvee = new Promise((fini) => {
+    essai.onicecandidate = ({ candidate }) => {
+      if (!candidate) fini(false);
+      else if (resumerLaConnexion(`a=${candidate.candidate}`)) fini(true);
+    };
+    setTimeout(() => fini(false), DELAI_DES_ADRESSES_A_DISTANCE_MS);
+  });
+  essai.createDataChannel('essai');
+  await essai.setLocalDescription(await essai.createOffer());
+  const reponse = await trouvee;
+  essai.close();
+  return reponse;
+}
 
 // Une seule liaison a la fois : en refaire une ferme la precedente. Elle survit a la partie (laPageDeLaPartieSuivante, plus bas) :
 // entre deux parties personne n'ecoute, les messages attendent.
@@ -25,6 +44,7 @@ function demarrerLiaisonDirecte() {
   const enAttente = [];
   let veille = null;
   let aDistance = false;
+  let resumes = { ici: null, autre: null };
   let attendLAutre = false; // le QR ou le lien est donne, l'autre n'est pas encore la
   const surEtat = (etat, secondes) => ecoute?.surEtat(etat, secondes);
   const surMessage = (message) => (ecoute ? ecoute.surMessage(message) : enAttente.push(message));
@@ -72,6 +92,7 @@ function demarrerLiaisonDirecte() {
     fermer();
     aDistance = parInternet;
     attendLAutre = true;
+    resumes = { ici: null, autre: null };
     connexion = new RTCPeerConnection({ iceServers: aDistance ? [{ urls: SERVICES_D_ADRESSE }] : [] });
     const celleCi = connexion;
     connexion.onconnectionstatechange = () => {
@@ -112,7 +133,8 @@ function demarrerLiaisonDirecte() {
     const celleCi = connexion;
     await celleCi.setLocalDescription(description);
     await adressesTrouvees(celleCi);
-    return resumerLaConnexion(celleCi.localDescription.sdp);
+    resumes.ici = resumerLaConnexion(celleCi.localDescription.sdp);
+    return resumes.ici;
   }
 
   return {
@@ -126,6 +148,9 @@ function demarrerLiaisonDirecte() {
     estOuverte: () => canal?.readyState === 'open',
     estADistance: () => aDistance,
     attendLAutre: () => attendLAutre,
+    attendUneReponse: () => connexion?.signalingState === 'have-local-offer',
+    // { ici, autre } : natureDuReseau de chacun, ou null.
+    reseaux: () => Object.fromEntries(Object.entries(resumes).map(([cote, resume]) => [cote, resume && natureDuReseau(resume)])),
     neplusEcouter() {
       ecoute = null;
     },
@@ -137,6 +162,7 @@ function demarrerLiaisonDirecte() {
     },
     async repondre(resume, parInternet) {
       ouvrir(parInternet);
+      resumes.autre = resume;
       connexion.ondatachannel = ({ channel }) => brancher(channel);
       await connexion.setRemoteDescription({ type: 'offer', sdp: reconstruireLaConnexion(resume, 'offer') });
       if (aDistance) insister(resume);
@@ -145,6 +171,7 @@ function demarrerLiaisonDirecte() {
     // Vrai si la reponse etait attendue (une seule fois par invitation).
     async accepter(resume) {
       if (connexion?.signalingState !== 'have-local-offer') return false;
+      resumes.autre = resume;
       await connexion.setRemoteDescription({ type: 'answer', sdp: reconstruireLaConnexion(resume, 'answer') });
       if (aDistance) {
         insister(resume);

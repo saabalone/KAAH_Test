@@ -9,13 +9,13 @@
 // Seulement des signes qu'aucune messagerie ne coupe dans un lien : lettres, chiffres, « - », « _ », « . » (et « : » d'une adresse IPv6).
 const SEPARATEUR_DE_LA_CONNEXION = '.'; // aussi devant le port d'une adresse : 192.168.1.23.57524
 const SEPARATEUR_DES_ADRESSES = '_';
-const ADRESSES_MAX = 3; // de chaque sorte : un telephone en a une ou deux ; plus allongerait le QR
 // Une adresse vue d'internet commence par ce signe, qu'aucune adresse locale ne peut avoir a cette place.
 const SIGNE_D_INTERNET = 'x';
-// Les priorites de Chrome : le reseau local d'abord, il est plus direct.
+// Les priorites de Chrome : le reseau local d'abord, il est plus direct. `maximum` : peu pour le QR du Wi-Fi ; a distance, c'est un
+// lien, et la bonne adresse (une IPv6) vient souvent en dernier.
 const SORTES_D_ADRESSES = {
-  host: { signe: '', priorite: 2122260223, suite: '' },
-  srflx: { signe: SIGNE_D_INTERNET, priorite: 1686052607, suite: ' raddr 0.0.0.0 rport 0' },
+  host: { signe: '', maximum: 3, priorite: 2122260223, suite: '' },
+  srflx: { signe: SIGNE_D_INTERNET, maximum: 6, priorite: 1686052607, suite: ' raddr 0.0.0.0 rport 0' },
 };
 
 // « + » et « / » ne passent pas tels quels dans un lien ; ils sont les seuls signes de ces identifiants.
@@ -26,13 +26,23 @@ const depuisUnLien = (texte) => texte.replaceAll('-', '+').replaceAll('_', '/');
 function resumerLaConnexion(sdp) {
   const lire = (motif) => motif.exec(sdp)?.[1].trim() ?? '';
   const trouvees = [...sdp.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (host|srflx)/gi)];
-  const adresses = Object.entries(SORTES_D_ADRESSES).flatMap(([sorte, { signe }]) =>
-    [...new Set(trouvees.filter((trouvee) => trouvee[3] === sorte).map(([, adresse, port]) => `${signe}${adresse}${SEPARATEUR_DE_LA_CONNEXION}${port}`))].slice(0, ADRESSES_MAX)
+  const adresses = Object.entries(SORTES_D_ADRESSES).flatMap(([sorte, { signe, maximum }]) =>
+    [...new Set(trouvees.filter((trouvee) => trouvee[3] === sorte).map(([, adresse, port]) => `${signe}${adresse}${SEPARATEUR_DE_LA_CONNEXION}${port}`))].slice(0, maximum)
   );
   if (!adresses.length) return null;
   const octets = lire(/a=fingerprint:sha-256 (.+)/i).split(':').map((octet) => parseInt(octet, 16));
   const empreinte = btoa(String.fromCharCode(...octets));
   return [pourUnLien(lire(/a=ice-ufrag:(.+)/)), pourUnLien(lire(/a=ice-pwd:(.+)/)), pourUnLien(empreinte), adresses.join(SEPARATEUR_DES_ADRESSES)].join(SEPARATEUR_DE_LA_CONNEXION);
+}
+
+// A distance, pourquoi deux appareils ne se trouvent pas (saab, 2026-12-14 : « Mon PC box vers mon tél 4G pas possible ») : 'changeant',
+// la meme adresse avec plusieurs portes, une par interlocuteur (certaines 4G) — celle du lien n'est alors pas la bonne ; 'sans
+// adresse internet' ; ou 'ordinaire'. Une IPv6 n'a pas de portes traduites.
+function natureDuReseau(resume) {
+  const vues = candidatsDeLaConnexion(resume).filter((candidat) => candidat.includes('typ srflx')).map((candidat) => candidat.split(' ')[4]);
+  if (!vues.length) return 'sans adresse internet';
+  const enIPv6 = vues.some((adresse) => adresse.includes(':'));
+  return !enIPv6 && new Set(vues).size < vues.length ? 'changeant' : 'ordinaire';
 }
 
 // Les adresses du resume, comme le navigateur les attend.

@@ -3,10 +3,12 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : svgDuQrCode, adresseDeCettePage, positionDeLaVarianteDuPlateau
 // (interface/qr-lien.js), demarrerLecteurDeQr (interface/direct-camera.js), ecrireLInvitation, ecrireLaReponse, lireLaReponse
-// (moteur/partie-en-direct.js) viennent de fichiers charges avant celui-ci.
+// (moteur/partie-en-direct.js), demarrerLaRepriseDuDirect, conseilsSurLesReseaux (interface/direct-reprise.js) viennent de fichiers charges avant celui-ci.
 
 const DELAI_DE_LA_FERMETURE_MS = 500;
 const CANAL_DE_LA_REPONSE = 'kaah-direct-reponse';
+const DELAI_DE_L_ACCUSE_MS = 1500;
+const INVITE_A_TOUCHER = ' : touchez ici';
 const MOTIF_DU_LIEN_DIRECT = /#(direct|direct-retour)=([\w\-.:~]+)/;
 const lienDirect = (cle, texte) => `${adresseDeCettePage()}#${cle}=${texte}`;
 const positionConnueDePartout = (nom, plateau) => positionDeLaVarianteDuPlateau(AUCUNE_RECUE)(nom, plateau);
@@ -20,21 +22,23 @@ function lireLeLienDirect() {
 }
 
 // `direct` : { cle, camp }, ou null ; `liaison` : interface/direct-liaison.js ; `descriptionDeLaPartie()` : celle de l'invitation ;
-// `estRelie()`, `estFinie()` : rien a relier quand c'est fait, ou que la partie est finie ; `deconnecter()` : previent l'autre et coupe.
-function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPartie, estRelie, estFinie, deconnecter }) {
+// `estRelie()`, `estFinie()` : rien a relier quand c'est fait, ou que la partie est finie ;
+// `dejaCommencee()` : on la reprend ; `deconnecter()` : previent l'autre et coupe.
+function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPartie, estRelie, estFinie, dejaCommencee, deconnecter }) {
   const lecteur = demarrerLecteurDeQr(elements.video);
   let dernieresSections = []; // pour retrouver son QR ou son lien, la boite fermee
 
   // `suite()` : des morceaux de plus, refaits pour chacun des deux endroits (les aides de l'autre).
   function montrerLEtat(texte, classe = '', suite = () => []) {
     for (const element of [elements.etat, elements.temoin]) {
-      element.replaceChildren(texte, ...suite());
+      // « touchez ici » : seulement sur le cadre du haut, qui se touche.
+      element.replaceChildren(element === elements.etat ? texte.split(INVITE_A_TOUCHER)[0] : texte, ...suite());
       element.classList.remove('direct-connecte', 'direct-coupe');
       if (classe) element.classList.add(classe);
     }
   }
   function montrer(section) {
-    for (const cle of ['creation', 'invitation', 'qr', 'retour', 'depart']) elements[cle].hidden = !section.includes(cle);
+    for (const cle of ['creation', 'invitation', 'qr', 'retour', 'depart', 'reprise']) elements[cle].hidden = !section.includes(cle);
     dernieresSections = section;
     if (!elements.dialogue.open) elements.dialogue.showModal();
   }
@@ -49,30 +53,43 @@ function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPar
     elements.copier.textContent = 'Copier le lien';
   }
 
-  function montrerLaReconnexion() {
+  const preparerLaReprise = demarrerLaRepriseDuDirect(elements.repriseDuDirect, direct, {
+    nomDeLAutre: () => descriptionDeLaPartie().joueurs[couleurAdverse(direct.camp)],
+    inviter,
+    choisir: montrerLesDeuxCadres,
+  });
+  // `echec` : les deux ne se sont pas trouves a distance ; ce qu'en disent les reseaux.
+  function montrerLaReconnexion(echec = false) {
+    elements.reseaux.replaceChildren(...(echec === true ? conseilsSurLesReseaux(liaison.reseaux()) : []).map((texte) => Object.assign(document.createElement('p'), { textContent: texte })));
+    if (direct.hote && !dejaCommencee()) return montrerLesDeuxCadres();
+    preparerLaReprise();
+    montrer(['reprise']);
+  }
+  function montrerLesDeuxCadres() {
     elements.explication.textContent = `Vous jouez ${NOM_CAMP[direct.camp]}. Un seul des deux appareils choisit ci-dessous.`;
     permettreDInviter(true);
     montrer(['invitation']);
   }
   const permettreDInviter = (oui) => {
-    elements.inviter.disabled = elements.inviterADistance.disabled = !oui;
+    elements.inviter.disabled = elements.inviterADistance.disabled = elements.repriseDuDirect.reprendre.disabled = !oui;
   };
   // Pendant que l'autre repond, son QR ou son lien est toujours bon : en refaire un l'annulerait.
   const rouvrir = () => (liaison.attendLAutre() ? montrer(dernieresSections) : montrerLaReconnexion());
 
   async function inviter(aDistance) {
     permettreDInviter(false);
+    elements.reseaux.replaceChildren();
     montrerLEtat(aDistance ? 'Préparation du lien…' : 'Autorisez la caméra…');
     if (!aDistance) await lecteur.autoriser();
     const resume = await liaison.inviter(aDistance);
     lecteur.arreter();
     if (!resume) {
-      montrerLEtat('Ce navigateur ne sait pas se relier : essayez avec Chrome', 'direct-coupe');
+      montrerLEtat('Ce navigateur ne sait pas se relier : ouvrez KAAH dans Chrome, Edge ou Safari', 'direct-coupe');
       permettreDInviter(true);
       return;
     }
     const invitation = { ...descriptionDeLaPartie(), campDeLInvite: couleurAdverse(direct.camp) };
-    const consigne = aDistance ? '1) Envoyez ce lien à l’autre joueur. 2) Il vous en renvoie un : collez-le ci-dessous. Gardez cette page ouverte.' : lecteur.saitLire() ? '1) L’autre joueur photographie ce QR : KAAH s’ouvre chez lui. 2) Il vous montre son QR : touchez « Scanner sa réponse ».' : '1) L’autre joueur photographie ce QR : KAAH s’ouvre chez lui. 2) Il vous envoie son lien : collez-le ci-dessous.';
+    const consigne = aDistance ? '1) Envoyez ce lien à l’autre joueur. 2) Il vous en renvoie un : ne l’ouvrez pas, copiez-le et collez-le ci-dessous. Gardez cette page ouverte.' : lecteur.saitLire() ? '1) L’autre joueur photographie ce QR : KAAH s’ouvre chez lui. 2) Il vous montre son QR : touchez « Scanner sa réponse ».' : '1) L’autre joueur photographie ce QR : KAAH s’ouvre chez lui. 2) Il vous envoie son lien : collez-le ci-dessous.';
     montrerLeCode('direct', ecrireLInvitation(direct.cle, resume, invitation, positionConnueDePartout, aDistance), consigne);
     elements.scanner.hidden = aDistance || !lecteur.saitLire();
     elements.noteColle.textContent = aDistance ? 'Collez ici le lien que l’autre vous renvoie.' : 'Sans caméra : collez ici le lien de l’autre.';
@@ -82,13 +99,14 @@ function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPar
   }
   elements.inviter.addEventListener('click', () => inviter(false));
   elements.inviterADistance.addEventListener('click', () => inviter(true));
-  elements.recommencer.addEventListener('click', montrerLaReconnexion);
+  elements.recommencer.addEventListener('click', () => montrerLaReconnexion());
   elements.partager.addEventListener('click', () => navigator.share({ text: elements.lien.value }).catch(() => {})); // refuse : le lien reste a copier
   async function recevoirLaReponse(texte) {
     const morceaux = MOTIF_DU_LIEN_DIRECT.exec(texte);
-    const reponse = morceaux?.[1] === 'direct-retour' ? lireLaReponse(morceaux[2]) : null;
+    if (morceaux?.[1] === 'direct') return montrerLEtat('C’est votre propre lien : il faut celui que l’autre vous renvoie', 'direct-coupe');
+    const reponse = morceaux ? lireLaReponse(morceaux[2]) : null;
     if (reponse?.cle !== direct?.cle || !(await liaison.accepter(reponse.connexion))) return montrerLEtat('Ce n’est pas la réponse attendue', 'direct-coupe');
-    montrerLEtat('Réponse reçue, connexion…');
+    montrerLEtat(liaison.estADistance() ? 'Réponse reçue, connexion… (parfois 1 ou 2 minutes)' : 'Réponse reçue, connexion…');
   }
   elements.scanner.addEventListener('click', async () => {
     if (!(await lecteur.autoriser())) return montrerLEtat('Caméra refusée : collez le lien de l’autre', 'direct-coupe');
@@ -129,12 +147,26 @@ function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPar
 
   // Le 2e QR photographie par l'appareil photo du telephone ouvre une autre page de KAAH : elle passe la reponse a celle qui attend.
   const canalDeLaReponse = 'BroadcastChannel' in window ? new BroadcastChannel(CANAL_DE_LA_REPONSE) : null;
-  canalDeLaReponse?.addEventListener('message', ({ data }) => direct && !estRelie() && !estFinie() && recevoirLaReponse(data));
+  canalDeLaReponse?.addEventListener('message', ({ data }) => {
+    const reponse = typeof data === 'string' ? lireLaReponse(MOTIF_DU_LIEN_DIRECT.exec(data)?.[2] ?? '') : null;
+    if (!reponse || !direct || reponse.cle !== direct.cle || !liaison.attendUneReponse() || estFinie()) return;
+    canalDeLaReponse.postMessage({ recue: reponse.cle });
+    recevoirLaReponse(data);
+  });
+  // Vrai si une page de ce navigateur l'attendait : sinon, dire « transmise » serait faux.
+  const passerLaReponse = (texte) =>
+    new Promise((fini) => {
+      if (!canalDeLaReponse) return fini(false);
+      const { cle } = lireLaReponse(texte) ?? {};
+      canalDeLaReponse.addEventListener('message', ({ data }) => data?.recue === cle && fini(true));
+      canalDeLaReponse.postMessage(`#direct-retour=${texte}`);
+      setTimeout(() => fini(false), DELAI_DE_L_ACCUSE_MS);
+    });
 
   async function repondreALInvitation(resumeDeLAutre, aDistance) {
     montrerLEtat('Préparation…');
     const resume = await liaison.repondre(resumeDeLAutre, aDistance);
-    if (!resume) return montrerLEtat('Ce navigateur ne sait pas se relier : essayez avec Chrome', 'direct-coupe');
+    if (!resume) return montrerLEtat('Ce navigateur ne sait pas se relier : ouvrez KAAH dans Chrome, Edge ou Safari', 'direct-coupe');
     montrerLeCode('direct-retour', ecrireLaReponse(direct.cle, resume), aDistance ? 'Renvoyez ce lien à l’autre joueur : il le colle dans KAAH, et la partie commence. Gardez cette page ouverte.' : 'Montrez ce QR à l’autre joueur : il touche « Scanner sa réponse ». Gardez cette page ouverte.');
     montrerLEtat('En attente de l’autre appareil');
     montrer(['qr']);
@@ -161,7 +193,7 @@ function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPar
     rouvrir,
     repondreALInvitation,
     choisirLeCamp,
-    passerLaReponse: (texte) => canalDeLaReponse?.postMessage(`#direct-retour=${texte}`),
+    passerLaReponse,
     montrerLeTemoin: (oui) => {
       elements.temoin.hidden = !oui;
     },

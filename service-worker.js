@@ -289,6 +289,8 @@ const FICHIERS_ESSENTIELS = [
   './interface/direct-veille.js',
   './interface/direct-liaison.js',
   './interface/direct-camera.js',
+  './interface/direct-reprise.js',
+  './interface/direct-lien-ailleurs.js',
   './interface/direct-boite.js',
   './interface/direct-suite.js',
   './interface/direct-annulation.js',

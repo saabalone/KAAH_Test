@@ -13,8 +13,8 @@ const MILLISECONDES_PAR_SECONDE_DE_VEILLE = 1000;
 // le titre, puis les petites lignes. `nom` : l'autre joueur.
 const PAUSES_DU_DIRECT = {
   silence: (nom) => ['Coupure', [navigator.onLine ? `${nom} ne répond plus` : 'Vous n’avez plus de réseau', 'Ça peut revenir tout seul']],
-  coupe: () => ['Coupure', ['La liaison est perdue', 'Touchez ici pour se relier']],
-  deconnecte: () => ['Déconnecté', ['Touchez ici pour se relier']],
+  coupe: () => ['Coupure', ['La liaison est perdue', 'Touchez ici pour reprendre']],
+  deconnecte: () => ['Déconnecté', ['Touchez ici pour reprendre']],
   retour: () => ['C’est revenu', ['Touchez ici pour reprendre']],
 };
 
