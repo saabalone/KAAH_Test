@@ -108,7 +108,8 @@ function dessinerPendule(svg, camp, { x, y }) {
 // prise entre-temps.
 // `restantes` (l'Entrainement, phase 36 ; saab : « 3 pauses maxi ... indiquer en
 // plus sur gros btn Pause » ; « mettre plus que 2 ») : les pauses qui restent, ou
-// null sans limite. `texte` : a la place du numero (le depart d'un PZL de tournoi, interface/epreuve-pzl.js). `but` :
+// null sans limite. `texte` : a la place du numero (le depart d'un PZL de tournoi, interface/epreuve-pzl.js), ou plusieurs lignes
+// (une coupure en direct, interface/direct.js). `but` :
 // celui d'un PZL, en lignes, ecrit en grand au-dessus des barres (saab, 2026-12-13 : « indiquer clairement le but du PZL [...]
 // l'afficher dans le vert de Pause »).
 function afficherPause(svg, numeroDePause, restantes = null, texte = null, but = []) {
@@ -141,11 +142,14 @@ function afficherPause(svg, numeroDePause, restantes = null, texte = null, but =
   const largeurBarre = rayon * 0.18;
   const hauteurBarre = rayon * (but.length ? 0.4 : 0.66); // le but prend la place
   // Les barres et le numero dessous forment un bloc centre dans l'hexagone (saab : « Pause et || ne sont pas centré »).
+  const numero = restantes === null ? `Pause n° ${numeroDePause}` : `Pause n° ${numeroDePause} · ${restantes > 0 ? `plus que ${restantes}` : "plus aucune"}`;
+  const petitesLignes = [texte ?? numero].flat();
   const tailleNumero = rayon * 0.1;
+  const hauteurDesPetites = petitesLignes.length * tailleNumero * 1.3;
   const ecartNumero = rayon * 0.1;
   const tailleDuBut = rayon * 0.2;
   const hauteurDuBut = but.length * tailleDuBut * 1.2 + (but.length ? ecartNumero : 0);
-  const hautDuBloc = cy - (hauteurDuBut + hauteurBarre + ecartNumero + tailleNumero) / 2;
+  const hautDuBloc = cy - (hauteurDuBut + hauteurBarre + ecartNumero + hauteurDesPetites) / 2;
   const hautDesBarres = hautDuBloc + hauteurDuBut;
   const ecart = rayon * 0.13;
   for (const xGauche of [cx - ecart - largeurBarre, cx + ecart]) {
@@ -166,7 +170,7 @@ function afficherPause(svg, numeroDePause, restantes = null, texte = null, but =
     groupe.appendChild(ligne);
   };
   but.forEach((ligne, index) => ecrire(hautDuBloc + (index + 0.5) * tailleDuBut * 1.2, tailleDuBut, ligne));
-  ecrire(hautDesBarres + hauteurBarre + ecartNumero + tailleNumero / 2, tailleNumero, texte ?? (restantes === null ? `Pause n° ${numeroDePause}` : `Pause n° ${numeroDePause} · ${restantes > 0 ? `plus que ${restantes}` : "plus aucune"}`));
+  petitesLignes.forEach((ligne, index) => ecrire(hautDesBarres + hauteurBarre + ecartNumero + (index + 0.5) * tailleNumero * 1.3, tailleNumero, ligne));
 }
 
 function masquerPause(svg) {

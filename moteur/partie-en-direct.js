@@ -17,7 +17,8 @@ const depuisTexteDeLien = (texte) => JSON.parse(new TextDecoder().decode(Uint8Ar
 
 // `partie` : { nom, position, plateau, joueurs, evenement, reglagesPendules, campDeLInvite } ; `cle` : la reconnait chez les deux.
 // `positionDeLaVariante(nom, plateau)` : la position que tout appareil connait sous ce nom (elle ne voyage pas), ou null.
-function ecrireLInvitation(cle, connexion, partie, positionDeLaVariante = () => null) {
+// `aDistance` : l'autre devra lui aussi chercher son adresse vue d'internet (interface/direct-liaison.js).
+function ecrireLInvitation(cle, connexion, partie, positionDeLaVariante = () => null, aDistance = false) {
   const connue = positionDeLaVariante(partie.nom, partie.plateau) === partie.position;
   const court = {
     n: partie.nom,
@@ -27,6 +28,7 @@ function ecrireLInvitation(cle, connexion, partie, positionDeLaVariante = () => 
     e: partie.evenement,
     r: traduireLesPendules(partie.reglagesPendules, CLEFS_COURTES_DES_PENDULES),
     c: partie.campDeLInvite === 'noir' ? 0 : 1,
+    ...(aDistance ? { d: 1 } : {}),
   };
   return [VERSION_DU_DIRECT, cle, connexion, enTexteDeLien(court)].join(SEPARATEUR_DU_DIRECT);
 }
@@ -37,7 +39,7 @@ function morceauxDuDirect(texte, nombre) {
   return morceaux.length === nombre && morceaux[0] === VERSION_DU_DIRECT && morceaux.every(Boolean) ? morceaux : null;
 }
 
-// { cle, connexion, partie }, ou null si le lien est abime ou d'une autre version ; partie.position : null si inconnue ici.
+// { cle, connexion, partie, aDistance }, ou null si le lien est abime ou d'une autre version ; partie.position : null si inconnue ici.
 function lireLInvitation(texte, positionDeLaVariante = () => null) {
   const morceaux = morceauxDuDirect(texte, CHAMPS_DE_L_INVITATION);
   if (!morceaux) return null;
@@ -52,7 +54,7 @@ function lireLInvitation(texte, positionDeLaVariante = () => null) {
       reglagesPendules: traduireLesPendules(court.r, inverse(CLEFS_COURTES_DES_PENDULES)),
       campDeLInvite: court.c === 0 ? 'noir' : 'blanc',
     };
-    return { cle: morceaux[1], connexion: morceaux[2], partie };
+    return { cle: morceaux[1], connexion: morceaux[2], partie, aDistance: Boolean(court.d) };
   } catch {
     return null;
   }

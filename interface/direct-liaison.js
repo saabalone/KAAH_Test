@@ -1,11 +1,18 @@
-// La LIAISON d'une partie en direct (saab, 2026-12-13) : WebRTC, que le navigateur contient deja, et la camera qui lit le QR de
-// l'autre. Aucun serveur : les deux appareils doivent etre sur le meme Wi-Fi (ou le partage de connexion de l'un d'eux).
+// La LIAISON d'une partie en direct (saab, 2026-12-13) : WebRTC, que le navigateur contient deja.
+// Sur le meme Wi-Fi (ou le partage de connexion de l'un d'eux) : aucun serveur. A DISTANCE (saab, 2026-12-14 : « entre 2
+// appareils n'importe où, il faudrait internet, mais ce serait possible? ») : un service public dit a chaque appareil son adresse vue
+// d'internet, au moment de se relier ; les coups et les messages vont ensuite de l'un a l'autre, sans passer par lui.
 // Rien des regles ni de la partie ici : des messages partent et arrivent (interface/direct.js).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : resumerLaConnexion, reconstruireLaConnexion (moteur/connexion-directe.js).
+// Pas d'import ni d'export (voir moteur/plateau.js) : resumerLaConnexion, reconstruireLaConnexion,
+// candidatsDeLaConnexion (moteur/connexion-directe.js),
+// demarrerLaVeille (interface/direct-veille.js).
 
 const DELAI_DES_ADRESSES_MS = 5000; // le temps laisse au navigateur pour trouver ses adresses
-const DELAI_ENTRE_DEUX_LECTURES_MS = 250;
+const SERVICES_D_ADRESSE = ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302']; // l'un remplace l'autre en panne
+const DELAI_DES_ADRESSES_A_DISTANCE_MS = 8000;
+const DELAI_ENTRE_DEUX_RELANCES_MS = 5000;
+const DELAI_POUR_SE_TROUVER_MS = 45000; // a distance, une fois les deux liens echanges
 
 const liaisonDirectePossible = () => 'RTCPeerConnection' in window;
 
@@ -14,47 +21,91 @@ const liaisonDirectePossible = () => 'RTCPeerConnection' in window;
 function demarrerLiaisonDirecte() {
   let connexion = null;
   let canal = null;
-  let ecoute = null; // { surEtat('connecte' | 'coupe' | 'echec'), surMessage(objet) }
+  let ecoute = null; // { surEtat('connecte' | 'silence' | 'retour' | 'coupe' | 'echec', secondes de silence), surMessage(objet) }
   const enAttente = [];
-  const surEtat = (etat) => ecoute?.surEtat(etat);
+  let veille = null;
+  let aDistance = false;
+  let attendLAutre = false; // le QR ou le lien est donne, l'autre n'est pas encore la
+  const surEtat = (etat, secondes) => ecoute?.surEtat(etat, secondes);
   const surMessage = (message) => (ecoute ? ecoute.surMessage(message) : enAttente.push(message));
 
+  function arreterLaVeille() {
+    veille?.arreter();
+    veille = null;
+  }
+  function envoyer(message) {
+    if (canal?.readyState === 'open') canal.send(JSON.stringify(message));
+  }
   function fermer() {
+    arreterLaVeille();
     // Sans ses rappels : fermer l'ancienne liaison n'est pas une coupure de la nouvelle.
     if (canal) canal.onopen = canal.onclose = canal.onmessage = null;
     if (connexion) connexion.onconnectionstatechange = connexion.ondatachannel = null;
     connexion?.close();
     connexion = canal = null;
+    attendLAutre = false;
     enAttente.length = 0;
   }
 
   function brancher(nouveau) {
     canal = nouveau;
-    canal.onopen = () => surEtat('connecte');
-    canal.onclose = () => surEtat('coupe');
+    canal.onopen = () => {
+      attendLAutre = false;
+      veille = demarrerLaVeille({ envoyer, surSilence: (secondes) => surEtat('silence', secondes), surRetour: () => surEtat('retour') });
+      surEtat('connecte');
+    };
+    canal.onclose = () => {
+      arreterLaVeille();
+      surEtat('coupe');
+    };
     canal.onmessage = ({ data }) => {
       try {
-        surMessage(JSON.parse(data));
+        const message = JSON.parse(data);
+        if (!veille?.recu(message)) surMessage(message);
       } catch (erreur) {
         console.error('Message direct illisible :', erreur);
       }
     };
   }
 
-  function ouvrir() {
+  function ouvrir(parInternet) {
     fermer();
-    connexion = new RTCPeerConnection({ iceServers: [] }); // aucun serveur : le reseau local seulement
+    aDistance = parInternet;
+    attendLAutre = true;
+    connexion = new RTCPeerConnection({ iceServers: aDistance ? [{ urls: SERVICES_D_ADRESSE }] : [] });
     const celleCi = connexion;
     connexion.onconnectionstatechange = () => {
-      if (celleCi.connectionState === 'failed') surEtat(canal?.readyState === 'open' ? 'coupe' : 'echec');
+      if (celleCi.connectionState !== 'failed') return;
+      const etaitOuverte = canal?.readyState === 'open';
+      // A distance, les liens voyagent par message : le navigateur n'a pas la patience d'attendre, KAAH si (insister).
+      if (!etaitOuverte && aDistance) return;
+      arreterLaVeille(); // elle ne reviendra plus seule
+      attendLAutre = false;
+      surEtat(etaitOuverte ? 'coupe' : 'echec');
     };
+  }
+  // Redonne au navigateur les adresses de l'autre, tant que les deux ne se sont pas trouves.
+  function insister(resume) {
+    const celleCi = connexion;
+    const minuterie = setInterval(() => {
+      if (celleCi !== connexion || !attendLAutre) return clearInterval(minuterie);
+      for (const candidate of candidatsDeLaConnexion(resume)) celleCi.addIceCandidate({ candidate, sdpMid: '0' }).catch(() => {});
+    }, DELAI_ENTRE_DEUX_RELANCES_MS);
+  }
+  function renoncerPlusTard() {
+    const celleCi = connexion;
+    setTimeout(() => {
+      if (celleCi !== connexion || !attendLAutre) return;
+      attendLAutre = false;
+      surEtat('echec');
+    }, DELAI_POUR_SE_TROUVER_MS);
   }
 
   const adressesTrouvees = (celleCi) =>
     new Promise((fini) => {
       if (celleCi.iceGatheringState === 'complete') return fini();
       celleCi.addEventListener('icegatheringstatechange', () => celleCi.iceGatheringState === 'complete' && fini());
-      setTimeout(fini, DELAI_DES_ADRESSES_MS);
+      setTimeout(fini, aDistance ? DELAI_DES_ADRESSES_A_DISTANCE_MS : DELAI_DES_ADRESSES_MS);
     });
   // Le resume a donner a l'autre, ou null si ce navigateur ne donne pas d'adresse.
   async function monResume(description) {
@@ -73,30 +124,35 @@ function demarrerLiaisonDirecte() {
       for (const message of enAttente.splice(0)) surMessage(message);
     },
     estOuverte: () => canal?.readyState === 'open',
+    estADistance: () => aDistance,
+    attendLAutre: () => attendLAutre,
     neplusEcouter() {
       ecoute = null;
     },
     fermer,
-    async inviter() {
-      ouvrir();
+    async inviter(parInternet) {
+      ouvrir(parInternet);
       brancher(connexion.createDataChannel('kaah'));
       return monResume(await connexion.createOffer());
     },
-    async repondre(resume) {
-      ouvrir();
+    async repondre(resume, parInternet) {
+      ouvrir(parInternet);
       connexion.ondatachannel = ({ channel }) => brancher(channel);
       await connexion.setRemoteDescription({ type: 'offer', sdp: reconstruireLaConnexion(resume, 'offer') });
+      if (aDistance) insister(resume);
       return monResume(await connexion.createAnswer());
     },
     // Vrai si la reponse etait attendue (une seule fois par invitation).
     async accepter(resume) {
       if (connexion?.signalingState !== 'have-local-offer') return false;
       await connexion.setRemoteDescription({ type: 'answer', sdp: reconstruireLaConnexion(resume, 'answer') });
+      if (aDistance) {
+        insister(resume);
+        renoncerPlusTard();
+      }
       return true;
     },
-    envoyer(message) {
-      if (canal?.readyState === 'open') canal.send(JSON.stringify(message));
-    },
+    envoyer,
   };
 }
 
@@ -126,38 +182,4 @@ function laPageDeLaPartieSuivante() {
   cadre.src = window.location.pathname;
   document.body.append(cadre);
   cadre.focus();
-}
-
-// La camera, pour lire un QR sans quitter KAAH. Autorisee, elle fait aussi que le navigateur donne la vraie adresse Wi-Fi de
-// l'appareil au lieu de la masquer (verifie par saab le 2026-12-13 : sans cela, PC et telephone ne se trouvent pas).
-function demarrerLecteurDeQr(video) {
-  let flux = null;
-
-  async function autoriser() {
-    if (flux) return true;
-    try {
-      flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    } catch {
-      flux = null; // refusee, absente, ou page ouverte sans https
-    }
-    return Boolean(flux);
-  }
-  function arreter() {
-    flux?.getTracks().forEach((piste) => piste.stop());
-    flux = null;
-    video.srcObject = null;
-  }
-  // Lit jusqu'a ce que `garder(texte)` soit vrai, ou qu'on arrete.
-  async function lire(garder) {
-    video.srcObject = flux;
-    await video.play();
-    const lecteur = new BarcodeDetector({ formats: ['qr_code'] });
-    while (flux) {
-      const codes = await lecteur.detect(video).catch(() => []);
-      if (codes.some(({ rawValue }) => garder(rawValue))) break;
-      await new Promise((suite) => setTimeout(suite, DELAI_ENTRE_DEUX_LECTURES_MS));
-    }
-    arreter();
-  }
-  return { saitLire: () => 'BarcodeDetector' in window, autoriser, lire, arreter };
 }

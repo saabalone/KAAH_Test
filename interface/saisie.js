@@ -1106,6 +1106,12 @@ function demarrerPartie(
       annulationDemandee = demande;
       actualiserBoutonsNavigation();
     },
+    // Pourquoi la pause, ecrit dedans (une coupure en direct) : `titre` en grand, `lignes` dessous.
+    expliquerLaPause: (titre, lignes) => {
+      if (!svg.querySelector('#pause-plateau')) return;
+      masquerPause(svg);
+      afficherPause(svg, nombreDePauses, null, lignes, [titre]);
+    },
     recalerLesPendules: (temps) => pendules.recaler(temps),
     definirSurPause: (rappel) => {
       surPause = rappel;

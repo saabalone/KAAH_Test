@@ -2,7 +2,7 @@
 // et le temoin, en haut, qui dit si les deux appareils sont relies.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : svgDuQrCode, adresseDeCettePage, positionDeLaVarianteDuPlateau
-// (interface/qr-lien.js), demarrerLecteurDeQr (interface/direct-liaison.js), ecrireLInvitation, ecrireLaReponse, lireLaReponse
+// (interface/qr-lien.js), demarrerLecteurDeQr (interface/direct-camera.js), ecrireLInvitation, ecrireLaReponse, lireLaReponse
 // (moteur/partie-en-direct.js) viennent de fichiers charges avant celui-ci.
 
 const DELAI_DE_LA_FERMETURE_MS = 500;
@@ -23,6 +23,7 @@ function lireLeLienDirect() {
 // `estRelie()`, `estFinie()` : rien a relier quand c'est fait, ou que la partie est finie ; `deconnecter()` : previent l'autre et coupe.
 function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPartie, estRelie, estFinie, deconnecter }) {
   const lecteur = demarrerLecteurDeQr(elements.video);
+  let dernieresSections = []; // pour retrouver son QR ou son lien, la boite fermee
 
   function montrerLEtat(texte, classe = '') {
     for (const element of [elements.etat, elements.temoin]) {
@@ -33,40 +34,55 @@ function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPar
   }
   function montrer(section) {
     for (const cle of ['creation', 'invitation', 'qr', 'retour', 'depart']) elements[cle].hidden = !section.includes(cle);
+    dernieresSections = section;
     if (!elements.dialogue.open) elements.dialogue.showModal();
   }
+  // A distance, pas de QR : personne n'est la pour le photographier.
   function montrerLeCode(cle, texte, consigne) {
     const lien = lienDirect(cle, texte);
-    const svg = svgDuQrCode(lien);
+    const svg = liaison.estADistance() ? '' : svgDuQrCode(lien);
     elements.image.innerHTML = svg;
-    elements.consigne.textContent = svg ? consigne : 'Trop long pour un QR : envoyez le lien.';
+    elements.consigne.textContent = svg || liaison.estADistance() ? consigne : 'Trop long pour un QR : envoyez le lien.';
+    elements.partager.hidden = !navigator.share;
     elements.lien.value = lien;
     elements.copier.textContent = 'Copier le lien';
   }
 
   function montrerLaReconnexion() {
-    elements.explication.textContent = `Vous jouez ${NOM_CAMP[direct.camp]}. Les deux appareils sur le même Wi-Fi, un seul des deux touche « Montrer le QR ».`;
-    elements.inviter.disabled = false;
+    elements.explication.textContent = `Vous jouez ${NOM_CAMP[direct.camp]}. Un seul des deux appareils choisit ci-dessous.`;
+    permettreDInviter(true);
     montrer(['invitation']);
   }
+  const permettreDInviter = (oui) => {
+    elements.inviter.disabled = elements.inviterADistance.disabled = !oui;
+  };
+  // Pendant que l'autre repond, son QR ou son lien est toujours bon : en refaire un l'annulerait.
+  const rouvrir = () => (liaison.attendLAutre() ? montrer(dernieresSections) : montrerLaReconnexion());
 
-  elements.inviter.addEventListener('click', async () => {
-    elements.inviter.disabled = true;
-    montrerLEtat('Autorisez la caméra…');
-    await lecteur.autoriser();
-    const resume = await liaison.inviter();
+  async function inviter(aDistance) {
+    permettreDInviter(false);
+    montrerLEtat(aDistance ? 'Préparation du lien…' : 'Autorisez la caméra…');
+    if (!aDistance) await lecteur.autoriser();
+    const resume = await liaison.inviter(aDistance);
     lecteur.arreter();
     if (!resume) {
       montrerLEtat('Ce navigateur ne sait pas se relier : essayez avec Chrome', 'direct-coupe');
-      elements.inviter.disabled = false;
+      permettreDInviter(true);
       return;
     }
     const invitation = { ...descriptionDeLaPartie(), campDeLInvite: couleurAdverse(direct.camp) };
-    montrerLeCode('direct', ecrireLInvitation(direct.cle, resume, invitation, positionConnueDePartout), lecteur.saitLire() ? '1) L’autre joueur photographie ce QR : KAAH s’ouvre chez lui. 2) Il vous montre son QR : touchez « Scanner sa réponse ».' : '1) L’autre joueur photographie ce QR : KAAH s’ouvre chez lui. 2) Il vous envoie son lien : collez-le ci-dessous.');
-    elements.scanner.hidden = !lecteur.saitLire();
+    const consigne = aDistance ? '1) Envoyez ce lien à l’autre joueur. 2) Il vous en renvoie un : collez-le ci-dessous. Gardez cette page ouverte.' : lecteur.saitLire() ? '1) L’autre joueur photographie ce QR : KAAH s’ouvre chez lui. 2) Il vous montre son QR : touchez « Scanner sa réponse ».' : '1) L’autre joueur photographie ce QR : KAAH s’ouvre chez lui. 2) Il vous envoie son lien : collez-le ci-dessous.';
+    montrerLeCode('direct', ecrireLInvitation(direct.cle, resume, invitation, positionConnueDePartout, aDistance), consigne);
+    elements.scanner.hidden = aDistance || !lecteur.saitLire();
+    elements.noteColle.textContent = aDistance ? 'Collez ici le lien que l’autre vous renvoie.' : 'Sans caméra : collez ici le lien de l’autre.';
+    elements.colle.value = '';
     montrerLEtat('En attente de l’autre appareil');
     montrer(['qr', 'retour']);
-  });
+  }
+  elements.inviter.addEventListener('click', () => inviter(false));
+  elements.inviterADistance.addEventListener('click', () => inviter(true));
+  elements.recommencer.addEventListener('click', montrerLaReconnexion);
+  elements.partager.addEventListener('click', () => navigator.share({ text: elements.lien.value }).catch(() => {})); // refuse : le lien reste a copier
   async function recevoirLaReponse(texte) {
     const morceaux = MOTIF_DU_LIEN_DIRECT.exec(texte);
     const reponse = morceaux?.[1] === 'direct-retour' ? lireLaReponse(morceaux[2]) : null;
@@ -91,7 +107,7 @@ function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPar
   });
   elements.temoin.addEventListener('click', () => {
     if (estRelie() || estFinie()) montrer(['depart']);
-    else montrerLaReconnexion();
+    else rouvrir();
   });
   elements.deconnecter.addEventListener('click', () => {
     elements.dialogue.close();
@@ -114,11 +130,11 @@ function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPar
   const canalDeLaReponse = 'BroadcastChannel' in window ? new BroadcastChannel(CANAL_DE_LA_REPONSE) : null;
   canalDeLaReponse?.addEventListener('message', ({ data }) => direct && !estRelie() && !estFinie() && recevoirLaReponse(data));
 
-  async function repondreALInvitation(resumeDeLAutre) {
+  async function repondreALInvitation(resumeDeLAutre, aDistance) {
     montrerLEtat('Préparation…');
-    const resume = await liaison.repondre(resumeDeLAutre);
+    const resume = await liaison.repondre(resumeDeLAutre, aDistance);
     if (!resume) return montrerLEtat('Ce navigateur ne sait pas se relier : essayez avec Chrome', 'direct-coupe');
-    montrerLeCode('direct-retour', ecrireLaReponse(direct.cle, resume), 'Montrez ce QR à l’autre joueur : il touche « Scanner sa réponse ». Gardez cette page ouverte.');
+    montrerLeCode('direct-retour', ecrireLaReponse(direct.cle, resume), aDistance ? 'Renvoyez ce lien à l’autre joueur : il le colle dans KAAH, et la partie commence. Gardez cette page ouverte.' : 'Montrez ce QR à l’autre joueur : il touche « Scanner sa réponse ». Gardez cette page ouverte.');
     montrerLEtat('En attente de l’autre appareil');
     montrer(['qr']);
   }
@@ -141,6 +157,7 @@ function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPar
   return {
     montrerLEtat,
     montrerLaReconnexion,
+    rouvrir,
     repondreALInvitation,
     choisirLeCamp,
     passerLaReponse: (texte) => canalDeLaReponse?.postMessage(`#direct-retour=${texte}`),

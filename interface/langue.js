@@ -18,7 +18,7 @@ const LANGUES = {
   es: { nom: 'Español', colonne: 2, dictionnaire: TRADUCTION_ESPAGNOL, joueur: 'Jugador_', virguleDecimale: true },
 };
 const ATTRIBUTS_TRADUITS = ['title', 'placeholder', 'aria-label'];
-const ZONES_SANS_TRADUCTION = 'textarea, input, [contenteditable], script, style, #arbre, #commentaires-liste, .aide-corps, .banc-coups';
+const ZONES_SANS_TRADUCTION = 'textarea, input, [contenteditable], script, style, #arbre, #commentaires-liste, .aide-corps, .banc-coups, .message-ecrit';
 const QUESTIONS_DU_NAVIGATEUR = ['alert', 'confirm', 'prompt'];
 
 // Le traducteur de la langue choisie (demarrerLaLangue) ; en francais, jamais appele.

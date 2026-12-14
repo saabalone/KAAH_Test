@@ -5,20 +5,22 @@
 // La page se recharge pour ouvrir une partie, ce qui coupe toute liaison : la partie est donc toujours ouverte AVANT de se relier.
 // Les regles (coup recu legal, rattrapage) : moteur/partie-en-direct.js ; la liaison et la camera : interface/direct-liaison.js ;
 // la boite et le temoin : interface/direct-boite.js ; la partie d'apres : interface/direct-suite.js ;
-// annuler un coup : interface/direct-annulation.js.
+// annuler un coup : interface/direct-annulation.js ; creer la partie, ouvrir un lien recu : interface/direct-invitation.js ;
+// le chat : interface/direct-chat.js.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : tout vient de fichiers charges avant celui-ci.
 
-const CLE_INVITATION_RECUE = 'kaah-direct-invitation'; // sessionStorage : elle survit au rechargement qui ouvre la partie
+const VIBRATION_DE_LA_COUPURE_MS = 300;
 const DELAI_DU_DEPART_MS = 200; // le temps que le dernier message parte avant de couper
 
 // `partie` : celle affichee (interface/saisie.js) ; `direct` : { cle, camp, hote }, ou null si elle n'est pas en direct.
 // `rappels` : { descriptionDeLaPartie() → partie de ecrireLInvitation, ouvrirPartie(id), demarrerLaPartie(partie, direct),
-// confirmer(...) de interface/confirmation.js }.
+// confirmer(...) de interface/confirmation.js, sonnerLeMessage() }.
 function demarrerDirect(elements, partie, direct, rappels) {
   let connecte = false;
   let coupsPartages = 0;
   let enReception = false;
+  let coupure = null; // 'silence', 'coupe'... tant que l'autre n'est pas revenu
   let finPartagee = false;
 
   const arbre = () => partie.obtenirArbre();
@@ -37,6 +39,9 @@ function demarrerDirect(elements, partie, direct, rappels) {
   const { montrerLEtat, montrerLaReconnexion, repondreALInvitation } = boite;
   const nomDeLAutre = () => rappels.descriptionDeLaPartie().joueurs[couleurAdverse(direct.camp)];
 
+  const invitations = demarrerLesInvitations(direct, boite, rappels);
+  const chat = demarrerLeChatEnDirect(elements.chat, { envoyer, nomDeLAutre, sonner: rappels.sonnerLeMessage });
+
   const montrerLEtatRelie = () => montrerLEtat(finie() ? 'Partie finie' : `En direct avec ${nomDeLAutre()} — vous : ${NOM_CAMP[direct.camp]}`, 'direct-connecte');
   const suites = demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtatRelie, nomDeLAutre, finie, estRelie: () => connecte, arreterLesPendules: () => partie.mettreEnPause(true) }, rappels);
 
@@ -44,18 +49,32 @@ function demarrerDirect(elements, partie, direct, rappels) {
   function actualiser() {
     document.body.classList.toggle('mode-direct', !finie());
     boite.montrerLeTemoin(connecte || !finie());
+    chat.actualiser(connecte || !finie(), connecte);
   }
-  function surEtat(etat) {
-    if (etat === 'connecte') return envoyer({ t: 'etat', cle: direct.cle, coups: coupsDeLaPartie(arbre()), fin: laFin(), temps: temps() });
+  // `demande` : l'autre doit renvoyer le sien (apres une coupure qu'il n'a peut-etre pas vue).
+  const envoyerMonEtat = (demande = false) => envoyer({ t: 'etat', cle: direct.cle, coups: coupsDeLaPartie(arbre()), fin: laFin(), temps: temps(), demande });
+  function surEtat(etat, secondes) {
+    if (etat === 'connecte') return envoyerMonEtat();
+    if (etat === 'retour') return envoyerMonEtat(true);
     const etait = connecte;
+    // La suite d'un silence deja annonce : seulement les secondes.
+    if (coupure === 'silence' && etat === 'silence') return finie() || montrerLEtat(texteDuSilence(secondes), 'direct-coupe');
+    coupure = etat === 'echec' ? null : etat; // un echec : ils n'ont jamais ete relies
     connecte = false;
     actualiserLePlateau();
     actualiser();
     if (finie()) return montrerLEtat('Partie finie');
     partie.mettreEnPause(true);
-    montrerLEtat(etat === 'deconnecte' ? 'Déconnecté : touchez ici pour se relier' : etait || etat === 'coupe' ? 'Coupé : touchez ici pour se relier' : 'Les deux appareils ne se trouvent pas', 'direct-coupe');
+    expliquerLaPause(etat);
+    if (etat === 'silence') {
+      navigator.vibrate?.(VIBRATION_DE_LA_COUPURE_MS);
+      return montrerLEtat(texteDuSilence(secondes), 'direct-coupe');
+    }
+    montrerLEtat(etat === 'deconnecte' ? 'Déconnecté : touchez ici pour se relier' : etait || etat === 'coupe' ? 'Coupé : touchez ici pour se relier' : liaison.estADistance() ? 'Liaison bloquée : essayez un autre réseau, ou la Correspondance' : 'Les deux appareils ne se trouvent pas', 'direct-coupe');
     if (etat === 'echec') montrerLaReconnexion();
   }
+  const expliquerLaPause = (etat) => PAUSES_DU_DIRECT[etat] && partie.expliquerLaPause(...PAUSES_DU_DIRECT[etat](nomDeLAutre()));
+  const texteDuSilence = (secondes) => (navigator.onLine ? `Plus de nouvelles de ${nomDeLAutre()} depuis ${secondes} s` : `Votre appareil n’a plus de réseau (${secondes} s)`);
   async function deconnecter() {
     envoyer({ t: 'depart' });
     await new Promise((parti) => setTimeout(parti, DELAI_DU_DEPART_MS));
@@ -72,6 +91,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
     montrerLEtat(`Désaccord : ${erreur}`, 'direct-coupe');
     connecte = false;
     actualiserLePlateau();
+    actualiser();
   }
   function recevoir(action) {
     enReception = true;
@@ -112,13 +132,19 @@ function demarrerDirect(elements, partie, direct, rappels) {
     partie.mettreEnPause(true);
     actualiserLePlateau();
     actualiser();
+    if (coupure) expliquerLaPause('retour');
+    coupure = null;
     montrerLEtatRelie();
     // Aussi l'Aide et Mes parties, que KAAH ouvre au demarrage selon le profil : on est la pour jouer.
     for (const ouvert of document.querySelectorAll('dialog[open]')) ouvert.close();
   }
 
   function surMessage(message) {
-    if (message.t === 'etat') return accorderLesParties(message);
+    if (message.t === 'etat') {
+      if (message.demande) envoyerMonEtat();
+      return accorderLesParties(message);
+    }
+    if (message.t === 'chat') return chat.recevoir(message);
     if (!connecte) return;
     if (message.t === 'coup') {
       if (finie()) return;
@@ -166,29 +192,6 @@ function demarrerDirect(elements, partie, direct, rappels) {
     montrerLEtat('Partie finie', 'direct-connecte');
   }
 
-  // Un lien ouvert avec la page (lireLeLienDirect) : l'invitation de l'autre joueur, ou sa reponse.
-  function ouvrirLeLien({ cle, texte }) {
-    if (cle === 'direct-retour') {
-      boite.passerLaReponse(texte);
-      return window.alert('Réponse transmise : fermez cette page et revenez à celle de KAAH qui montrait le QR.');
-    }
-    const invitation = lireLInvitation(texte, positionConnueDePartout);
-    if (!invitation) return window.alert('Ce lien de partie en direct est abîmé, ou d’une autre version de KAAH : mettez les deux appareils à jour.');
-    const existante = listerPartiesEnregistrees().filter(({ donnees }) => donnees?.Direct?.cle === invitation.cle).at(-1);
-    if (existante && existante.donnees.Direct.camp !== invitation.partie.campDeLInvite) return window.alert('Ce lien vient de cet appareil : il est pour l’autre joueur, à ouvrir sur SON appareil.');
-    if (!existante && !invitation.partie.position) return window.alert(`Variante « ${invitation.partie.nom} » inconnue de cet appareil : mettez KAAH à jour.`);
-    if (direct?.cle === invitation.cle) return repondreALInvitation(invitation.connexion);
-    sessionStorage.setItem(CLE_INVITATION_RECUE, JSON.stringify({ cle: invitation.cle, connexion: invitation.connexion }));
-    if (existante) rappels.ouvrirPartie(existante.id);
-    else rappels.demarrerLaPartie(invitation.partie, { cle: invitation.cle, camp: invitation.partie.campDeLInvite, hote: false });
-  }
-
-  // Nouvelle partie > En direct… `laPartie` : celle de l'invitation, sans campDeLInvite.
-  function creer(laPartie) {
-    if (!liaisonDirectePossible()) return window.alert('Ce navigateur ne sait pas relier deux appareils : essayez avec Chrome.');
-    boite.choisirLeCamp((camp) => rappels.demarrerLaPartie(laPartie, { cle: nouvelleCleDeDirect(), camp, hote: true }));
-  }
-
   function reprendre() {
     actualiser();
     if (finie()) return;
@@ -200,7 +203,8 @@ function demarrerDirect(elements, partie, direct, rappels) {
     partie.definirSurPause((enPause) => suites.enchaine() || envoyer({ t: 'pause', enPause, temps: temps() }));
     partie.definirClicSurPendule(() => {
       if (connecte || finie()) return false;
-      montrerLaReconnexion();
+      // Pendant un silence, refaire les QR couperait une liaison qui peut encore revenir.
+      if (coupure !== 'silence') boite.rouvrir();
       return true;
     });
     partie.definirFinPermise((camp) => camp === direct.camp || finie());
@@ -217,11 +221,10 @@ function demarrerDirect(elements, partie, direct, rappels) {
     // Une partie qui suit (Revanche...) : deja relies, l'autre appareil finit seulement d'ouvrir la sienne (saab, 2026-12-13 : « la
     // fenêtre "Montrer le QR" s'affiche inutilement »).
     if (liaison.estOuverte()) return connecte || montrerLEtat('En attente de l’autre appareil');
-    const recue = JSON.parse(sessionStorage.getItem(CLE_INVITATION_RECUE) ?? 'null');
-    sessionStorage.removeItem(CLE_INVITATION_RECUE);
-    if (recue?.cle === direct.cle) repondreALInvitation(recue.connexion);
+    const recue = invitations.prendreLInvitationRecue();
+    if (recue?.cle === direct.cle) repondreALInvitation(recue.connexion, recue.aDistance);
     else if (direct.hote) montrerLaReconnexion();
   }
 
-  return { creer, surChangement, proposerLaSuite: suites.proposer, ouvrirLeLien, reprendre: () => direct && reprendre() };
+  return { creer: invitations.creer, surChangement, proposerLaSuite: suites.proposer, ouvrirLeLien: invitations.ouvrirLeLien, reprendre: () => direct && reprendre() };
 }

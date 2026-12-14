@@ -6290,6 +6290,32 @@ body.mode-direct :is(#panneau-conseils, #fleches-conseils, #fleches-menaces, #re
 :is(.etat-direct, .temoin-direct).direct-connecte { background: #1f7a3a; color: #ffffff; }
 :is(.etat-direct, .temoin-direct).direct-coupe { background: #c96a00; color: #ffffff; }
 .temoin-direct.direct-connecte::after { content: '  ✕'; }
+.choix-direct { margin: 8px 0; padding: 8px; border: 2px solid; border-radius: 8px; }
+.choix-direct h3 { margin: 0; font-size: 16px; text-transform: none; }
+.choix-direct p { margin: 4px 0 6px; }
+.choix-sans-internet { border-color: #2fa35a; }
+.choix-sans-internet h3 { color: #7ddc9a; }
+.choix-avec-internet { border-color: #4a90d9; }
+.choix-avec-internet h3 { color: #8cc4ff; }
+.ligne-direct { display: flex; position: relative; flex: 0 0 auto; }
+.ligne-direct .temoin-direct { flex: 1 1 auto; min-width: 0; }
+.bouton-chat-direct { flex: 0 0 auto; min-width: 44px; padding: 2px 8px; border: 0; border-left: 1px solid #000000; background: #1f7a3a; color: #ffffff; font: bold 13px sans-serif; }
+.bouton-chat-direct.chat-coupe { background: #4a4a4a; }
+.bouton-chat-direct.chat-non-lu { background: #c96a00; }
+/* Par-dessus la position et le nom de la partie, pas par-dessus le plateau, et sans rien deplacer. */
+.annonce-chat { position: absolute; top: 100%; left: 0; right: 0; z-index: 30; padding: 5px 8px; background: #ffe9a8; color: #1a1a1a; font: 15px sans-serif; text-align: center; cursor: pointer; }
+.annonce-chat .message-direct { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.message-direct { overflow-wrap: anywhere; }
+.messages-chat { min-height: 60px; max-height: 35vh; overflow-y: auto; margin-bottom: 6px; padding: 4px 6px; background: #2b2b2b; border-radius: 4px; font-size: 14px; }
+.messages-chat .message-direct { cursor: copy; user-select: text; -webkit-user-select: text; }
+.note-chat { margin: 0 0 6px; }
+.messages-chat i { color: #7ddc9a; }
+.messages-chat .message-recu { color: #ffe9a8; }
+.phrases-chat { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.phrases-chat .bouton-dialogue { width: auto; flex: 1 1 auto; margin: 0; }
+.ligne-chat { display: flex; gap: 4px; margin-bottom: 6px; }
+.ligne-chat .bouton-dialogue { width: auto; flex: 0 0 auto; margin: 0; }
+.champ-chat { flex: 1 1 auto; min-width: 0; height: var(--hauteur-commande); box-sizing: border-box; background: #2b2b2b; color: #e8e8e8; border: 1px solid #666666; font-size: 16px; }
 .bouton-direct-vert { background: #1f7a3a; color: #ffffff; }
 .video-direct { width: 100%; max-height: 45vh; }
 .lien-direct { width: 100%; box-sizing: border-box; background: #2b2b2b; color: #e8e8e8; font-size: 12px; }

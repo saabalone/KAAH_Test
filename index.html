@@ -853,12 +853,24 @@
     <button class="bouton-dialogue bouton-fermer-qr" type="button">Fermer</button>
   </dialog>
 
+  <!-- Le chat d'une partie en direct (interface/direct-chat.js). -->
+  <dialog id="dialogue-chat" class="dialogue">
+    <h2>Messages</h2>
+    <div id="messages-chat" class="messages-chat"></div>
+    <p class="note-reglages note-chat">Touchez un message pour le copier, et le traduire ailleurs.</p>
+    <div id="phrases-chat" class="phrases-chat"></div>
+    <div class="ligne-chat">
+      <input id="champ-chat" class="champ-chat" type="text" autocomplete="off" enterkeyhint="send" title="Votre message, 200 caractères au plus ; Entrée l'envoie">
+      <button id="bouton-envoyer-chat" class="bouton-dialogue bouton-direct-vert" type="button" title="Envoie ce message à l'autre joueur">Envoyer</button>
+    </div>
+    <button id="bouton-fermer-chat" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
+  </dialog>
   <!-- Une partie en direct sur deux appareils (saab, 2026-12-13) : interface/direct-boite.js. -->
   <dialog id="dialogue-direct" class="dialogue">
     <h2>Partie en direct</h2>
     <p id="etat-direct" class="etat-direct"></p>
     <div id="creation-direct" hidden>
-      <p class="note-reglages">Chacun son appareil, chacun son camp.<br>Les deux appareils sur le même Wi-Fi.</p>
+      <p class="note-reglages">Chacun son appareil, chacun son camp.<br>Dans la même pièce, ou chacun chez soi.</p>
       <p>Vous jouez :</p>
       <div class="boutons-dialogue-cote-a-cote">
         <button id="bouton-direct-noir" class="bouton-dialogue" type="button" title="Vous jouez Noir sur cet appareil ; l'autre joueur aura Blanc">Noir</button>
@@ -868,21 +880,34 @@
     </div>
     <div id="invitation-direct" hidden>
       <p id="explication-direct" class="note-reglages"></p>
+      <!-- Deux cadres (saab, 2026-12-14 : « il faut bien séparer et montrer que un btn est sans internet et l'autre avec »). -->
+      <section class="choix-direct choix-sans-internet">
+      <h3>📶 Sans internet</h3>
+      <p>Dans la même pièce, sur le même Wi-Fi.</p>
       <p class="note-reglages">La caméra sert à lire le QR de l'autre.<br>Sans elle, les appareils ne se trouvent pas toujours.<br>Aucune image n'est envoyée.</p>
-      <button id="bouton-direct-inviter" class="bouton-dialogue bouton-direct-vert" type="button" title="Autorise la caméra, puis montre le QR à faire photographier par l'autre joueur">Montrer le QR</button>
+      <button id="bouton-direct-inviter" class="bouton-dialogue bouton-direct-vert" type="button" title="Autorise la caméra, puis montre le QR à faire photographier par l'autre joueur">Montrer le QR (sans internet)</button>
+      </section>
+      <section class="choix-direct choix-avec-internet">
+      <h3>🌐 Avec internet</h3>
+      <p>À distance, chacun chez soi.</p>
+      <p class="note-reglages">Par deux liens, envoyés par message.<br>Un service public (Cloudflare, Google) donne à chaque appareil son adresse internet.<br>Les coups et les messages ne passent pas par lui.</p>
+      <button id="bouton-direct-distance" class="bouton-dialogue bouton-direct-vert" type="button" title="Prépare un lien à envoyer à un joueur qui est ailleurs ; il vous en renvoie un, à coller ici">Préparer le lien (avec internet)</button>
+      </section>
     </div>
     <div id="qr-direct" hidden>
       <div id="image-direct" class="contenu-qr"></div>
       <p id="consigne-direct" class="note-reglages"></p>
       <div class="boutons-dialogue-cote-a-cote">
         <button id="bouton-direct-copier" class="bouton-dialogue" type="button" title="Le même lien que le QR, à envoyer par message à l'autre joueur">Copier le lien</button>
+        <button id="bouton-direct-partager" class="bouton-dialogue" type="button" title="Envoie le lien avec une application de cet appareil : SMS, courriel…">Partager le lien</button>
+        <button id="bouton-direct-recommencer" class="bouton-dialogue" type="button" title="Abandonne ce lien et revient au choix : même pièce ou à distance">Recommencer</button>
       </div>
       <textarea id="lien-direct" class="lien-direct" rows="2" readonly title="Le lien du QR"></textarea>
     </div>
     <div id="retour-direct" hidden>
       <button id="bouton-direct-scanner" class="bouton-dialogue bouton-direct-vert" type="button" title="Lit avec la caméra le QR que l'autre joueur vous montre">Scanner sa réponse</button>
       <div id="cadre-video-direct" hidden><video id="video-direct" class="video-direct" muted playsinline></video></div>
-      <p class="note-reglages">Sans caméra : collez ici le lien de l'autre.</p>
+      <p id="note-colle-direct" class="note-reglages"></p>
       <textarea id="colle-direct" class="lien-direct" rows="2" spellcheck="false" autocomplete="off" title="Le lien envoyé par l'autre joueur"></textarea>
       <button id="bouton-direct-connecter" class="bouton-dialogue" type="button" title="Relie les deux appareils avec le lien collé">Connecter</button>
     </div>
@@ -1426,24 +1451,37 @@
       <summary data-icones="bouton-nouvelle-partie">Partie en direct, sur deux appareils</summary>
       <details id="aide-direct-relier" class="aide-point">
         <summary><span>Relier les deux appareils</span></summary>
-        <p>Deux téléphones, ou un téléphone et un PC, dans la même pièce.<br>
+        <p>Deux téléphones, ou un téléphone et un PC, dans la même pièce. À distance : rubrique suivante.<br>
           Le coup joué sur l’un apparaît sur l’autre.<br>
           Il faut <b>Chrome</b> et le <b>même Wi-Fi</b> sur les deux ; Opera ne sait pas se relier.</p>
         <p>1) <b>Nouvelle partie</b> : choisissez la variante, les noms, les pendules, puis <b>En direct…</b> et votre camp.<br>
-          2) <b>Montrer le QR</b> : l’autre joueur le photographie, KAAH s’ouvre chez lui.<br>
+          2) <b>Montrer le QR (sans internet)</b> : l’autre joueur le photographie, KAAH s’ouvre chez lui.<br>
           Le téléphone demande avec quoi ouvrir le lien ? Choisissez KAAH ou Chrome, pas Opera.<br>
           3) Il vous montre son QR : touchez <b>Scanner sa réponse</b>.<br>
           4) Touchez une pendule : elles partent sur les deux.</p>
         <p>Avec un PC, créez la partie sur le téléphone : c’est lui qui scanne le mieux.</p>
+      </details>
+      <details id="aide-direct-distance" class="aide-point">
+        <summary><span>Jouer à distance, chacun chez soi</span></summary>
+        <p>Par internet : le Wi-Fi de chacun, ou les données mobiles (4G, 5G). Il faut <b>Chrome</b> sur les deux appareils.</p>
+        <p>1) <b>Nouvelle partie</b>, <b>En direct…</b>, votre camp, puis <b>Préparer le lien (avec internet)</b>.<br>
+          2) <b>Copier le lien</b> ou <b>Partager le lien</b> : envoyez-le par message à l’autre joueur.<br>
+          3) Il l’ouvre : KAAH prépare un deuxième lien, qu’il vous renvoie.<br>
+          4) Collez-le, puis <b>Connecter</b>.</p>
+        <p>Gardez KAAH ouvert sur les deux appareils jusqu’à la connexion : un lien ne sert qu’une fois.<br>
+          Boîte fermée par erreur ? Touchez le cadre « En attente… » en haut : le lien est toujours là.</p>
+        <p><b>Liaison bloquée</b> : certains réseaux refusent. Essayez un autre Wi-Fi ou les données mobiles, sinon la Correspondance.</p>
+        <p><b>Un service public</b> (Cloudflare, Google) dit à chaque appareil son adresse internet. Il ne voit ni les coups, ni les messages.<br>
+          Cette adresse est dans le lien : envoyez-le à l’autre joueur seulement, pas sur un forum.</p>
       </details>
       <details id="aide-direct-wifi" class="aide-point">
         <summary><span>Le Wi-Fi et internet, ce n’est pas pareil</span></summary>
         <p>Le <b>Wi-Fi</b> relie les appareils de la maison entre eux, par la box.<br>
           <b>Internet</b> relie la box au reste du monde.<br>
           On peut donc avoir le Wi-Fi sans internet : la box est allumée, mais la ligne est en panne.</p>
-        <p><b>Pendant la partie</b>, seul le Wi-Fi sert : les coups vont d’un appareil à l’autre, sans passer par internet.<br>
+        <p><b>Dans la même pièce</b>, seul le Wi-Fi sert pendant la partie : les coups vont d’un appareil à l’autre, sans passer par internet.<br>
           Si internet tombe, la partie continue ; si le Wi-Fi tombe, elle s’arrête, et se reprend en se reliant.<br>
-          Les données mobiles (4G, 5G) sont internet, pas le Wi-Fi : elles ne suffisent pas.</p>
+          Les données mobiles (4G, 5G) sont internet, pas le Wi-Fi : elles servent pour jouer à distance.</p>
         <p><b>Internet sert avant</b> : pour ouvrir KAAH la première fois sur chaque appareil, et pour envoyer un lien par message.</p>
         <p><b>Pas de box</b> : un téléphone peut faire le Wi-Fi (son <b>partage de connexion</b>), l’autre appareil s’y connecte. Pas encore essayé : dites si ça marche.</p>
       </details>
@@ -1457,6 +1495,18 @@
         <summary><span>Pendant la partie</span></summary>
         <p>Chacun ne joue que son camp, avec ses couleurs et son sens de plateau.<br>
           Les Conseils, les Menaces, le Solveur et les machines sont bloqués jusqu’à la fin.</p>
+      </details>
+      <details id="aide-direct-chat" class="aide-point">
+        <summary><span>Écrire à l’autre joueur : 💬</span></summary>
+        <p>Le bouton <b>💬</b> est en haut, à côté du cadre « En direct avec… ».<br>
+          <b>Une phrase toute prête</b> part en un toucher ; l’autre la lit dans sa langue.<br>
+          <b>La ligne du bas</b> sert à écrire autre chose ; ce texte n’est pas traduit.<br>
+          Pour le traduire ailleurs : touchez le message dans la liste, il est <b>copié</b>.</p>
+        <p>Le message reçu s’affiche quelques secondes en haut : touchez-le pour répondre.<br>
+          Le bouton orange compte les messages pas encore lus.<br>
+          Le son se coupe dans <b>Sons</b> : « Message (en direct) ».</p>
+        <p>Pendant une coupure, on relit les messages, mais on ne peut pas écrire.<br>
+          Rien n’est gardé : les messages s’effacent quand on ferme KAAH.</p>
       </details>
       <details id="aide-direct-annuler-nulle" class="aide-point">
         <summary><span>Annuler un coup, proposer nulle</span></summary>
@@ -1473,7 +1523,9 @@
         <summary><span>Le cadre vert ou orange : déconnecter, reprendre</span></summary>
         <p><b>Le cadre « En direct avec… »</b>, en haut : vert, vous êtes reliés ; orange, la liaison est coupée.<br>
           Vert, touchez-le pour <b>Déconnecter</b> ou <b>Fermer KAAH</b>.<br>
-          Orange, touchez-le pour refaire les QR : la partie reprend où elle en était, pendules comprises.</p>
+          Orange, touchez-le pour refaire les QR ou les liens : la partie reprend où elle en était, pendules comprises.</p>
+        <p><b>Coupure</b> : sans nouvelles de l’autre pendant 6 secondes, KAAH le dit et met les pendules en pause ; c’est écrit aussi dans le vert de la pause.<br>
+          Souvent, la liaison revient toute seule : le cadre repasse au vert, touchez une pendule pour reprendre.</p>
       </details>
     </details>
 
@@ -4693,7 +4745,7 @@
         <button id="bouton-np-variantes" class="bouton-dialogue" type="button" title="Choisir une autre position de départ parmi les variantes">Variante…</button>
         <button id="bouton-np-puzzles" class="bouton-dialogue" type="button" title="Choisir un puzzle">PZL…</button>
         <button id="bouton-np-correspondance" class="bouton-dialogue" type="button" title="Jouer à distance en s'envoyant des codes KAA1">Correspondance…</button>
-        <button id="bouton-np-direct" class="bouton-dialogue" type="button" title="Jouer cette partie sur deux appareils à la fois, chacun le sien, dans la même pièce : les coups passent tout seuls">En direct…</button>
+        <button id="bouton-np-direct" class="bouton-dialogue" type="button" title="Jouer cette partie sur deux appareils à la fois, chacun le sien, dans la même pièce ou à distance : les coups passent tout seuls">En direct…</button>
       </div>
     </div>
     <!-- Le type de la partie (saab, 2026-10-30 : « mettre le choix du type directement dans Nouvelle partie, et
@@ -5039,7 +5091,12 @@
            avec de la marge (choix de saab), pour ne jamais la confondre avec
            un clic sur "Depart" dans la Sequence. -->
       <!-- Partie en direct : reliee ou non (interface/direct-boite.js). -->
+      <div class="ligne-direct">
       <button id="temoin-direct" class="temoin-direct" type="button" hidden title="Partie en direct : reliée à l'autre appareil ou non ; touchez pour la relier, la déconnecter ou fermer KAAH"></button>
+      <!-- Le chat (interface/direct-chat.js). -->
+      <button id="bouton-chat-direct" class="bouton-chat-direct" type="button" hidden title="Écrire à l'autre joueur, ou relire ses messages ; le nombre : ceux que vous n'avez pas lus">💬</button>
+      <div id="annonce-chat" class="annonce-chat" role="button" hidden title="Message de l'autre joueur : touchez pour répondre"></div>
+      </div>
       <div id="position-copiable" title="Copier la position en notation compressée"></div>
       <!-- Le nom de la partie active, EXACTEMENT comme KAAWA l'ecrirait
            (voir moteur/nom-partie.js) — saab a signale ne voir aucune
@@ -5659,10 +5716,14 @@
   <script src="./interface/qr-lien.js"></script>
   <script src="./moteur/connexion-directe.js"></script>
   <script src="./moteur/partie-en-direct.js"></script>
+  <script src="./interface/direct-veille.js"></script>
   <script src="./interface/direct-liaison.js"></script>
+  <script src="./interface/direct-camera.js"></script>
   <script src="./interface/direct-boite.js"></script>
   <script src="./interface/direct-suite.js"></script>
   <script src="./interface/direct-annulation.js"></script>
+  <script src="./interface/direct-invitation.js"></script>
+  <script src="./interface/direct-chat.js"></script>
   <script src="./interface/direct.js"></script>
   <script src="./interface/rencontre-recue.js"></script>
   <script src="./interface/tournoi-machines.js"></script>
@@ -8171,6 +8232,10 @@
         invitation: document.getElementById('invitation-direct'),
         explication: document.getElementById('explication-direct'),
         inviter: document.getElementById('bouton-direct-inviter'),
+        inviterADistance: document.getElementById('bouton-direct-distance'),
+        partager: document.getElementById('bouton-direct-partager'),
+        recommencer: document.getElementById('bouton-direct-recommencer'),
+        noteColle: document.getElementById('note-colle-direct'),
         qr: document.getElementById('qr-direct'),
         image: document.getElementById('image-direct'),
         consigne: document.getElementById('consigne-direct'),
@@ -8186,6 +8251,16 @@
         deconnecter: document.getElementById('bouton-direct-deconnecter'),
         quitter: document.getElementById('bouton-direct-quitter'),
         fermer: document.getElementById('bouton-fermer-direct'),
+        chat: {
+          bouton: document.getElementById('bouton-chat-direct'),
+          annonce: document.getElementById('annonce-chat'),
+          dialogue: document.getElementById('dialogue-chat'),
+          messages: document.getElementById('messages-chat'),
+          phrases: document.getElementById('phrases-chat'),
+          champ: document.getElementById('champ-chat'),
+          envoyer: document.getElementById('bouton-envoyer-chat'),
+          fermer: document.getElementById('bouton-fermer-chat'),
+        },
       },
       partie,
       directActif,
@@ -8206,6 +8281,7 @@
           ouvrir();
         },
         confirmer: confirmation.demander,
+        sonnerLeMessage: () => sons.jouer('message'),
       }
     );
     // Gardee des maintenant : une page rechargee avant le 1er coup doit retrouver la meme partie que l'autre appareil.
