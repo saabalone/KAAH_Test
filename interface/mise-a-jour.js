@@ -10,10 +10,15 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : NOM_VERSION_KAAH_TEST
 // (version.js) vient d'un fichier charge avant celui-ci.
 
+const DELAI_DE_SON_ETAT_MS = 5000;
+const DELAI_DE_CHARGEMENT_MS = 5 * 60 * 1000; // quelques Mo, sur une 4G lente
+
 // Ce que repond un service worker a un message ('etat' ou 'charger', voir
-// service-worker.js).
-function demanderAuServiceWorker(travailleur, message) {
+// service-worker.js) ; null s'il ne repond pas a temps (un telephone peut l'avoir arrete, ou remplace) : le bouton Nouvelle
+// version n'attend jamais pour toujours (saab, 2026-12-14 : « parfois l'appui ne lance rien »).
+function demanderAuServiceWorker(travailleur, message, delaiMs) {
   return new Promise((resoudre) => {
+    setTimeout(() => resoudre(null), delaiMs);
     const canal = new MessageChannel();
     canal.port1.onmessage = (evenement) => resoudre(evenement.data);
     travailleur.postMessage(message, [canal.port2]);
@@ -54,32 +59,34 @@ function travailleurPourCharger(enregistrement) {
 // 'charger' : il les redemande au serveur, jamais a un cache) — l'appareil a alors les fichiers de la version du
 // site. Seuls les fichiers de l'application changent : les parties, profils et reglages (stockage du navigateur)
 // ne sont pas touches ; rien n'est desinscrit, KAAH reste installe meme si le chargement echoue.
-async function forcerLeChargement({ signaler, recharger }) {
+async function forcerLeChargement({ signaler, echouer, recharger }) {
   signaler('Chargement forcé de la nouvelle version…');
   try {
     const enregistrement = await navigator.serviceWorker.getRegistration();
     if (!enregistrement) throw new Error('KAAH n\'est pas installé');
     await enregistrement.update().catch(() => {});
-    const reponse = await demanderAuServiceWorker(await travailleurPourCharger(enregistrement), 'charger');
-    if (reponse.erreur) return signaler(`Chargement impossible (${reponse.erreur}) : réessayez avec internet.`);
+    const reponse = await demanderAuServiceWorker(await travailleurPourCharger(enregistrement), 'charger', DELAI_DE_CHARGEMENT_MS);
+    if (!reponse) throw new Error('pas de réponse');
+    if (reponse.erreur) return echouer(`Chargement impossible (${reponse.erreur}) : réessayez avec internet.`);
     recharger();
   } catch (erreur) {
-    signaler(`Chargement impossible (${erreur?.message ?? erreur}) : réessayez avec internet.`);
+    echouer(`Chargement impossible (${erreur?.message ?? erreur}) : réessayez avec internet.`);
   }
 }
 
 // `enregistrement` : celui de service-worker.js ; `proposer(version, tailleMo,
 // charger)` (tailleMo : son poids, null s'il n'est pas connu) : demande l'accord (index.html, boite de confirmation) et appelle charger()
-// s'il est donne ; `signaler(texte)` : un message pendant le chargement ;
-// `recharger()` : la page, une fois la nouvelle version prete. Renvoie { verifier } : regarder tout de
-// suite (le bouton Nouvelle version).
-function surveillerLesMisesAJour(enregistrement, { proposer, signaler, recharger }) {
+// s'il est donne ; `signaler(texte)` : un message pendant le chargement ; `echouer(texte)` : il a echoue ;
+// `recharger()` : la page, une fois la nouvelle version prete. Renvoie { verifier, chercher } : regarder ce que l'appareil a
+// deja ; aller voir sur le site (le bouton Nouvelle version), vrai si le site a repondu.
+function surveillerLesMisesAJour(enregistrement, { proposer, signaler, echouer, recharger }) {
   let dejaProposee = null; // une seule proposition par version et par lancement
 
-  async function charger(travailleur) {
+  async function charger() {
     signaler('Chargement de la nouvelle version…');
-    const reponse = await demanderAuServiceWorker(travailleur, 'charger');
-    if (reponse.erreur) return signaler(`Chargement impossible (${reponse.erreur}) : la version actuelle reste en place.`);
+    // Celui d'a present : entre la question et la reponse, une version plus recente a pu prendre la place.
+    const reponse = (await demanderAuServiceWorker(enregistrement.waiting ?? enregistrement.active, 'charger', DELAI_DE_CHARGEMENT_MS)) ?? { erreur: 'pas de réponse' };
+    if (reponse.erreur) return echouer(`Chargement impossible (${reponse.erreur}) : la version actuelle reste en place.`);
     recharger();
   }
 
@@ -88,11 +95,13 @@ function surveillerLesMisesAJour(enregistrement, { proposer, signaler, recharger
   async function verifier() {
     const candidat = enregistrement.waiting ?? enregistrement.active;
     if (!candidat) return;
-    const { version, complet, tailleMo = null } = await demanderAuServiceWorker(candidat, 'etat');
+    const etat = await demanderAuServiceWorker(candidat, 'etat', DELAI_DE_SON_ETAT_MS);
+    if (!etat) return;
+    const { version, complet, tailleMo = null } = etat;
     const aCharger = enregistrement.waiting ? !complet || version !== NOM_VERSION_KAAH_TEST : !complet;
     if (!aCharger || dejaProposee === version) return;
     dejaProposee = version;
-    proposer(version, tailleMo, () => charger(candidat));
+    proposer(version, tailleMo, charger);
   }
 
   enregistrement.addEventListener('updatefound', () => {
@@ -102,5 +111,13 @@ function surveillerLesMisesAJour(enregistrement, { proposer, signaler, recharger
     });
   });
   verifier();
-  return { verifier };
+
+  async function chercher() {
+    const repondu = await enregistrement.update().then(() => true, () => false);
+    // Une version qui s'installe encore : la regarder une fois installee.
+    if (enregistrement.installing) await travailleurPourCharger(enregistrement).catch(() => {});
+    await verifier();
+    return repondu;
+  }
+  return { verifier, chercher };
 }

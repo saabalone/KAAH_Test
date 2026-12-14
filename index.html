@@ -1487,6 +1487,8 @@
         <p>Gardez KAAH ouvert en attendant l’autre joueur.<br>
           Boîte fermée par erreur ? Touchez le cadre « En attente… » en haut : le lien est toujours là.</p>
         <p><b>Relais injoignable</b> : internet manque, ou le relais ne répond pas. KAAH réessaie tout seul.</p>
+        <p><b>Internet marche en 4G, mais pas dans KAAH ?</b> Le téléphone l’interdit peut-être à Chrome.<br>
+          Android : appui long sur l’icône de Chrome, <b>Infos sur l’appli</b>, <b>Données mobiles</b>, et autorisez-les.</p>
         <p><b>Le relais</b> de KAAH passe les coups et les messages d’un appareil à l’autre. Ils sont chiffrés : il ne peut pas les lire, et ne garde rien.<br>
           La clé est dans le lien : envoyez-le à l’autre joueur seulement, pas sur un forum.</p>
       </details>
@@ -3760,6 +3762,8 @@
           <b>« Installer KAAH »</b> : il n'est pas encore installé.</p>
         <p>Touchez-le : KAAH demande s'il faut la <b>charger</b> (quelques Mo).<br>
           Non : la version actuelle reste, hors ligne comme avant.<br>
+          <b>Orange</b>, « Recherche… » ou « Chargement… » : KAAH travaille, attendez sa réponse.<br>
+          Un lien de partie trop récent pour votre KAAH ? Il propose <b>Nouvelle version</b> : chargez-la, puis retouchez le lien.<br>
           L'Aide s'ouvre à chaque lancement : on le voit tout de suite.</p>
       </details>
       <details class="aide-point">
@@ -8361,6 +8365,13 @@
           if (nomsJoueurs.nommer(camp, nomJoueurAutorise(nom) || NOMS_PAR_DEFAUT[camp])) sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
         },
         definirNomsPermis: nomsJoueurs.definirOuverturePermise,
+        // Un lien que ce KAAH ne sait pas lire : le bouton Nouvelle version de l'Aide, sans avoir a l'y chercher (saab,
+        // 2026-12-14 : son Opera etait reste en v60). Pas installe (double-clic, ou premiere visite) : rien a charger,
+        // le dire seulement.
+        proposerLaNouvelleVersion: (message) =>
+          !navigator.serviceWorker?.controller
+            ? window.alert(message)
+            : confirmation.demander(message, () => boutonNouvelleVersion.click(), 'Nouvelle version', { texte: 'Fermer' }, { confirmerVert: true, titreConfirmer: 'Cherche la nouvelle version de KAAH sur le site, et demande avant de la charger' }),
         montrerLeLienAilleurs: demarrerLeLienAilleurs({
           dialogue: document.getElementById('dialogue-lien-ailleurs'),
           etapes: document.getElementById('etapes-lien-ailleurs'),
@@ -9255,16 +9266,27 @@
     // page Aide, pour voir chaque fois si on est à jour, et aussi pour ceux qui ne connaissent [pas] ») :
     // l'Aide s'ouvre seule au lancement (interface/aide.js) ; le bouton, vert s'il y a une nouvelle version.
     const TEXTES_DU_BOUTON_DE_VERSION = { installer: 'Installer KAAH', nouvelle: 'Nouvelle version !', aJour: 'À jour ✓' };
+    const TEXTE_DU_BOUTON_SANS_ETAT = 'Nouvelle version';
+    let etatDeLaVersion = null; // null : on n'en sait rien (sans internet)
     function montrerLEtatDeLaVersion(etat) {
-      boutonNouvelleVersion.textContent = TEXTES_DU_BOUTON_DE_VERSION[etat];
+      etatDeLaVersion = etat;
       boutonNouvelleVersion.classList.toggle('bouton-a-faire', etat === 'nouvelle');
-      marquerLaVersionEnCours(false);
+      marquerLaVersionEnCours(null);
     }
     // En orange tant que KAAH travaille (saab, 2026-10-28 : « il faudra passer en orange dès qu'on clic 'Nouvelle
     // version' pour savoir que c'est en cours ») : la recherche, le chargement, l'installation ; un etat final
-    // (montrerLEtatDeLaVersion) ou une reponse l'enleve.
-    function marquerLaVersionEnCours(enCours) {
-      boutonNouvelleVersion.classList.toggle('bouton-en-cours', enCours);
+    // (montrerLEtatDeLaVersion) ou une reponse l'enleve. Ecrit DANS le bouton (saab, 2026-12-14 : « parfois l'appui ne lance
+    // rien [...] rien ne l'indique ») : le bandeau reste cache derriere l'Aide ouverte. `texte` : null, rien en cours.
+    const RECHERCHE_DE_VERSION = 'Recherche…';
+    const CHARGEMENT_DE_VERSION = 'Chargement…';
+    function marquerLaVersionEnCours(texte) {
+      boutonNouvelleVersion.classList.toggle('bouton-en-cours', texte !== null);
+      boutonNouvelleVersion.textContent = texte ?? TEXTES_DU_BOUTON_DE_VERSION[etatDeLaVersion] ?? TEXTE_DU_BOUTON_SANS_ETAT;
+    }
+    function direLEchecDuChargement(texte) {
+      bandeauDeMiseAJour(null);
+      marquerLaVersionEnCours(null);
+      window.alert(texte);
     }
     function installationDejaProposee() {
       try {
@@ -9294,7 +9316,7 @@
         // Ses mises a la ligne (saab, 2026-10-16) : styles.css, #message-confirmation.
         `Installer KAAH sur cet appareil :\n(${NOM_VERSION_KAAH_TEST}),\npour y jouer ensuite même sans internet ?\nIl télécharge ses fichiers une seule fois (${texteTaille}).\n« Plus tard » : KAAH marche quand même,\navec internet, sans rien installer ;\nAide > Nouvelle version pour installer ensuite.`,
         () => {
-          marquerLaVersionEnCours(true);
+          marquerLaVersionEnCours(CHARGEMENT_DE_VERSION);
           installerLeServiceWorker();
         },
         'Installer',
@@ -9306,7 +9328,7 @@
       confirmation.demander(
         `Une nouvelle version de KAAH est disponible (${version}, vous avez ${NOM_VERSION_KAAH_TEST}). La charger maintenant ? Il faut internet, ${tailleMo ? `${tailleMo} Mo` : 'quelques Mo'}. Sinon, Aide > Nouvelle version la proposera de nouveau.`,
         () => {
-          marquerLaVersionEnCours(true);
+          marquerLaVersionEnCours(CHARGEMENT_DE_VERSION);
           charger();
         },
         'Charger',
@@ -9315,11 +9337,12 @@
       );
     }
     boutonNouvelleVersion.addEventListener('click', async () => {
+      if (boutonNouvelleVersion.classList.contains('bouton-en-cours')) return; // il le dit deja
       // Orange des le clic ; une question (installer, charger) le rend : on attend la reponse, pas KAAH.
-      marquerLaVersionEnCours(true);
+      marquerLaVersionEnCours(RECHERCHE_DE_VERSION);
       const enregistrement = await navigator.serviceWorker.getRegistration().catch(() => null);
       const demander = (question) => {
-        marquerLaVersionEnCours(false);
+        marquerLaVersionEnCours(null);
         question();
       };
       if (!enregistrement) return demander(proposerLInstallation);
@@ -9328,17 +9351,16 @@
       bandeauDeMiseAJour("Recherche d'une nouvelle version…");
       // Une recherche qui echoue (sans internet, le plus souvent) ne dit pas « dernière version » (saab, 2026-11-30 : son
       // telephone en v47 se disait « À jour » alors que le site avait la v50).
-      const verifiee = await enregistrement.update().then(() => true, () => false);
-      await surveillanceDesMisesAJour?.verifier();
-      // Une version qui s'installe encore : la boite s'ouvrira une fois installee (proposer, plus bas).
-      if (miseAJourEnAttente || enregistrement.installing) return;
+      if (!surveillanceDesMisesAJour) await installerLeServiceWorker(); // touche des l'ouverture, avant la fin du lancement
+      const verifiee = Boolean(await surveillanceDesMisesAJour?.chercher());
+      if (!rechercheDemandee) return; // trouvee : la question est deja ouverte (proposer, plus bas)
       rechercheDemandee = false;
       // Le site a peut-etre une autre version que l'appareil n'arrive pas a voir : elle se force (interface/mise-a-jour.js).
       const duSite = await versionDuSite();
       bandeauDeMiseAJour(null);
       if (duSite && duSite !== NOM_VERSION_KAAH_TEST) return demander(() => proposerLeChargementForce(duSite));
       if (!verifiee || !duSite) {
-        marquerLaVersionEnCours(false);
+        montrerLEtatDeLaVersion(null);
         return window.alert(`Vérification impossible : pas d'internet ? Vous avez ${NOM_VERSION_KAAH_TEST} ; réessayez avec internet.`);
       }
       montrerLEtatDeLaVersion('aJour');
@@ -9348,8 +9370,8 @@
       confirmation.demander(
         `Le site a ${versionSurLeSite}, cet appareil a ${NOM_VERSION_KAAH_TEST} et n'arrive pas à charger la nouvelle version tout seul. Forcer le chargement ? Il faut internet, ${texteTaille}. Vos parties, profils et réglages restent.`,
         () => {
-          marquerLaVersionEnCours(true);
-          forcerLeChargement({ signaler: bandeauDeMiseAJour, recharger: () => demarrerRechargement() });
+          marquerLaVersionEnCours(CHARGEMENT_DE_VERSION);
+          forcerLeChargement({ signaler: bandeauDeMiseAJour, echouer: direLEchecDuChargement, recharger: () => demarrerRechargement() });
         },
         'Forcer',
         undefined,
@@ -9427,7 +9449,7 @@
       });
     }
     function installerLeServiceWorker() {
-        navigator.serviceWorker
+        return navigator.serviceWorker
           .register('./service-worker.js', { updateViaCache: 'none' })
           .then((enregistrement) => {
             enregistrementDuServiceWorker = enregistrement;
@@ -9442,23 +9464,25 @@
                 proposerLaMiseAJour(miseAJourEnAttente);
               },
               signaler: bandeauDeMiseAJour,
+              echouer: direLEchecDuChargement,
               recharger: () => demarrerRechargement(),
             });
             // La verification du lancement : rien de neuf, « À jour ✓ » (sans internet, le bouton n'en sait rien).
-            enregistrement
-              .update()
-              .then(async () => {
-                await surveillanceDesMisesAJour.verifier();
-                if (!miseAJourEnAttente && !enregistrement.installing) montrerLEtatDeLaVersion('aJour');
-              })
-              .catch(() => {});
+            // Le site, lu a la source, doit etre d'accord : un telephone qui ne voit pas la nouvelle version se disait « À jour ».
+            surveillanceDesMisesAJour.chercher().then(async (repondu) => {
+              const duSite = repondu ? await versionDuSite() : null;
+              if (miseAJourEnAttente || rechercheDemandee) return;
+              if (duSite) montrerLEtatDeLaVersion(duSite === NOM_VERSION_KAAH_TEST ? 'aJour' : 'nouvelle');
+              else marquerLaVersionEnCours(null);
+            });
           })
           // Un refus est retenu pour l'Aide (interface/aide.js, etatHorsLigne) :
           // sans lui, rien ne disait qu'un navigateur n'installe pas KAAH (saab,
           // Opera : "rien n'indique que c'est installe").
           .catch((erreur) => {
-            marquerLaVersionEnCours(false);
             retenirRefusHorsLigne(erreur);
+            // Demandee par le bouton : le refus se dit tout de suite.
+            if (boutonNouvelleVersion.classList.contains('bouton-en-cours')) direLEchecDuChargement(`Installation refusée par ce navigateur (${refusHorsLigne}). Essayez avec Chrome ou Edge.`);
           });
     }
     // Regarder de nouveau s'il y a une nouvelle version (saab, 2026-10-28 : « comme Aide était déjà ouvert sur

@@ -15,10 +15,10 @@ function demarrerLesInvitations(direct, boite, rappels) {
       return window.alert('Réponse transmise : fermez cette page et revenez à celle de KAAH qui montrait le QR.');
     }
     const invitation = lireLInvitation(texte, positionConnueDePartout);
-    if (!invitation) return window.alert('Ce lien de partie en direct est abîmé, ou d’une autre version de KAAH : mettez les deux appareils à jour.');
+    if (!invitation) return rappels.proposerLaNouvelleVersion('Ce lien ne s’ouvre pas ici : il est abîmé, ou ce KAAH est trop ancien.\nCherchez la nouvelle version, puis retouchez le lien.');
     const existante = listerPartiesEnregistrees().filter(({ donnees }) => donnees?.Direct?.cle === invitation.cle).at(-1);
     if (existante && existante.donnees.Direct.camp !== invitation.partie.campDeLInvite) return window.alert('Ce lien vient de cet appareil : il est pour l’autre joueur, à ouvrir sur SON appareil.');
-    if (!existante && !invitation.partie.position) return window.alert(`Variante « ${invitation.partie.nom} » inconnue de cet appareil : mettez KAAH à jour.`);
+    if (!existante && !invitation.partie.position) return rappels.proposerLaNouvelleVersion(`Variante « ${invitation.partie.nom} » inconnue de cet appareil.\nCherchez la nouvelle version, puis retouchez le lien.`);
     // A distance, le relais suffit : la partie ouverte y entre seule (interface/direct.js, reprendre).
     if (invitation.aDistance) garderLeRelais(invitation.cle, { secret: invitation.connexion, place: 'b' });
     else if (!(await navigateurSaitSeRelier())) return rappels.montrerLeLienAilleurs(cle, texte);
