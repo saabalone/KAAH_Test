@@ -96,8 +96,8 @@ const poidsDesColonnesDeLaRecherche = (machine) => (machine.moteur === MOTEUR_DU
 // deja jouee, meme la ou elle avait joue.
 // `aideDuPuzzle(arbre, camp)` (un PZL, index.html) : { coup, plis } — la reponse gardee
 // de la defense, jouee sans chercher, et la profondeur utile (les tours qui restent) —
-// ou null.
-function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evaluations, toujoursEnvisager = false, aideDuPuzzle = () => null, pauseDeLaMachine = false }) {
+// ou null. `sansBerserk` : en direct, il changerait les pendules d'un seul appareil.
+function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evaluations, toujoursEnvisager = false, aideDuPuzzle = () => null, pauseDeLaMachine = false, sansBerserk = false }) {
   const enMarche = { noir: true, blanc: true };
   let pauseDemandee = null; // le camp de la machine dont la pause est demandee (orange)
   let coupEnAttente = null; // { etat, camp, machine, jouerLeCoup } : il attend le clic sur sa pendule (vert)
@@ -163,7 +163,7 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
   // Son nom en morceaux colores : ses valeurs par defaut en marron, son style dans la
   // couleur de ses reglages (interface/nom-machine-couleurs.js).
   function marquerNoms() {
-    partie.definirMachinesSansBerserk((camp) => Boolean(machines[camp]));
+    partie.definirMachinesSansBerserk((camp) => sansBerserk || Boolean(machines[camp]));
     for (const camp of ['noir', 'blanc']) {
       const machine = machines[camp];
       marquerNomMachine(svg, camp, { machine: Boolean(machine), enMarche: enMarche[camp] });

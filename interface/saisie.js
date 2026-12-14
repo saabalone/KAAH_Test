@@ -250,6 +250,7 @@ function demarrerPartie(
   let annulationsPermises = 0;
   // En direct (interface/direct-annulation.js) : Annuler devient une demande a l'autre joueur. { camp, possible(), demander() }, ou null.
   let annulationDemandee = null;
+  let tempsInsuspendable = false; // en direct : rien n'arrete les pendules d'un seul des deux appareils
   // L'Entrainement (phase 36 ; saab, 2026-10-10 : « ne pas activer la barre de
   // Navig tant qu'un PZL n'est pas terminé, sinon on peut faire des Br ») : pas
   // de navigation tant que le jeu n'est pas fini.
@@ -1170,7 +1171,10 @@ function demarrerPartie(
     },
     // Le temps arrete sans afficher de pause (boite du nom ouverte contre la
     // machine, interface/ia.js).
-    suspendreLeTemps: (oui) => pendules.suspendre(oui),
+    suspendreLeTemps: (oui) => tempsInsuspendable || pendules.suspendre(oui),
+    definirTempsInsuspendable: () => {
+      tempsInsuspendable = true;
+    },
     // Une ligne de plus au commentaire d'un coup (une suggestion de la machine,
     // interface/ia.js).
     ajouterAuCommentaire: (chemin, ligne) => {

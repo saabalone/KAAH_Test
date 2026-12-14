@@ -1,8 +1,8 @@
 // Le CHAT d'une partie en direct (saab, 2026-12-14 : « on pourrait ajouter un chat pour communiquer, non? ») : des phrases toutes
 // pretes, en un toucher, et une ligne pour ecrire. Les messages passent par la liaison des coups (interface/direct-liaison.js).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : pageQuiTientLaLiaison (interface/direct-liaison.js) vient d'un fichier charge
-// avant celui-ci.
+// Pas d'import ni d'export (voir moteur/plateau.js) : pageQuiTientLaLiaison (interface/direct-liaison.js) et AIDES_DU_DIRECT
+// (interface/direct-aides.js) viennent de fichiers charges avant celui-ci.
 
 // Envoyees par leur cle : chacun les lit dans sa langue (donnees/messages-traduits.js).
 const PHRASES_DU_CHAT = {
@@ -26,16 +26,21 @@ const DUREE_DU_MOT_COPIE_MS = 1200;
 function demarrerLeChatEnDirect(elements, { envoyer, nomDeLAutre, sonner }) {
   // Dans la page qui tient la liaison : une Revanche garde la conversation ; fermer KAAH l'efface.
   const page = pageQuiTientLaLiaison();
-  page.messagesDuDirect ??= []; // { recu, phrase, texte }
+  page.messagesDuDirect ??= []; // { recu, phrase, texte }, ou { recu, aides }
   let nonLus = 0;
   let finDeLAnnonce = null;
 
-  function ligneDuMessage({ recu, phrase, texte }) {
+  function ligneDuMessage({ recu, phrase, texte, aides }) {
     const ligne = document.createElement('div');
     ligne.className = recu ? 'message-direct message-recu' : 'message-direct';
     const auteur = document.createElement('b');
     auteur.textContent = recu ? nomDeLAutre() : 'Vous';
     const contenu = document.createElement('span');
+    if (aides) {
+      contenu.append('👁 ', ...nomsDesAides(aides));
+      ligne.append(auteur, ' : ', contenu);
+      return ligne;
+    }
     // Ce qu'un joueur a ecrit lui-meme ne se traduit pas (interface/langue.js).
     if (!PHRASES_DU_CHAT[phrase]) contenu.className = 'message-ecrit';
     contenu.textContent = PHRASES_DU_CHAT[phrase] ?? texte;
@@ -124,6 +129,11 @@ function demarrerLeChatEnDirect(elements, { envoyer, nomDeLAutre, sonner }) {
   actualiserLeBouton();
 
   return {
+    // Une aide ouverte, ici ou chez l'autre : dite et gardee dans la liste, sans compter comme un message a lire.
+    annoncerDesAides(recu, aides) {
+      ajouter({ recu, aides });
+      annoncer({ recu, aides });
+    },
     recevoir({ phrase, texte }) {
       const message = { recu: true, phrase, texte: String(texte ?? '').slice(0, LONGUEUR_D_UN_MESSAGE) };
       ajouter(message);

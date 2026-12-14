@@ -2,7 +2,8 @@
 // les QR (interface/direct.js ; la page de la partie suivante : interface/direct-liaison.js).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : prendrePositionDepartSuivante, definirPositionDepartSuivante,
-// listerPartiesEnregistrees, definirIdPartieActive (interface/sauvegarde.js), estUnNomParDefaut (moteur/filtre-parties.js) et
+// listerPartiesEnregistrees, definirIdPartieActive (interface/sauvegarde.js), estUnNomParDefaut (moteur/filtre-parties.js),
+// NOMS_PAR_DEFAUT, MOTEUR_DU_GRAND_ABALONE et
 // couleurAdverse (moteur/regles.js) viennent de fichiers charges avant celui-ci.
 
 const LONGUEUR_DE_LA_CLE = 8;
@@ -17,12 +18,13 @@ function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtat
 
   // Revanche, Same, une autre variante (saab, 2026-12-13 : « regarde aussi Revanche, ou autres option ») : la partie qu'on allait
   // ouvrir (`suite`, interface/sauvegarde.js) est proposee a l'autre, et s'ouvre chez les deux s'il accepte. Renvoie faux si elle
-  // n'est pas pour deux joueurs relies (une machine, l'Entrainement, une table de tournoi) : elle s'ouvre alors ici seulement.
+  // n'est pas pour deux joueurs relies (une machine en face, l'Entrainement, une table de tournoi) : elle s'ouvre alors ici seulement.
   function proposer() {
     if (!direct || !estRelie()) return false;
     const suite = prendrePositionDepartSuivante();
     if (!suite) return false;
-    if (suite.machines?.noir || suite.machines?.blanc || !Object.keys(suite).every((champ) => CHAMPS_D_UNE_SUITE_A_DEUX.includes(champ))) {
+    const camp = suite.direct?.camp ?? (suite.echangeDesCamps ? couleurAdverse(direct.camp) : direct.camp);
+    if (suite.machines?.[couleurAdverse(camp)] || !Object.keys(suite).every((champ) => CHAMPS_D_UNE_SUITE_A_DEUX.includes(champ))) {
       const { texteBrut, nom, ...reste } = suite;
       definirPositionDepartSuivante(texteBrut, nom, reste);
       return false;
@@ -31,11 +33,10 @@ function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtat
     const ici = listerPartiesEnregistrees().filter(({ donnees }) => donnees?.Direct?.cle === direct.cle).at(-1);
     if (ici) definirIdPartieActive(ici.id);
     const actuelle = rappels.descriptionDeLaPartie();
-    const camp = suite.direct?.camp ?? (suite.echangeDesCamps ? couleurAdverse(direct.camp) : direct.camp);
     const joueurs = suite.joueurs && !Object.values(suite.joueurs).every(estUnNomParDefaut) ? suite.joueurs : suite.echangeDesCamps ? suite.joueurs : actuelle.joueurs;
     const laPartie = { nom: suite.nom, position: suite.texteBrut, plateau: suite.plateau ?? FORME_ABALONE.nom, joueurs, evenement: suite.evenement ?? actuelle.evenement, reglagesPendules: suite.reglagesPendules ?? actuelle.reglagesPendules };
     const cle = nouvelleCleDeDirect();
-    propositionEnvoyee = { suite: laPartie, direct: { cle, camp, hote: true } };
+    propositionEnvoyee = { suite: laPartie, direct: { cle, camp, hote: true }, machine: suite.machines ? suite.machines[camp] : rappels.machineDe(direct.camp) };
     liaison.envoyer({ t: 'suite', cle, partie: { ...laPartie, campDeLInvite: couleurAdverse(camp) } });
     montrerLEtat(`Proposé à ${nomDeLAutre()} : ${laPartie.nom}…`, 'direct-connecte');
     return true;
@@ -45,20 +46,25 @@ function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtat
     const accepter = () => {
       propositionEnvoyee = null;
       liaison.envoyer({ t: 'suite-acceptee' });
-      enchainer(suite, { cle, camp: suite.campDeLInvite, hote: false });
+      enchainer(suite, { cle, camp: suite.campDeLInvite, hote: false }, rappels.machineDe(direct.camp));
     };
     rappels.confirmer(question, accepter, 'Accepter', { texte: 'Refuser', titre: 'Rester sur cette partie', surRefus: () => liaison.envoyer({ t: 'suite-refusee' }) }, { confirmerVert: true });
   }
-  function enchainer(suite, nouveauDirect) {
+  // `machine` : celle qui joue a ma place, ou null ; elle me suit, sauf d'un jeu a l'autre (KAIGA ne joue qu'au Grand Abalone).
+  function enchainer(suite, nouveauDirect, machine) {
+    const { camp } = nouveauDirect;
+    const joue = machine && (machine.moteur === MOTEUR_DU_GRAND_ABALONE) === (suite.plateau !== FORME_ABALONE.nom);
+    const joueurs = machine && !joue ? { ...suite.joueurs, [camp]: NOMS_PAR_DEFAUT[camp] } : suite.joueurs;
+    const machines = joue ? { noir: null, blanc: null, [camp]: machine } : null;
     liaison.neplusEcouter();
     enchaine = true;
     if (!finie()) arreterLesPendules(); // cette page reste chargee sous la suivante
-    rappels.demarrerLaPartie(suite, nouveauDirect, laPageDeLaPartieSuivante);
+    rappels.demarrerLaPartie({ ...suite, joueurs, machines }, nouveauDirect, laPageDeLaPartieSuivante);
   }
 
   function recevoir(message) {
     if (message.t === 'suite') repondreALaSuite(message);
-    else if (message.t === 'suite-acceptee' && propositionEnvoyee) enchainer(propositionEnvoyee.suite, propositionEnvoyee.direct);
+    else if (message.t === 'suite-acceptee' && propositionEnvoyee) enchainer(propositionEnvoyee.suite, propositionEnvoyee.direct, propositionEnvoyee.machine);
     else if (message.t === 'suite-refusee' && propositionEnvoyee) {
       propositionEnvoyee = null;
       montrerLEtatRelie();

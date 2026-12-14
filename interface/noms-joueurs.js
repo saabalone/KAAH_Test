@@ -314,6 +314,7 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
 
   // Ouvre la boite du nom de `camp` (un clic sur son cadre, ou la page quand il
   // manque un nom : interface/nom-obligatoire.js).
+  let ouverturePermise = () => true; // en direct, chacun le sien
   function ouvrir(camp) {
     campEnCours = camp;
     elements.messageNom.hidden = true;
@@ -354,7 +355,10 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
 
   svg.addEventListener('click', (evenement) => {
     const cadre = evenement.target.closest('.nom-fond');
-    if (cadre) ouvrir(cadre.closest('.nom-joueur').dataset.camp);
+    if (!cadre) return;
+    const { camp } = cadre.closest('.nom-joueur').dataset;
+    if (ouverturePermise(camp)) ouvrir(camp);
+    else window.alert('Partie en direct : c’est à l’autre joueur de choisir son nom ou sa machine.');
   });
 
   // Une autre machine (ou une machine a la place d'un humain, ou l'inverse) :
@@ -400,6 +404,9 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
   return {
     definirCommandeMachines: (commande) => {
       commandeMachines = commande;
+    },
+    definirOuverturePermise: (predicat) => {
+      ouverturePermise = predicat;
     },
     ouvrir,
     nommer,

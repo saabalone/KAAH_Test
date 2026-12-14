@@ -544,7 +544,7 @@
     <button id="bouton-mode-entrainement" class="bouton-dialogue bouton-mode-entrainement" type="button" title="Entraînement : des séries de jeux contre la machine, à votre rythme">Entraînement</button>
     <p class="note-reglages">Pour s'exercer : on choisit la ceinture qu'on veut, un jeu parmi ceux proposés, et on joue. Rien ne se gagne ni ne se perd ; tout est noté dans l'historique.</p>
     <button id="bouton-mode-ceinture" class="bouton-dialogue bouton-mode-entrainement" type="button" title="Ceinture : passer les grades, du plus facile au plus difficile">Ceinture</button>
-    <p class="note-reglages">Pour monter de grade : on vise une ceinture et on réussit sa série ; une ceinture sautée se confirme ensuite. Les mêmes conditions de jeu qu'à l'Entraînement.</p>
+    <p class="note-reglages">Pour monter de grade : on vise une ceinture et on réussit sa série ; une ceinture sautée se confirme ensuite. Les mêmes conditions de jeu qu'à l'Entraînement, mais sans Conseils ni Menaces.</p>
     <!-- Saab, 2026-12-05 : « expliquer pour les joueurs qui ne sont pas débutants qu'il vaut mieux viser des ceintures plus
          élevées plutôt que suivre l'ordre ». -->
     <p class="note-reglages">Pas débutant ? Visez plus haut que la ceinture suivante : les ceintures sautées se confirment ensuite, plus vite qu'une série.</p>
@@ -1494,7 +1494,17 @@
       <details id="aide-direct-jouer" class="aide-point">
         <summary><span>Pendant la partie</span></summary>
         <p>Chacun ne joue que son camp, avec ses couleurs et son sens de plateau.<br>
-          Les Conseils, les Menaces, le Solveur et les machines sont bloqués jusqu’à la fin.</p>
+          Le nom qu’un joueur se donne s’affiche aussi chez l’autre.</p>
+      </details>
+      <details id="aide-direct-aides" class="aide-point">
+        <summary><span>Conseils, Menaces, Solveur, machine : permis, mais l’autre le voit</span></summary>
+        <p><b>En partie libre</b>, les aides sont permises, comme autour d’un même plateau.<br>
+          Quand un joueur en ouvre une, l’autre le lit aussitôt en haut : « 👁 Conseils ».<br>
+          Elle reste écrite dans le cadre du haut jusqu’à la fin de la partie, et dans la liste des messages 💬.</p>
+        <p><b>Une machine à sa place</b> : touchez votre nom, puis <b>IA</b>. Son nom remplace le vôtre chez l’autre joueur.<br>
+          Chacun ne change que son propre nom ou sa propre machine.</p>
+        <p><b>En Tournoi</b>, toutes les aides sont bloquées.<br>
+          Elles le sont aussi si l’autre appareil a un KAAH plus ancien, qui ne saurait pas le dire.</p>
       </details>
       <details id="aide-direct-chat" class="aide-point">
         <summary><span>Écrire à l’autre joueur : 💬</span></summary>
@@ -2920,8 +2930,8 @@
       <details class="aide-point">
         <summary><span>Pendant un jeu</span></summary>
         <p>Le plateau seul.</p>
-        <p><b>Bloqués</b> : Conseils, Menaces, Séquence.<br>
-          Aussi Commentaires, Occurrences et Réglages.<br>
+        <p><b>En Ceinture</b>, les Conseils, les Menaces et le Solveur sont bloqués ; à l'Entraînement, ils sont permis.<br>
+          <b>Bloqués dans les deux</b> : Séquence, Commentaires, Occurrences et Réglages.<br>
           <b>Cachées</b> : l'évaluation et la réflexion de la machine.<br>
           Pas d'IA ni de Suggestion pour vous.</p>
         <p>3 pauses au plus.<br>
@@ -4700,7 +4710,7 @@
         <input id="champ-type-creation" type="text" maxlength="30" autocomplete="off" spellcheck="false" title="L'évènement écrit dans le titre de la partie (Amical, Test, Tournoi…) : tapez ce que vous voulez" />
         <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Amical" title="Une partie ordinaire : seul le dernier coup de la partie se reprend">Amical</button>
         <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Test" title="Un essai (une IA contre une autre, recopiée à la main) : n'importe quel coup de la partie se supprime, sa branche voisine reprenant alors la partie, et une branche peut remonter au-dessus de la partie pour la remplacer — pour corriger une erreur de copie">Test</button>
-        <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Tournoi" title="Une partie de tournoi : comme en Ceinture, cet appareil cache les aides (Conseils, Menaces, Séquence, Commentaires, Occurrences, Réglages, évaluation de la machine)">Tournoi</button>
+        <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Tournoi" title="Une partie de tournoi : comme en Ceinture, cet appareil cache les aides (Conseils, Menaces, Solveur, Séquence, Commentaires, Occurrences, Réglages, évaluation de la machine)">Tournoi</button>
       </div>
       <!-- Abalone / Grand Abalone (phase 37) : interface/plateau-des-listes.js. -->
       <div id="plateau-creation" class="choix-plateau-listes"></div>
@@ -4756,7 +4766,7 @@
       <input id="champ-type-de-partie" type="text" maxlength="30" autocomplete="off" spellcheck="false" title="L'évènement écrit dans le titre de la partie (Amical, Test, Tournoi…) : tapez ce que vous voulez" />
       <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Amical" title="Une partie ordinaire : seul le dernier coup de la partie se reprend">Amical</button>
       <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Test" title="Un essai (une IA contre une autre, recopiée à la main) : n'importe quel coup de la partie se supprime, sa branche voisine reprenant alors la partie, et une branche peut remonter au-dessus de la partie pour la remplacer — pour corriger une erreur de copie">Test</button>
-      <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Tournoi" title="Une partie de tournoi : comme en Ceinture, cet appareil cache les aides (Conseils, Menaces, Séquence, Commentaires, Occurrences, Réglages, évaluation de la machine)">Tournoi</button>
+      <button class="bouton-filtre bouton-type-de-partie" type="button" data-type="Tournoi" title="Une partie de tournoi : comme en Ceinture, cet appareil cache les aides (Conseils, Menaces, Solveur, Séquence, Commentaires, Occurrences, Réglages, évaluation de la machine)">Tournoi</button>
     </div>
     <div class="boutons-dialogue-cote-a-cote">
       <button id="bouton-mode-chrono" class="bouton-filtre" type="button" title="Chrono : on compte le temps sans limite">Chrono</button>
@@ -5723,6 +5733,7 @@
   <script src="./interface/direct-suite.js"></script>
   <script src="./interface/direct-annulation.js"></script>
   <script src="./interface/direct-invitation.js"></script>
+  <script src="./interface/direct-aides.js"></script>
   <script src="./interface/direct-chat.js"></script>
   <script src="./interface/direct.js"></script>
   <script src="./interface/rencontre-recue.js"></script>
@@ -6077,7 +6088,9 @@
     // Les PZL d'un tour de finale (interface/epreuve-pzl.js) : le solveur et les solutions sont caches aussi.
     const epreuveEnCours = entrainementEnCours?.mode === MODE_EPREUVE;
     document.body.classList.toggle('mode-epreuve', epreuveEnCours);
-    for (const aide of optionsEntrainement?.bloquer ?? []) document.body.classList.add(`bloque-${aide}`);
+    document.body.classList.toggle('mode-ceinture', entrainementEnCours?.mode === 'ceinture'); // le Solveur y est bloque, comme en Tournoi
+    for (const aide of aidesBloquees(optionsEntrainement?.bloquer ?? [], entrainementEnCours?.mode)) document.body.classList.add(`bloque-${aide}`);
+    document.body.classList.toggle('sans-ia-pour-soi', Boolean(optionsEntrainement?.interdireIA)); // ni « Réfléchir » dans les Conseils
     // Les ceintures rouges (saab, 2026-10-09) : pas d'Annuler.
     document.body.classList.toggle('bloque-annuler', entrainementEnCours?.annuler === false);
     document.body.classList.toggle('cacher-evaluation', Boolean(optionsEntrainement?.cacherEvaluation));
@@ -6313,6 +6326,7 @@
     // n'est cree qu'apres `partie` (il a besoin de partie.jouerCoupTexte).
     let conseils;
     let partieDirecte; // interface/direct.js, branchee plus bas
+    let commandeDesMachines = null; // interface/ia.js, branchee plus bas
     // Meme raison : le panneau Solveur (interface/solveur-position.js) reprend la position apres chaque coup.
     let solveurPosition;
     // Meme raison (phase 19) : `menaces` a aussi besoin de `partie` pour
@@ -8271,9 +8285,9 @@
           definirRepriseDejaConfirmee();
           demarrerRechargement();
         },
-        demarrerLaPartie: ({ nom, position, plateau, joueurs: lesJoueurs, evenement: leType, reglagesPendules: lesPendules }, direct, ouvrir) => {
+        demarrerLaPartie: ({ nom, position, plateau, joueurs: lesJoueurs, evenement: leType, reglagesPendules: lesPendules, machines: lesMachines = null }, direct, ouvrir) => {
           // Chacun a ses billes en bas.
-          definirPositionDepartSuivante(position, nom, { reglagesPendules: lesPendules, joueurs: lesJoueurs, evenement: leType, plateau, plateauRetourne: direct.camp === 'blanc', direct });
+          definirPositionDepartSuivante(position, nom, { reglagesPendules: lesPendules, joueurs: lesJoueurs, evenement: leType, plateau, plateauRetourne: direct.camp === 'blanc', machines: lesMachines, direct });
           oublierPartieActive();
           if (!ouvrir) return demarrerRechargement();
           rechargementImminent = true; // cette page ne s'enregistre plus : la suivante la recouvre
@@ -8282,6 +8296,26 @@
         },
         confirmer: confirmation.demander,
         sonnerLeMessage: () => sons.jouer('message'),
+        // Les aides d'ici, que l'autre joueur voit (interface/direct-aides.js).
+        aidesPermises: () => !partieDeTournoi(evenement),
+        aidesOuvertes: () => {
+          const actif = (id) => document.getElementById(id).classList.contains('bouton-actif');
+          const ouvert = (id) => document.getElementById(id).open;
+          const ouvertes = {
+            conseils: actif('bouton-conseils'),
+            menaces: actif('bouton-menaces'),
+            solveur: !document.getElementById('panneau-solveur-position').hidden,
+            machine: Boolean(commandeDesMachines?.estMachine(directActif?.camp) && commandeDesMachines.estEnMarche(directActif.camp)),
+            essai: ouvert('dialogue-reglages') && (ouvert('boite-essai-ia') || ouvert('boite-essai-kaiga')),
+          };
+          return Object.keys(ouvertes).filter((cle) => ouvertes[cle]);
+        },
+        machineDe: (camp) => machines[camp],
+        machineEnMarche: (camp) => Boolean(commandeDesMachines?.estMachine(camp) && commandeDesMachines.estEnMarche(camp)),
+        nommer: (camp, nom) => {
+          if (nomsJoueurs.nommer(camp, nomJoueurAutorise(nom) || NOMS_PAR_DEFAUT[camp])) sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
+        },
+        definirNomsPermis: nomsJoueurs.definirOuverturePermise,
       }
     );
     // Gardee des maintenant : une page rechargee avant le 1er coup doit retrouver la meme partie que l'autre appareil.
@@ -9005,6 +9039,7 @@
         aideDuPuzzle,
         // L'Entrainement : la pause de la machine (toucher sa pendule, interface/ia.js).
         pauseDeLaMachine: Boolean(entrainementEnCours),
+        sansBerserk: Boolean(directActif),
         toujoursEnvisager: essai,
         obtenirBase: baseDuPlateau,
         svg,
@@ -9030,8 +9065,15 @@
         ),
         evaluations,
       });
+      commandeDesMachines = commandeMachines;
+      // En direct, l'autre joueur sait qu'on a demande un coup a la machine.
+      const suggerer = (machine) => {
+        partieDirecte.signalerUneAide('suggestion');
+        commandeMachines.suggerer(machine);
+      };
       nomsJoueurs.definirCommandeMachines({
         ...commandeMachines,
+        suggerer,
         // Avant le changement : `joueurs` et `machines` disent encore qui a joue la partie finie.
         definirMachine: (camp, machine) => {
           if (partieQuiGardeSonIdentite()) identiteGardee = garderLaMachineDeLaPartieFinie(identiteGardee, camp, joueurs[camp], machines[camp]);
@@ -9047,7 +9089,7 @@
           reflexion: document.getElementById('reflexion-conseil-ia'),
           reflechir: document.getElementById('bouton-conseil-ia'),
         },
-        (machine) => commandeMachines.suggerer(machine)
+        suggerer
       );
       // L'Entrainement (phase 36) : 3 pauses au plus, le grand bouton qui les
       // compte cache le plateau meme contre la machine.

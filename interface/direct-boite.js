@@ -25,9 +25,10 @@ function demarrerLaBoiteDuDirect(elements, direct, liaison, { descriptionDeLaPar
   const lecteur = demarrerLecteurDeQr(elements.video);
   let dernieresSections = []; // pour retrouver son QR ou son lien, la boite fermee
 
-  function montrerLEtat(texte, classe = '') {
+  // `suite()` : des morceaux de plus, refaits pour chacun des deux endroits (les aides de l'autre).
+  function montrerLEtat(texte, classe = '', suite = () => []) {
     for (const element of [elements.etat, elements.temoin]) {
-      element.textContent = texte;
+      element.replaceChildren(texte, ...suite());
       element.classList.remove('direct-connecte', 'direct-coupe');
       if (classe) element.classList.add(classe);
     }

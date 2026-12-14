@@ -6259,8 +6259,9 @@ body.bloque-reglages #bouton-reglages,
 body.mode-entrainement #bouton-correspondance,
 /* Une partie de Tournoi (saab, 2026-12-10) : les memes aides cachees, sur chaque appareil qui la joue. */
 /* Les PZL d'un tour de finale (interface/epreuve-pzl.js) : ni solveur, ni liste des PZL. */
-body.mode-epreuve :is(#bouton-solveur-position, #bouton-puzzles) { pointer-events: none; opacity: 0.3; }
-body.mode-tournoi :is(#bouton-conseils, #bouton-menaces, #bouton-sequence, #bouton-commentaires, #bouton-occurrences, #bouton-reglages, #bouton-correspondance) {
+body.mode-epreuve :is(#bouton-solveur-position, #bouton-puzzles),
+body.mode-ceinture #bouton-solveur-position,
+body.mode-tournoi :is(#bouton-conseils, #bouton-menaces, #bouton-solveur-position, #bouton-sequence, #bouton-commentaires, #bouton-occurrences, #bouton-reglages, #bouton-correspondance) {
   pointer-events: none;
   opacity: 0.3;
 }
@@ -6269,17 +6270,20 @@ body.bloque-menaces #fleches-menaces,
 body.bloque-sequence #arbre-panneau,
 body.bloque-occurrences #panneau-occurrences,
 body.cacher-evaluation :is(#reflexion-ia, .cadre-evaluation),
-body.mode-tournoi :is(#panneau-conseils, #fleches-conseils, #fleches-menaces, #arbre-panneau, #panneau-occurrences, #reflexion-ia, .cadre-evaluation) {
+body.mode-ceinture #panneau-solveur-position,
+body.mode-tournoi :is(#panneau-conseils, #panneau-solveur-position, #fleches-conseils, #fleches-menaces, #arbre-panneau, #panneau-occurrences, #reflexion-ia, .cadre-evaluation) {
   display: none !important;
 }
 
-/* Une partie en direct sur deux appareils, tant qu'elle se joue (interface/direct.js) : ni aides, ni machine, ni pendules changees
-   d'un seul cote. Tourner le plateau reste permis : chacun a le sien. */
-body.mode-direct :is(#bouton-conseils, #bouton-menaces, #bouton-solveur-position, #bouton-correspondance, #bouton-mode-pendules) {
+/* Une partie en direct sur deux appareils, tant qu'elle se joue (interface/direct.js) : ni pendules, ni handicap changes d'un seul
+   cote ; les aides seulement si l'autre le voit (interface/direct-aides.js), et jamais en Tournoi. Tourner le plateau reste permis : chacun a le sien. */
+body.mode-direct :is(#bouton-correspondance, #bouton-mode-pendules),
+body.direct-sans-aides :is(#bouton-conseils, #bouton-menaces, #bouton-solveur-position) {
   pointer-events: none;
   opacity: 0.3;
 }
-body.mode-direct :is(#panneau-conseils, #fleches-conseils, #fleches-menaces, #reflexion-ia, .cadre-evaluation, #machine-nom-joueur, #ligne-handicap-nom) {
+body.mode-direct #ligne-handicap-nom,
+body.direct-sans-aides :is(#panneau-conseils, #panneau-solveur-position, #fleches-conseils, #fleches-menaces, #reflexion-ia, .cadre-evaluation, #machine-nom-joueur) {
   display: none !important;
 }
 /* La partie suivante d'une serie en direct recouvre la page qui tient la liaison (interface/direct-liaison.js). */
@@ -6298,7 +6302,7 @@ body.mode-direct :is(#panneau-conseils, #fleches-conseils, #fleches-menaces, #re
 .choix-avec-internet { border-color: #4a90d9; }
 .choix-avec-internet h3 { color: #8cc4ff; }
 .ligne-direct { display: flex; position: relative; flex: 0 0 auto; }
-.ligne-direct .temoin-direct { flex: 1 1 auto; min-width: 0; }
+.ligne-direct .temoin-direct { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .bouton-chat-direct { flex: 0 0 auto; min-width: 44px; padding: 2px 8px; border: 0; border-left: 1px solid #000000; background: #1f7a3a; color: #ffffff; font: bold 13px sans-serif; }
 .bouton-chat-direct.chat-coupe { background: #4a4a4a; }
 .bouton-chat-direct.chat-non-lu { background: #c96a00; }
@@ -6742,6 +6746,7 @@ body:not(.version-locale) .bouton-version-locale { display: none; }
   margin-bottom: 4px;
 }
 
+body.sans-ia-pour-soi .ligne-conseil-ia { display: none; }
 .ligne-conseil-ia select {
   max-width: 12em;
 }

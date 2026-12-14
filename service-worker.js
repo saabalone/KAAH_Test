@@ -293,6 +293,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/direct-suite.js',
   './interface/direct-annulation.js',
   './interface/direct-invitation.js',
+  './interface/direct-aides.js',
   './interface/direct-chat.js',
   './interface/direct.js',
   './interface/rencontre-recue.js',

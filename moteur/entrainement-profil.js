@@ -47,8 +47,8 @@ const GROUPES_REGLES_ENTRAINEMENT = [
     titre: 'Pendant le jeu',
     regles: [
       ['pauses', 'Pauses par partie ou PZL (décochée : sans limite)', 'nombre', D_ENTRAINEMENT.pausesMax, true],
-      ['bloquerConseils', 'Conseils bloqués', 'case', true, true],
-      ['bloquerMenaces', 'Menaces bloquées', 'case', true, true],
+      ['bloquerConseils', 'Conseils bloqués (Ceinture)', 'case', true, true],
+      ['bloquerMenaces', 'Menaces bloquées (Ceinture)', 'case', true, true],
       ['bloquerSequence', 'Séquence bloquée', 'case', true, true],
       ['bloquerCommentaires', 'Commentaires bloqués', 'case', true, true],
       ['bloquerOccurrences', 'Occurrences bloquées', 'case', true, true],

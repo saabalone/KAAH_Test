@@ -165,5 +165,10 @@ function nomsProposablesDuGrade(reglages, grade, sorte, jeux, comptes = {}) {
   return candidatsDuGrade(reglages, grade, sorte, duGrade.map((jeu) => jeu.nom), jeux.map((jeu) => jeu.nom));
 }
 
+// Les aides que le profil bloque, dans ce mode : on s'exerce avec les Conseils et les Menaces, on passe une ceinture sans (saab,
+// 2026-12-14 : « en Entrainement aussi on peut avoir Conseils et Menaces [...] pas en Ceinture ni Tournoi »).
+const AIDES_PERMISES_A_L_ENTRAINEMENT = ['conseils', 'menaces'];
+const aidesBloquees = (bloquer, mode) => (mode === 'entrainement' ? bloquer.filter((aide) => !AIDES_PERMISES_A_L_ENTRAINEMENT.includes(aide)) : bloquer);
+
 // Combien en tirer au hasard (undefined : tous).
 const nombreDeJeuxProposes = (reglages, grade, sorte) => reglages.ceintures[grade][sorte === 'pzl' ? 'pzlProposes' : 'variantesProposees'];
