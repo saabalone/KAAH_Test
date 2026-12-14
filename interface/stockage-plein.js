@@ -52,7 +52,7 @@ function demarrerStockagePlein(elements, apresLeVidage) {
     elements.texte.textContent = [
       ...debut,
       `Vider enlève d'ici :\n– toute la Corbeille ;\n– les recherches gardées ;\n– les parties les plus anciennes de Mes parties : ${partiesRetirees}.`,
-      `Restent ici : les dernières parties et celle en cours (${partiesGardees}), vos réglages, vos profils, l'Entraînement et l'historique des joueurs.`,
+      `Restent ici : les dernières parties, celle en cours et celles en ligne pas finies (${partiesGardees}), vos réglages, vos profils, l'Entraînement et l'historique des joueurs.`,
       `Ensuite, que faire du fichier téléchargé ?\n– Le garder : déplacez-le où vous voulez (autre dossier, clé USB, cloud).\n– En reprendre des parties : Importer (colonne de gauche), choisissez ce fichier, cochez celles que vous voulez, et ce que vous voulez de sa Corbeille.\n– Le supprimer : quand vous n'avez plus rien à y reprendre.`,
       `N'utilisez pas « Importer tout » pour une partie : il remplacerait toutes vos données d'ici.`,
       ...fin,

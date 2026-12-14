@@ -1358,6 +1358,16 @@ button,
   padding-left: 6px;
 }
 
+/* Une partie en direct pas finie : a rouvrir avec l'autre joueur, en ligne (bleu) ou en refaisant le QR (violet) (saab, 2026-12-14 :
+   « une autre couleur aussi »). */
+.ligne-partie-en-ligne {
+  color: #6cc5ff;
+}
+
+.ligne-partie-par-qr {
+  color: #c9a0ff;
+}
+
 /* Mais la ligne previsualisee se charge (ou se joue) si on la retouche : en VERT, comme ce qui
    attend un geste sans danger (saab, 2026-10-22 : « en vert aussi son label car si on reclic il
    se chargera »). */

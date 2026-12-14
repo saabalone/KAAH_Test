@@ -7,6 +7,7 @@
 // lireCoupNacre (moteur/notation-coup.js), finDeLaPartie (moteur/arbre.js) viennent de fichiers charges avant celui-ci.
 
 const VERSION_DU_DIRECT = '1';
+const VERSION_A_DISTANCE = '2'; // par le relais, depuis la v88 : les KAAH d'avant refusent ce lien, et disent de mettre a jour
 const SEPARATEUR_DU_DIRECT = '~';
 const CHAMPS_DE_L_INVITATION = 4;
 const CHAMPS_DE_LA_REPONSE = 3;
@@ -17,7 +18,7 @@ const depuisTexteDeLien = (texte) => JSON.parse(new TextDecoder().decode(Uint8Ar
 
 // `partie` : { nom, position, plateau, joueurs, evenement, reglagesPendules, campDeLInvite } ; `cle` : la reconnait chez les deux.
 // `positionDeLaVariante(nom, plateau)` : la position que tout appareil connait sous ce nom (elle ne voyage pas), ou null.
-// `aDistance` : l'autre devra lui aussi chercher son adresse vue d'internet (interface/direct-liaison.js).
+// `connexion` : celle de l'appareil (moteur/connexion-directe.js) ; `aDistance` : le secret du relais (moteur/secret-direct.js).
 function ecrireLInvitation(cle, connexion, partie, positionDeLaVariante = () => null, aDistance = false) {
   const connue = positionDeLaVariante(partie.nom, partie.plateau) === partie.position;
   const court = {
@@ -28,20 +29,19 @@ function ecrireLInvitation(cle, connexion, partie, positionDeLaVariante = () => 
     e: partie.evenement,
     r: traduireLesPendules(partie.reglagesPendules, CLEFS_COURTES_DES_PENDULES),
     c: partie.campDeLInvite === 'noir' ? 0 : 1,
-    ...(aDistance ? { d: 1 } : {}),
   };
-  return [VERSION_DU_DIRECT, cle, connexion, enTexteDeLien(court)].join(SEPARATEUR_DU_DIRECT);
+  return [aDistance ? VERSION_A_DISTANCE : VERSION_DU_DIRECT, cle, connexion, enTexteDeLien(court)].join(SEPARATEUR_DU_DIRECT);
 }
 const ecrireLaReponse = (cle, connexion) => [VERSION_DU_DIRECT, cle, connexion].join(SEPARATEUR_DU_DIRECT);
 
-function morceauxDuDirect(texte, nombre) {
+function morceauxDuDirect(texte, nombre, versions = [VERSION_DU_DIRECT]) {
   const morceaux = String(texte ?? '').split(SEPARATEUR_DU_DIRECT);
-  return morceaux.length === nombre && morceaux[0] === VERSION_DU_DIRECT && morceaux.every(Boolean) ? morceaux : null;
+  return morceaux.length === nombre && versions.includes(morceaux[0]) && morceaux.every(Boolean) ? morceaux : null;
 }
 
 // { cle, connexion, partie, aDistance }, ou null si le lien est abime ou d'une autre version ; partie.position : null si inconnue ici.
 function lireLInvitation(texte, positionDeLaVariante = () => null) {
-  const morceaux = morceauxDuDirect(texte, CHAMPS_DE_L_INVITATION);
+  const morceaux = morceauxDuDirect(texte, CHAMPS_DE_L_INVITATION, [VERSION_DU_DIRECT, VERSION_A_DISTANCE]);
   if (!morceaux) return null;
   try {
     const court = depuisTexteDeLien(morceaux[3]);
@@ -54,7 +54,7 @@ function lireLInvitation(texte, positionDeLaVariante = () => null) {
       reglagesPendules: traduireLesPendules(court.r, inverse(CLEFS_COURTES_DES_PENDULES)),
       campDeLInvite: court.c === 0 ? 'noir' : 'blanc',
     };
-    return { cle: morceaux[1], connexion: morceaux[2], partie, aDistance: Boolean(court.d) };
+    return { cle: morceaux[1], connexion: morceaux[2], partie, aDistance: morceaux[0] === VERSION_A_DISTANCE };
   } catch {
     return null;
   }

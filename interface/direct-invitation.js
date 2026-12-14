@@ -1,7 +1,7 @@
 // L'INVITATION d'une partie en direct (interface/direct.js) : creer la partie, et ouvrir le lien recu de l'autre joueur.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : lireLInvitation (moteur/partie-en-direct.js), positionConnueDePartout
-// (interface/direct-boite.js), nouvelleCleDeDirect (interface/direct-suite.js), liaisonDirectePossible, navigateurSaitSeRelier (interface/direct-liaison.js)
+// (interface/direct-boite.js), garderLeRelais (interface/direct-relais.js), nouvelleCleDeDirect (interface/direct-suite.js), liaisonDirectePossible, navigateurSaitSeRelier (interface/direct-liaison.js)
 // et listerPartiesEnregistrees (interface/sauvegarde.js) viennent de fichiers charges avant celui-ci.
 
 const CLE_INVITATION_RECUE = 'kaah-direct-invitation'; // sessionStorage : elle survit au rechargement qui ouvre la partie
@@ -19,16 +19,17 @@ function demarrerLesInvitations(direct, boite, rappels) {
     const existante = listerPartiesEnregistrees().filter(({ donnees }) => donnees?.Direct?.cle === invitation.cle).at(-1);
     if (existante && existante.donnees.Direct.camp !== invitation.partie.campDeLInvite) return window.alert('Ce lien vient de cet appareil : il est pour l’autre joueur, à ouvrir sur SON appareil.');
     if (!existante && !invitation.partie.position) return window.alert(`Variante « ${invitation.partie.nom} » inconnue de cet appareil : mettez KAAH à jour.`);
-    if (!(await navigateurSaitSeRelier(invitation.aDistance))) return rappels.montrerLeLienAilleurs(cle, texte);
-    if (direct?.cle === invitation.cle) return boite.repondreALInvitation(invitation.connexion, invitation.aDistance);
-    sessionStorage.setItem(CLE_INVITATION_RECUE, JSON.stringify({ cle: invitation.cle, connexion: invitation.connexion, aDistance: invitation.aDistance }));
+    // A distance, le relais suffit : la partie ouverte y entre seule (interface/direct.js, reprendre).
+    if (invitation.aDistance) garderLeRelais(invitation.cle, { secret: invitation.connexion, place: 'b' });
+    else if (!(await navigateurSaitSeRelier())) return rappels.montrerLeLienAilleurs(cle, texte);
+    if (direct?.cle === invitation.cle) return invitation.aDistance ? boite.rejoindre() : boite.repondreALInvitation(invitation.connexion);
+    if (!invitation.aDistance) sessionStorage.setItem(CLE_INVITATION_RECUE, JSON.stringify({ cle: invitation.cle, connexion: invitation.connexion }));
     if (existante) rappels.ouvrirPartie(existante.id);
     else rappels.demarrerLaPartie(invitation.partie, { cle: invitation.cle, camp: invitation.partie.campDeLInvite, hote: false });
   }
 
   // Nouvelle partie > En direct… `laPartie` : celle de l'invitation, sans campDeLInvite.
   function creer(laPartie) {
-    if (!liaisonDirectePossible()) return window.alert('Ce navigateur ne sait pas relier deux appareils : ouvrez KAAH dans Chrome, Edge ou Safari.');
     boite.choisirLeCamp((camp) => rappels.demarrerLaPartie(laPartie, { cle: nouvelleCleDeDirect(), camp, hote: true }));
   }
 

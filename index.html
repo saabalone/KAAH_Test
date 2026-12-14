@@ -869,7 +869,6 @@
   <dialog id="dialogue-direct" class="dialogue">
     <h2>Partie en direct</h2>
     <p id="etat-direct" class="etat-direct"></p>
-    <div id="reseaux-direct" class="note-reglages"></div>
     <div id="creation-direct" hidden>
       <p class="note-reglages">Chacun son appareil, chacun son camp.<br>Dans la même pièce, ou chacun chez soi.</p>
       <p>Vous jouez :</p>
@@ -891,13 +890,14 @@
       <section class="choix-direct choix-avec-internet">
       <h3>🌐 Avec internet</h3>
       <p>À distance, chacun chez soi.</p>
-      <p class="note-reglages">Par deux liens, envoyés par message.<br>Un service public (Cloudflare, Google) donne à chaque appareil son adresse internet.<br>Les coups et les messages ne passent pas par lui.</p>
-      <button id="bouton-direct-distance" class="bouton-dialogue bouton-direct-vert" type="button" title="Prépare un lien à envoyer à un joueur qui est ailleurs ; il vous en renvoie un, à coller ici">Préparer le lien (avec internet)</button>
+      <p class="note-reglages">Par un lien, envoyé par message.<br>Les coups passent par le relais de KAAH, chiffrés : il ne peut pas les lire.</p>
+      <button id="bouton-direct-distance" class="bouton-dialogue bouton-direct-vert" type="button" title="Prépare un lien à envoyer à un joueur qui est ailleurs : il l'ouvre, et la partie commence">Préparer le lien (avec internet)</button>
       </section>
     </div>
     <div id="reprise-direct" hidden>
       <p id="texte-reprise-direct"></p>
-      <button id="bouton-reprendre-direct" class="bouton-dialogue" type="button" title="Refait le lien ou le QR : la partie reprend où elle en était, pendules comprises">Reprendre</button>
+      <button id="bouton-reprendre-direct" class="bouton-dialogue" type="button" title="La partie reprend où elle en était, pendules comprises">Reprendre</button>
+      <button id="bouton-renvoyer-direct" class="bouton-dialogue" type="button" title="Le même lien que la première fois, si l'autre joueur ne retrouve plus la partie">Renvoyer le lien</button>
       <button id="bouton-autrement-direct" class="bouton-dialogue" type="button" title="Choisir à nouveau : dans la même pièce (sans internet) ou à distance (avec internet)">Autrement…</button>
     </div>
     <div id="qr-direct" hidden>
@@ -906,7 +906,7 @@
       <div class="boutons-dialogue-cote-a-cote">
         <button id="bouton-direct-copier" class="bouton-dialogue" type="button" title="Le même lien que le QR, à envoyer par message à l'autre joueur">Copier le lien</button>
         <button id="bouton-direct-partager" class="bouton-dialogue" type="button" title="Envoie le lien avec une application de cet appareil : SMS, courriel…">Partager le lien</button>
-        <button id="bouton-direct-recommencer" class="bouton-dialogue" type="button" title="Abandonne ce lien et revient au choix : même pièce ou à distance">Recommencer</button>
+        <button id="bouton-direct-recommencer" class="bouton-dialogue" type="button" title="Revient au choix : même pièce ou à distance">Recommencer</button>
       </div>
       <textarea id="lien-direct" class="lien-direct" rows="2" readonly title="Le lien du QR"></textarea>
     </div>
@@ -1469,7 +1469,7 @@
         <summary><span>Relier les deux appareils</span></summary>
         <p>Deux téléphones, ou un téléphone et un PC, dans la même pièce. À distance : rubrique suivante.<br>
           Le coup joué sur l’un apparaît sur l’autre.<br>
-          Il faut <b>Chrome</b> et le <b>même Wi-Fi</b> sur les deux ; Opera ne sait pas se relier.</p>
+          Il faut <b>Chrome</b> ou <b>Edge</b>, et le <b>même Wi-Fi</b> sur les deux ; Opera ne sait pas se relier.</p>
         <p>1) <b>Nouvelle partie</b> : choisissez la variante, les noms, les pendules, puis <b>En direct…</b> et votre camp.<br>
           2) <b>Montrer le QR (sans internet)</b> : l’autre joueur le photographie, KAAH s’ouvre chez lui.<br>
           Le téléphone demande avec quoi ouvrir le lien ? Choisissez KAAH ou Chrome, pas Opera.<br>
@@ -1479,20 +1479,16 @@
       </details>
       <details id="aide-direct-distance" class="aide-point">
         <summary><span>Jouer à distance, chacun chez soi</span></summary>
-        <p>Par internet : le Wi-Fi de chacun, ou les données mobiles (4G, 5G). Il faut <b>Chrome</b>, Edge, ou <b>Safari</b> sur iPhone.</p>
+        <p>Par internet : le Wi-Fi de chacun, ou les données mobiles (4G, 5G). Tous les navigateurs conviennent : Chrome, Edge, Safari, Opera…</p>
         <p>1) <b>Nouvelle partie</b>, <b>En direct…</b>, votre camp, puis <b>Préparer le lien (avec internet)</b>.<br>
           2) <b>Copier le lien</b> ou <b>Partager le lien</b> : envoyez-le par message à l’autre joueur.<br>
-          3) Il l’ouvre : KAAH prépare un deuxième lien, qu’il vous renvoie.<br>
-          4) Ne l’ouvrez pas : copiez-le, collez-le dans KAAH, puis <b>Connecter</b>.<br>
-          La connexion prend parfois 1 ou 2 minutes.</p>
-        <p><b>Le lien s’ouvre dans Opera</b>, ou dans un autre navigateur que celui de la partie ? KAAH le dit et donne le bouton <b>Copier le lien</b>.<br>
-          Une page ne peut pas lancer Chrome sur un ordinateur : collez le lien vous-même là où c’est écrit.</p>
-        <p>Gardez KAAH ouvert sur les deux appareils jusqu’à la connexion : un lien ne sert qu’une fois.<br>
+          3) Il l’ouvre : la partie commence toute seule.<br>
+          Un seul lien suffit, même après une coupure.</p>
+        <p>Gardez KAAH ouvert en attendant l’autre joueur.<br>
           Boîte fermée par erreur ? Touchez le cadre « En attente… » en haut : le lien est toujours là.</p>
-        <p><b>Liaison bloquée</b> : certains réseaux refusent. Essayez un autre Wi-Fi ou les données mobiles, sinon la Correspondance.<br>
-          Elle s’affiche après 2 minutes d’essais, avec ce que KAAH voit des deux réseaux.</p>
-        <p><b>Un service public</b> (Cloudflare, Google) dit à chaque appareil son adresse internet. Il ne voit ni les coups, ni les messages.<br>
-          Cette adresse est dans le lien : envoyez-le à l’autre joueur seulement, pas sur un forum.</p>
+        <p><b>Relais injoignable</b> : internet manque, ou le relais ne répond pas. KAAH réessaie tout seul.</p>
+        <p><b>Le relais</b> de KAAH passe les coups et les messages d’un appareil à l’autre. Ils sont chiffrés : il ne peut pas les lire, et ne garde rien.<br>
+          La clé est dans le lien : envoyez-le à l’autre joueur seulement, pas sur un forum.</p>
       </details>
       <details id="aide-direct-wifi" class="aide-point">
         <summary><span>Le Wi-Fi et internet, ce n’est pas pareil</span></summary>
@@ -1508,7 +1504,8 @@
       <details id="aide-direct-sans-scanner" class="aide-point">
         <summary><span>Sans QR, ou avec un PC ou un iPhone</span></summary>
         <p>Un PC Windows ou un iPhone ne sait pas scanner dans KAAH : il faut lui envoyer le lien.<br>
-          Sans QR : <b>Copier le lien</b>, envoyez-le, et collez celui que l’autre vous renvoie.</p>
+          Sans QR : <b>Copier le lien</b>, envoyez-le, et collez celui que l’autre vous renvoie.<br>
+          Le lien s’ouvre dans Opera ? KAAH le dit et donne le bouton <b>Copier le lien</b> : collez-le là où c’est écrit.</p>
         <p>Autorisez la caméra même sans scanner : elle aide les deux appareils à se trouver. Aucune image n’est envoyée.</p>
       </details>
       <details id="aide-direct-jouer" class="aide-point">
@@ -1554,12 +1551,22 @@
         <p><b>Le cadre « En direct avec… »</b>, en haut : vert, vous êtes reliés ; orange, la liaison est coupée.<br>
           Vert, touchez-le pour <b>Déconnecter</b> ou <b>Fermer KAAH</b>.<br>
           Orange, touchez-le pour <b>Reprendre</b> : la partie continue où elle en était, pendules comprises.</p>
-        <p><b>Reprendre</b>, en 3 gestes :<br>
-          1) Celui qui avait invité touche <b>Reprendre</b> et envoie le nouveau lien (ou montre le nouveau QR).<br>
-          2) L’autre l’ouvre : il retrouve la même partie, et renvoie son lien.<br>
-          3) Le premier le colle, puis <b>Connecter</b>.<br>
-          KAAH écrit sur chaque appareil qui doit commencer. Les anciens liens ne servent plus.</p>
-        <p><b>Coupure</b> : sans nouvelles de l’autre pendant 6 secondes, KAAH le dit et met les pendules en pause ; c’est écrit aussi dans le vert de la pause.<br>
+        <p><b>Reprendre à distance</b> : chacun rouvre la partie dans KAAH, rien d’autre. Les deux appareils se retrouvent seuls.<br>
+          Après <b>Déconnecter</b>, touchez <b>Reprendre</b>. L’autre a perdu la partie ? <b>Renvoyer le lien</b>.</p>
+        <p><b>Vous avez joué autre chose entre-temps</b>, seul ou contre un autre ? La partie reste dans <b>Mes parties</b> : rouvrez-la.<br>
+          En <b>bleu</b>, <b>(en cours lg)</b> : en ligne, la rouvrir suffit.<br>
+          En <b>violet</b>, <b>(en cours QR)</b> : il faut refaire le QR.<br>
+          KAAH n’efface jamais ces parties tout seul.<br>
+          Celui qui a reçu le lien peut aussi le retoucher : KAAH ouvre la bonne partie.<br>
+          Il faut être là tous les deux en même temps : prévenez l’autre par un message.<br>
+          Ce qu’il faut faire est écrit aussi sur le plateau, dans le vert de la pause.</p>
+        <p><b>Reprendre dans la même pièce</b>, en 3 gestes :<br>
+          1) Celui qui avait invité touche <b>Reprendre</b> et montre le nouveau QR.<br>
+          2) L’autre le photographie : il retrouve la même partie, et montre son QR.<br>
+          3) Le premier touche <b>Scanner sa réponse</b>.<br>
+          KAAH écrit sur chaque appareil qui doit commencer. Les anciens QR ne servent plus.<br>
+          Vous n’êtes plus dans la même pièce ? <b>Autrement…</b>, puis <b>Préparer le lien</b> : la même partie continue en ligne.</p>
+        <p><b>Coupure</b> : sans nouvelles de l’autre pendant 6 secondes, KAAH le dit et met les pendules en pause (9 secondes ou plus à distance) ; c’est écrit aussi dans le vert de la pause.<br>
           Souvent, la liaison revient toute seule : le cadre repasse au vert, touchez une pendule pour reprendre.</p>
       </details>
     </details>
@@ -1971,6 +1978,7 @@
           – les plus anciennes de Mes parties.</p>
         <p>Vos 20 dernières parties restent, moins si elles sont très grosses.<br>
           La partie en cours reste toujours.<br>
+          Les parties pas finies sur deux appareils (lg, QR) aussi.<br>
           Vos réglages, profils, Entraînement et historique restent.<br>
           Ce qui n'avait pas pu s'enregistrer s'enregistre alors tout seul.</p>
         <p><b>Que faire du fichier téléchargé ?</b><br>
@@ -5750,10 +5758,12 @@
   <script src="./interface/partage-recu.js"></script>
   <script src="./interface/qr-lien.js"></script>
   <script src="./moteur/connexion-directe.js"></script>
+  <script src="./moteur/secret-direct.js"></script>
   <script src="./moteur/partie-en-direct.js"></script>
   <script src="./interface/direct-veille.js"></script>
   <script src="./interface/direct-liaison.js"></script>
   <script src="./interface/direct-camera.js"></script>
+  <script src="./interface/direct-relais.js"></script>
   <script src="./interface/direct-reprise.js"></script>
   <script src="./interface/direct-lien-ailleurs.js"></script>
   <script src="./interface/direct-boite.js"></script>
@@ -8272,11 +8282,11 @@
         hasard: document.getElementById('bouton-direct-hasard'),
         invitation: document.getElementById('invitation-direct'),
         explication: document.getElementById('explication-direct'),
-        reseaux: document.getElementById('reseaux-direct'),
         reprise: document.getElementById('reprise-direct'),
         repriseDuDirect: {
           texte: document.getElementById('texte-reprise-direct'),
           reprendre: document.getElementById('bouton-reprendre-direct'),
+          renvoyer: document.getElementById('bouton-renvoyer-direct'),
           autrement: document.getElementById('bouton-autrement-direct'),
         },
         inviter: document.getElementById('bouton-direct-inviter'),
@@ -8346,6 +8356,7 @@
         },
         machineDe: (camp) => machines[camp],
         machineEnMarche: (camp) => Boolean(commandeDesMachines?.estMachine(camp) && commandeDesMachines.estEnMarche(camp)),
+        enregistrer: () => sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps()),
         nommer: (camp, nom) => {
           if (nomsJoueurs.nommer(camp, nomJoueurAutorise(nom) || NOMS_PAR_DEFAUT[camp])) sauvegarderMaintenant(partie.obtenirArbre(), partie.obtenirPerteAuTemps());
         },

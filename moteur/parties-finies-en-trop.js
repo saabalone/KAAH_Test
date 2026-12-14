@@ -8,6 +8,8 @@
 
 // Une partie en cours, ou dont une nulle est proposee par correspondance, n'est pas finie.
 const estPartieFinie = (donnees) => ![STATUT_EN_COURS, STATUT_PROPOSITION_DE_NULLE].includes(donnees?.Term);
+// Une partie en direct a reprendre avec l'autre joueur (saab, 2026-12-14) : en couleur dans « Mes parties », jamais effacee toute seule.
+const estEnLigneAReprendre = (donnees) => Boolean(donnees?.Direct) && !estPartieFinie(donnees);
 
 // Les identifiants des parties finies a effacer pour n'en garder que `garder` (null : tout garder), les plus anciennes d'abord.
 // `entrees` : « Mes parties », la plus ancienne d'abord ; `idActif` : la partie affichee, jamais effacee ni comptee.

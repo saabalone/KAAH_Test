@@ -127,7 +127,8 @@ function videDuStockagePlein(stockage, cleMesParties, idEnCours, clesAVider, lim
   } catch {
     // illisible : Mes parties repart vide
   }
-  const estEnCours = (entree) => idEnCours !== null && entree?.id === idEnCours;
+  // Une partie en direct pas finie reste aussi : l'autre joueur l'attend peut-etre (moteur/parties-finies-en-trop.js).
+  const estEnCours = (entree) => (idEnCours !== null && entree?.id === idEnCours) || estEnLigneAReprendre(entree?.donnees);
   const dernieres = new Set(dernieresPartiesGardees(parties.filter((entree) => !estEnCours(entree)), limites));
   const gardees = parties.filter((entree) => estEnCours(entree) || dernieres.has(entree));
   return {

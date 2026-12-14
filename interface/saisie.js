@@ -1107,9 +1107,10 @@ function demarrerPartie(
       annulationDemandee = demande;
       actualiserBoutonsNavigation();
     },
-    // Pourquoi la pause, ecrit dedans (une coupure en direct) : `titre` en grand, `lignes` dessous.
+    // Pourquoi la pause, ecrit dedans (une coupure en direct) : `titre` en grand, `lignes` dessous. Une partie rouverte est en pause
+    // sans hexagone : il vient alors aussi.
     expliquerLaPause: (titre, lignes) => {
-      if (!svg.querySelector('#pause-plateau')) return;
+      if (!pendules.estEnPauseManuelle()) return;
       masquerPause(svg);
       afficherPause(svg, nombreDePauses, null, lignes, [titre]);
     },

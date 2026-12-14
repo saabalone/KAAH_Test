@@ -95,7 +95,8 @@ function evenementDuTournoi(nom, numero = null) {
 // joueur rendait le titre trop long) : x Noir, n Nulle, y Blanc. Seule
 // difference avec le nom de fichier de KAAWA, qui ecrit le nom ; le fichier,
 // lui, garde le nom dans Winner. Tant que la partie n'est pas finie,
-// "(en cours)" comme KAAWA.
+// "(en cours)" comme KAAWA. Une partie en direct (saab, 2026-12-14) dit comment la reprendre avec l'autre : "lg" (en ligne), la
+// rouvrir suffit ; "QR" (dans la meme piece), il faut refaire le QR.
 const CODES_DU_VAINQUEUR = Object.freeze({ noir: 'x', nulle: 'n', blanc: 'y' });
 const STATUT_NULLE = 'D';
 const PAS_DE_VAINQUEUR = 'None';
@@ -112,7 +113,10 @@ const VAINQUEUR_INCONNU = '?';
 
 function codeDuVainqueur(donnees, coupsJoues) {
   if (donnees.Term === STATUT_NULLE) return CODES_DU_VAINQUEUR.nulle;
-  if (!donnees.Winner || donnees.Winner === PAS_DE_VAINQUEUR) return '(en cours)';
+  if (!donnees.Winner || donnees.Winner === PAS_DE_VAINQUEUR) {
+    if (!donnees.Direct) return '(en cours)';
+    return donnees.Direct.aDistance ? '(en cours lg)' : '(en cours QR)';
+  }
   const noir = donnees.Winner === donnees.Players.P1_black;
   const blanc = donnees.Winner === donnees.Players.P2_white;
   if (noir !== blanc) return noir ? CODES_DU_VAINQUEUR.noir : CODES_DU_VAINQUEUR.blanc;

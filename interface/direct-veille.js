@@ -10,9 +10,13 @@ const SIGNE_DE_VIE = 'signe';
 const MILLISECONDES_PAR_SECONDE_DE_VEILLE = 1000;
 
 // Ce qu'ecrit la pause qui couvre le plateau (saab, 2026-12-14 : « il faudrait indiquer dans la Pause aussi la coupure, non? ») :
-// le titre, puis les petites lignes. `nom` : l'autre joueur.
+// le titre, puis les petites lignes. `nom` : l'autre joueur ; `place` : la mienne dans la salle du relais, ou undefined sans relais.
+// A distance, ce que l'autre doit faire (saab : « il faudrait aussi montrer ça sur la partie ») : 'a' a envoye le lien, 'b' l'a recu.
+// Des lignes courtes : l'hexagone est etroit en bas.
+const gestesDuRetour = (place) => ['rouvrir cette partie', ...(place === 'a' ? ['ou toucher le lien reçu'] : [])];
 const PAUSES_DU_DIRECT = {
-  silence: (nom) => ['Coupure', [navigator.onLine ? `${nom} ne répond plus` : 'Vous n’avez plus de réseau', 'Ça peut revenir tout seul']],
+  attente: (nom, _, place) => ['En attente', [nom, 'Sur son appareil :', ...gestesDuRetour(place), 'Envoyez-lui un message']],
+  silence: (nom, sansReseau, place) => ['Coupure', [sansReseau ? 'Vous n’avez plus de réseau' : `${nom} ne répond plus`, 'Ça peut revenir tout seul', ...(place && !sansReseau ? ['Sinon, sur son appareil :', ...gestesDuRetour(place)] : [])]],
   coupe: () => ['Coupure', ['La liaison est perdue', 'Touchez ici pour reprendre']],
   deconnecte: () => ['Déconnecté', ['Touchez ici pour reprendre']],
   retour: () => ['C’est revenu', ['Touchez ici pour reprendre']],

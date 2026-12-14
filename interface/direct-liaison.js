@@ -1,32 +1,27 @@
 // La LIAISON d'une partie en direct (saab, 2026-12-13) : WebRTC, que le navigateur contient deja.
-// Sur le meme Wi-Fi (ou le partage de connexion de l'un d'eux) : aucun serveur. A DISTANCE (saab, 2026-12-14 : « entre 2
-// appareils n'importe où, il faudrait internet, mais ce serait possible? ») : un service public dit a chaque appareil son adresse vue
-// d'internet, au moment de se relier ; les coups et les messages vont ensuite de l'un a l'autre, sans passer par lui.
+// Sur le meme Wi-Fi (ou le partage de connexion de l'un d'eux) : aucun serveur. A DISTANCE (saab, 2026-12-14) : par le relais
+// (interface/direct-relais.js), avec les memes rappels.
 // Rien des regles ni de la partie ici : des messages partent et arrivent (interface/direct.js).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : resumerLaConnexion, reconstruireLaConnexion,
-// candidatsDeLaConnexion, natureDuReseau (moteur/connexion-directe.js),
+// Pas d'import ni d'export (voir moteur/plateau.js) : resumerLaConnexion, reconstruireLaConnexion (moteur/connexion-directe.js),
+// entrerAuRelais (interface/direct-relais.js),
 // demarrerLaVeille (interface/direct-veille.js).
 
 const DELAI_DES_ADRESSES_MS = 5000; // le temps laisse au navigateur pour trouver ses adresses
-const SERVICES_D_ADRESSE = ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302']; // l'un remplace l'autre en panne
-const DELAI_DES_ADRESSES_A_DISTANCE_MS = 8000;
-const DELAI_ENTRE_DEUX_RELANCES_MS = 5000;
-const DELAI_POUR_SE_TROUVER_MS = 120000; // a distance, une fois les deux liens echanges : certains reseaux n'y arrivent qu'apres une minute ou plus
 
 const liaisonDirectePossible = () => 'RTCPeerConnection' in window;
 
 // Vrai des que ce navigateur trouve une adresse a donner ; Opera n'en donne pas. Avant d'ouvrir la partie d'une invitation : elle
 // n'y servirait a rien.
-async function navigateurSaitSeRelier(parInternet) {
+async function navigateurSaitSeRelier() {
   if (!liaisonDirectePossible()) return false;
-  const essai = new RTCPeerConnection({ iceServers: parInternet ? [{ urls: SERVICES_D_ADRESSE }] : [] });
+  const essai = new RTCPeerConnection({ iceServers: [] });
   const trouvee = new Promise((fini) => {
     essai.onicecandidate = ({ candidate }) => {
       if (!candidate) fini(false);
       else if (resumerLaConnexion(`a=${candidate.candidate}`)) fini(true);
     };
-    setTimeout(() => fini(false), DELAI_DES_ADRESSES_A_DISTANCE_MS);
+    setTimeout(() => fini(false), DELAI_DES_ADRESSES_MS);
   });
   essai.createDataChannel('essai');
   await essai.setLocalDescription(await essai.createOffer());
@@ -40,12 +35,11 @@ async function navigateurSaitSeRelier(parInternet) {
 function demarrerLiaisonDirecte() {
   let connexion = null;
   let canal = null;
-  let ecoute = null; // { surEtat('connecte' | 'silence' | 'retour' | 'coupe' | 'echec', secondes de silence), surMessage(objet) }
+  let ecoute = null; // { surEtat('connecte' | 'silence' | 'retour' | 'coupe' | 'echec', ou par le relais 'attente' | 'injoignable' ; secondes de silence), surMessage(objet) }
   const enAttente = [];
   let veille = null;
-  let aDistance = false;
-  let resumes = { ici: null, autre: null };
-  let attendLAutre = false; // le QR ou le lien est donne, l'autre n'est pas encore la
+  let relais = null; // a distance, a la place de la connexion
+  let attendLAutre = false; // le QR est donne, l'autre n'est pas encore la
   const surEtat = (etat, secondes) => ecoute?.surEtat(etat, secondes);
   const surMessage = (message) => (ecoute ? ecoute.surMessage(message) : enAttente.push(message));
 
@@ -54,6 +48,7 @@ function demarrerLiaisonDirecte() {
     veille = null;
   }
   function envoyer(message) {
+    if (relais) return relais.envoyer(message);
     if (canal?.readyState === 'open') canal.send(JSON.stringify(message));
   }
   function fermer() {
@@ -62,10 +57,14 @@ function demarrerLiaisonDirecte() {
     if (canal) canal.onopen = canal.onclose = canal.onmessage = null;
     if (connexion) connexion.onconnectionstatechange = connexion.ondatachannel = null;
     connexion?.close();
+    relais?.fermer();
+    relais = null;
     connexion = canal = null;
     attendLAutre = false;
     enAttente.length = 0;
   }
+
+  const estOuverte = () => (relais ? relais.estOuvert() : canal?.readyState === 'open');
 
   function brancher(nouveau) {
     canal = nouveau;
@@ -88,95 +87,74 @@ function demarrerLiaisonDirecte() {
     };
   }
 
-  function ouvrir(parInternet) {
+  function ouvrir() {
     fermer();
-    aDistance = parInternet;
     attendLAutre = true;
-    resumes = { ici: null, autre: null };
-    connexion = new RTCPeerConnection({ iceServers: aDistance ? [{ urls: SERVICES_D_ADRESSE }] : [] });
+    connexion = new RTCPeerConnection({ iceServers: [] }); // aucun serveur : le reseau local seulement
     const celleCi = connexion;
     connexion.onconnectionstatechange = () => {
       if (celleCi.connectionState !== 'failed') return;
       const etaitOuverte = canal?.readyState === 'open';
-      // A distance, les liens voyagent par message : le navigateur n'a pas la patience d'attendre, KAAH si (insister).
-      if (!etaitOuverte && aDistance) return;
       arreterLaVeille(); // elle ne reviendra plus seule
       attendLAutre = false;
       surEtat(etaitOuverte ? 'coupe' : 'echec');
     };
-  }
-  // Redonne au navigateur les adresses de l'autre, tant que les deux ne se sont pas trouves.
-  function insister(resume) {
-    const celleCi = connexion;
-    const minuterie = setInterval(() => {
-      if (celleCi !== connexion || !attendLAutre) return clearInterval(minuterie);
-      for (const candidate of candidatsDeLaConnexion(resume)) celleCi.addIceCandidate({ candidate, sdpMid: '0' }).catch(() => {});
-    }, DELAI_ENTRE_DEUX_RELANCES_MS);
-  }
-  function renoncerPlusTard() {
-    const celleCi = connexion;
-    setTimeout(() => {
-      if (celleCi !== connexion || !attendLAutre) return;
-      attendLAutre = false;
-      surEtat('echec');
-    }, DELAI_POUR_SE_TROUVER_MS);
   }
 
   const adressesTrouvees = (celleCi) =>
     new Promise((fini) => {
       if (celleCi.iceGatheringState === 'complete') return fini();
       celleCi.addEventListener('icegatheringstatechange', () => celleCi.iceGatheringState === 'complete' && fini());
-      setTimeout(fini, aDistance ? DELAI_DES_ADRESSES_A_DISTANCE_MS : DELAI_DES_ADRESSES_MS);
+      setTimeout(fini, DELAI_DES_ADRESSES_MS);
     });
   // Le resume a donner a l'autre, ou null si ce navigateur ne donne pas d'adresse.
   async function monResume(description) {
     const celleCi = connexion;
     await celleCi.setLocalDescription(description);
     await adressesTrouvees(celleCi);
-    resumes.ici = resumerLaConnexion(celleCi.localDescription.sdp);
-    return resumes.ici;
+    return resumerLaConnexion(celleCi.localDescription.sdp);
   }
 
   return {
     // La partie qui ecoute ; deja relie (une Revanche) : elle l'apprend aussitot, puis recoit ce qui attendait.
     ecouter(rappels) {
       ecoute = rappels;
-      if (canal?.readyState !== 'open') return;
+      if (!estOuverte()) return;
       surEtat('connecte');
       for (const message of enAttente.splice(0)) surMessage(message);
     },
-    estOuverte: () => canal?.readyState === 'open',
-    estADistance: () => aDistance,
+    estOuverte,
+    // { secret, place } de la salle ou l'on est, ou null.
+    relais: () => relais && !relais.estFerme() && { secret: relais.secret, place: relais.place },
+    // A distance, sans lien de plus : ceux de la partie (relaisDeLaPartie). Deja dans cette salle : on y reste.
+    rejoindre(garde) {
+      if (relais?.secret === garde.secret && !relais.estFerme()) return;
+      fermer();
+      relais = entrerAuRelais(garde, { surEtat, surMessage });
+    },
+    // Est-ce cet appareil qui n'a plus de reseau, ou l'autre qui se tait ?
+    estSansReseau: () => !navigator.onLine || Boolean(relais && !relais.estEntre()),
     attendLAutre: () => attendLAutre,
     attendUneReponse: () => connexion?.signalingState === 'have-local-offer',
-    // { ici, autre } : natureDuReseau de chacun, ou null.
-    reseaux: () => Object.fromEntries(Object.entries(resumes).map(([cote, resume]) => [cote, resume && natureDuReseau(resume)])),
     neplusEcouter() {
       ecoute = null;
     },
     fermer,
-    async inviter(parInternet) {
-      ouvrir(parInternet);
+    async inviter() {
+      ouvrir();
       brancher(connexion.createDataChannel('kaah'));
       return monResume(await connexion.createOffer());
     },
-    async repondre(resume, parInternet) {
-      ouvrir(parInternet);
-      resumes.autre = resume;
+    async repondre(resume) {
+      ouvrir();
       connexion.ondatachannel = ({ channel }) => brancher(channel);
       await connexion.setRemoteDescription({ type: 'offer', sdp: reconstruireLaConnexion(resume, 'offer') });
-      if (aDistance) insister(resume);
       return monResume(await connexion.createAnswer());
     },
     // Vrai si la reponse etait attendue (une seule fois par invitation).
     async accepter(resume) {
       if (connexion?.signalingState !== 'have-local-offer') return false;
-      resumes.autre = resume;
       await connexion.setRemoteDescription({ type: 'answer', sdp: reconstruireLaConnexion(resume, 'answer') });
-      if (aDistance) {
-        insister(resume);
-        renoncerPlusTard();
-      }
       return true;
     },
     envoyer,

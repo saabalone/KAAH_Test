@@ -371,6 +371,10 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
     const texte = document.createElement('span');
     texte.className = 'ligne-liste-texte';
     texte.textContent = nomAffiche(entree.donnees);
+    if (estEnLigneAReprendre(entree.donnees)) {
+      ligne.classList.add(entree.donnees.Direct.aDistance ? 'ligne-partie-en-ligne' : 'ligne-partie-par-qr');
+      texte.title = entree.donnees.Direct.aDistance ? 'En bleu : partie en ligne pas finie, rouvrez-la tous les deux' : 'En violet : partie par QR pas finie, il faut refaire le QR';
+    }
     ligne.appendChild(texte);
 
     if (estActive) {
