@@ -78,6 +78,7 @@ const TRADUCTION_ANGLAIS = {
   "Arrêter": "Stop",
   "Refuser": "Decline",
   "Autrement…": "Another way…",
+  "Ferme ce message ; la partie n'est pas arrêtée": "Closes this message; the game is not stopped",
   "Reprendre": "Resume",
   "Choisir à nouveau : dans la même pièce (sans internet) ou à distance (avec internet)": "Choose again: in the same room (without internet) or remotely (with internet)",
   "Lien à ouvrir ailleurs": "Link to open elsewhere",

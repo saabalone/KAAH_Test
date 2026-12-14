@@ -73,6 +73,7 @@ const TRADUCTION_ESPAGNOL = {
   "Arrêter": "Detener",
   "Refuser": "Rechazar",
   "Autrement…": "De otro modo…",
+  "Ferme ce message ; la partie n'est pas arrêtée": "Cierra este mensaje; la partida no se detiene",
   "Reprendre": "Seguir",
   "Choisir à nouveau : dans la même pièce (sans internet) ou à distance (avec internet)": "Elegir de nuevo: en la misma habitación (sin internet) o a distancia (con internet)",
   "Lien à ouvrir ailleurs": "Enlace para abrir en otro sitio",

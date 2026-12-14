@@ -3,7 +3,7 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : prendrePositionDepartSuivante, definirPositionDepartSuivante,
 // listerPartiesEnregistrees, definirIdPartieActive (interface/sauvegarde.js), estUnNomParDefaut (moteur/filtre-parties.js),
-// NOMS_PAR_DEFAUT, MOTEUR_DU_GRAND_ABALONE et
+// NOMS_PAR_DEFAUT, campDeLaSuiteEnDirect (moteur/inversion-camps.js), MOTEUR_DU_GRAND_ABALONE et
 // couleurAdverse (moteur/regles.js) viennent de fichiers charges avant celui-ci.
 
 const LONGUEUR_DE_LA_CLE = 8;
@@ -23,7 +23,7 @@ function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtat
     if (!direct || !estRelie()) return false;
     const suite = prendrePositionDepartSuivante();
     if (!suite) return false;
-    const camp = suite.direct?.camp ?? (suite.echangeDesCamps ? couleurAdverse(direct.camp) : direct.camp);
+    const camp = suite.direct?.camp ?? campDeLaSuiteEnDirect(direct, suite);
     if (suite.machines?.[couleurAdverse(camp)] || !Object.keys(suite).every((champ) => CHAMPS_D_UNE_SUITE_A_DEUX.includes(champ))) {
       const { texteBrut, nom, ...reste } = suite;
       definirPositionDepartSuivante(texteBrut, nom, reste);
@@ -50,15 +50,19 @@ function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtat
     };
     rappels.confirmer(question, accepter, 'Accepter', { texte: 'Refuser', titre: 'Rester sur cette partie', surRefus: () => liaison.envoyer({ t: 'suite-refusee' }) }, { confirmerVert: true });
   }
+  // Une autre va la recouvrir, la liaison restant ouverte.
+  function quitterLaPage() {
+    liaison.neplusEcouter();
+    enchaine = true;
+    if (!finie()) arreterLesPendules(); // cette page reste chargee sous la suivante
+  }
   // `machine` : celle qui joue a ma place, ou null ; elle me suit, sauf d'un jeu a l'autre (KAIGA ne joue qu'au Grand Abalone).
   function enchainer(suite, nouveauDirect, machine) {
     const { camp } = nouveauDirect;
     const joue = machine && (machine.moteur === MOTEUR_DU_GRAND_ABALONE) === (suite.plateau !== FORME_ABALONE.nom);
     const joueurs = machine && !joue ? { ...suite.joueurs, [camp]: NOMS_PAR_DEFAUT[camp] } : suite.joueurs;
     const machines = joue ? { noir: null, blanc: null, [camp]: machine } : null;
-    liaison.neplusEcouter();
-    enchaine = true;
-    if (!finie()) arreterLesPendules(); // cette page reste chargee sous la suivante
+    quitterLaPage();
     rappels.demarrerLaPartie({ ...suite, joueurs, machines }, nouveauDirect, laPageDeLaPartieSuivante);
   }
 
@@ -72,5 +76,5 @@ function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtat
     }
   }
 
-  return { proposer, recevoir, enchaine: () => enchaine };
+  return { proposer, recevoir, quitterLaPage, enchaine: () => enchaine };
 }

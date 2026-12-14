@@ -1397,6 +1397,8 @@
           Chaque inversion est notée en Commentaire du coup.<br>
           La partie compte pour les joueurs de la fin.<br>
           La Revanche, elle, part des couleurs du départ.</p>
+        <p><b>En partie en direct</b>, sur deux appareils, l'autre joueur doit l'accepter : les camps changent alors chez les deux.<br>
+          Les deux restent reliés ; touchez une pendule pour reprendre.</p>
         <p>Seulement en partie en cours : ni puzzle, ni Entraînement, ni correspondance.</p>
       </details>
       <details class="aide-point">
@@ -1542,6 +1544,9 @@
         <p><b>Annuler</b> demande à l’autre joueur de reprendre votre dernier coup.<br>
           S’il a déjà répondu, sa réponse part avec ; les pendules ne reviennent pas en arrière.</p>
         <p>La nulle est une proposition : elle ne compte que si l’autre l’accepte.</p>
+        <p>Tant que l’autre n’a pas répondu, le cadre du haut écrit « attendez sa réponse ».<br>
+          La partie n’est pas en pause : les pendules tournent.<br>
+          S’il joue un coup sans répondre, la demande est oubliée.</p>
       </details>
       <details id="aide-direct-suite" class="aide-point">
         <summary><span>Revanche, ou une autre partie</span></summary>
@@ -5108,6 +5113,14 @@
     </div>
   </dialog>
 
+  <!-- Les messages d'une partie en direct, sans arreter la page (interface/message-sans-blocage.js). -->
+  <dialog id="dialogue-message" class="dialogue">
+    <div id="messages-sans-blocage"></div>
+    <div class="boutons-dialogue-cote-a-cote">
+      <button id="bouton-fermer-message" class="bouton-dialogue bouton-a-faire" type="button" title="Ferme ce message ; la partie n'est pas arrêtée">OK</button>
+    </div>
+  </dialog>
+
   <dialog id="dialogue-confirmation" class="dialogue">
     <p id="message-confirmation"></p>
     <!-- Fra / Eng / Esp, seulement sur la question d'installation (la boite de chargement). -->
@@ -5773,6 +5786,7 @@
   <script src="./interface/direct-boite.js"></script>
   <script src="./interface/direct-suite.js"></script>
   <script src="./interface/direct-annulation.js"></script>
+  <script src="./interface/direct-inversion.js"></script>
   <script src="./interface/direct-invitation.js"></script>
   <script src="./interface/direct-aides.js"></script>
   <script src="./interface/direct-chat.js"></script>
@@ -5956,6 +5970,7 @@
   <script src="./interface/occurrences.js"></script>
   <script src="./interface/menaces.js"></script>
   <script src="./interface/confirmation.js"></script>
+  <script src="./interface/message-sans-blocage.js"></script>
   <script src="./interface/validation-attendue.js"></script>
   <script src="./interface/embranchement.js"></script>
   <script src="./interface/sequence-prevue.js"></script>
@@ -7626,20 +7641,24 @@
     // Inverser les camps (rendu/bouton-inverser-camps.js, moteur/inversion-camps.js ; saab, 2026-12-09) : chacun garde son nom,
     // sa machine et son temps, en changeant de couleur ; le coup regarde le note en commentaire ; la partie se rouvre ainsi.
     // Seulement en partie ordinaire en cours : ni puzzle, ni Entrainement (ses resultats comptent), ni correspondance.
-    document.body.classList.toggle('sans-inversion-des-camps', Boolean(puzzleOriginal || entrainementEnCours || correspondanceActive || directActif));
+    document.body.classList.toggle('sans-inversion-des-camps', Boolean(puzzleOriginal || entrainementEnCours || correspondanceActive));
     svg.addEventListener('click', (evenement) => {
       if (!evenement.target.closest('.bouton-inverser-camps') || document.body.classList.contains('mode-tournoi')) return;
       if (finDeLaPartie(partie.obtenirArbre()) !== null) {
         window.alert('La partie est finie : les camps ne s’inversent qu’en cours de partie.');
         return;
       }
+      if (directActif) return partieDirecte.demanderLInversion(); // l'autre joueur doit l'accepter (interface/direct-inversion.js)
+      enregistrerLesCampsInverses();
+      demarrerRechargement();
+    });
+    function enregistrerLesCampsInverses() {
       const perteAuTemps = partie.obtenirPerteAuTemps();
       const apres = metadonneesApresInversion(metadonneesActuelles(perteAuTemps));
       sauvegarderMaintenant(arbreAvecLInversion(partie.obtenirArbre(), apres.joueurs), perteAuTemps, apres);
       definirRepriseDejaConfirmee();
       retenirLesPanneauxOuverts();
-      demarrerRechargement();
-    });
+    }
 
     demarrerDispositionNavigation(
       document.getElementById('navigation'),
@@ -8342,6 +8361,12 @@
           signalerRechargementVolontaire();
           ouvrir();
         },
+        inverserLesCamps: (ouvrir) => {
+          enregistrerLesCampsInverses();
+          rechargementImminent = true; // cette page ne s'enregistre plus : la suivante la recouvre
+          signalerRechargementVolontaire();
+          ouvrir();
+        },
         confirmer: confirmation.demander,
         sonnerLeMessage: () => sons.jouer('message'),
         // Les aides d'ici, que l'autre joueur voit (interface/direct-aides.js).
@@ -8384,6 +8409,13 @@
     );
     // Gardee des maintenant : une page rechargee avant le 1er coup doit retrouver la meme partie que l'autre appareil.
     if (positionChoisie?.direct) sauvegarderMaintenant(partie.obtenirArbre(), null);
+    if (directActif) {
+      window.alert = demarrerLesMessagesSansBlocage({
+        dialogue: document.getElementById('dialogue-message'),
+        messages: document.getElementById('messages-sans-blocage'),
+        fermer: document.getElementById('bouton-fermer-message'),
+      });
+    }
     setTimeout(() => partieDirecte.reprendre(), 0);
     const lienDirectRecu = lireLeLienDirect();
     if (lienDirectRecu) setTimeout(() => partieDirecte.ouvrirLeLien(lienDirectRecu), 0);

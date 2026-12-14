@@ -14,6 +14,17 @@ const echangerLesCamps = (parCamp) => ({ ...parCamp, noir: parCamp.blanc, blanc:
 const CAMP_INVERSE = { noir: 'blanc', blanc: 'noir' };
 const berserkInverse = (berserk) => Object.fromEntries(Object.entries(berserk).map(([camp, laisse]) => [CAMP_INVERSE[camp], laisse]));
 
+// En direct (saab, 2026-12-15), cet appareil tient l'autre camp. `inversions` : combien depuis le debut ; a la reconnexion, celui qui
+// en a moins que l'autre n'a pas recu la derniere (interface/direct-inversion.js).
+const directApresInversion = (direct) => ({ ...direct, camp: CAMP_INVERSE[direct.camp], inversions: (direct.inversions ?? 0) + 1 });
+
+// Mon camp dans la partie suivante en direct (interface/direct-suite.js, `suite`) : une option de fin de partie (Revanche, Same) part
+// des camps du depart, comme campsDuDepart plus bas ; toute autre partie, de ceux du moment.
+function campDeLaSuiteEnDirect(direct, suite) {
+  const camp = suite.optionsPrecedentes && (direct.inversions ?? 0) % 2 === 1 ? CAMP_INVERSE[direct.camp] : direct.camp;
+  return suite.echangeDesCamps ? CAMP_INVERSE[camp] : camp;
+}
+
 function metadonneesApresInversion(metadonnees) {
   const { reglagesPendules, pendulesActuelles } = metadonnees;
   return {
@@ -23,6 +34,7 @@ function metadonneesApresInversion(metadonnees) {
     reglagesPendules: { ...reglagesPendules, camps: { noir: reglagesDuCamp(reglagesPendules, 'blanc'), blanc: reglagesDuCamp(reglagesPendules, 'noir') } },
     pendulesActuelles: { ...pendulesActuelles, tempsNoir: pendulesActuelles.tempsBlanc, tempsBlanc: pendulesActuelles.tempsNoir, ...(pendulesActuelles.berserk ? { berserk: berserkInverse(pendulesActuelles.berserk) } : {}) },
     campsInverses: !metadonnees.campsInverses,
+    ...(metadonnees.direct ? { direct: directApresInversion(metadonnees.direct) } : {}),
   };
 }
 

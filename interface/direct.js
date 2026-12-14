@@ -5,7 +5,7 @@
 // La page se recharge pour ouvrir une partie, ce qui coupe toute liaison : la partie est donc toujours ouverte AVANT de se relier.
 // Les regles (coup recu legal, rattrapage) : moteur/partie-en-direct.js ; la liaison et la camera : interface/direct-liaison.js ;
 // la boite et le temoin : interface/direct-boite.js ; la partie d'apres : interface/direct-suite.js ;
-// annuler un coup : interface/direct-annulation.js ; creer la partie, ouvrir un lien recu : interface/direct-invitation.js ;
+// annuler un coup : interface/direct-annulation.js ; inverser les camps : interface/direct-inversion.js ; creer la partie, ouvrir un lien recu : interface/direct-invitation.js ;
 // le chat : interface/direct-chat.js ; les aides, vues de l'autre : interface/direct-aides.js.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : tout vient de fichiers charges avant celui-ci.
@@ -18,13 +18,14 @@ const DELAI_DU_DEPART_MS = 200; // le temps que le dernier message parte avant d
 // `rappels` : { descriptionDeLaPartie() → partie de ecrireLInvitation, ouvrirPartie(id), demarrerLaPartie(partie, direct),
 // confirmer(...) de interface/confirmation.js, sonnerLeMessage(), aidesPermises() (pas en Tournoi), enregistrer(),
 // aidesOuvertes(), machineDe(camp) et machineEnMarche(camp), nommer(camp, nom), definirNomsPermis(predicat),
-// montrerLeLienAilleurs(cle, texte) de interface/direct-lien-ailleurs.js, proposerLaNouvelleVersion(message) }.
+// inverserLesCamps(ouvrir) (la partie enregistree inversee, puis rouverte), montrerLeLienAilleurs(cle, texte) de interface/direct-lien-ailleurs.js, proposerLaNouvelleVersion(message) }.
 function demarrerDirect(elements, partie, direct, rappels) {
   let connecte = false;
   let coupsPartages = 0;
   let enReception = false;
   let coupure = null; // 'silence', 'coupe', 'attente'... tant que l'autre n'est pas revenu
   let finPartagee = false;
+  let demandeEnAttente = null; // « Annulation demandée à… », dans le cadre du haut jusqu'a sa reponse ou au coup suivant
   let dejaRelies = false; // au moins une fois, depuis que cette page est ouverte
 
   const arbre = () => partie.obtenirArbre();
@@ -61,9 +62,15 @@ function demarrerDirect(elements, partie, direct, rappels) {
 
   function montrerLEtatRelie() {
     if (finie()) return montrerLEtat('Partie finie', 'direct-connecte');
+    if (demandeEnAttente) return montrerLEtat(demandeEnAttente, 'direct-connecte');
     const siennes = aides.siennes();
     if (!siennes.length) return montrerLEtat(`En direct avec ${nomDeLAutre()} — vous : ${NOM_CAMP[direct.camp]}`, 'direct-connecte');
     montrerLEtat(`En direct avec ${nomDeLAutre()}`, 'direct-connecte', () => [' · 👁 ', ...nomsDesAides(siennes)]);
+  }
+  function attendreSaReponse(texte) {
+    if (demandeEnAttente === texte) return;
+    demandeEnAttente = texte;
+    if (connecte) montrerLEtatRelie();
   }
   const suites = demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtatRelie, nomDeLAutre, finie, estRelie: () => connecte, arreterLesPendules: () => partie.mettreEnPause(true) }, rappels);
 
@@ -75,7 +82,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
     chat.actualiser(connecte || !finie(), connecte);
   }
   // `demande` : l'autre doit renvoyer le sien (apres une coupure qu'il n'a peut-etre pas vue).
-  const envoyerMonEtat = (demande = false) => envoyer({ t: 'etat', cle: direct.cle, coups: coupsDeLaPartie(arbre()), fin: laFin(), temps: temps(), demande, ...aides.monEtat() });
+  const envoyerMonEtat = (demande = false) => envoyer({ t: 'etat', cle: direct.cle, coups: coupsDeLaPartie(arbre()), fin: laFin(), temps: temps(), demande, inversions: direct.inversions ?? 0, ...aides.monEtat() });
   function surEtat(etat, secondes) {
     if (etat === 'connecte') return envoyerMonEtat();
     if (etat === 'retour') return envoyerMonEtat(true);
@@ -94,6 +101,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
     if (coupure === 'silence' && etat === 'silence') return finie() || montrerLEtat(texteDuSilence(secondes), 'direct-coupe');
     coupure = etat === 'echec' ? null : etat; // un echec : ils n'ont jamais ete relies
     connecte = false;
+    demandeEnAttente = null;
     actualiserLePlateau();
     actualiser();
     if (finie()) return montrerLEtat('Partie finie');
@@ -144,13 +152,29 @@ function demarrerDirect(elements, partie, direct, rappels) {
     confirmer: rappels.confirmer,
     recevoir,
     temps,
+    attendreSaReponse,
     surRetrait: (restants) => {
       coupsPartages = restants;
     },
   });
 
-  function accorderLesParties({ cle, coups, fin, temps: tempsDeLAutre, ...reste }) {
+  const inversion = direct && demarrerLInversionEnDirect(direct.inversions ?? 0, {
+    envoyer,
+    nomDeLAutre,
+    confirmer: rappels.confirmer,
+    estRelie: () => connecte,
+    nombreDeCoups: () => coupsDeLaPartie(arbre()).length,
+    enCours: () => !finie(),
+    inverserIci: () => {
+      suites.quitterLaPage();
+      rappels.inverserLesCamps(laPageDeLaPartieSuivante);
+    },
+    attendreSaReponse,
+  });
+
+  function accorderLesParties({ cle, coups, fin, temps: tempsDeLAutre, inversions, ...reste }) {
     if (cle !== direct.cle) return desaccord('l’autre appareil joue une autre partie');
+    if (inversion.rattraper(inversions, envoyerMonEtat)) return;
     aides.recevoir(reste);
     const miens = coupsDeLaPartie(arbre());
     const { manquants, erreur } = comparerLesParties(miens, coups);
@@ -169,6 +193,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
     finPartagee = Boolean(fin);
     connecte = true;
     dejaRelies = true;
+    demandeEnAttente = null; // sa boite se ferme en se retrouvant : a redemander
     if (!liaison.relais()) oublierLeRelais(direct.cle); // relies par QR : la partie continue dans la meme piece
     noterADistance(Boolean(liaison.relais()));
     // Les deux repartent ensemble : le premier qui touche une pendule la lance chez l'autre aussi.
@@ -199,6 +224,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
         partie.jouerCoupRecu(coup, message.temps);
       });
       coupsPartages = message.numero;
+      attendreSaReponse(null); // il a joue plutot que de repondre
     } else if (message.t === 'fin' && !finie()) {
       finPartagee = true;
       recevoir(() => partie.terminerLaPartie(message.statut, message.perdant));
@@ -209,6 +235,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
     } else if (message.t === 'nulle' && !finie()) {
       rappels.confirmer(`${nomDeLAutre()} propose la nulle. L'accepter ?`, () => finie() || partie.terminerLaPartie('D'), 'Accepter', { texte: 'Refuser', titre: 'La partie continue', surRefus: () => envoyer({ t: 'nulle-refusee' }) }, { confirmerVert: true });
     } else if (message.t === 'nulle-refusee') {
+      attendreSaReponse(null);
       window.alert(`${nomDeLAutre()} refuse la nulle.`);
     } else if (message.t === 'depart') {
       liaison.fermer();
@@ -220,6 +247,8 @@ function demarrerDirect(elements, partie, direct, rappels) {
       montrerLaReconnexion();
     } else if (message.t.startsWith('annuler')) {
       annulation.recevoir(message);
+    } else if (message.t.startsWith('inverser')) {
+      inversion.recevoir(message);
     } else {
       suites.recevoir(message);
     }
@@ -232,6 +261,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
     if (!connecte || enReception) return;
     const coups = coupsDeLaPartie(arbre());
     // Une partie finie s'etudie chacun chez soi : sa suite ne part pas.
+    if (!finPartagee && coupsPartages < coups.length) attendreSaReponse(null);
     if (!finPartagee) while (coupsPartages < coups.length) envoyer({ t: 'coup', numero: coupsPartages + 1, coup: coups[coupsPartages++], temps: temps() });
     const fin = laFin();
     if (!fin || finPartagee) return;
@@ -262,7 +292,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
     partie.definirFinDemandee((statut, terminer) => {
       if (statut !== 'D' || finie()) return terminer(statut);
       envoyer({ t: 'nulle' });
-      window.alert(`Nulle proposée à ${nomDeLAutre()} : elle ne compte que s'il l'accepte.`);
+      attendreSaReponse(`Nulle proposée à ${nomDeLAutre()} : attendez sa réponse`);
     });
     // Les ronds de l'adversaire en gris, comme ceux d'une machine (saab, 2026-12-13) : ses billes ne se jouent pas d'ici.
     const peutToucher = (camp) => camp === direct.camp && !rappels.machineEnMarche(camp);
@@ -281,5 +311,5 @@ function demarrerDirect(elements, partie, direct, rappels) {
     else if (direct.hote) montrerLaReconnexion();
   }
 
-  return { creer: invitations.creer, surChangement, proposerLaSuite: suites.proposer, signalerUneAide: aides.signaler, ouvrirLeLien: invitations.ouvrirLeLien, reprendre: () => direct && reprendre() };
+  return { creer: invitations.creer, surChangement, demanderLInversion: () => inversion.demander(), proposerLaSuite: suites.proposer, signalerUneAide: aides.signaler, ouvrirLeLien: invitations.ouvrirLeLien, reprendre: () => direct && reprendre() };
 }
