@@ -1562,6 +1562,9 @@
         <summary><span>Revanche, ou une autre partie</span></summary>
         <p><b>Une autre partie</b> : Revanche, Same, une variante, le Grand Abalone ou un PZL, comme d’habitude.<br>
           L’autre joueur l’accepte ou la refuse ; elle s’ouvre chez les deux, sans refaire les QR.</p>
+        <p>En attendant, un message le dit, avec deux choix :<br>
+          <b>Attendre sa réponse</b> : vous restez sur la partie en cours.<br>
+          <b>L’ouvrir ici seul</b> : KAAH se déconnecte de l’autre, puis ouvre la nouvelle partie chez vous seulement.</p>
       </details>
       <details id="aide-direct-coupure" class="aide-point">
         <summary><span>Le cadre vert ou orange : déconnecter, reprendre</span></summary>
@@ -8388,6 +8391,10 @@
           rechargementImminent = true; // cette page ne s'enregistre plus : la suivante la recouvre
           signalerRechargementVolontaire();
           ouvrir();
+        },
+        ouvrirLaSuiteIciSeul: () => {
+          oublierPartieActive();
+          demarrerRechargement();
         },
         inverserLesCamps: (ouvrir) => {
           enregistrerLesCampsInverses();

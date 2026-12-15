@@ -18,7 +18,7 @@ const DELAI_DU_DEPART_MS = 200; // le temps que le dernier message parte avant d
 // `rappels` : { descriptionDeLaPartie() → partie de ecrireLInvitation, ouvrirPartie(id), demarrerLaPartie(partie, direct),
 // confirmer(...) de interface/confirmation.js, sonnerLeMessage(), aidesPermises() (pas en Tournoi), enregistrer(),
 // aidesOuvertes(), machineDe(camp) et machineEnMarche(camp), nommer(camp, nom), definirNomsPermis(predicat),
-// inverserLesCamps(ouvrir) (la partie enregistree inversee, puis rouverte), montrerLeLienAilleurs(cle, texte) de interface/direct-lien-ailleurs.js, proposerLaNouvelleVersion(message) }.
+// inverserLesCamps(ouvrir) (la partie enregistree inversee, puis rouverte), ouvrirLaSuiteIciSeul() (la partie suivante, deja notee, ici seulement), montrerLeLienAilleurs(cle, texte) de interface/direct-lien-ailleurs.js, proposerLaNouvelleVersion(message) }.
 function demarrerDirect(elements, partie, direct, rappels) {
   let connecte = false;
   let coupsPartages = 0;
@@ -100,7 +100,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
     demandeEnAttente = texte;
     if (connecte) montrerLEtatRelie();
   }
-  const suites = demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtatRelie, nomDeLAutre, finie, estRelie: () => connecte, arreterLesPendules: () => partie.mettreEnPause(true) }, rappels);
+  const suites = demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtatRelie, nomDeLAutre, finie, estRelie: () => connecte, arreterLesPendules: () => partie.mettreEnPause(true), deconnecter }, rappels);
 
   // Les reglages de la partie, caches tant qu'elle se joue (styles.css, .mode-direct) ; les aides : .direct-sans-aides.
   function actualiser() {

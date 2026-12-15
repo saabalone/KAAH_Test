@@ -12,7 +12,7 @@ const CHAMPS_D_UNE_SUITE_A_DEUX = ['texteBrut', 'nom', 'joueurs', 'reglagesPendu
 const nouvelleCleDeDirect = () => crypto.getRandomValues(new Uint32Array(2)).reduce((cle, nombre) => cle + nombre.toString(36), '').slice(0, LONGUEUR_DE_LA_CLE);
 
 // `rappels` : ceux de demarrerDirect (interface/direct.js).
-function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtatRelie, nomDeLAutre, finie, estRelie, arreterLesPendules }, rappels) {
+function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtatRelie, nomDeLAutre, finie, estRelie, arreterLesPendules, deconnecter }, rappels) {
   let propositionEnvoyee = null; // proposee a l'autre, tant qu'il n'a pas repondu
   let enchaine = false; // la page se ferme pour la partie suivante : la liaison continue
 
@@ -39,12 +39,23 @@ function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtat
     propositionEnvoyee = { suite: laPartie, direct: { cle, camp, hote: true }, machine: suite.machines ? suite.machines[camp] : rappels.machineDe(direct.camp) };
     liaison.envoyer({ t: 'suite', cle, partie: { ...laPartie, campDeLInvite: couleurAdverse(camp) } });
     montrerLEtat(`Proposé à ${nomDeLAutre()} : ${laPartie.nom}…`, 'direct-connecte');
+    // Le cadre du haut seul passait inapercu (saab, 2026-12-15 : « l'autre été encore connecté, et devait accepter ») : on le dit, et
+    // on peut aussi l'ouvrir ici sans lui.
+    rappels.confirmer(`Proposé à ${nomDeLAutre()} : ${laPartie.nom}. Elle s'ouvre chez vous deux quand il accepte.`, () => {}, 'Attendre sa réponse', { texte: 'L’ouvrir ici seul', titre: 'Se déconnecte de l’autre appareil, puis ouvre cette partie ici seulement', surRefus: () => ouvrirIciSeul(suite) }, { confirmerVert: true, titreConfirmer: 'Reste sur cette partie : la nouvelle s’ouvre chez les deux quand il accepte' });
     return true;
+  }
+  async function ouvrirIciSeul({ texteBrut, nom, ...reste }) {
+    propositionEnvoyee = null;
+    await deconnecter();
+    definirPositionDepartSuivante(texteBrut, nom, reste);
+    rappels.ouvrirLaSuiteIciSeul();
   }
   function repondreALaSuite({ cle, partie: suite }) {
     const question = `${nomDeLAutre()} propose ${finie() ? 'une partie' : 'de quitter cette partie pour une autre'} : ${suite.nom}. Vous jouerez ${NOM_CAMP[suite.campDeLInvite]}. Accepter ?`;
     const accepter = () => {
       propositionEnvoyee = null;
+      // Parti entre-temps (« L’ouvrir ici seul ») : personne n'attend la partie suivante.
+      if (!estRelie()) return window.alert(`${nomDeLAutre()} s’est déconnecté entre-temps : la nouvelle partie ne s’ouvre pas. Vous restez sur celle-ci.`);
       liaison.envoyer({ t: 'suite-acceptee' });
       enchainer(suite, { cle, camp: suite.campDeLInvite, hote: false }, rappels.machineDe(direct.camp));
     };
