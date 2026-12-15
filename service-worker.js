@@ -289,6 +289,7 @@ const FICHIERS_ESSENTIELS = [
   './moteur/secret-direct.js',
   './moteur/partie-en-direct.js',
   './interface/direct-veille.js',
+  './interface/direct-mise-en-veille.js',
   './interface/direct-liaison.js',
   './interface/direct-camera.js',
   './interface/direct-relais.js',

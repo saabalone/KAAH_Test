@@ -5,7 +5,7 @@
 // La page se recharge pour ouvrir une partie, ce qui coupe toute liaison : la partie est donc toujours ouverte AVANT de se relier.
 // Les regles (coup recu legal, rattrapage) : moteur/partie-en-direct.js ; la liaison et la camera : interface/direct-liaison.js ;
 // la boite et le temoin : interface/direct-boite.js ; la partie d'apres : interface/direct-suite.js ;
-// annuler un coup : interface/direct-annulation.js ; inverser les camps : interface/direct-inversion.js ; creer la partie, ouvrir un lien recu : interface/direct-invitation.js ;
+// annuler un coup : interface/direct-annulation.js ; la veille quand l'autre tarde : interface/direct-mise-en-veille.js ; inverser les camps : interface/direct-inversion.js ; creer la partie, ouvrir un lien recu : interface/direct-invitation.js ;
 // le chat : interface/direct-chat.js ; les aides, vues de l'autre : interface/direct-aides.js.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : tout vient de fichiers charges avant celui-ci.
@@ -41,7 +41,35 @@ function demarrerDirect(elements, partie, direct, rappels) {
   const liaison = liaisonDirecteDeKaah();
   const { envoyer } = liaison;
   const boite = demarrerLaBoiteDuDirect(elements, direct, liaison, { noterADistance, descriptionDeLaPartie: rappels.descriptionDeLaPartie, estRelie: () => connecte, estFinie: finie, dejaCommencee: () => dejaRelies || coupsDeLaPartie(arbre()).length > 0, deconnecter });
-  const { montrerLEtat, montrerLaReconnexion, repondreALInvitation } = boite;
+  const { montrerLaReconnexion, repondreALInvitation } = boite;
+  // Le cadre du haut, et derriere lui le decompte avant la veille (interface/direct-mise-en-veille.js).
+  let dernierEtat = null;
+  let decompte = null;
+  function montrerLEtat(texte, classe = '', suite = () => []) {
+    dernierEtat = [texte, classe, suite];
+    boite.montrerLEtat(texte, classe, () => [...suite(), ...(decompte ? [` · veille dans ${decompte}`] : [])]);
+  }
+  let minutesAffichees = null;
+  const veille = demarrerLaMiseEnVeille(elements.veille, {
+    surDecompte(reste) {
+      decompte = reste === null ? null : texteDuDecompte(reste);
+      if (dernierEtat) montrerLEtat(...dernierEtat);
+      // La pause du plateau, une fois par minute : elle se redessine en entier.
+      const minutes = reste === null ? null : Math.ceil(reste / MILLISECONDES_PAR_MINUTE_DE_VEILLE);
+      if (minutes !== minutesAffichees && (coupure === 'attente' || coupure === 'silence')) expliquerLaPause(coupure, minutes);
+      minutesAffichees = minutes;
+    },
+    endormir() {
+      liaison.fermer();
+      connecte = false;
+      actualiserLePlateau();
+      if (finie()) return montrerLEtat('Partie finie');
+      coupure = 'veille';
+      partie.mettreEnPause(true);
+      expliquerLaPause('veille');
+      montrerLEtat(`En veille : prévenez ${nomDeLAutre()} par un message hors KAAH, puis touchez ici pour reprendre`, 'direct-coupe');
+    },
+  });
   const nomDeLAutre = () => rappels.descriptionDeLaPartie().joueurs[couleurAdverse(direct.camp)];
 
   const invitations = demarrerLesInvitations(direct, boite, rappels);
@@ -84,6 +112,9 @@ function demarrerDirect(elements, partie, direct, rappels) {
   // `demande` : l'autre doit renvoyer le sien (apres une coupure qu'il n'a peut-etre pas vue).
   const envoyerMonEtat = (demande = false) => envoyer({ t: 'etat', cle: direct.cle, coups: coupsDeLaPartie(arbre()), fin: laFin(), temps: temps(), demande, inversions: direct.inversions ?? 0, ...aides.monEtat() });
   function surEtat(etat, secondes) {
+    // A distance seulement : sans relais, rien ne se depense a attendre.
+    if (['attente', 'silence', 'injoignable'].includes(etat) && liaison.relais()) veille.absent();
+    else veille.present(etat === 'connecte' || etat === 'retour');
     if (etat === 'connecte') return envoyerMonEtat();
     if (etat === 'retour') return envoyerMonEtat(true);
     // A distance, avant la premiere rencontre : rien n'est coupe.
@@ -114,7 +145,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
     montrerLEtat(etat === 'deconnecte' ? 'Déconnecté : touchez ici pour reprendre' : etait || etat === 'coupe' ? 'Coupé : touchez ici pour reprendre' : 'Les deux appareils ne se trouvent pas', 'direct-coupe');
     if (etat === 'echec' || etat === 'coupe') montrerLaReconnexion();
   }
-  const expliquerLaPause = (etat) => PAUSES_DU_DIRECT[etat] && partie.expliquerLaPause(...PAUSES_DU_DIRECT[etat](nomDeLAutre(), liaison.estSansReseau(), liaison.relais()?.place));
+  const expliquerLaPause = (etat, minutesAvantLaVeille = minutesAffichees) => PAUSES_DU_DIRECT[etat] && partie.expliquerLaPause(...PAUSES_DU_DIRECT[etat](nomDeLAutre(), liaison.estSansReseau(), liaison.relais()?.place, minutesAvantLaVeille));
   const texteDuSilence = (secondes) => (liaison.estSansReseau() ? `Votre appareil n’a plus de réseau (${secondes} s)` : `Plus de nouvelles de ${nomDeLAutre()} depuis ${secondes} s`);
   // Dans le fichier de la partie : son titre dit comment la reprendre (moteur/nom-partie.js).
   function noterADistance(oui) {

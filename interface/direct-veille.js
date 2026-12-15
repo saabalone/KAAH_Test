@@ -14,9 +14,12 @@ const MILLISECONDES_PAR_SECONDE_DE_VEILLE = 1000;
 // A distance, ce que l'autre doit faire (saab : « il faudrait aussi montrer ça sur la partie ») : 'a' a envoye le lien, 'b' l'a recu.
 // Des lignes courtes : l'hexagone est etroit en bas.
 const gestesDuRetour = (place) => ['rouvrir cette partie', ...(place === 'a' ? ['ou toucher le lien reçu'] : [])];
+// `minutes` : avant la veille (interface/direct-mise-en-veille.js), ou null.
+const ligneDeLaVeille = (minutes) => (minutes ? [`Veille dans ${minutes} min`] : []);
 const PAUSES_DU_DIRECT = {
-  attente: (nom, _, place) => ['En attente', [nom, 'Sur son appareil :', ...gestesDuRetour(place), 'Envoyez-lui un message']],
-  silence: (nom, sansReseau, place) => ['Coupure', [sansReseau ? 'Vous n’avez plus de réseau' : `${nom} ne répond plus`, 'Ça peut revenir tout seul', ...(place && !sansReseau ? ['Sinon, sur son appareil :', ...gestesDuRetour(place)] : [])]],
+  attente: (nom, _, place, minutes) => ['En attente', [nom, 'Sur son appareil :', ...gestesDuRetour(place), 'Envoyez-lui un message', ...ligneDeLaVeille(minutes)]],
+  silence: (nom, sansReseau, place, minutes) => ['Coupure', [sansReseau ? 'Vous n’avez plus de réseau' : `${nom} ne répond plus`, 'Ça peut revenir tout seul', ...(place && !sansReseau ? ['Sinon, sur son appareil :', ...gestesDuRetour(place)] : []), ...ligneDeLaVeille(minutes)]],
+  veille: (nom) => ['En veille', [`${nom} n’est pas revenu`, 'KAAH ne l’attend plus', 'Prévenez-le par un message', 'hors KAAH, puis touchez', 'le cadre en haut']],
   coupe: () => ['Coupure', ['La liaison est perdue', 'Touchez ici pour reprendre']],
   deconnecte: () => ['Déconnecté', ['Touchez ici pour reprendre']],
   retour: () => ['C’est revenu', ['Touchez ici pour reprendre']],

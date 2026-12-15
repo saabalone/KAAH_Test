@@ -925,6 +925,15 @@
         <button id="bouton-direct-quitter" class="bouton-dialogue" type="button" title="Coupe la liaison, puis ferme KAAH sur cet appareil">Fermer KAAH</button>
       </div>
     </div>
+    <label class="ligne-reglage" title="À distance : si l'autre joueur n'est pas là au bout de ce délai, KAAH arrête de l'attendre (moins de réseau et de batterie) ; touchez le cadre du haut pour reprendre">Veille si l'autre est absent :
+      <select id="liste-veille-direct">
+        <option value="2">2 min</option>
+        <option value="5">5 min</option>
+        <option value="10">10 min</option>
+        <option value="30">30 min</option>
+        <option value="0">Jamais</option>
+      </select>
+    </label>
     <button id="bouton-fermer-direct" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
   </dialog>
 
@@ -1576,6 +1585,16 @@
           Vous n’êtes plus dans la même pièce ? <b>Autrement…</b>, puis <b>Préparer le lien</b> : la même partie continue en ligne.</p>
         <p><b>Coupure</b> : sans nouvelles de l’autre pendant 6 secondes, KAAH le dit et met les pendules en pause (9 secondes ou plus à distance) ; c’est écrit aussi dans le vert de la pause.<br>
           Souvent, la liaison revient toute seule : le cadre repasse au vert, touchez une pendule pour reprendre.</p>
+        <p><b>Changer de réseau</b> (Wi-Fi coupé, vous passez en 4G) : à distance, rien à faire.<br>
+          KAAH réessaie toutes les 3 secondes et reprend dès que la 4G marche.</p>
+        <p><b>La veille</b>, à distance : l'autre n'est pas là ? KAAH l'attend <b>5 minutes</b>.<br>
+          Le cadre du haut montre le décompte : « veille dans 4:32 ».<br>
+          Le vert de la pause, sur le plateau, le dit aussi.<br>
+          Ensuite, KAAH arrête de l'attendre : moins de réseau et de batterie dépensés.<br>
+          La partie reste gardée.<br>
+          Pour reprendre : prévenez l'autre par un message hors KAAH, puis touchez le cadre du haut, et <b>Reprendre</b>.<br>
+          Vous touchez <b>Reprendre</b> pour voir s'il est là ? S'il n'y est pas, KAAH se remet en veille au bout de 30 secondes.<br>
+          Le délai se règle en bas de la boîte <b>Partie en direct</b> : 2, 5, 10, 30 minutes, ou jamais.</p>
       </details>
     </details>
 
@@ -1872,7 +1891,8 @@
           – les billes du perdant.</p>
         <p><b>Pendules et Occ à l'horizontale</b> (Affichage) :<br>
           les pendules se couchent en haut et en bas à droite.<br>
-          Le compteur Occ passe sous le titre.</p>
+          Le compteur Occ passe sous le titre.<br>
+          La même case est dans la boîte des pendules (Nouvelle partie), quel que soit le mode.</p>
         <p>Ce réglage et le sans relief rechargent la page.</p>
       </details>
       <details class="aide-point">
@@ -4819,12 +4839,13 @@
       <button id="bouton-mode-bonus" class="bouton-filtre" type="button" title="Pendule avec un bonus de temps à chaque coup">Pendule (Bonus)</button>
       <button id="bouton-mode-delai" class="bouton-filtre" type="button" title="Pendule avec un délai gratuit à chaque coup">Pendule (Délai)</button>
     </div>
+    <!-- Saab, 2026-10-23 : le reglage de Reglages > Affichage, ici aussi (interface/pendules-mode.js) ;
+           hors de la section des temps, pour etre la aussi en Chrono (saab, 2026-12-15). -->
+    <label class="ligne-reglage" title="Comme dans Réglages &gt; Affichage : le plateau se redessine (la page se recharge) une fois la boîte fermée, et la partie reprend"><input id="case-pendules-horizontales-mode" type="checkbox" /> Pendules et Occ à l'horizontale</label>
     <div id="section-temps-pendule" class="section-mode-pendule" hidden>
       <!-- Noir et Blanc differents (saab, 2026-10-09) : la case ouvre la colonne de
            Blanc (interface/pendules-mode.js). -->
       <label class="ligne-reglage"><input id="case-pendules-par-camp" type="checkbox" /> Noir et Blanc différents</label>
-      <!-- Saab, 2026-10-23 : le reglage de Reglages > Affichage, ici aussi (interface/pendules-mode.js). -->
-      <label class="ligne-reglage" title="Comme dans Réglages &gt; Affichage : le plateau se redessine (la page se recharge) une fois la boîte fermée, et la partie reprend"><input id="case-pendules-horizontales-mode" type="checkbox" /> Pendules et Occ à l'horizontale</label>
       <p class="entete-pendules-par-camp"><span>Noir</span><span>Blanc</span></p>
       <label class="ligne-nombre-pendule">
         Temps initial (secondes)
@@ -5783,6 +5804,7 @@
   <script src="./moteur/secret-direct.js"></script>
   <script src="./moteur/partie-en-direct.js"></script>
   <script src="./interface/direct-veille.js"></script>
+  <script src="./interface/direct-mise-en-veille.js"></script>
   <script src="./interface/direct-liaison.js"></script>
   <script src="./interface/direct-camera.js"></script>
   <script src="./interface/direct-relais.js"></script>
@@ -8303,6 +8325,7 @@
       {
         dialogue: document.getElementById('dialogue-direct'),
         etat: document.getElementById('etat-direct'),
+        veille: document.getElementById('liste-veille-direct'),
         temoin: document.getElementById('temoin-direct'),
         creation: document.getElementById('creation-direct'),
         noir: document.getElementById('bouton-direct-noir'),
