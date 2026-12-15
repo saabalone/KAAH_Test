@@ -18,7 +18,7 @@
 // choisirProfilEntrainementActif, profilEntrainementIntegre (interface/profils-entrainement.js),
 // reglagesDeLEntrainement (interface/profils-entrainement.js), parcoursDuJoueur,
 // enregistrerParcours, propositionsDeLaCeinture
-// (interface/entrainement-partie.js), bilanDeLaCeinture
+// (interface/entrainement-partie.js), bilanDeLaCeinture, jeuxDejaGagnes
 // (interface/entrainement-historique.js), ligneDeCeinture, descriptionDuGrade,
 // etatEnModeCeinture, htmlDesPropositions, etatsDesJeux, sensDuJeuChoisi,
 // consigneDeLaCeinture (interface/entrainement-ceintures.js),
@@ -26,7 +26,7 @@
 // retenirJoueurDEntrainement, lireJoueurDEntrainement, ouvertureDeLaBoiteEntrainement, dessinerApercuDeLEntrainement,
 // brancherLeTableauDesReglages, brancherLeChoixDuMode (interface/entrainement-boite.js) viennent de fichiers charges avant celui-ci.
 
-// `elements` : { bouton (l'icone), choix ({ dialogue, entrainement, ceinture, fermer } :
+// `elements` : { pasGagnes, lignePasGagnes (la case « Pas encore gagnés d'abord »), bouton (l'icone), choix ({ dialogue, entrainement, ceinture, fermer } :
 // la boite du choix du mode), dialogue, titre, explication, champ, nomsConnus,
 // proprietaire, message, onglets (data-sorte), boutonTableau, tableauReglages ({ dialogue,
 // corps, fermer }), boutonHistorique, tableau, fermer } ; `jeuxDuPlateau()` : { variantes, puzzles } du plateau de
@@ -39,6 +39,8 @@
 // `elements.plateau` : le choix Abalone / Grand Abalone (interface/plateau-des-listes.js ; saab, 2026-12-02 : « Fais le
 // tableau des ceintures comme Abalone, avec toutes les variantes qu'on a déjà, je remplirai ensuite les niveaux ») : chacun a son
 // profil, ses ceintures et son historique. En fermant, l'Entrainement revient au plateau de la partie affichee.
+const CLE_PAS_GAGNES_D_ABORD = 'kaah-entrainement-pas-gagnes-d-abord';
+
 function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvrirListe, ouvrirCeinturesJeux, { confirmer, faireDeLaPlace }) {
   let mode = 'ceinture';
   let sorte = 'variantes';
@@ -98,7 +100,9 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     const cle = `${sorte}|${grade}`;
     // Le jeu qu'on vient de jouer reste parmi les propositions (pour sa revanche).
     const garde = choisi && candidats.includes(choisi) ? [choisi] : [];
-    if (!tirages.has(cle)) tirages.set(cle, tirerPropositions(candidats, { imposes: [...imposes, ...garde], quotas, typesDe }, nombre));
+    const gagnes = elements.pasGagnes.checked && joueur() ? jeuxDejaGagnes(joueur(), sorte, parcoursDuJoueur(joueur(), sorte).gagnes) : null;
+    const prioritaires = gagnes ? candidats.filter((nom) => !gagnes.has(nom)) : [];
+    if (!tirages.has(cle)) tirages.set(cle, tirerPropositions(candidats, { imposes: [...imposes, ...garde], quotas, typesDe, prioritaires }, nombre));
     return tirages.get(cle);
   }
 
@@ -135,6 +139,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     const nom = joueur();
     elements.proprietaire.checked = Boolean(nom) && nom === proprietaireCoche();
     elements.proprietaire.disabled = !nom;
+    elements.lignePasGagnes.hidden = mode !== 'entrainement';
     colorerIconeEntrainement(elements.bouton);
     elements.alerteProfil.innerHTML = htmlDeLAlerteDuProfil();
     elements.champ.placeholder = NOM_SELON_LE_MODE[mode].exemple;
@@ -181,6 +186,13 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
   elements.alerteProfil.addEventListener('click', (evenement) => {
     if (!evenement.target.closest('[data-profil-integre]')) return;
     choisirProfilEntrainementActif(profilEntrainementIntegre().nom);
+    afficher();
+  });
+  // Retenue sur l'appareil (saab, 2026-12-15 : « oui choix en priorité ») ; les propositions se tirent de nouveau.
+  elements.pasGagnes.checked = localStorage.getItem(CLE_PAS_GAGNES_D_ABORD) === 'oui';
+  elements.pasGagnes.addEventListener('change', () => {
+    localStorage.setItem(CLE_PAS_GAGNES_D_ABORD, elements.pasGagnes.checked ? 'oui' : 'non');
+    tirages = new Map();
     afficher();
   });
   elements.proprietaire.addEventListener('change', () => {

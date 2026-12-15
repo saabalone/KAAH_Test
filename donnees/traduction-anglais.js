@@ -661,6 +661,8 @@ const TRADUCTION_ANGLAIS = {
   "Glisser : les barres sortent du panneau et se posent où vous voulez": "Drag: the bars leave the panel and go wherever you want",
   "Ce que ce profil cherche à faire (attaquer le bord, tenir le centre…)": "What this profile tries to do (attack the edge, hold the centre…)",
   "Ma ceinture (l'icône montre la ceinture du nom choisi)": "My belt (the icon shows the belt of the chosen name)",
+  "Pas encore gagnés d'abord": "Not yet won first",
+  "En Entraînement : les jeux que vous n'avez encore jamais gagnés (en Entraînement ou en Ceinture) sont proposés avant les autres": "In Training: the games you have never won yet (in Training or Belt) are offered before the others",
   "Bloc-notes personnel : notes libres, qui restent d'une partie à l'autre": "Personal notepad: free notes, kept from one game to the next",
   "Un fichier par partie cochée (le format de KAAWA), à garder ou à envoyer": "One file per checked game (KAAWA format), to keep or send",
   "Enregistre tout KAAH (parties, réglages, profils...) dans un seul fichier": "Saves all of KAAH (games, settings, profiles...) in a single file",

@@ -563,6 +563,7 @@
     <input id="champ-joueur-entrainement" type="text" maxlength="30" autocomplete="off" placeholder="Votre nom (obligatoire)" />
     <div id="noms-connus-entrainement" class="noms-connus" hidden></div>
     <label class="ligne-reglage case-proprietaire"><input id="case-proprietaire-entrainement" type="checkbox" /> Ma ceinture (l'icône montre la ceinture du nom choisi)</label>
+    <label id="ligne-pas-gagnes-entrainement" class="ligne-reglage case-proprietaire" title="En Entraînement : les jeux que vous n'avez encore jamais gagnés (en Entraînement ou en Ceinture) sont proposés avant les autres"><input id="case-pas-gagnes-entrainement" type="checkbox" /> Pas encore gagnés d'abord</label>
     <p id="message-entrainement" class="note-reglages">Donnez votre nom (pas Joueur_1) : chacun a ses ceintures.</p>
     <div class="ligne-onglets-entrainement">
       <button class="bouton-filtre onglet-entrainement" type="button" data-sorte="variantes" title="Les variantes proposées par l'entraînement">Variantes</button>
@@ -2865,6 +2866,9 @@
           C'est affiché sur la plus haute réussie.<br>
           Ils sont proposés en Entraînement.<br>
           Ils sont validés dès qu'ils sont gagnés.</p>
+        <p><b>Pas encore gagnés d'abord</b> (case, en Entraînement) : les jeux jamais gagnés sont proposés avant les autres.<br>
+          En Entraînement comme en Ceinture, un jeu gagné une fois compte.<br>
+          Le compteur « gagné(s) » des ceintures ne compte que le mode Ceinture.</p>
       </details>
       <details id="aide-la-serie" class="aide-point">
         <summary><span>La série</span></summary>
@@ -8904,6 +8908,8 @@
         champ: document.getElementById('champ-joueur-entrainement'),
         nomsConnus: document.getElementById('noms-connus-entrainement'),
         proprietaire: document.getElementById('case-proprietaire-entrainement'),
+        pasGagnes: document.getElementById('case-pas-gagnes-entrainement'),
+        lignePasGagnes: document.getElementById('ligne-pas-gagnes-entrainement'),
         message: document.getElementById('message-entrainement'),
         onglets: document.querySelectorAll('.onglet-entrainement'),
         boutonTableau: document.getElementById('bouton-tableau-entrainement'),

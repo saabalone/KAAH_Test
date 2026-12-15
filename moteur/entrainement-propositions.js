@@ -34,19 +34,23 @@ function jeuxChoisissables(parcours, propositions, regles = REGLES_DE_SERIE_PAR_
 // Les jeux proposes : les imposes (s'ils sont parmi les candidats), puis, au hasard,
 // de quoi remplir chaque quota de type, puis d'autres jusqu'a `nombre` (undefined :
 // tous) ; dans l'ordre des candidats. `obligations` : { imposes, quotas, typesDe }
-// (voir placePourUnJeu) ; `hasard` : comme Math.random (les tests le fixent).
-function tirerPropositions(candidats, { imposes = [], quotas = {}, typesDe = () => [] } = {}, nombre, hasard = Math.random) {
-  if (nombre === undefined) return [...candidats];
+// (voir placePourUnJeu), et `prioritaires` : tires avant les autres (saab, 2026-12-15 : les jeux pas encore gagnes d'abord, au
+// choix du joueur), et montres en tete ; `hasard` : comme Math.random (les tests le fixent).
+function tirerPropositions(candidats, { imposes = [], quotas = {}, typesDe = () => [], prioritaires = [] } = {}, nombre, hasard = Math.random) {
+  // Les prioritaires en tete, chacun gardant l'ordre des candidats.
+  const enTete = (noms) => [...noms.filter((nom) => prioritaires.includes(nom)), ...noms.filter((nom) => !prioritaires.includes(nom))];
+  if (nombre === undefined) return enTete(candidats);
   const retenus = new Set(candidats.filter((nom) => imposes.includes(nom)));
-  const tirer = (parmi) => {
+  const tirerUnSeul = (parmi) => {
     const restants = parmi.filter((nom) => !retenus.has(nom));
     if (restants.length > 0) retenus.add(restants[Math.floor(hasard() * restants.length)]);
     return restants.length > 0;
   };
+  const tirer = (parmi) => tirerUnSeul(parmi.filter((nom) => prioritaires.includes(nom))) || tirerUnSeul(parmi);
   for (const [type, quota] of Object.entries(quotas)) {
     const duType = candidats.filter((nom) => typesDe(nom).includes(type));
     while ([...retenus].filter((nom) => typesDe(nom).includes(type)).length < quota && tirer(duType));
   }
   while (retenus.size < nombre && tirer(candidats));
-  return candidats.filter((nom) => retenus.has(nom));
+  return enTete(candidats.filter((nom) => retenus.has(nom)));
 }

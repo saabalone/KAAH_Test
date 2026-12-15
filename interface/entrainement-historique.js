@@ -33,6 +33,13 @@ function historiqueDEntrainement(joueur) {
   return lireStockageEntrainement(cleDeLHistorique(), {})[joueur] ?? [];
 }
 
+// Les jeux de `sorte` que `joueur` a deja gagnes, en Entrainement comme en Ceinture (`gagnes` : ceux de son parcours, gardes
+// meme au-dela des lignes de l'historique) — pour « Pas encore gagnés d'abord » (interface/entrainement.js).
+function jeuxDejaGagnes(joueur, sorte, gagnes) {
+  const dansLHistorique = historiqueDEntrainement(joueur).filter((ligne) => ligne.sorte === sorte && ligne.reussi === true).map((ligne) => ligne.nom);
+  return new Set([...Object.values(gagnes ?? {}).flat(), ...dansLHistorique]);
+}
+
 // L'OBTENTION d'une ceinture (saab, 2026-11-11 : « obtenue le ... en v... contre ... ») : son dernier jeu reussi en mode
 // Ceinture a son grade, celui qui a complete la serie (l'historique est le plus recent en haut) — { date, version (null
 // avant qu'elle soit notee, v39.19), machine (lue dans le titre de la partie) }, ou null sans jeu connu (une ceinture

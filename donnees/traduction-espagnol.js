@@ -650,6 +650,8 @@ const TRADUCTION_ESPAGNOL = {
   "Glisser : les barres sortent du panneau et se posent où vous voulez": "Arrastra: las barras salen del panel y se ponen donde quieras",
   "Ce que ce profil cherche à faire (attaquer le bord, tenir le centre…)": "Lo que busca hacer este perfil (atacar el borde, mantener el centro…)",
   "Ma ceinture (l'icône montre la ceinture du nom choisi)": "Mi cinturón (el icono muestra el cinturón del nombre elegido)",
+  "Pas encore gagnés d'abord": "Aún no ganados primero",
+  "En Entraînement : les jeux que vous n'avez encore jamais gagnés (en Entraînement ou en Ceinture) sont proposés avant les autres": "En Entrenamiento: los juegos que nunca ha ganado (en Entrenamiento o en Cinturón) se proponen antes que los demás",
   "Bloc-notes personnel : notes libres, qui restent d'une partie à l'autre": "Bloc de notas personal: notas libres, que se conservan de una partida a otra",
   "Un fichier par partie cochée (le format de KAAWA), à garder ou à envoyer": "Un archivo por partida marcada (el formato de KAAWA), para guardar o enviar",
   "Enregistre tout KAAH (parties, réglages, profils...) dans un seul fichier": "Guarda todo KAAH (partidas, ajustes, perfiles...) en un solo archivo",
