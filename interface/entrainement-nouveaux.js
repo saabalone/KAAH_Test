@@ -1,12 +1,12 @@
 // Les NOUVEAUX PZL A VALIDER (saab, 2026-10-17 : « si je rajoute des PZL, il faudra les
 // valider dans la plus haute ceinture réussie, donc mettre une alerte sur la ceinture
 // qu'il y a des nouveaux PZL à valider ») : le parcours PZL d'un joueur retient les PZL
-// des ceintures qu'il a acquises (la premiere fois qu'on ouvre sa boite) ; un PZL ajoute
+// des ceintures qu'il a acquises (moteur/entrainement-nouveaux.js, jeuxConnusAJour) ; un PZL ajoute
 // ensuite a l'une d'elles est signale sur sa plus haute ceinture reussie, impose parmi
 // les jeux proposes a ce grade en mode Entrainement, et valide des qu'il est gagne.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : nouveauxJeuxAValider,
-// avecDesJeuxConnus (moteur/entrainement-serie.js), parcoursDuJoueur, enregistrerParcours
+// avecDesJeuxConnus, jeuxConnusAJour (moteur/entrainement-nouveaux.js), parcoursDuJoueur, enregistrerParcours
 // (interface/entrainement-partie.js) viennent de fichiers charges avant celui-ci.
 
 // Les PZL des ceintures acquises par `joueur` qu'il n'a pas encore valides ;
@@ -14,12 +14,10 @@
 function nouveauxPzlAValider(joueur, candidatsDuGrade) {
   const parcours = parcoursDuJoueur(joueur, 'pzl');
   if (!(parcours.ceinture > 0)) return [];
+  const aJour = jeuxConnusAJour(parcours, candidatsDuGrade);
+  if (aJour !== parcours) enregistrerParcours(joueur, 'pzl', aJour);
   const actuels = [...new Set(Array.from({ length: parcours.ceinture + 1 }, (_, grade) => candidatsDuGrade(grade)).flat())];
-  if (!Array.isArray(parcours.jeuxConnus)) {
-    enregistrerParcours(joueur, 'pzl', avecDesJeuxConnus(parcours, actuels)); // la premiere fois : on retient
-    return [];
-  }
-  return nouveauxJeuxAValider(parcours, actuels);
+  return nouveauxJeuxAValider(aJour, actuels);
 }
 
 // Un PZL gagne (en Entrainement comme en Ceinture) : valide, s'il etait nouveau.

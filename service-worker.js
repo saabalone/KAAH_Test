@@ -143,6 +143,7 @@ const FICHIERS_ESSENTIELS = [
   './moteur/qr-tournoi.js',
   './donnees/codes-des-variantes.js',
   './moteur/entrainement-serie.js',
+  './moteur/entrainement-nouveaux.js',
   './moteur/entrainement-essais.js',
   './moteur/entrainement-confirmation.js',
   './moteur/entrainement-propositions.js',

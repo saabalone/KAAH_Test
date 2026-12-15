@@ -215,14 +215,3 @@ function joursAvantLaRegression(parcours, derniereDate, maintenant, jours) {
   if (!(parcours.ceinture > CEINTURE_BLANCHE) || !Number.isFinite(derniereDate) || !Number.isFinite(jours) || parcours.pauseRegressee === derniereDate) return null;
   return Math.max(0, Math.ceil(jours - (maintenant - derniereDate) / MS_PAR_JOUR));
 }
-
-// Les NOUVEAUX JEUX A VALIDER (saab, 2026-10-17 : « si je rajoute des PZL, il faudra les
-// valider dans la plus haute ceinture réussie ») : les `actuels` (les jeux des ceintures
-// deja acquises) que le parcours ne connaissait pas — aucun tant qu'il n'a rien retenu
-// (`jeuxConnus` : retenus a la premiere ouverture, puis chaque jeu valide en gagnant).
-function nouveauxJeuxAValider(parcours, actuels) {
-  if (!Array.isArray(parcours.jeuxConnus)) return [];
-  return actuels.filter((nom) => !parcours.jeuxConnus.includes(nom));
-}
-
-const avecDesJeuxConnus = (parcours, noms) => ({ ...parcours, jeuxConnus: [...new Set([...(parcours.jeuxConnus ?? []), ...noms])] });
