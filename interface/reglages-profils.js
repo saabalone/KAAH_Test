@@ -189,6 +189,26 @@ function passerAuxReglagesDesPlateaux() {
   return ancien !== NOM_REGLAGES_DE_DEPART ? ancien : null;
 }
 
+// Une seule fois (saab, 2026-12-16 : « le set_kaah_<date> est tjs là et en plus le GA est bleu ») : un plateau reste sous un
+// set_kaah_<date> cree seulement en couchant les pendules (avant la v95) revient a son integre — Abalone a celui qu'il copie,
+// le Grand Abalone a Mars. Le profil reste dans la liste (Reglages le supprime). L'orientation est retenue d'abord pour
+// l'appareil (lireReglagesActifs) : elle ne change pas.
+const CLE_PASSAGE_PENDULES_DE_L_APPAREIL = 'kaah-reglages-passage-pendules-appareil';
+function remettreLesPlateauxSurLeursIntegres() {
+  try {
+    if (window.localStorage.getItem(CLE_PASSAGE_PENDULES_DE_L_APPAREIL)) return;
+    window.localStorage.setItem(CLE_PASSAGE_PENDULES_DE_L_APPAREIL, '1');
+  } catch {
+    return; // sans stockage, rien a remettre
+  }
+  lireReglagesActifs();
+  const stockage = lireStockageProfils();
+  const copie = (nom) => (nom in stockage.profils ? integreDontCeProfilEstLaCopie(stockage.profils[nom]) : null);
+  const abalone = copie(stockage.actif);
+  const grandAbalone = copie(stockage.actifGrandAbalone) && NOM_REGLAGES_DU_GRAND_ABALONE;
+  if (abalone || grandAbalone) ecrireStockageProfils({ ...stockage, actif: abalone ?? stockage.actif, actifGrandAbalone: grandAbalone || stockage.actifGrandAbalone });
+}
+
 // Le reglage d'Abalone, quel que soit le plateau affiche (le retour propose apres passerAuxReglagesDesPlateaux).
 function remettreLeReglageDAbalone(nom) {
   const stockage = lireStockageProfils();

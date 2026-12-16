@@ -6315,6 +6315,8 @@
     const passeATerre = passerDeLAncienReglageDeDepart();
     // Puis, une fois, Terre a Abalone et Mars au Grand Abalone (chaque plateau son reglage) : la page le dit plus bas.
     const ancienReglageDAbalone = passerAuxReglagesDesPlateaux();
+    // Puis, une fois, les set_kaah_<date> nes seulement des pendules couchees rendent la main a leur integre.
+    remettreLesPlateauxSurLeursIntegres();
     const reglages = lireReglagesActifs();
     const hexBilleNoire = couleurVersHex(reglages.colors.black);
     const hexBilleBlanche = couleurVersHex(reglages.colors.white);

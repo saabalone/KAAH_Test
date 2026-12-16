@@ -67,3 +67,12 @@ const NOM_REGLAGES_DU_GRAND_ABALONE = 'Mars';
 function reglagesIntegres(nom) {
   return Object.hasOwn(REGLAGES_INTEGRES, nom) ? fusionnerReglages(REGLAGES_INTEGRES[nom]) : null;
 }
+
+// Le reglage integre dont `reglages` n'est qu'une copie, a l'orientation des pendules pres (Pendules et Occ a
+// l'horizontale, choix de l'appareil depuis la v95 : interface/reglages-profils.js), ou null. Avant, coucher les pendules
+// sur un integre creait set_kaah_<date> : un tel profil n'a rien d'autre a lui (saab, 2026-12-16).
+function integreDontCeProfilEstLaCopie(reglages) {
+  const sansOrientation = (r) => JSON.stringify({ ...r, kaah: { ...r.kaah, horizontal_clocks: null } });
+  const lui = sansOrientation(fusionnerReglages(reglages));
+  return Object.keys(REGLAGES_INTEGRES).find((nom) => sansOrientation(reglagesIntegres(nom)) === lui) ?? null;
+}
