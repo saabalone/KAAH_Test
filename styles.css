@@ -140,11 +140,12 @@ button,
    qui fait lire "New" / "Mes parties, Variantes, Puzzles" / "Conseils" /
    "Sequence, Commentaires, Occurrences" / "Exporter, Importer" comme 5
    ensembles distincts plutot qu'une seule liste plate (demande precise de
-   saab, avec cet ordre exact). */
+   saab, avec cet ordre exact). 6 et non plus 10 pixels (saab, 2026-12-16) : la place de « Fermer KAAH »,
+   tout en bas, sans faire defiler la colonne sur telephone. */
 #boutons-sauvegarde {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 /* Le cadre visuel d'UN groupe : une bordure discrete, pas un fond distinct
@@ -2722,6 +2723,13 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
    element, memes ecouteurs de clic, juste un autre parent — voir ce
    fichier. Aucune regle CSS specifique a l'un ou l'autre parent : les
    deux sont des colonnes flex, elle s'y comporte pareil. */
+/* Pendant un chargement (une variante choisie...), la barre attend a sa place du HTML, hors de toute zone
+   de la grille : elle se posait en colonne sur les icones du bas (saab, 2026-12-16). Cachee jusqu'a ce que
+   interface/disposition.js la range — elle ne revient jamais ensuite directement dans <body>. */
+body > #navigation {
+  display: none;
+}
+
 #navigation,
 #barre-annuler {
   flex: 0 0 auto;

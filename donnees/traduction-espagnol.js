@@ -1142,6 +1142,7 @@ const TRADUCTION_ESPAGNOL = {
   "Déconnecter": "Desconectar",
   "Coupe la liaison avec l'autre appareil ; KAAH reste ouvert": "Corta la conexión con el otro dispositivo; KAAH sigue abierto",
   "Fermer KAAH": "Cerrar KAAH",
+  "Fermer KAAH sur cet appareil (la partie est déjà enregistrée)": "Cerrar KAAH en este dispositivo (la partida ya está guardada)",
   "Coupe la liaison, puis ferme KAAH sur cet appareil": "Corta la conexión y luego cierra KAAH en este dispositivo",
   "Commencer": "Empezar",
   "English": "English",

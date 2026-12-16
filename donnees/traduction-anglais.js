@@ -1168,6 +1168,7 @@ const TRADUCTION_ANGLAIS = {
   "Déconnecter": "Disconnect",
   "Coupe la liaison avec l'autre appareil ; KAAH reste ouvert": "Cuts the link with the other device; KAAH stays open",
   "Fermer KAAH": "Close KAAH",
+  "Fermer KAAH sur cet appareil (la partie est déjà enregistrée)": "Close KAAH on this device (the game is already saved)",
   "Coupe la liaison, puis ferme KAAH sur cet appareil": "Cuts the link, then closes KAAH on this device",
   "Commencer": "Start",
   "English": "English",

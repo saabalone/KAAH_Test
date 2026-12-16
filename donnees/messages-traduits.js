@@ -790,6 +790,8 @@ const MESSAGES_TRADUITS = [
   ["Réponse reçue, connexion…", "Answer received, connecting…", "Respuesta recibida, conectando…"],
   ["Caméra refusée : collez le lien de l’autre", "Camera refused: paste the other player's link", "Cámara rechazada: pegue el enlace del otro"],
   ["Copie impossible", "Copy failed", "No se pudo copiar"],
+  ["Fermer KAAH ? La partie est déjà enregistrée.", "Close KAAH? The game is already saved.", "¿Cerrar KAAH? La partida ya está guardada."],
+  ["Ce navigateur ne laisse pas KAAH se fermer tout seul : fermez sa fenêtre ou son onglet.", "This browser does not let KAAH close by itself: close its window or its tab.", "Este navegador no deja que KAAH se cierre solo: cierre su ventana o su pestaña."],
   ["Déconnecté, partie enregistrée. Ce navigateur ne laisse pas KAAH se fermer tout seul : fermez sa fenêtre ou son onglet.", "Disconnected, game saved. This browser does not let KAAH close by itself: close its window or its tab.", "Desconectado, partida guardada. Este navegador no deja que KAAH se cierre solo: cierre su ventana o su pestaña."],
   ["Préparation…", "Preparing…", "Preparando…"],
   ["Proposé à {1} : {2}…", "Offered to {1}: {2}…", "Propuesto a {1}: {2}…"],

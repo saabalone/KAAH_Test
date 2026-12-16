@@ -439,6 +439,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/aide-glossaire.js',
   './interface/mise-a-jour.js',
   './interface/notes-perso.js',
+  './interface/fermer-kaah.js',
   './interface/abandon-nulle.js',
   './interface/filtres-classement.js',
   './interface/fin-de-partie.js',

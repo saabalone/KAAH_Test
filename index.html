@@ -441,6 +441,12 @@
           <span class="icone-bouton" aria-hidden="true"><svg viewBox="0 0 25 25" width="25" height="25"><circle cx="12.5" cy="12.5" r="10" fill="#2f7fd8"/><circle cx="12.5" cy="7.5" r="1.6" fill="#ffffff"/><rect x="11.2" y="10.5" width="2.6" height="8" rx="1" fill="#ffffff"/></svg></span><span class="libelle-bouton">Aide</span>
         </button>
       </div>
+      <!-- Fermer KAAH (saab, 2026-12-16), tout en bas : interface/fermer-kaah.js. Le symbole « marche/arret » des appareils. -->
+      <div class="groupe-boutons">
+        <button id="bouton-fermer-kaah" title="Fermer KAAH sur cet appareil (la partie est déjà enregistrée)">
+          <span class="icone-bouton" aria-hidden="true"><svg viewBox="0 0 25 25" width="25" height="25"><path d="M8 7.5 A7.5 7.5 0 1 0 17 7.5" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/><path d="M12.5 3.5 V12" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="libelle-bouton">Fermer KAAH</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2032,6 +2038,14 @@
         <p>Un bloc-notes personnel : bug, idées, à retester…<br>
           Il s'enregistre à chaque frappe.<br>
           Il n'est lié à aucune partie.</p>
+      </details>
+      <details class="aide-point">
+        <summary><span><span data-icone="bouton-fermer-kaah">Fermer KAAH</span></span></summary>
+        <p>Tout en bas de la colonne d'icônes.<br>
+          KAAH demande d'abord de confirmer.<br>
+          La partie est déjà enregistrée : rien n'est perdu.</p>
+        <p>Certains navigateurs refusent qu'une page se ferme seule.<br>
+          KAAH le dit alors : fermez sa fenêtre ou son onglet.</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-aide"><span>Aide : les couleurs des rubriques</span></summary>
@@ -5960,6 +5974,7 @@
   <script src="./interface/aide-glossaire.js"></script>
   <script src="./interface/mise-a-jour.js"></script>
   <script src="./interface/notes-perso.js"></script>
+  <script src="./interface/fermer-kaah.js"></script>
   <script src="./interface/abandon-nulle.js"></script>
   <script src="./interface/fin-de-partie.js"></script>
   <script src="./interface/position-copiable.js"></script>
@@ -7013,6 +7028,8 @@
       { glossaire: document.getElementById('glossaire-aide'), bouton: document.getElementById('bouton-glossaire-aide'), corps: document.querySelector('#dialogue-aide .aide-corps') },
       chercherDansLeSujetDeLAide
     );
+
+    brancherFermerKAAH(document.getElementById('bouton-fermer-kaah'));
 
     // Bloc-notes personnel "NP" (phase 27) : interface/notes-perso.js.
     demarrerNotesPerso({
