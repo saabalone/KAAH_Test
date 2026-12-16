@@ -29,6 +29,8 @@ function ecrireLInvitation(cle, connexion, partie, positionDeLaVariante = () => 
     e: partie.evenement,
     r: traduireLesPendules(partie.reglagesPendules, CLEFS_COURTES_DES_PENDULES),
     c: partie.campDeLInvite === 'noir' ? 0 : 1,
+    // Sa date de debut : la meme partie a la meme date chez les deux.
+    ...(partie.date ? { d: partie.date } : {}),
   };
   return [aDistance ? VERSION_A_DISTANCE : VERSION_DU_DIRECT, cle, connexion, enTexteDeLien(court)].join(SEPARATEUR_DU_DIRECT);
 }
@@ -53,6 +55,7 @@ function lireLInvitation(texte, positionDeLaVariante = () => null) {
       evenement: court.e,
       reglagesPendules: traduireLesPendules(court.r, inverse(CLEFS_COURTES_DES_PENDULES)),
       campDeLInvite: court.c === 0 ? 'noir' : 'blanc',
+      ...(court.d ? { date: court.d } : {}), // absente d'un lien d'avant la v95
     };
     return { cle: morceaux[1], connexion: morceaux[2], partie, aDistance: morceaux[0] === VERSION_A_DISTANCE };
   } catch {

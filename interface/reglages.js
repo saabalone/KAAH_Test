@@ -133,7 +133,6 @@ function demarrerReglages(elements, svg, decorFige, demarrerRechargement, baseCo
   // Les commandes hors de la table d'interface/reglages-champs.js.
   const AUTRES_REGLAGES = [
     [elements.modeSimple, 'board', 'show_shadows'],
-    [elements.pendulesHorizontales, 'kaah', 'horizontal_clocks'],
     [elements.baseCoups, 'nextmove', 'bdd_file'],
   ];
 
@@ -294,8 +293,8 @@ function demarrerReglages(elements, svg, decorFige, demarrerRechargement, baseCo
   // Pendules et Occ a l'horizontale (saab, 2026-10-01) : structurel aussi, le
   // plateau se dessine une seule fois.
   elements.pendulesHorizontales.addEventListener('change', () => {
-    actuel = modifierReglages((r) => ((r.kaah.horizontal_clocks = elements.pendulesHorizontales.checked), r));
-    sauverProfilActif(actuel);
+    // Un choix de l'appareil, pas du profil (interface/reglages-profils.js) : le profil reste celui du plateau.
+    definirPendulesHorizontales(elements.pendulesHorizontales.checked);
     demarrerRechargement();
   });
 

@@ -78,7 +78,30 @@ function lireNomProfilActif(grandAbalone = auGrandAbalone()) {
 // nouvelle cle, ex. hole_color, retrouve quand meme sa valeur par defaut —
 // meme garantie que fusionnerReglages).
 function lireReglagesActifs() {
-  return lireReglagesDuProfil(lireNomProfilActif());
+  const reglages = lireReglagesDuProfil(lireNomProfilActif());
+  return { ...reglages, kaah: { ...reglages.kaah, horizontal_clocks: pendulesHorizontalesDeLAppareil(reglages.kaah.horizontal_clocks) } };
+}
+
+// Pendules et Occ a l'horizontale : un choix de l'appareil, plus du profil (saab, 2026-12-16 : le nom sur le plateau dit
+// son apparence, « Terre car le plateau est bleu » ; la changer creait set_kaah_<date>). La premiere fois, celle du
+// profil actif est retenue : rien ne change a l'arrivee, et changer de profil ensuite ne la change plus.
+const CLE_PENDULES_HORIZONTALES = 'kaah-pendules-horizontales';
+function pendulesHorizontalesDeLAppareil(celleDuProfil) {
+  try {
+    const choix = window.localStorage.getItem(CLE_PENDULES_HORIZONTALES);
+    if (choix !== null) return choix === 'oui';
+    definirPendulesHorizontales(celleDuProfil);
+    return celleDuProfil;
+  } catch {
+    return celleDuProfil;
+  }
+}
+function definirPendulesHorizontales(horizontales) {
+  try {
+    window.localStorage.setItem(CLE_PENDULES_HORIZONTALES, horizontales ? 'oui' : 'non');
+  } catch {
+    // Sans stockage, le choix ne tient pas apres le rechargement : rien d'autre a faire.
+  }
 }
 
 function lireReglagesDuProfil(nom) {

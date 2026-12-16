@@ -34,7 +34,7 @@ function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtat
     if (ici) definirIdPartieActive(ici.id);
     const actuelle = rappels.descriptionDeLaPartie();
     const joueurs = suite.joueurs && !Object.values(suite.joueurs).every(estUnNomParDefaut) ? suite.joueurs : suite.echangeDesCamps ? suite.joueurs : actuelle.joueurs;
-    const laPartie = { nom: suite.nom, position: suite.texteBrut, plateau: suite.plateau ?? FORME_ABALONE.nom, joueurs, evenement: suite.evenement ?? actuelle.evenement, reglagesPendules: suite.reglagesPendules ?? actuelle.reglagesPendules };
+    const laPartie = { nom: suite.nom, position: suite.texteBrut, plateau: suite.plateau ?? FORME_ABALONE.nom, joueurs, evenement: suite.evenement ?? actuelle.evenement, reglagesPendules: suite.reglagesPendules ?? actuelle.reglagesPendules, date: formaterDateKAAWA(new Date()) };
     const cle = nouvelleCleDeDirect();
     propositionEnvoyee = { suite: laPartie, direct: { cle, camp, hote: true }, machine: suite.machines ? suite.machines[camp] : rappels.machineDe(direct.camp) };
     liaison.envoyer({ t: 'suite', cle, partie: { ...laPartie, campDeLInvite: couleurAdverse(camp) } });

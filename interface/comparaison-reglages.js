@@ -17,7 +17,6 @@ const POURCENT_COMPARAISON = 100;
 // [id, genre, categorie, cle].
 const AUTRES_COMMANDES_COMPARAISON = [
   ['case-mode-simple', 'simple', 'board', 'show_shadows'],
-  ['case-pendules-horizontales', 'case', 'kaah', 'horizontal_clocks'],
   ['select-base-coups', 'texte', 'nextmove', 'bdd_file'],
 ];
 

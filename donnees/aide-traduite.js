@@ -784,6 +784,8 @@ const AIDE_TRADUITE = [
   ["– les billes du perdant.", "– the loser's marbles.", "– las canicas del perdedor."],
   ["<b>Pendules et Occ à l'horizontale</b> (Affichage) :", "<b>Clocks and Occ horizontal</b> (Display):", "<b>Relojes y Occ en horizontal</b> (Visualización):"],
   ["La même case est dans la boîte des pendules (Nouvelle partie), quel que soit le mode.", "The same box is in the clocks window (New game), whatever the mode.", "La misma casilla está en la ventana de los relojes (Nueva partida), sea cual sea el modo."],
+  ["Le choix est gardé par cet appareil, jusqu'à ce que vous décochiez la case.", "The choice is kept by this device, until you untick the box.", "Este aparato guarda la elección, hasta que usted desmarque la casilla."],
+  ["Il ne change pas le profil du plateau (Terre, Mars...), ni son nom sur le plateau.", "It does not change the board profile (Terre, Mars...), nor its name on the board.", "No cambia el perfil del tablero (Terre, Mars...), ni su nombre en el tablero."],
   ["les pendules se couchent en haut et en bas à droite.", "the clocks lie down at the top and bottom right.", "los relojes se tumban arriba y abajo a la derecha."],
   ["Le compteur Occ passe sous le titre.", "The Occ counter goes under the title.", "El contador Occ pasa debajo del título."],
   ["Ce réglage et le sans relief rechargent la page.", "This setting and the one without relief reload the page.", "Este ajuste y el de sin relieve recargan la página."],

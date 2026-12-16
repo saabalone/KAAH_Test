@@ -168,8 +168,9 @@ function demarrerExtensionColonneGauche(bouton, colonne) {
   bouton.addEventListener('click', () => {
     colonne.classList.toggle('colonne-gauche-etendue');
   });
-  // Au lancement, si le profil d'affichage le coche (saab, 2026-12-10 ; interface/profil-affichage.js).
-  if (ouvertureDuProfilDAffichage().nomsDesIcones) colonne.classList.add('colonne-gauche-etendue');
+  // Au lancement, si le profil d'affichage le coche (saab, 2026-12-10 ; interface/profil-affichage.js). Pas apres un
+  // rechargement de KAAH lui-meme (un reglage d'affichage) : on revient au plateau tel qu'il etait (saab, 2026-12-16).
+  if (lancementParLUtilisateur() && ouvertureDuProfilDAffichage().nomsDesIcones) colonne.classList.add('colonne-gauche-etendue');
   document.addEventListener(
     'pointerdown',
     (evenement) => {

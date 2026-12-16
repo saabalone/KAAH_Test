@@ -1895,7 +1895,9 @@
         <p><b>Pendules et Occ à l'horizontale</b> (Affichage) :<br>
           les pendules se couchent en haut et en bas à droite.<br>
           Le compteur Occ passe sous le titre.<br>
-          La même case est dans la boîte des pendules (Nouvelle partie), quel que soit le mode.</p>
+          La même case est dans la boîte des pendules (Nouvelle partie), quel que soit le mode.<br>
+          Le choix est gardé par cet appareil, jusqu'à ce que vous décochiez la case.<br>
+          Il ne change pas le profil du plateau (Terre, Mars...), ni son nom sur le plateau.</p>
         <p>Ce réglage et le sans relief rechargent la page.</p>
       </details>
       <details class="aide-point">
@@ -4088,7 +4090,7 @@
         <!-- Saab, 2026-10-01 : couchees en haut et en bas a droite, Occ au-dessus
              du tableau Reflexion IA (rendu/pendule-horizontale.js). Recharge la
              page, comme le mode simple : le plateau se dessine une fois. -->
-        <label class="ligne-reglage">
+        <label class="ligne-reglage" title="Les pendules se couchent en haut et en bas à droite. Gardé par cet appareil jusqu'à ce que vous le changiez ; le profil du plateau (Terre...) ne change pas">
           <input id="case-pendules-horizontales" type="checkbox" />
           Pendules et Occ à l'horizontale
         </label>
@@ -4844,7 +4846,7 @@
     </div>
     <!-- Saab, 2026-10-23 : le reglage de Reglages > Affichage, ici aussi (interface/pendules-mode.js) ;
            hors de la section des temps, pour etre la aussi en Chrono (saab, 2026-12-15). -->
-    <label class="ligne-reglage" title="Comme dans Réglages &gt; Affichage : le plateau se redessine (la page se recharge) une fois la boîte fermée, et la partie reprend"><input id="case-pendules-horizontales-mode" type="checkbox" /> Pendules et Occ à l'horizontale</label>
+    <label class="ligne-reglage" title="Comme dans Réglages &gt; Affichage : le plateau se redessine (la page se recharge) une fois la boîte fermée, et la partie reprend. Gardé par cet appareil jusqu'à ce que vous le changiez ; le profil du plateau (Terre...) ne change pas"><input id="case-pendules-horizontales-mode" type="checkbox" /> Pendules et Occ à l'horizontale</label>
     <div id="section-temps-pendule" class="section-mode-pendule" hidden>
       <!-- Noir et Blanc differents (saab, 2026-10-09) : la case ouvre la colonne de
            Blanc (interface/pendules-mode.js). -->
@@ -6079,7 +6081,9 @@
       // La forme du plateau de toute la partie (phase 37, moteur/plateau.js) : celle du fichier repris, ou de la
       // variante choisie ; Abalone sinon. Avant tout le reste : la position de depart se lit deja sur elle.
       choisirFormeDuPlateau(donneesReprises ? formeDuFichier(donneesReprises) : formeDeLaPositionChoisie(positionChoisie));
-      const dateDebut = donneesReprises?.Date ?? formaterDateKAAWA(new Date());
+      // En direct, la date de celui qui invite : la meme partie a la meme date chez les deux (saab, 2026-12-16 :
+      // « sinon difficile de s'y retrouver »).
+      const dateDebut = donneesReprises?.Date ?? positionChoisie?.date ?? formaterDateKAAWA(new Date());
       // Le type choisi dans la boite Nouvelle partie (interface/nouvelle-partie.js), sinon Amical.
       const evenement = donneesReprises?.Event ?? evenementDeLaPartie(positionChoisie?.evenement);
       const variantName = donneesReprises?.VariantName ?? positionChoisie?.nom ?? 'Marguerite Belge';
@@ -6822,11 +6826,9 @@
       valider: document.getElementById('bouton-valider-mode-pendules'),
       fermer: document.getElementById('bouton-fermer-mode-pendules'),
     }, choixDesJoueurs, (horizontales) => {
-      // Pendules et Occ a l'horizontale, depuis la boite : dans le profil de Reglages actif (un
-      // integre en cree un a soi, interface/reglages-profils.js), puis le plateau se redessine.
-      const reglages = structuredClone(lireReglagesActifs());
-      reglages.kaah.horizontal_clocks = horizontales;
-      sauverProfilActif(reglages);
+      // Pendules et Occ a l'horizontale, depuis la boite : un choix de l'appareil (interface/reglages-profils.js),
+      // puis le plateau se redessine.
+      definirPendulesHorizontales(horizontales);
       demarrerRechargement();
     });
     // La ligne Type de la boite (interface/type-de-partie.js) : Nouvelle partie, Variantes, PZL et Pendule.
@@ -8377,15 +8379,15 @@
       partie,
       directActif,
       {
-        descriptionDeLaPartie: () => ({ nom: variantName, position: ecrirePosition(partie.obtenirArbre().racine.etat), plateau: formeDuPlateau().nom, joueurs, evenement, reglagesPendules }),
+        descriptionDeLaPartie: () => ({ nom: variantName, position: ecrirePosition(partie.obtenirArbre().racine.etat), plateau: formeDuPlateau().nom, joueurs, evenement, reglagesPendules, date: dateDebut }),
         ouvrirPartie: (id) => {
           definirIdPartieActive(id);
           definirRepriseDejaConfirmee();
           demarrerRechargement();
         },
-        demarrerLaPartie: ({ nom, position, plateau, joueurs: lesJoueurs, evenement: leType, reglagesPendules: lesPendules, machines: lesMachines = null }, direct, ouvrir) => {
+        demarrerLaPartie: ({ nom, position, plateau, joueurs: lesJoueurs, evenement: leType, reglagesPendules: lesPendules, machines: lesMachines = null, date }, direct, ouvrir) => {
           // Chacun a ses billes en bas.
-          definirPositionDepartSuivante(position, nom, { reglagesPendules: lesPendules, joueurs: lesJoueurs, evenement: leType, plateau, plateauRetourne: direct.camp === 'blanc', machines: lesMachines, direct });
+          definirPositionDepartSuivante(position, nom, { reglagesPendules: lesPendules, joueurs: lesJoueurs, evenement: leType, plateau, plateauRetourne: direct.camp === 'blanc', machines: lesMachines, direct, date });
           oublierPartieActive();
           if (!ouvrir) return demarrerRechargement();
           rechargementImminent = true; // cette page ne s'enregistre plus : la suivante la recouvre
@@ -8603,8 +8605,10 @@
     // suite a un choix explicite dans "Mes parties" (interface/
     // mes-parties.js, `confirmer`), on vient DEJA de confirmer — la
     // redemander ici serait le second clic inutile signale par saab.
-    // Seulement si le profil d'affichage le coche (saab, 2026-12-10 ; interface/profil-affichage.js).
-    if (donneesReprises && !prendreRepriseDejaConfirmee() && ouvertureDuProfilDAffichage().mesParties) {
+    // Seulement si le profil d'affichage le coche (saab, 2026-12-10 ; interface/profil-affichage.js). Jamais apres un
+    // rechargement de KAAH lui-meme (un reglage d'affichage, Pendules a l'horizontale...) : on revient sur le plateau
+    // (saab, 2026-12-16 : « la boite Mes parties apparait inutilement »).
+    if (donneesReprises && !prendreRepriseDejaConfirmee() && lancementParLUtilisateur() && ouvertureDuProfilDAffichage().mesParties) {
       listeParties.ouvrirPourConfirmationReprise();
     }
 

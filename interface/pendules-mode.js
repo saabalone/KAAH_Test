@@ -121,7 +121,12 @@ function demarrerChoixModePendules(elements, choixJoueurs, changerLesPendulesHor
   // peut ensuite en rechoisir d'autres). Valider et Fermer ferment tous les
   // deux ; Echap et le clic en dehors (interface/fermeture-dialogues.js)
   // ferment de la meme facon, jamais un evenement `cancel` intercepte ici.
-  elements.annuler.addEventListener('click', () => appliquerValeurs(valeursOuverture));
+  // La case des pendules a l'horizontale aussi : sinon, a la fermeture, elle changeait quand meme le reglage (et creait
+  // set_kaah_<date> sur un reglage integre).
+  elements.annuler.addEventListener('click', () => {
+    appliquerValeurs(valeursOuverture);
+    if (elements.horizontales) elements.horizontales.checked = lireReglagesActifs().kaah.horizontal_clocks;
+  });
   elements.valider.addEventListener('click', () => elements.dialogue.close());
   elements.fermer.addEventListener('click', () => elements.dialogue.close());
 
