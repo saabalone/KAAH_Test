@@ -13,6 +13,17 @@ function puzzleDuNom(nom) {
 }
 const puzzleDeLaLigne = (ligne) => puzzleDuNom(ligne.querySelector('.ligne-liste-texte')?.textContent);
 
+// Ce qu'une simulation change HORS d'une fenetre que la visite referme (le panneau de la Sequence) : remis comme avant
+// quand la visite finit (interface/demo-visite.js). Une seule annulation par cle : revenir sur l'etape garde l'etat d'origine.
+const annulationsDeLaVisite = new Map();
+function retenirAvantLaSimulation(cle, annuler) {
+  if (!annulationsDeLaVisite.has(cle)) annulationsDeLaVisite.set(cle, annuler);
+}
+function annulerLesSimulations() {
+  for (const annuler of annulationsDeLaVisite.values()) annuler();
+  annulationsDeLaVisite.clear();
+}
+
 // Chaque simulation recoit l'element « touche » et la description `toucher` de l'etape (donnees/demo-etapes.js).
 const SIMULATIONS_DE_LA_VISITE = {
   // Un filtre des PZL s'allume, et la liste ne garde que sa categorie (moteur/classement.js, filtrerPuzzles) ; une
@@ -38,6 +49,60 @@ const SIMULATIONS_DE_LA_VISITE = {
       if (garde) nombre += 1;
     }
     finirLaRubrique();
+  },
+
+  // Une machine choisie pour un camp, dans Nouvelle partie (saab, 2026-12-17 : « tu ne fais pas voir les niveaux ») : son
+  // bouton s'allume et ses reglages (niveau, profil, temps) apparaissent, comme interface/choix-joueurs.js (afficher) ;
+  // rien n'est retenu, la prochaine vraie ouverture remet les joueurs retenus (preparer).
+  choisirLaMachine(bouton) {
+    const choix = bouton.closest('.choix-joueur');
+    for (const autre of choix.querySelectorAll('[data-role]')) autre.classList.toggle('bouton-actif', autre === bouton);
+    choix.querySelector('.reglages-machine').hidden = false;
+    for (const nom of choix.querySelectorAll('.choix-nom-joueur, .noms-connus')) nom.hidden = true;
+  },
+
+  // Le plateau du Grand Abalone choisi dans Variantes (saab, 2026-12-17 : « montre Abalone puis toucher GA qui met GA
+  // dans le petit plateau ») : son bouton s'allume et le petit plateau montre la variante `nom` du Grand Abalone
+  // (interface/variantes.js) ; la prochaine vraie ouverture remet le plateau de la partie.
+  choisirLeGrandAbalone(bouton, { nom }) {
+    for (const autre of bouton.parentElement.children) autre.classList.toggle('bouton-actif', autre === bouton);
+    const variante = lireVariantes(variantesEnGrandAbalone(KAA_VARIANTS_KAA)).find((uneVariante) => uneVariante.nom === nom);
+    if (variante) dessinerApercuDeLaVariante(document.getElementById('apercu-variante'), variante);
+  },
+
+  // Pendule (Bonus) choisie dans Nouvelle partie : son bouton s'allume, le temps de depart et le bonus apparaissent, comme
+  // interface/pendules-mode.js (choisirMode) ; la prochaine vraie ouverture remet le mode de la partie.
+  choisirLaPendule(bouton) {
+    for (const autre of bouton.parentElement.children) autre.classList.toggle('bouton-actif', autre === bouton);
+    document.getElementById('section-temps-pendule').hidden = false;
+    document.getElementById('section-bonus-pendule').hidden = false;
+    document.getElementById('section-delai-pendule').hidden = true;
+  },
+
+  // Rechercher ▶ dans Mes parties : son panneau se deplie (interface/mes-parties.js), replie a chaque ouverture.
+  deplierLaRecherche(bouton) {
+    document.getElementById('panneau-filtre-selection-parties').hidden = false;
+    bouton.textContent = 'Rechercher ▼';
+  },
+
+  // Le doigt seul : la pendule touchee pour de faux ne lance rien (la pause, elle, se montre : interface/demo-visite.js).
+  rien() {},
+
+  // Le panneau de la Sequence ouvert (interface/saisie.js, basculerPanneauArbre), sans rien retenir : remis comme avant a la
+  // fin de la visite. Son bouton suit tout seul (synchroniserBoutonsPanneauArbre).
+  ouvrirLaSequence() {
+    const parties = ['arbre-panneau', 'arbre', 'sequence-barre', 'commentaires-liste', 'commentaires-barre'].map((id) => document.getElementById(id));
+    const avant = parties.map((partie) => partie.hidden);
+    retenirAvantLaSimulation('sequence', () => parties.forEach((partie, rang) => (partie.hidden = avant[rang])));
+    parties.forEach((partie, rang) => (partie.hidden = rang >= 3));
+  },
+
+  // Une ligne de Mes parties regardee : en evidence, et sa partie sur le petit plateau (interface/mes-parties.js), sans la
+  // charger ; la prochaine vraie ouverture refait la liste.
+  lignePartie(ligne) {
+    ligne.classList.add('ligne-partie-previsualisee');
+    const entree = listerPartiesEnregistrees().find((uneEntree) => uneEntree.id === ligne.dataset.id);
+    if (entree) dessinerApercuDeLaPartieEnregistree(document.getElementById('apercu-partie'), entree);
   },
 
   // Une ligne regardee : en evidence, et son PZL sur le petit plateau (interface/puzzles-ligne.js) — sans le compter

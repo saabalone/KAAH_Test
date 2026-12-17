@@ -125,9 +125,11 @@ function surveillerLesMisesAJour(enregistrement, { proposer, signaler, echouer, 
 
   async function chercher() {
     const repondu = await enregistrement.update().then(() => true, () => false);
-    // Une version qui s'installe encore : la regarder une fois installee.
-    if (enregistrement.installing) await travailleurPourCharger(enregistrement).catch(() => {});
-    await verifier();
+    // Une version qui s'installe encore : la regarder une fois installee, sans l'attendre pour toujours (saab, 2026-12-17 :
+    // son telephone en v98, a jour, gardait le bouton gris « Nouvelle version » au lieu de « À jour ✓ »).
+    const patienter = new Promise((resoudre) => setTimeout(resoudre, DELAI_DE_SON_ETAT_MS));
+    if (enregistrement.installing) await Promise.race([travailleurPourCharger(enregistrement).catch(() => {}), patienter]);
+    await verifier().catch(() => {});
     return repondu;
   }
   return { verifier, chercher };

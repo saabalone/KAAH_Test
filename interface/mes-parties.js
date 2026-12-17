@@ -352,6 +352,7 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
     const estPrevisualisee = entree.id === idPrevisualise;
     const ligne = document.createElement('div');
     ligne.className = estPrevisualisee ? 'ligne-liste ligne-partie ligne-partie-previsualisee' : 'ligne-liste ligne-partie';
+    ligne.dataset.id = entree.id; // la Demo y retrouve la partie (interface/demo-simulee.js)
 
     const coche = document.createElement('input');
     coche.type = 'checkbox';
@@ -445,23 +446,7 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
   // dialogue entier.
   // Chaque partie sur son plateau, quel que soit celui de la partie en cours (phase 37, le Grand Abalone).
   function afficherApercu(entree) {
-    elements.apercu.innerHTML = '';
-    avecLaForme(formeDuFichier(entree.donnees), () => dessinerApercuDeLaPartie(entree));
-  }
-
-  function dessinerApercuDeLaPartie(entree) {
-    dessinerPlateau(elements.apercu);
-    try {
-      const arbre = donneesVersArbre(entree.donnees);
-      const etatFin = noeudA(arbre, arbre.cheminOrigine).etat;
-      for (const [notation, bille] of Object.entries(etatFin.plateau)) {
-        const { q, r } = depuisNotation(notation);
-        poserBille(elements.apercu, { id: `apercu-partie-${bille.id}`, q, r, couleur: bille.couleur });
-      }
-      dessinerEjectionsApercu(elements.apercu, etatFin.billesEjecteesNoires, etatFin.billesEjecteesBlanches);
-    } catch {
-      // Rien de plus a dessiner : voir nomAffiche, meme philosophie.
-    }
+    dessinerApercuDeLaPartieEnregistree(elements.apercu, entree);
   }
 
   function afficherMessage(texte) {
@@ -526,4 +511,23 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
   }
 
   return { ouvrirPourConfirmationReprise, positionDeDepartPrevisualisee, chargerPartie, rafraichir };
+}
+
+// La partie `entree` dans le <svg> d'apercu `svg` (aussi celui de la Demo, interface/demo-simulee.js), sur son plateau.
+function dessinerApercuDeLaPartieEnregistree(svg, entree) {
+  svg.innerHTML = '';
+  avecLaForme(formeDuFichier(entree.donnees), () => {
+    dessinerPlateau(svg);
+    try {
+      const arbre = donneesVersArbre(entree.donnees);
+      const etatFin = noeudA(arbre, arbre.cheminOrigine).etat;
+      for (const [notation, bille] of Object.entries(etatFin.plateau)) {
+        const { q, r } = depuisNotation(notation);
+        poserBille(svg, { id: `apercu-partie-${bille.id}`, q, r, couleur: bille.couleur });
+      }
+      dessinerEjectionsApercu(svg, etatFin.billesEjecteesNoires, etatFin.billesEjecteesBlanches);
+    } catch {
+      // Rien de plus a dessiner : voir nomAffiche, meme philosophie.
+    }
+  });
 }

@@ -441,6 +441,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/notes-perso.js',
   './interface/fermer-kaah.js',
   './donnees/demo-etapes.js',
+  './interface/demo-plateau.js',
   './interface/demo-doigt.js',
   './interface/demo-simulee.js',
   './interface/demo-visite.js',

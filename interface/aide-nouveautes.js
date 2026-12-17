@@ -4,9 +4,10 @@
 // traduction (interface/langue.js) : la langue choisie ne change rien. L'appareil retient l'empreinte de chaque rubrique
 // telle qu'on l'a vue ; une rubrique dont le texte differe (ou nouvelle) est en orange, et ses parents aussi tant qu'une
 // rubrique orange reste dedans. La fermer retient son texte : elle quitte l'orange. Tout reste ferme : l'orange dit quoi
-// ouvrir. La toute premiere fois, l'appareil part de l'Aide de la derniere version publiee
-// (donnees/aide-empreintes-de-reference.js ; saab : « ma Version v68.12 n'a pas d'orange c'est normal ? ») : ce qui a change
-// depuis est en orange.
+// ouvrir. La toute premiere fois, l'appareil part de l'Aide qu'il a sous les yeux : rien en orange (saab, 2026-12-17 : un
+// nouveau testeur voyait 81 rubriques en orange, tout ce qui avait change depuis la v68, sans rien lui apprendre).
+// donnees/aide-empreintes-de-reference.js (l'Aide de la v68) ne sert plus qu'aux appareils deja installes, pour une cle
+// qu'ils n'ont pas retenue (ci-dessous).
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : EMPREINTES_AIDE_DE_REFERENCE (donnees/aide-empreintes-de-reference.js)
 // vient d'un fichier charge avant celui-ci.
@@ -90,7 +91,7 @@ function retenirLesEmpreintesVues(vues) {
 function marquerLesNouveautesDeLAide() {
   let vues = lireLesEmpreintesVues();
   if (!vues) {
-    vues = { ...EMPREINTES_AIDE_DE_REFERENCE };
+    vues = empreintesEnObjet();
     retenirLesEmpreintesVues(vues);
   }
   // Une cle que l'appareil n'a pas retenue se compare a la reference (saab, 2026-12-10 : passe par v68.13, qui ne retenait pas

@@ -122,6 +122,7 @@ function figerLeDecor(svg) {
 
   let imageDecor = null;
   let echelleDessinee = 0;
+  let cadreDessine = null; // le viewBox de l'image posee
   let enCours = false;
 
   function redessiner() {
@@ -135,18 +136,24 @@ function figerLeDecor(svg) {
     // etiree, l'element n'a plus la proportion du viewBox ; un bitmap a la taille
     // de l'element, etire ensuite sur le viewBox, aplatissait le decor sans
     // toucher aux billes (saab, en redimensionnant la fenetre sur PC).
-    const [, , largeurVb, hauteurVb] = svg.getAttribute('viewBox').split(' ').map(Number);
+    // Le viewBox AU MOMENT du dessin : le bitmap se fait en arriere-plan, et si le viewBox change entre-temps (ou plus
+    // tard : ecran tourne, pendules couchees...), une image d'un autre cadre etait posee dans le nouveau — le plateau
+    // fige paraissait vide, rapetisse en haut, les billes en dessous, cachees (saab, 2026-12-17 : « parfois la fenêtre
+    // s'ouvre avec un plateau vide et rien ne fonctionne »).
+    const cadre = svg.getAttribute('viewBox');
+    const [, , largeurVb, hauteurVb] = cadre.split(' ').map(Number);
     const echelle = Math.min(width / largeurVb, height / hauteurVb);
-    if (imageDecor && Math.abs(echelle - echelleDessinee) / echelleDessinee < SEUIL_REDESSIN) return;
+    if (imageDecor && cadre === cadreDessine && Math.abs(echelle - echelleDessinee) / echelleDessinee < SEUIL_REDESSIN) return;
     enCours = true;
     const definition = Math.min(window.devicePixelRatio || 1, ECHELLE_MAXIMALE);
     const largeurPixels = Math.ceil(largeurVb * echelle * definition);
     const hauteurPixels = Math.ceil(hauteurVb * echelle * definition);
     try {
       dessinerDecorEnBitmap(construireSvgDecor(svg, decor, largeurPixels, hauteurPixels), largeurPixels, hauteurPixels, (adresse) => {
-        poserImage(adresse);
+        poserImage(adresse, cadre);
         echelleDessinee = echelle;
         enCours = false;
+        if (svg.getAttribute('viewBox') !== cadre) redessiner(); // change pendant le dessin : on refait
       });
     } catch {
       enCours = false; // echec : le decor vectoriel reste affiche
@@ -155,14 +162,12 @@ function figerLeDecor(svg) {
     setTimeout(() => (enCours = false), 5000);
   }
 
-  function poserImage(adresse) {
-    const [x, y, largeur, hauteur] = svg.getAttribute('viewBox').split(' ').map(Number);
+  // L'image couvre le cadre pour lequel elle a ete dessinee, jamais un autre.
+  function poserImage(adresse, cadre) {
+    const [x, y, largeur, hauteur] = cadre.split(' ').map(Number);
+    cadreDessine = cadre;
     if (!imageDecor) {
       imageDecor = creerElementSVG('image', {
-        x,
-        y,
-        width: largeur,
-        height: hauteur,
         preserveAspectRatio: 'none',
         class: 'decor-fige',
         'pointer-events': 'none',
@@ -172,10 +177,13 @@ function figerLeDecor(svg) {
     } else {
       URL.revokeObjectURL(imageDecor.getAttribute('href'));
     }
+    for (const [nom, valeur] of Object.entries({ x, y, width: largeur, height: hauteur })) imageDecor.setAttribute(nom, valeur);
     imageDecor.setAttribute('href', adresse);
   }
 
   new ResizeObserver(redessiner).observe(svg);
+  // Un nouveau viewBox ne change pas toujours la taille de l'element : il faut le guetter lui aussi.
+  new MutationObserver(redessiner).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
   redessiner();
 
   return {

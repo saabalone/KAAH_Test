@@ -219,22 +219,25 @@ function demarrerSelectionVariantes(elements, variantes, surChargement, surPrevi
 
     return ligne;
   }
-
-  // Dessine `variante.position` dans le <svg> d'apercu, independant du
-  // plateau principal — identifiants prefixes pour ne jamais entrer en
-  // collision avec ceux des vraies billes en jeu (deux <svg> distincts
-  // dans le meme document HTML, les id doivent rester uniques partout).
   function afficherApercu(variante) {
-    elements.apercu.innerHTML = '';
-    // Noir en bas, comme la partie que la variante ouvrira (rendu/plateau-svg.js, dessinerNoirEnBas) ; sur son
-    // plateau, celui du Grand Abalone compris (phase 37, moteur/plateau.js, avecLaForme).
-    dessinerNoirEnBas(() => avecLaForme(formeNommee(variante.plateau), () => {
-      dessinerPlateau(elements.apercu);
-      for (const [notation, bille] of Object.entries(variante.position.plateau)) {
-        const { q, r } = depuisNotation(notation);
-        poserBille(elements.apercu, { id: `apercu-${bille.id}`, q, r, couleur: bille.couleur });
-      }
-      dessinerEjectionsApercu(elements.apercu, variante.position.billesEjecteesNoires, variante.position.billesEjecteesBlanches);
-    }));
+    dessinerApercuDeLaVariante(elements.apercu, variante);
   }
+}
+
+// Dessine `variante.position` dans le <svg> d'apercu `svg` (aussi celui de la Demo, interface/demo-simulee.js), independant du
+// plateau principal — identifiants prefixes pour ne jamais entrer en
+// collision avec ceux des vraies billes en jeu (deux <svg> distincts
+// dans le meme document HTML, les id doivent rester uniques partout).
+function dessinerApercuDeLaVariante(svg, variante) {
+  svg.innerHTML = '';
+  // Noir en bas, comme la partie que la variante ouvrira (rendu/plateau-svg.js, dessinerNoirEnBas) ; sur son
+  // plateau, celui du Grand Abalone compris (phase 37, moteur/plateau.js, avecLaForme).
+  dessinerNoirEnBas(() => avecLaForme(formeNommee(variante.plateau), () => {
+    dessinerPlateau(svg);
+    for (const [notation, bille] of Object.entries(variante.position.plateau)) {
+      const { q, r } = depuisNotation(notation);
+      poserBille(svg, { id: `apercu-${bille.id}`, q, r, couleur: bille.couleur });
+    }
+    dessinerEjectionsApercu(svg, variante.position.billesEjecteesNoires, variante.position.billesEjecteesBlanches);
+  }));
 }

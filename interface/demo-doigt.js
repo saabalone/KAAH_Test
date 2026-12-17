@@ -5,6 +5,7 @@
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
 const DUREE_D_UN_TOUCHER_MS = 700;
+const DELAI_DU_DOIGT_AU_PLATEAU_MS = 250;
 const HAUTEUR_DU_TOUCHER = 0.3; // du haut de l'ecran : au-dessus de la fenetre de la Demo, posee en bas
 
 // `doigt` : son element (index.html, #doigt-visite-demo). Chaque toucher renvoie la minuterie qui le cache ensuite.
@@ -20,11 +21,15 @@ function creerDoigt(doigt) {
     return setTimeout(() => (doigt.hidden = true), DUREE_D_UN_TOUCHER_MS);
   }
 
-  // Le doigt touche le fond, et le plateau avance comme sous un vrai doigt.
+  // Ou le doigt touche le fond : au milieu, au-dessus de la fenetre de la Demo.
+  const pointDuFond = () => ({ x: window.innerWidth / 2, y: window.innerHeight * HAUTEUR_DU_TOUCHER });
+
+  // Le doigt touche le fond ; le plateau avance un peu APRES, comme sous un vrai doigt (saab, 2026-12-17 : « je vois le
+  // rond 2 du touché qui s'affiche après »).
   function toucherLeFond(numero) {
-    const minuterie = poserLeDoigt(window.innerWidth / 2, window.innerHeight * HAUTEUR_DU_TOUCHER, numero);
-    avancerLePlateau(); // interface/arrivee-plateau.js
-    return minuterie;
+    const { x, y } = pointDuFond();
+    const minuterie = poserLeDoigt(x, y, numero);
+    return [minuterie, setTimeout(avancerLePlateau, DELAI_DU_DOIGT_AU_PLATEAU_MS)]; // interface/arrivee-plateau.js
   }
 
   // Le doigt se pose sur un bouton de KAAH (saab, 2026-12-17 : « faire changer les btn Tous vers un autre, et afficher dans
@@ -34,5 +39,5 @@ function creerDoigt(doigt) {
     return poserLeDoigt(cadre.left + cadre.width / 2, cadre.top + cadre.height / 2);
   }
 
-  return { toucherLeFond, toucherLElement };
+  return { toucherLeFond, toucherLElement, pointDuFond };
 }

@@ -1297,6 +1297,7 @@
         <summary><span>Les règles en action</span></summary>
         <p>Un petit plateau montre les coups, étape par étape.<br>
           Touchez <b>Suivant</b> pour avancer, <b>Revoir</b> pour rejouer l'étape.<br>
+          Un chiffre jaune sur le plateau : touchez-le (1 la bille, 2 le rond vert), ou Suivant.<br>
           Votre partie n'est pas touchée.</p>
         <div class="boutons-demo">
           <button type="button" class="bouton-dialogue bouton-demo" data-theme="0" title="Démo : une, deux ou trois billes, en ligne ou de côté">Jouer un coup</button>
@@ -1339,7 +1340,7 @@
           Les mêmes boutons sont dans <b>Puzzles</b> et <b>Créer une partie</b>.<br>
           <b>Nouvelle partie</b> garde le plateau de la partie en cours.<br>
           Après un puzzle, elle revient à Abalone.</p>
-        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="5">Grand Abalone</button>.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="5">Grand Abalone</button>, <button type="button" class="lien-aide bouton-demo" data-theme="6">Nouvelle partie</button>.</p>
       </details>
       <details id="aide-les-regles-du-grand-abalone" class="aide-point">
         <summary><span>Les règles du Grand Abalone</span></summary>
@@ -1818,7 +1819,7 @@
           En Pause, le but est aussi écrit sur le vert ; contre une machine, le plateau reste visible.<br>
           Un premier toucher montre un aperçu.<br>
           Le second charge.</p>
-        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="12">Puzzles</button>.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="6">Nouvelle partie</button>, <button type="button" class="lien-aide bouton-demo" data-theme="12">Puzzles</button>.</p>
         <p>Une rangée de boutons les classe.<br>
           Équilibrées, Handi, types ; Easy, Medium…<br>
           Votre choix est retenu.<br>
@@ -1992,7 +1993,8 @@
           Le compteur Occ passe sous le titre.<br>
           La même case est dans la boîte des pendules (Nouvelle partie), quel que soit le mode.<br>
           Le choix est gardé par cet appareil, jusqu'à ce que vous décochiez la case.<br>
-          Il ne change pas le profil du plateau (Terre, Mars...), ni son nom sur le plateau.</p>
+          Il ne change pas le profil du plateau (Terre, Mars...), ni son nom sur le plateau.<br>
+          Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="11">Pendules et pause</button>.</p>
         <p>Ce réglage et le sans relief rechargent la page.</p>
       </details>
       <details class="aide-point">
@@ -2146,7 +2148,8 @@
           Tout reste fermé : l'orange dit quoi ouvrir.<br>
           Dans le Glossaire, seule la ligne changée est en orange.<br>
           Elle reste orange jusqu'à ce que vous la fermiez.<br>
-          Son chapitre aussi, tant qu'une rubrique orange reste dedans.</p>
+          Son chapitre aussi, tant qu'une rubrique orange reste dedans.<br>
+          La toute première fois, sur un appareil neuf : rien en orange.</p>
       </details>
     </details>
 
@@ -3958,6 +3961,13 @@
     <details>
       <summary>Problèmes connus</summary>
       <details class="aide-point">
+        <summary data-icones="bouton-nouvelle-partie"><span>Plateau vide ou bloqué</span></summary>
+        <p>C'est rare, et vu pendant une Démo.<br>
+          Touchez <b>Nouvelle partie</b>, puis <b>Valider</b> : tout se débloque.<br>
+          La partie en cours reste dans Mes parties.<br>
+          Si cela vous arrive, dites-moi ce que vous faisiez juste avant.</p>
+      </details>
+      <details class="aide-point">
         <summary><span>Android : la page se fige</span></summary>
         <p>Touchez Retour, puis revenez sur la page : elle se débloque.<br>
           Une cause probable a été supprimée.<br>
@@ -5389,6 +5399,9 @@
            seulement la premiere, puis les autres (saab, 2026-11-30 ; interface/arrivee-plateau.js, .attente-orion). -->
       <span class="ligne-rappel ligne-orion">Touchez le fond pour faire venir le plateau.</span>
       <span class="ligne-rappel ligne-orion">Touchez 2 fois : le plateau apparaît tout de suite, sans progression.</span>
+      <!-- Saab, 2026-12-17 : un plateau vide, vu deux fois pendant une Demo, jamais reproduit : « mettre une ligne qui dit de
+           toucher btn Nouvelle partie pour débloquer » (aussi dans l'Aide, Problèmes connus). En premier, le plus urgent (saab). -->
+      <span class="ligne-rappel ligne-plateau-bloque">Plateau vide ou bloqué ? Touchez Nouvelle partie, puis Valider.</span>
       <span class="ligne-rappel">Touchez une pendule pour démarrer ou mettre en pause la partie.</span>
       <span class="ligne-rappel">À deux autour d'une table : passez en Face-à-face.</span>
       <span class="ligne-rappel">Pendules debout ou couchées : Réglages &gt; Affichage.</span>
@@ -6073,6 +6086,7 @@
   <script src="./interface/notes-perso.js"></script>
   <script src="./interface/fermer-kaah.js"></script>
   <script src="./donnees/demo-etapes.js"></script>
+  <script src="./interface/demo-plateau.js"></script>
   <script src="./interface/demo-doigt.js"></script>
   <script src="./interface/demo-simulee.js"></script>
   <script src="./interface/demo-visite.js"></script>
@@ -9680,8 +9694,9 @@
             });
             // La verification du lancement : rien de neuf, « À jour ✓ » (sans internet, le bouton n'en sait rien).
             // Le site, lu a la source, doit etre d'accord : un telephone qui ne voit pas la nouvelle version se disait « À jour ».
-            surveillanceDesMisesAJour.chercher().then(async (repondu) => {
-              const duSite = repondu ? await versionDuSite() : null;
+            // Le site decide, meme si la recherche du service worker a echoue en route : sans internet, versionDuSite dit null.
+            surveillanceDesMisesAJour.chercher().catch(() => false).then(async () => {
+              const duSite = await versionDuSite();
               if (miseAJourEnAttente || rechercheDemandee) return;
               if (duSite) montrerLEtatDeLaVersion(estPlusRecente(duSite) ? 'nouvelle' : 'aJour');
               else marquerLaVersionEnCours(null);

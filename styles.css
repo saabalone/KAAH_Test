@@ -973,6 +973,21 @@ button,
   font-weight: bold;
 }
 /* Le nom du profil, au meme endroit que sur le vrai plateau, mais plus gros : le petit plateau le rendait illisible. */
+/* Le relief du petit plateau de la Demo, avec SES degrades et ombres (interface/demo-plateau.js, rendreSesNomsUniques :
+   prefixe demo-) : ceux du grand plateau ont d'autres couleurs, et les siens ne doivent jamais servir au grand. */
+#plateau-demo .fond-plateau {
+  filter: url(#demo-ombre-fond-plateau);
+}
+#plateau-demo .case-dimple {
+  fill: url(#demo-degrade-paroi-trou);
+}
+#plateau-demo .case-fond-trou {
+  filter: url(#demo-ombre-fond-trou);
+}
+#plateau-demo .relief-cylindres {
+  filter: url(#demo-ombre-relief-plateau);
+}
+
 #plateau-demo .nom-reglages-plateau {
   font-size: 6px;
   fill: #fff;
@@ -7938,6 +7953,11 @@ body.face-a-face .note-face-a-face-nom {
 }
 
 /* « Touchez ☰ pour voir le nom des icones », dans le bandeau d'ouverture, en jaune (saab, 2026-12-10), l'icone dans la ligne. */
+/* Le recours au plateau vide ou bloque (index.html) : rouge clair, ni le vert du bandeau ni l'orange ou le jaune des
+   lignes voisines (saab, 2026-12-17 : « mets une couleur qui le fait ressortir »). */
+.ligne-rappel.ligne-plateau-bloque {
+  color: #ff7070;
+}
 .ligne-rappel.ligne-hamburger {
   color: #e6c300;
 }
@@ -8237,6 +8257,10 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
    puis les trois boutons. */
 .dialogue-demo {
   width: min(560px, 96vw);
+  /* La boite d'explication entouree en pointilles, de l'orange du cadre DEMO (saab, 2026-12-17 : « sinon on ne sait pas
+     trop laquelle c'est ») : parmi les vraies fenetres ouvertes par la visite, c'est elle qui parle. */
+  outline: 3px dashed #ff8c00;
+  outline-offset: 3px;
 }
 .numero-demo {
   margin-left: auto;
@@ -8399,6 +8423,13 @@ html[lang="fr"] .mot-demo::after {
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 2px;
+}
+
+/* Une pendule dessinee sur le petit plateau de la Demo (interface/demo-plateau.js) : le vert des pendules. */
+.pendule-demo {
+  fill: #1f5130;
+  stroke: #3cb371;
+  stroke-width: 1px;
 }
 
 /* Le nom du profil sur le petit plateau de la Demo (interface/demo-simulee.js) : lisible sur tous les fonds. */

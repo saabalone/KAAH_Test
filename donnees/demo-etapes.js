@@ -15,7 +15,7 @@ const THEMES_DE_LA_DEMO = [
       { position: '0c345e5_0g567', mot: 'Deux touchers', texte: 'Noir commence. Touchez une bille (1), puis un rond vert (2).' },
       { position: '0c345e5_0g567', depart: 'e5', coup: 'e5f6', mot: 'Une bille seule', texte: 'Elle va dans les 6 directions.' },
       { position: '0c34_0g567', depart: 'c3', coup: 'c3c5', mot: 'Deux billes en ligne', texte: 'Touchez celle de derrière, puis le rond devant le groupe.' },
-      { position: '0c345e5_0g567', depart: 'c3', coup: 'c3c6', mot: 'Trois billes en ligne', texte: 'Trois au plus : le groupe avance d’une case.' },
+      { position: '0c3d3e3_0g567', depart: 'c3', coup: 'c3f3', mot: 'Trois billes en ligne', texte: 'Trois au plus : le groupe avance d’une case.' },
       { position: '0c345e5_0g567', depart: 'c3', coup: 'c3d6', mot: 'De côté', texte: 'Les trois billes glissent ensemble, chacune vers une case vide.' },
       { position: '0c34_0g567', depart: 'c4', coup: 'c4d3', mot: 'De côté à deux billes', texte: 'La première touchée, puis l’arrivée de l’autre.' },
     ],
@@ -23,10 +23,9 @@ const THEMES_DE_LA_DEMO = [
   {
     titre: 'Nacre et Nacre étendu',
     etapes: [
-      { position: '0e34_0e5g67', depart: 'e3', affichage: { nacre: true, etendu: false }, mot: 'Nacre', texte: 'Pour pousser, le rond vert est sur la bille adverse poussée (e5).' },
-      { position: '0e34_0e5g67', depart: 'e3', affichage: { nacre: false, etendu: true }, mot: 'Nacre étendu', texte: 'Le rond est là où la bille poussée arrive (e6).' },
-      { position: '0e34_0e5g67', depart: 'e3', coup: 'e3e5', affichage: { nacre: true, etendu: true }, mot: 'Les deux à la fois', texte: 'Chaque joueur choisit, dans la boîte de son nom.' },
-      { position: '0e78_0e9g56', depart: 'e7', coup: 'e7e9', affichage: { nacre: false, etendu: true }, mot: 'Sur une éjection', texte: 'Pas de case après : le rond étendu reste sur la bille du bord.' },
+      // Une seule etape pour les deux (saab, 2026-12-17 : « tu mets des phases inutiles »).
+      { position: '0e34_0e5g67', depart: 'e3', coup: 'e3e5', affichage: { nacre: true, etendu: true }, mot: 'Nacre et Nacre étendu', texte: 'Pour pousser, Nacre met le rond sur la bille poussée (e5), Nacre étendu là où elle arrive (e6). Chacun choisit, dans la boîte de son nom.' },
+      { position: '0g5h5_0c34i5', depart: 'g5', coup: 'g5i5', affichage: { nacre: false, etendu: true }, mot: 'Sur une éjection', texte: 'Pas de case après : le rond étendu reste sur la bille du bord.' },
     ],
   },
   {
@@ -34,10 +33,10 @@ const THEMES_DE_LA_DEMO = [
     etapes: [
       { position: '0e34_0e5g67', depart: 'e3', coup: 'e3e5', mot: '2 contre 1', texte: 'Sumito : plus de billes que l’adversaire, en ligne.' },
       // Le meme sumito, a 3 ou a 2 billes (saab, 2026-12-16 : « un sumito avec choix de faire 3/1 ou 2/1 »).
-      { position: '0e234_0e5g67', mot: '3 ou 2 billes', texte: 'Trois billes noires derrière la blanche : on choisit de pousser à 3 ou à 2.' },
-      { position: '0e234_0e5g67', depart: 'e2', coup: 'e2e5', mot: '3 contre 1', texte: 'Touchez la bille du bout (e2) : les trois poussent.' },
-      { position: '0e234_0e5g67', depart: 'e3', coup: 'e3e5', mot: '2 contre 1', texte: 'Touchez la 2e (e3) : seules deux poussent, e2 reste en place.' },
-      { position: '0e234_0e56g7', depart: 'e2', coup: 'e2e5', mot: '3 contre 2', texte: 'Les deux billes blanches reculent ensemble.' },
+      { position: '0b4c4d4_0e4g67', mot: '3 ou 2 billes', texte: 'Trois billes noires derrière la blanche : on choisit de pousser à 3 ou à 2.' },
+      { position: '0b4c4d4_0e4g67', depart: 'b4', coup: 'b4e4', mot: '3 contre 1', texte: 'Touchez la bille du bout (b4) : les trois poussent.' },
+      { position: '0b4c4d4_0e4g67', depart: 'c4', coup: 'c4e4', mot: '2 contre 1', texte: 'Touchez la 2e (c4) : seules deux poussent, b4 reste en place.' },
+      { position: '0c3d4e5_0f6g7', depart: 'c3', coup: 'c3f6', mot: '3 contre 2', texte: 'Les deux billes blanches reculent ensemble.' },
       { position: '0e234_0e567g8', depart: 'e2', mot: '3 contre 3', texte: 'Impossible. Aucun rond vert vers les billes blanches.' },
       { position: '0e346_0e5g78', depart: 'e3', mot: 'Bille bloquée', texte: 'Une bille noire derrière la blanche : pas de poussée.' },
       { position: '0e4_0e5g67', depart: 'e4', mot: '1 contre 1', texte: 'Impossible aussi. Il faut être plus nombreux.' },
@@ -47,8 +46,8 @@ const THEMES_DE_LA_DEMO = [
     titre: 'Éjection et victoire',
     etapes: [
       { position: '0e78_0e9g56', depart: 'e7', coup: 'e7e9', mot: 'Éjection', texte: 'Poussée hors du plateau, la bille blanche est éjectée.' },
-      { position: '0e678_0e9g56', depart: 'e6', coup: 'e6e9', mot: '3 contre 1', texte: 'La bille du bord sort aussi.' },
-      { position: '0e78_5e9g56', depart: 'e7', coup: 'e7e9', mot: 'Victoire', texte: 'Blanc a déjà perdu 5 billes. La 6e éjectée : Noir gagne.' },
+      { position: '0f5g5h5_0c34i5', depart: 'f5', coup: 'f5i5', mot: '3 contre 1', texte: 'La bille du bord sort aussi.' },
+      { position: '0g7h8_5c34i9', depart: 'g7', coup: 'g7i9', mot: 'Victoire', texte: 'Blanc a déjà perdu 5 billes. La 6e éjectée : Noir gagne.' },
     ],
   },
   {
@@ -94,19 +93,25 @@ const THEMES_DE_LA_DEMO = [
     titre: 'Nouvelle partie',
     etapes: [
       { cible: '#bouton-nouvelle-partie', mot: 'Nouvelle partie', texte: 'Touchez ce bouton, en haut de la colonne de gauche.' },
-      { ouvrir: 'nouvellePartie', cible: '#boutons-position-nouvelle-partie', mot: 'La position', texte: 'Celle de la partie en cours, ou une autre : Variante, PZL, Correspondance, En direct.' },
+      { ouvrir: 'nouvellePartie', cible: '#section-nouvelle-partie > .note-reglages', mot: 'La position', texte: 'Celle de la partie en cours, écrite ici.' },
+      { ouvrir: 'nouvellePartie', cible: '#boutons-position-nouvelle-partie', mot: 'Une autre', texte: 'Variante, PZL, Correspondance, En direct : une autre position, ou une autre façon de jouer.' },
+      { ouvrir: 'variantes', cible: '#plateau-variantes', mot: 'Abalone ou Grand Abalone', texte: 'Dans Variante… : ces deux boutons choisissent le plateau, Abalone ou Grand Abalone.' },
+      // La visite fait semblant de toucher Grand Abalone (interface/demo-simulee.js) ; rien n'est retenu.
+      { ouvrir: 'variantes', toucher: { selecteur: '#plateau-variantes button', texte: 'Grand Abalone', simuler: 'choisirLeGrandAbalone', nom: 'Marguerite Belge GA' }, cible: '#apercu-variante', mot: 'Grand Abalone', texte: 'Touchez Grand Abalone : le petit plateau passe au Grand Abalone, 91 cases.' },
       { ouvrir: 'nouvellePartie', cible: '#section-adversaire .ligne-choix-machine', mot: 'Les joueurs', texte: 'Humain ou machine pour chaque camp, et un nom si vous voulez.' },
-      { ouvrir: 'nouvellePartie', cible: '#bouton-mode-bonus', mot: 'Les pendules', texte: 'Chrono sans limite, ou une pendule avec bonus ou délai.' },
+      { ouvrir: 'nouvellePartie', toucher: { selecteur: '#bouton-mode-bonus', simuler: 'choisirLaPendule' }, cible: '#section-temps-pendule', mot: 'Les pendules', texte: 'Chrono sans limite, ou une pendule : touchez Pendule (Bonus), son temps de départ et son bonus par coup apparaissent.' },
       { ouvrir: 'nouvellePartie', cible: '#bouton-valider-mode-pendules', mot: 'Commencer', texte: 'Valider ou Fermer lance la partie. Celle en cours reste dans Mes parties.' },
     ],
   },
   {
     titre: 'Revenir en arrière',
     etapes: [
-      { cible: '#bouton-sequence', mot: 'Séquence', texte: 'Touchez ce bouton : la liste des coups s’ouvre, avec la barre |<< << ▶ >> >>|.' },
-      { cible: '#bouton-sequence', mot: 'Naviguer', texte: 'Touchez un coup de la liste, ou << et >> : le plateau y revient, rien n’est perdu.' },
+      // La visite fait semblant d'ouvrir la Sequence (interface/demo-simulee.js) ; le panneau est remis comme avant a la fin.
+      { toucher: { selecteur: '#bouton-sequence', simuler: 'ouvrirLaSequence' }, cible: '#arbre-panneau', mot: 'Séquence', texte: 'Touchez ce bouton : la liste des coups s’ouvre, avec la barre |<< << ▶ >> >>|.' },
+      // `suite` : des coups fictifs joues, puis defaits (interface/demo.js, jouerLaSuite).
+      { position: '0a12345b123456c345_0g567h456789i56789', suite: { coups: ['a1d4', 'i9f6'], retour: 2 }, mot: 'Naviguer', texte: 'Deux coups joués, puis << les défait un par un : le plateau revient, rien n’est perdu (>> les rejoue).' },
       { cible: '.bouton-annuler-joueur[data-camp="noir"]', mot: 'Annuler', texte: 'À droite du nom de chaque joueur : il supprime son dernier coup, après confirmation.' },
-      { cible: '#plateau', mot: 'Les branches', texte: 'Depuis une position passée, jouez un autre coup : une branche se crée, les anciens coups restent.' },
+      { position: '0a12345b123456c345_0g567h456789i56789', suite: { coups: ['a1d4', 'i9f6'], retour: 1, branche: 'i5f5' }, mot: 'Les branches', texte: 'Revenu après le 1er coup, Blanc en joue un autre : une branche se crée, l’ancien coup reste dans la Séquence.' },
     ],
   },
   {
@@ -114,8 +119,8 @@ const THEMES_DE_LA_DEMO = [
     titre: 'Faire venir le plateau',
     etapes: [
       { cible: '#plateau', arrivee: { touchers: 0 }, mot: 'Le plateau au loin', texte: 'À l’ouverture, le plateau attend au loin, tout petit, devant Orion.' },
-      { cible: '#plateau', arrivee: { touchers: 1 }, mot: 'Un toucher', texte: 'Touchez le fond : le plateau arrive en grossissant.' },
-      { cible: '#plateau', arrivee: { touchers: 2 }, mot: 'Deux touchers', texte: 'Pressé ? Touchez encore : il arrive tout de suite.' },
+      { cible: '#plateau', arrivee: { touchers: 1 }, mot: 'Un toucher', texte: 'Touchez le fond une fois : le plateau vient doucement, en grossissant.' },
+      { cible: '#plateau', arrivee: { touchers: 2 }, mot: 'Deux touchers', texte: 'Pressé ? Un 2e toucher pendant qu’il vient : il est là tout de suite.' },
       { ouvrir: 'reglages', deplier: '#dialogue-reglages [data-rubrique="plateau"]', cible: '#nombre-duree-arrivee', mot: 'La durée', texte: 'Réglages, Plateau : le temps de l’arrivée. 0 : le plateau est là tout de suite.' },
     ],
   },
@@ -123,11 +128,13 @@ const THEMES_DE_LA_DEMO = [
     titre: 'Mes parties',
     etapes: [
       { cible: '#bouton-mes-parties', mot: 'Mes parties', texte: 'Vos parties s’enregistrent toutes seules. Touchez cette icône.' },
-      { ouvrir: 'mesParties', cible: '#liste-parties', mot: 'La liste', texte: 'Un premier toucher montre l’aperçu, le second charge la partie.' },
-      { ouvrir: 'mesParties', cible: '#bouton-filtre-selection-parties', mot: 'Chercher', texte: 'Touchez Rechercher ▶, puis tapez des mots du nom : un joueur, une variante, une date.' },
+      // La visite fait semblant de toucher la premiere partie : son apercu, sans la charger (interface/demo-simulee.js).
+      { ouvrir: 'mesParties', toucher: { selecteur: '#liste-parties .ligne-partie', simuler: 'lignePartie' }, cible: '#apercu-partie', mot: 'La liste', texte: 'Un premier toucher montre l’aperçu, le second charge la partie.' },
+      { ouvrir: 'mesParties', toucher: { selecteur: '#bouton-filtre-selection-parties', simuler: 'deplierLaRecherche' }, cible: '#panneau-filtre-selection-parties', mot: 'Chercher', texte: 'Touchez Rechercher ▶, puis tapez des mots du nom : un joueur, une variante, une date.' },
       { ouvrir: 'mesParties', cible: '#bouton-exporter-parties', mot: 'Exporter', texte: 'Cochez des parties : un fichier pour chacune, au format de KAAWA.' },
       { ouvrir: 'mesParties', cible: '#bouton-supprimer-parties', mot: 'Supprimer', texte: 'Les parties cochées vont à la Corbeille, d’où on peut les restaurer.' },
       { ouvrir: 'mesParties', cible: '#bouton-historique-joueurs', mot: 'Les joueurs', texte: 'Gagnées, nulles, perdues et records de chaque joueur, humain ou machine.' },
+      { ouvrir: 'joueurs', cible: '#contenu-historique-joueurs', mot: 'Le tableau', texte: 'Un joueur par ligne ; touchez-en un : ses parties, ses records.' },
     ],
   },
   {
@@ -135,8 +142,9 @@ const THEMES_DE_LA_DEMO = [
     titre: 'Jouer contre la machine',
     etapes: [
       { cible: '#bouton-nouvelle-partie', mot: 'Nouvelle partie', texte: 'Tout commence ici, ou dans Variantes.' },
-      { ouvrir: 'nouvellePartie', cible: '#section-adversaire .choix-joueur[data-camp="blanc"] [data-role="kai++"]', mot: 'KAI++', texte: 'Touchez KAI++ sur la ligne du camp de la machine, ici Blanc. Au Grand Abalone : KAIGA.' },
-      { ouvrir: 'nouvellePartie', cible: '#section-adversaire .choix-joueur[data-camp="blanc"]', mot: 'Son niveau', texte: 'Dessous apparaissent son niveau, son profil et son temps de réflexion. Commencez au niveau 1.' },
+      // `toucher` : la visite fait semblant de choisir KAI++ (interface/demo-simulee.js) ; rien n'est retenu.
+      { ouvrir: 'nouvellePartie', toucher: { selecteur: '#section-adversaire .choix-joueur[data-camp="blanc"] [data-role="kai++"]', simuler: 'choisirLaMachine' }, mot: 'KAI++', texte: 'Touchez KAI++ sur la ligne du camp de la machine, ici Blanc. Au Grand Abalone : KAIGA.' },
+      { ouvrir: 'nouvellePartie', cible: '#section-adversaire .choix-joueur[data-camp="blanc"] .reglages-machine', mot: 'Son niveau', texte: 'Dessous apparaissent son niveau, son profil et son temps de réflexion. Commencez au niveau 1.' },
       { ouvrir: 'nouvellePartie', cible: '#section-adversaire .choix-joueur[data-camp="noir"] [data-role="humain"]', mot: 'Vous', texte: 'Votre camp reste Humain. Noir commence.' },
       { ouvrir: 'nouvellePartie', cible: '#bouton-valider-mode-pendules', mot: 'Valider', texte: 'La partie commence : la machine joue toute seule à son tour.' },
     ],
@@ -144,10 +152,15 @@ const THEMES_DE_LA_DEMO = [
   {
     titre: 'Pendules et pause',
     etapes: [
-      { cible: '#plateau .cadre-pendule-noir', mot: 'Démarrer', texte: 'Rien ne démarre tout seul : touchez une pendule (cadre vert) pour lancer la partie.' },
+      // Le doigt sur la pendule, pour de faux : rien ne demarre (interface/demo-simulee.js).
+      { toucher: { selecteur: '#plateau .cadre-pendule-noir', simuler: 'rien' }, mot: 'Démarrer', texte: 'Rien ne démarre tout seul : touchez une pendule (cadre vert) pour lancer la partie.' },
       // `pause` : l'hexagone vert pose sur le plateau le temps de l'etape (interface/demo-visite.js).
-      { cible: '#plateau .cadre-pendule-noir', pause: true, mot: 'Pause', texte: 'Touchez-la encore : pause. Un hexagone vert cache le plateau ; touchez-le pour reprendre.' },
+      { toucher: { selecteur: '#plateau .cadre-pendule-noir', simuler: 'rien' }, cible: '#plateau', pause: true, mot: 'Pause', texte: 'Touchez-la encore : pause. Un hexagone vert cache le plateau ; touchez-le pour reprendre.' },
       { cible: '#bouton-mode-pendules', mot: 'Le mode', texte: 'Chrono, Bonus ou Délai, même en cours de partie, sans perdre le temps écoulé.' },
+      // `pendules` : dessinees sur le petit plateau, jamais la vraie case, qui recharge la page (saab, 2026-12-17 : « il faut
+      // montrer les pendules verticale puis horizontale »).
+      { position: '0a12345b123456c345_0g567h456789i56789', pendules: 'debout', mot: 'Debout', texte: 'D’habitude, les pendules sont debout, sur le côté droit du plateau.' },
+      { position: '0a12345b123456c345_0g567h456789i56789', pendules: 'couchees', mot: 'Couchées', texte: 'Cochez « Pendules et Occ à l’horizontale » (Nouvelle partie, ou Réglages > Affichage) : elles se couchent, en haut et en bas.' },
     ],
   },
   {

@@ -9,7 +9,10 @@ const DELAI_AVANT_L_ANNEAU_MS = 350; // le temps que la page defile jusqu'au bou
 
 // L'arrivee du plateau (`arrivee` d'une etape ; interface/arrivee-plateau.js) : quand le doigt touche le fond, et ou.
 const DELAI_AVANT_LE_PREMIER_TOUCHER_MS = 900;
-const DELAI_AVANT_LE_SECOND_TOUCHER_MS = 2100;
+const DELAI_AVANT_LE_SECOND_TOUCHER_MS = 1700;
+const TAILLE_DU_FOND_ENTOURE = 70; // en pixels, autour du doigt
+const DELAI_AVANT_LA_REPRISE_MS = 3500; // le temps de voir la pause, avant que le doigt la leve
+const ECART_SOUS_L_ANNEAU = 16; // en pixels : la fenetre de la Demo et ses pointilles ne frolent jamais l'anneau
 const DUREE_MAX_D_UN_TOUCHER_MS = 1500; // un toucher (pointerdown puis click) ; au-dela, ce `cancel` vient d'Echap
 
 // Les fenetres qu'une etape peut ouvrir : le bouton qui les ouvre (son propre code les remplit), et la fenetre.
@@ -19,6 +22,8 @@ const FENETRES_DE_LA_VISITE = {
   nouvellePartie: { bouton: 'bouton-nouvelle-partie', fenetre: 'dialogue-mode-pendules' },
   mesParties: { bouton: 'bouton-mes-parties', fenetre: 'dialogue-mes-parties' },
   puzzles: { bouton: 'bouton-puzzles', fenetre: 'dialogue-puzzles' },
+  variantes: { bouton: 'bouton-variantes', fenetre: 'dialogue-variantes' },
+  joueurs: { bouton: 'bouton-historique-joueurs', fenetre: 'dialogue-historique-joueurs' },
 };
 
 // `elements` : ceux de la Demo (interface/demo.js) ; `anneau` : l'element de l'anneau, dans la fenetre de la Demo.
@@ -42,7 +47,7 @@ function creerVisite(elements, anneau, doigt) {
     depliees = [];
   }
 
-  const { toucherLeFond, toucherLElement } = creerDoigt(doigt); // interface/demo-doigt.js
+  const { toucherLeFond, toucherLElement, pointDuFond } = creerDoigt(doigt); // interface/demo-doigt.js
   const fenetreSimulee = creerFenetreSimulee(); // interface/demo-simulee.js
 
   // L'element d'une etape : un selecteur, plusieurs (le premier visible : une icone masquee en mode Simple,
@@ -53,11 +58,22 @@ function creerVisite(elements, anneau, doigt) {
     return [description].flat().map((selecteur) => document.querySelector(selecteur)).find(visible);
   }
 
-  // Le plateau repart au loin, puis 1 ou 2 touchers ; rien a montrer si l'arrivee est coupee (Réglages, 0 s).
+  // Le plateau repart au loin, l'anneau entoure l'endroit du fond a toucher (saab, 2026-12-17 : « Entoure le en jaune
+  // clignotant qu'on le touche »), puis 1 ou 2 touchers ; rien a montrer si l'arrivee est coupee (Réglages, 0 s).
   function rejouerLArrivee(touchers) {
     if (!envoyerLePlateauAuLoin()) return [];
+    const { x, y } = pointDuFond();
+    entourer({ getBoundingClientRect: () => new DOMRect(x - TAILLE_DU_FOND_ENTOURE / 2, y - TAILLE_DU_FOND_ENTOURE / 2, TAILLE_DU_FOND_ENTOURE, TAILLE_DU_FOND_ENTOURE) });
+    const minuteries = [];
     const delais = [DELAI_AVANT_LE_PREMIER_TOUCHER_MS, DELAI_AVANT_LE_SECOND_TOUCHER_MS].slice(0, touchers);
-    return delais.map((delai, rang) => setTimeout(() => toucherLeFond(rang + 1), delai));
+    // Le dernier toucher fait, l'anneau s'en va (saab, 2026-12-17 : « le carré jaune reste à clignoter »).
+    delais.forEach((delai, rang) =>
+      minuteries.push(setTimeout(() => {
+        minuteries.push(...toucherLeFond(rang + 1));
+        if (rang === delais.length - 1) anneau.hidden = true;
+      }, delai))
+    );
+    return minuteries;
   }
 
   // L'hexagone vert de la pause sur le vrai plateau (saab, 2026-12-17 : « On n'a pas le plateau vert en pause »), avec
@@ -80,7 +96,7 @@ function creerVisite(elements, anneau, doigt) {
     anneau.hidden = true;
     doigt.hidden = true;
     cacherLaPause();
-    if (etape.pause) montrerLaPause();
+    if (etape.pause && !etape.toucher) montrerLaPause();
     const aide = document.getElementById('dialogue-aide');
     if (aide.open) {
       aide.close();
@@ -106,20 +122,37 @@ function creerVisite(elements, anneau, doigt) {
         depliees.push(rubrique);
       }
     }
-    elements.dialogue.classList.remove('visite-en-haut');
     if (etape.arrivee) return rejouerLArrivee(etape.arrivee.touchers);
     // `toucher` : la visite fait semblant de toucher ce bouton (interface/demo-simulee.js), puis entoure la cible (ce qui a
     // change), ou le bouton.
-    if (etape.toucher) {
-      const element = trouver(etape.toucher);
-      if (!element) return [];
+    // Rien a toucher (Mes parties vide) : la cible seule.
+    const element = etape.toucher && trouver(etape.toucher);
+    if (element) {
+      if (element.closest('#plateau')) amenerLePlateauSansAttendre(); // interface/arrivee-plateau.js
       element.scrollIntoView({ block: 'center' });
       return [
         setTimeout(() => {
           toucherLElement(element);
           SIMULATIONS_DE_LA_VISITE[etape.toucher.simuler](element, etape.toucher);
+          if (etape.pause) montrerLaPause(); // la pendule touchee une 2e fois : la pause
         }, DELAI_AVANT_LE_PREMIER_TOUCHER_MS),
-        setTimeout(() => entourer(trouver(etape.cible) ?? element), DELAI_AVANT_LE_PREMIER_TOUCHER_MS + DUREE_D_UN_TOUCHER_MS),
+        // Puis le doigt touche l'hexagone, et la partie reprend : la fenetre de la Demo est devant, le vrai hexagone ne
+        // peut pas etre touche (saab, 2026-12-17 : « le gd btn hexagonal ne fonctionnait pas »).
+        ...(etape.pause
+          ? [
+              setTimeout(() => {
+                const hexagone = document.querySelector('#plateau #pause-plateau');
+                if (hexagone) toucherLElement(hexagone);
+              }, DELAI_AVANT_LA_REPRISE_MS),
+              setTimeout(cacherLaPause, DELAI_AVANT_LA_REPRISE_MS + DUREE_D_UN_TOUCHER_MS),
+            ]
+          : []),
+        // Ce qui a change peut etre hors de l'ecran (le panneau de la Sequence, en bas sur telephone) : il y vient.
+        setTimeout(() => {
+          const cible = trouver(etape.cible) ?? element;
+          cible.scrollIntoView({ block: 'nearest' });
+          entourer(cible);
+        }, DELAI_AVANT_LE_PREMIER_TOUCHER_MS + DUREE_D_UN_TOUCHER_MS),
       ];
     }
     const cible = trouver(etape.cible);
@@ -129,7 +162,8 @@ function creerVisite(elements, anneau, doigt) {
     return [setTimeout(() => entourer(cible), DELAI_AVANT_L_ANNEAU_MS)];
   }
 
-  // L'anneau autour du bouton ; la fenetre de la Demo se met en haut ou en bas, du cote ou il n'est pas.
+  // L'anneau autour du bouton. La fenetre de la Demo reste en bas, et ne monte en haut que si elle le cacherait (saab,
+  // 2026-12-17 : « éviter de la mettre en haut puis en bas si elle ne cache pas ce qu'elle explique »).
   function entourer(cible) {
     const cadre = cible.getBoundingClientRect();
     if (cadre.width === 0 && cadre.height === 0) return; // cache (une rubrique fermee) : pas d'anneau dans le vide
@@ -141,7 +175,8 @@ function creerVisite(elements, anneau, doigt) {
       height: `${cadre.height + 2 * marge}px`,
     });
     anneau.hidden = false;
-    elements.dialogue.classList.toggle('visite-en-haut', cadre.top > window.innerHeight / 2);
+    const hautDeLaFenetre = window.innerHeight - elements.dialogue.offsetHeight - ECART_SOUS_L_ANNEAU;
+    elements.dialogue.classList.toggle('visite-en-haut', cadre.bottom + marge > hautDeLaFenetre);
   }
 
   // Une etape sans `cible`, ou la Demo quittee : tout redevient comme avant la visite.
@@ -152,6 +187,7 @@ function creerVisite(elements, anneau, doigt) {
     elements.dialogue.classList.remove('en-visite', 'visite-en-haut');
     fermerLaFenetre();
     fenetreSimulee.cacher();
+    annulerLesSimulations(); // interface/demo-simulee.js
     amenerLePlateauSansAttendre(); // une arrivee montree ne laisse jamais le plateau au loin
   }
 
