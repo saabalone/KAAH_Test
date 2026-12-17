@@ -25,6 +25,17 @@ function demanderAuServiceWorker(travailleur, message, delaiMs) {
   });
 }
 
+// Vrai si `nom` (KAAH_Test_ph32_v97...) est plus recent que la version de cette page. Juste apres un chargement, le
+// site ou un service worker de passage pouvait encore donner la meme version, ou l'ancienne, et KAAH la proposait
+// (saab, 2026-12-16 : « la fenêtre dit un v97 existe, vous avez la v97 ») : seule une version plus recente se propose.
+function estPlusRecente(nom) {
+  const numero = (texte) => Number(/_v(\d+)/.exec(texte ?? '')?.[1] ?? NaN);
+  const autre = numero(nom);
+  const celleCi = numero(NOM_VERSION_KAAH_TEST);
+  if (Number.isNaN(autre) || Number.isNaN(celleCi)) return Boolean(nom) && nom !== NOM_VERSION_KAAH_TEST;
+  return autre > celleCi;
+}
+
 // Le CHARGEMENT FORCE (saab, 2026-11-30 : son telephone, ouvert depuis l'icone, restait en v47 alors que le site
 // avait la v48 — « ajoute qd même le chargement forcé ») : quand le bouton Nouvelle version ne trouve rien, la
 // version du SITE, lue a la source (un parametre en plus : le service worker ne l'a pas en cache, il va la chercher),
@@ -98,7 +109,7 @@ function surveillerLesMisesAJour(enregistrement, { proposer, signaler, echouer, 
     const etat = await demanderAuServiceWorker(candidat, 'etat', DELAI_DE_SON_ETAT_MS);
     if (!etat) return;
     const { version, complet, tailleMo = null } = etat;
-    const aCharger = enregistrement.waiting ? !complet || version !== NOM_VERSION_KAAH_TEST : !complet;
+    const aCharger = estPlusRecente(version) && (enregistrement.waiting ? true : !complet);
     if (!aCharger || dejaProposee === version) return;
     dejaProposee = version;
     proposer(version, tailleMo, charger);

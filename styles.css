@@ -972,6 +972,21 @@ button,
   color: #cc6a00;
   font-weight: bold;
 }
+/* Le nom du profil, au meme endroit que sur le vrai plateau, mais plus gros : le petit plateau le rendait illisible. */
+#plateau-demo .nom-reglages-plateau {
+  font-size: 6px;
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 0.5px;
+  paint-order: stroke;
+  font-weight: bold;
+}
+.fleche-profil-demo {
+  fill: none;
+  stroke: #ffd400;
+  stroke-width: 1.2px;
+  stroke-linecap: round;
+}
 
 .posref-permutations {
   margin: 6px 0 0;
@@ -8217,3 +8232,180 @@ textarea::placeholder { color: #b4b4b4; opacity: 1; }
 .ligne-verification { display: flex; align-items: center; gap: 8px; min-height: var(--hauteur-commande); cursor: pointer; }
 .ligne-verification input { flex: none; width: 18px; height: 18px; }
 .bouton-commencer-joueur:disabled { opacity: 0.4; cursor: default; }
+
+/* La Demo de l'Aide (saab, 2026-12-16 ; interface/demo.js) : le plateau prend la largeur de la fenetre, le texte dessous,
+   puis les trois boutons. */
+.dialogue-demo {
+  width: min(560px, 96vw);
+}
+.numero-demo {
+  margin-left: auto;
+  margin-right: 8px;
+  color: #b0b0b0;
+}
+.plateau-demo {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+}
+.texte-demo {
+  min-height: 3em;
+  margin: 6px 0;
+  font-size: 1.05em;
+}
+.boutons-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bouton-suivant-demo {
+  background: var(--vert-demande);
+  border-color: var(--vert-demande);
+  color: #ffffff;
+}
+/* Une bille ejectee de la demo : elle sort du plateau en s'effacant. */
+.bille-demo-ejectee {
+  transition: transform 300ms ease-out, opacity 600ms ease-in 200ms;
+  opacity: 0;
+}
+.dialogue-demo .aide-entete {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.dialogue-demo .aide-entete h2 {
+  margin: 0;
+  font-size: 1.1em;
+}
+.dialogue-demo .aide-entete .bouton-dialogue {
+  width: auto;
+}
+/* Ce que l'etape montre, en vert (saab, 2026-12-16), puis la phrase en blanc. */
+.mot-demo {
+  color: #3fcf7a;
+  font-weight: bold;
+}
+.mot-demo::after {
+  content: ': ';
+}
+html[lang="fr"] .mot-demo::after {
+  content: '\00a0: ';
+}
+/* Ou le doigt touche : un anneau jaune qui bat, et son numero (1 la bille, 2 le rond vert). */
+.anneau-toucher-demo {
+  fill: none;
+  stroke: #ffd400;
+  stroke-width: 1.6;
+  animation: battre-toucher-demo 0.8s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pastille-toucher-demo {
+  fill: #ffd400;
+  stroke: #1a1a1a;
+  stroke-width: 0.4;
+}
+.numero-toucher-demo {
+  fill: #1a1a1a;
+  font: bold 5px sans-serif;
+  pointer-events: none;
+}
+@keyframes battre-toucher-demo {
+  from { transform: scale(0.85); opacity: 1; }
+  to { transform: scale(1.1); opacity: 0.6; }
+}
+/* Une visite de la Demo (interface/demo-visite.js) : sans plateau, la fenetre se tasse en bas de l'ecran (en haut si le
+   bouton montre est en bas), sans assombrir la page ; l'anneau jaune bat autour du vrai bouton. */
+.dialogue-demo.en-visite {
+  margin-bottom: 8px;
+  margin-top: auto;
+}
+.dialogue-demo.en-visite.visite-en-haut {
+  margin-top: 40px; /* sous l'etiquette DEMO */
+  margin-bottom: auto;
+}
+.dialogue-demo.en-visite::backdrop {
+  background: transparent;
+}
+.anneau-visite-demo {
+  position: fixed;
+  border: 4px solid #ffd400;
+  border-radius: 8px;
+  box-sizing: border-box;
+  pointer-events: none;
+  /* Clignote, borde de noir dedans et dehors (saab, 2026-12-17 : « le tour jaune ne se voit pas bien, il faudrait peut
+     être le faire clignoter ») : visible sur un bouton clair comme sur un fond sombre. */
+  outline: 2px solid #000000;
+  box-shadow: inset 0 0 0 2px #000000, 0 0 10px 3px rgba(255, 212, 0, 0.9);
+  animation: clignoter-anneau-visite 0.9s steps(1, end) infinite;
+}
+.anneau-visite-demo[hidden] {
+  display: none;
+}
+@keyframes clignoter-anneau-visite {
+  0% { opacity: 1; }
+  60% { opacity: 0.1; }
+}
+/* Le doigt d'une visite (interface/demo-visite.js) : un rond blanc qui s'enfonce et laisse une onde, son numero dedans. */
+.doigt-visite-demo {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  border: 2px solid #ffffff;
+  box-sizing: border-box;
+  color: #000000;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.doigt-visite-demo[hidden] {
+  display: none;
+}
+.doigt-qui-touche {
+  animation: toucher-du-doigt 0.7s ease-out;
+}
+@keyframes toucher-du-doigt {
+  0% { transform: scale(1.4); opacity: 0; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8); }
+  30% { transform: scale(0.85); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 22px rgba(255, 255, 255, 0); }
+}
+/* Pendant une visite, un cadre orange autour de tout l'ecran et l'etiquette DEMO, toujours en haut (saab, 2026-12-17 :
+   « C'est normal que Démo s'alterne en haut puis en bas? » ; la fenetre de la Demo, en haut, se pose dessous) (saab, 2026-12-17 : « Ajouter qu'on est bien en Démo sur le grand plateau, sinon on pourrait croire qu'on est en
+   jeu normal »). */
+.cadre-visite-demo {
+  display: none;
+}
+.dialogue-demo.en-visite .cadre-visite-demo {
+  display: block;
+  position: fixed;
+  inset: 0;
+  border: 4px dashed #ff8c00;
+  pointer-events: none;
+}
+.cadre-visite-demo span {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 14px;
+  border-radius: 6px;
+  background: #ff8c00;
+  color: #000000;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* Le nom du profil sur le petit plateau de la Demo (interface/demo-simulee.js) : lisible sur tous les fonds. */
+.profil-demo {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 0.6px;
+  paint-order: stroke;
+  font-weight: bold;
+}

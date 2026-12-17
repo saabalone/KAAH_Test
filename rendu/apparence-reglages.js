@@ -21,6 +21,7 @@
 // Niveau de gris des cases plates, a partir duquel teinterNiveauGris garde la
 // teinte du fond du plateau (moteur/couleurs.js) : #8a8a8a sur le fond par defaut.
 const NIVEAU_GRIS_CASE_PLATE = 0x8a;
+const CLE_FOND_AU_CHARGEMENT = 'kaah-fond-au-chargement'; // le meme nom, en dur, dans index.html (tout en haut)
 
 // Chaque propriete CSS posee sur #plateau, et la couleur kaah qui la donne.
 const COULEURS_KAAH_EN_CSS = [
@@ -70,6 +71,13 @@ function appliquerApparenceReglages(svg, reglagesLus) {
   ];
   for (const [propriete, valeur] of proprietes) svg.style.setProperty(propriete, valeur);
   document.body.style.setProperty('--couleur-fond-fenetre', couleurVersHex(reglages.board.app_bg_color));
+  document.documentElement.style.background = couleurVersHex(reglages.board.app_bg_color);
+  // Retenue pour le prochain chargement (index.html, tout en haut) : le gris par defaut ne s'y montre plus (saab, 2026-12-16).
+  try {
+    window.localStorage.setItem(CLE_FOND_AU_CHARGEMENT, couleurVersHex(reglages.board.app_bg_color));
+  } catch {
+    // Sans stockage, le prochain chargement passe seulement par le gris.
+  }
   // Le fond d'Orion (rendu/orion.js), dessine la premiere fois qu'il sert, derriere toute la page (styles.css).
   const fondOrion = document.getElementById('fond-orion');
   if (fondOrion) {

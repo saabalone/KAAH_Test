@@ -12,6 +12,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
   <title>KAAH</title>
   <link rel="stylesheet" href="./styles.css" />
+  <!-- Le fond de la fenetre des le premier instant (saab, 2026-12-16 : « cette transition qui met une page grise, ce n'est
+       pas terrible ») : la couleur du profil n'arrive qu'avec les reglages, une ou deux secondes plus tard ; d'ici la, celle
+       retenue au dernier affichage (rendu/apparence-reglages.js, meme cle). -->
+  <script>
+    try {
+      const fond = localStorage.getItem('kaah-fond-au-chargement');
+      if (/^#[0-9a-f]{6}$/i.test(fond ?? '')) document.documentElement.style.background = fond;
+    } catch {}
+  </script>
 
   <!-- Rend l'application installable (phase 8). -->
   <link rel="manifest" href="./pwa/manifeste.webmanifest" />
@@ -1136,6 +1145,29 @@
   <!-- Bloc-notes personnel (phase 27) : notes libres, enregistrees a chaque
        frappe (localStorage, jamais liees a une partie) — voir
        interface/notes-perso.js. -->
+  <!-- La Demo de l'Aide (saab, 2026-12-16) : interface/demo.js. Un plateau a elle, jamais celui de la partie. -->
+  <dialog id="dialogue-demo" class="dialogue dialogue-demo">
+    <div class="aide-entete">
+      <h2 id="titre-demo">Démo</h2>
+      <span id="numero-demo" class="numero-demo"></span>
+      <button id="bouton-quitter-demo" class="bouton-dialogue" type="button" title="Ferme la démo et revient à l'Aide">Quitter</button>
+    </div>
+    <svg id="plateau-demo" class="plateau-demo" aria-label="Plateau de la démo"></svg>
+    <!-- L'anneau d'une visite, autour d'un vrai bouton de KAAH (interface/demo-visite.js). -->
+    <div id="anneau-visite-demo" class="anneau-visite-demo" hidden></div>
+    <!-- Le doigt d'une visite : il touche le fond, son numero dedans (interface/demo-visite.js). -->
+    <div id="doigt-visite-demo" class="doigt-visite-demo" hidden></div>
+    <!-- Pendant une visite, tout l'ecran est encadre, marque Demo (saab, 2026-12-17 : « sinon on pourrait croire qu'on est en
+         jeu normal ») : styles.css, .en-visite. -->
+    <div class="cadre-visite-demo"><span>Démo</span></div>
+    <p id="texte-demo" class="texte-demo"></p>
+    <div class="boutons-dialogue-cote-a-cote">
+      <button id="bouton-precedent-demo" class="bouton-dialogue" type="button" title="L'étape d'avant">◀ Précédent</button>
+      <button id="bouton-revoir-demo" class="bouton-dialogue" type="button" title="Rejoue cette étape">↻ Revoir</button>
+      <button id="bouton-suivant-demo" class="bouton-dialogue bouton-suivant-demo" type="button" title="L'étape suivante">Suivant ▶</button>
+    </div>
+  </dialog>
+
   <dialog id="dialogue-notes-perso" class="dialogue dialogue-grand">
     <div class="aide-entete">
       <h2>Notes personnelles</h2>
@@ -1257,8 +1289,45 @@
       <p data-icones="bouton-variantes"><button type="button" data-mot="Variantes" data-point="aide-variantes-et-puzzles">Variantes</button> Les positions de départ.</p>
     </details>
 
+    <!-- La Demo (saab, 2026-12-16), un chapitre a elle, avec un renvoi depuis Jouer un coup : interface/demo.js,
+         donnees/demo-etapes.js ; la fenetre #dialogue-demo. -->
+    <details id="aide-chapitre-demo">
+      <summary>Démo</summary>
+      <details id="aide-demo" class="aide-point">
+        <summary><span>Les règles en action</span></summary>
+        <p>Un petit plateau montre les coups, étape par étape.<br>
+          Touchez <b>Suivant</b> pour avancer, <b>Revoir</b> pour rejouer l'étape.<br>
+          Votre partie n'est pas touchée.</p>
+        <div class="boutons-demo">
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="0" title="Démo : une, deux ou trois billes, en ligne ou de côté">Jouer un coup</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="1" title="Démo : où sont les ronds verts d'une poussée, en Nacre et en Nacre étendu">Nacre et Nacre étendu</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="2" title="Démo : les poussées permises et interdites">Sumito : pousser</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="3" title="Démo : sortir une bille du plateau, et gagner à la 6e">Éjection et victoire</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="5" title="Démo : les poussées du Grand Abalone, de 4 contre 1 à 4 contre 3, et la victoire à la 10e">Grand Abalone</button>
+        </div>
+      </details>
+      <details id="aide-demo-visites" class="aide-point">
+        <summary><span>Où toucher dans KAAH</span></summary>
+        <p>Un anneau jaune montre les vrais boutons, un par un.<br>
+          Rien n'est changé à votre place.</p>
+        <div class="boutons-demo">
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="4" title="Démo : les profils KAAWA, Lune, Terre, Soleil et Mars, puis Réglages et vos propres couleurs">Couleurs du plateau</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="6" title="Démo : où choisir la position, les joueurs et les pendules d’une nouvelle partie">Nouvelle partie</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="7" title="Démo : la Séquence, Annuler et les branches">Revenir en arrière</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="8" title="Démo : un ou deux touchers du fond pour faire venir le plateau">Faire venir le plateau</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="9" title="Démo : la liste de vos parties, chercher, exporter, supprimer, les joueurs">Mes parties</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="10" title="Démo : choisir KAI++ pour un camp, son niveau, puis Valider">Jouer contre la machine</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="11" title="Démo : lancer la partie, la pause, le mode de pendule">Pendules et pause</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="12" title="Démo : choisir un puzzle, les filtres, la vérification par le solveur">Puzzles</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="13" title="Démo : les flèches de Conseils et de Menaces, sur un petit plateau">Conseils et Menaces</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="14" title="Démo : la partie en direct sur deux appareils, sans rien relier">Partie en direct</button>
+        </div>
+      </details>
+    </details>
+
     <details open>
       <summary>Jouer un coup</summary>
+      <p>Pour voir les coups en action : chapitre <button type="button" class="lien-aide" data-point="aide-chapitre-demo">Démo</button>.</p>
       <details id="aide-abalone-ou-grand-abalone" class="aide-point">
         <summary><span>Abalone ou Grand Abalone ?</span></summary>
         <p>KAAH a les deux plateaux.</p>
@@ -1270,6 +1339,7 @@
           Les mêmes boutons sont dans <b>Puzzles</b> et <b>Créer une partie</b>.<br>
           <b>Nouvelle partie</b> garde le plateau de la partie en cours.<br>
           Après un puzzle, elle revient à Abalone.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="5">Grand Abalone</button>.</p>
       </details>
       <details id="aide-les-regles-du-grand-abalone" class="aide-point">
         <summary><span>Les règles du Grand Abalone</span></summary>
@@ -1287,6 +1357,7 @@
           Avec les mêmes billes ou d'autres.<br>
           Au premier tour d'une variante, Noir joue <b>un seul coup</b>.<br>
           Depuis un puzzle ou une position créée, il en joue 2.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="5">Grand Abalone</button>.</p>
       </details>
       <details class="aide-point">
         <summary><span>Jouer</span></summary>
@@ -1297,6 +1368,7 @@
           Pour un groupe, touchez sa première bille.<br>
           Un groupe : 2 ou 3 billes (4 au Grand Abalone).</p>
         <p>Où sont les cases vertes : voir <button type="button" class="lien-aide" data-point="aide-mode-affichage-coup">Mode d'affichage coup</button>.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="0">Jouer un coup</button>, <button type="button" class="lien-aide bouton-demo" data-theme="2">Sumito : pousser</button>.</p>
       </details>
       <details open id="aide-demarrer-et-mettre-en-pause" class="aide-point">
         <summary><span>Démarrer et mettre en pause</span></summary>
@@ -1311,6 +1383,7 @@
           Les pendules passent au vert.<br>
           Le plateau reste visible, pour étudier.<br>
           La pause marche aussi quand les machines rejouent une position (Relancer).</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="11">Pendules et pause</button>.</p>
       </details>
       <details class="aide-point">
         <summary><span>Gagner</span></summary>
@@ -1322,6 +1395,7 @@
           Leur taille se règle dans Réglages, Affichage.<br>
           Elles restent petites quand on navigue dans la partie.<br>
           Elles reprennent leur taille sur une branche.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="3">Éjection et victoire</button>.</p>
       </details>
       <details id="aide-abandonner-ou-proposer-nulle" class="aide-point">
         <summary data-icones="plateau:.bouton-fin-piste[data-action='abandon'] plateau:.bouton-fin-piste[data-action='nulle']"><span>Abandonner ou proposer nulle</span></summary>
@@ -1383,12 +1457,14 @@
           Seules les poussées changent.<br>
           Chaque joueur coche l'un, l'autre ou les deux, jamais aucun.<br>
           Retenu sur cet appareil pour chaque nom : après Inverser les camps, chacun garde le sien.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="1">Nacre et Nacre étendu</button>.</p>
       </details>
       <details class="aide-point">
         <summary><span>Le fond : Orion ou votre image</span></summary>
         <p>Le plateau arrive de l'espace, devant la constellation d'Orion.<br>
           Touchez le fond pour le faire venir ; deux fois, il arrive tout de suite.<br>
           Réglages &gt; Plateau : la case <b>Orion</b> et la durée de l'arrivée.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="8">Faire venir le plateau</button>.</p>
         <p><b>Importer une image</b> : une photo ou un dessin à la place d'Orion.<br>
           Toute taille convient : KAAH la réduit lui-même (quelques centaines de Ko).<br>
           Elle remplit l'écran sans être déformée ; ce qui dépasse est rogné.<br>
@@ -1451,6 +1527,7 @@
           En naviguant, chaque pendule montre le temps d'alors.<br>
           Le petit cadre contre la pendule : le <b>temps total</b> de ce camp.<br>
           Il va jusqu'au coup regardé.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="11">Pendules et pause</button>.</p>
       </details>
       <details id="aide-berserk" class="aide-point">
         <summary data-icones="plateau:.bouton-berserk"><span>Berserk</span></summary>
@@ -1494,6 +1571,7 @@
           3) Il vous montre son QR : touchez <b>Scanner sa réponse</b>.<br>
           4) Touchez une pendule : elles partent sur les deux.</p>
         <p>Avec un PC, créez la partie sur le téléphone : c’est lui qui scanne le mieux.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="14">Partie en direct</button>.</p>
       </details>
       <details id="aide-direct-distance" class="aide-point">
         <summary><span>Jouer à distance, chacun chez soi</span></summary>
@@ -1509,6 +1587,7 @@
           Android : appui long sur l’icône de Chrome, <b>Infos sur l’appli</b>, <b>Données mobiles</b>, et autorisez-les.</p>
         <p><b>Le relais</b> de KAAH passe les coups et les messages d’un appareil à l’autre. Ils sont chiffrés : il ne peut pas les lire, et ne garde rien.<br>
           La clé est dans le lien : envoyez-le à l’autre joueur seulement, pas sur un forum.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="14">Partie en direct</button>.</p>
       </details>
       <details id="aide-direct-wifi" class="aide-point">
         <summary><span>Le Wi-Fi et internet, ce n’est pas pareil</span></summary>
@@ -1636,6 +1715,7 @@
       <details class="aide-point">
         <summary><span><span data-icone="bouton-nouvelle-partie">Nouvelle partie</span></span></summary>
         <p>La partie en cours reste dans Mes parties.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="6">Nouvelle partie</button>.</p>
       </details>
       <details id="aide-correspondance" class="aide-point">
         <summary><span><span data-icone="bouton-correspondance">Correspondance</span></span></summary>
@@ -1666,6 +1746,7 @@
         <p>Un badge sur l'icône (vert, puis rouge) : il y a beaucoup de parties.<br>
           Touchez <b>Supprimer la sélection</b> (rouge) pour en enlever.<br>
           Elles restent dans la <b>Corbeille</b>.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="9">Mes parties</button>.</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-mes-parties"><span>Mes parties : exporter</span></summary>
@@ -1680,6 +1761,7 @@
           Pas « Exporter tout ».<br>
           Le filtre ▶ sépare ces parties.<br>
           Supprimer vous le rappelle.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="9">Mes parties</button>.</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-mes-parties"><span>Mes parties : le filtre ▶</span></summary>
@@ -1692,6 +1774,7 @@
         <p>Seules les parties qui correspondent restent affichées.<br>
           « tout » ne coche qu'elles.<br>
           Le ▶ est orange tant qu'un filtre cache des parties.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="9">Mes parties</button>.</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-mes-parties"><span>Mes parties : l'historique des joueurs</span></summary>
@@ -1709,6 +1792,7 @@
           Seuls les joueurs <b>nommés</b> y sont, pas Joueur_1.</p>
         <p>Les noms déjà donnés sont dans la boîte du nom.<br>
           Un toucher en remet un.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="9">Mes parties</button>.</p>
       </details>
       <details id="aide-tournoi-suisse" class="aide-point">
         <summary data-icones="bouton-mes-parties"><span>Mes parties : un tournoi</span></summary>
@@ -1734,6 +1818,7 @@
           En Pause, le but est aussi écrit sur le vert ; contre une machine, le plateau reste visible.<br>
           Un premier toucher montre un aperçu.<br>
           Le second charge.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="12">Puzzles</button>.</p>
         <p>Une rangée de boutons les classe.<br>
           Équilibrées, Handi, types ; Easy, Medium…<br>
           Votre choix est retenu.<br>
@@ -1768,6 +1853,7 @@
           C'est la somme des deux.<br>
           Exemple : a1d4 et i9f6 depuis la Marguerite Belge.</p>
         <p>Toucher un coup le montre aussi dans le Graphique.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="13">Conseils et Menaces</button>.</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-conseils"><span>Conseils : d'où viennent les coups</span></summary>
@@ -1804,6 +1890,7 @@
           <b>Vert</b> : le camp au trait.<br>
           <b>Orange</b> : l'autre camp.<br>
           <b>Rouge</b> : une éjection.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="13">Conseils et Menaces</button>.</p>
       </details>
       <details id="aide-sequence" class="aide-point">
         <summary><span><span data-icone="bouton-sequence">Séquence</span></span></summary>
@@ -1822,6 +1909,7 @@
         <p><b>|&lt;H</b>, <b>&lt;H</b> et <b>H&gt;</b> retiennent les endroits visités.<br>
           Comme le retour d'un navigateur web.<br>
           Ce ne sont pas les flèches coup précédent / coup suivant.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="7">Revenir en arrière</button>.</p>
       </details>
       <details id="aide-commentaires" class="aide-point">
         <summary><span><span data-icone="bouton-commentaires">Commentaires</span></span></summary>
@@ -1890,6 +1978,7 @@
           Billes, Plateau, Coordonnées, Sélection, Flèches, Chevron, Affichage…<br>
           L'appareil retient celles qui sont ouvertes.<br>
           Tout s'applique tout de suite.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="4">Couleurs du plateau</button>.</p>
         <p><b>Les couleurs</b> : le plateau, les flèches, le chevron du dernier coup.<br>
           Les flèches ont aussi leur transparence.</p>
         <p><b>− et +</b> : gardez le doigt appuyé, le nombre défile de plus en plus vite ; on peut aussi le taper.</p>
@@ -1948,6 +2037,7 @@
         <p><b>Défaut</b> (en bas) choisit <b>Terre</b>.<br>
           Vos profils ne changent pas.<br>
           Dans les listes de profils IA, <b>Défaut</b> choisit l'IA par défaut.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="4">Couleurs du plateau</button>.</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-reglages"><span>Réglages : comparer les profils</span></summary>
@@ -2076,6 +2166,7 @@
         <p>La boîte retient votre dernier choix.<br>
           La toute première fois, KAI++ est au <b>niveau 1</b>.<br>
           Un débutant peut gagner : montez ensuite.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="10">Jouer contre la machine</button>.</p>
       </details>
       <details class="aide-point">
         <summary><span>Le temps de réflexion</span></summary>
@@ -2140,6 +2231,7 @@
           C'est mesuré sur un ordinateur.<br>
           Un téléphone est plusieurs fois plus lent.<br>
           En <b>orange</b> : la réflexion max est trop courte.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="10">Jouer contre la machine</button>.</p>
       </details>
       <details id="aide-les-niveaux-de-kaiga-grand-abalone" class="aide-point">
         <summary><span>Les niveaux de KAIGA (Grand Abalone)</span></summary>
@@ -3288,6 +3380,7 @@
           Chaque coup de l'attaquant gardait la victoire forcée.<br>
           <b>≈</b> : gagné, mais pas la solution.<br>
           <b>?</b> : trop long à vérifier.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="12">Puzzles</button>.</p>
       </details>
     </details>
 
@@ -3367,6 +3460,7 @@
           Plus de billes : <b>Fight style</b>.<br>
           Les deux gagnent, et comptent pour une seule solution.<br>
           Au Grand Abalone, les 2 coups d'un tour inversés aussi.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="12">Puzzles</button>.</p>
       </details>
       <details class="aide-point">
         <summary><span>Combien de temps</span></summary>
@@ -3471,6 +3565,7 @@
           <b>&gt;&gt;|</b> : le dernier coup.</p>
         <p>La barre n'apparaît qu'avec la Séquence ou les Commentaires.<br>
           On navigue sans rien perdre.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="7">Revenir en arrière</button>.</p>
       </details>
       <details class="aide-point">
         <summary><span>Lecture</span></summary>
@@ -3484,6 +3579,7 @@
         <p>Jouez un autre coup depuis une position passée.<br>
           Cela crée une <b>branche</b>.<br>
           Les anciens coups restent dans la Séquence.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="7">Revenir en arrière</button>.</p>
       </details>
       <details id="aide-annuler" class="aide-point">
         <summary><span>Annuler</span></summary>
@@ -3491,6 +3587,7 @@
           Il <b>supprime</b> le dernier coup, après confirmation.<br>
           Il est grisé quand il n'y a rien à annuler.<br>
           Ce qui est écrit pour Noir (J1) l'est en noir.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="7">Revenir en arrière</button>.</p>
       </details>
     </details>
 
@@ -5975,6 +6072,11 @@
   <script src="./interface/mise-a-jour.js"></script>
   <script src="./interface/notes-perso.js"></script>
   <script src="./interface/fermer-kaah.js"></script>
+  <script src="./donnees/demo-etapes.js"></script>
+  <script src="./interface/demo-doigt.js"></script>
+  <script src="./interface/demo-simulee.js"></script>
+  <script src="./interface/demo-visite.js"></script>
+  <script src="./interface/demo.js"></script>
   <script src="./interface/abandon-nulle.js"></script>
   <script src="./interface/fin-de-partie.js"></script>
   <script src="./interface/position-copiable.js"></script>
@@ -7030,6 +7132,22 @@
     );
 
     brancherFermerKAAH(document.getElementById('bouton-fermer-kaah'));
+    // La Demo de l'Aide (interface/demo.js).
+    demarrerDemo({
+      dialogue: document.getElementById('dialogue-demo'),
+      plateau: document.getElementById('plateau-demo'),
+      titre: document.getElementById('titre-demo'),
+      texte: document.getElementById('texte-demo'),
+      numero: document.getElementById('numero-demo'),
+      precedent: document.getElementById('bouton-precedent-demo'),
+      revoir: document.getElementById('bouton-revoir-demo'),
+      suivant: document.getElementById('bouton-suivant-demo'),
+      quitter: document.getElementById('bouton-quitter-demo'),
+      anneau: document.getElementById('anneau-visite-demo'),
+      doigt: document.getElementById('doigt-visite-demo'),
+      base: () => baseNextMove, // les fleches de Conseils sur le petit plateau (interface/demo-simulee.js)
+      themes: document.querySelectorAll('.bouton-demo'),
+    });
 
     // Bloc-notes personnel "NP" (phase 27) : interface/notes-perso.js.
     demarrerNotesPerso({
@@ -7804,6 +7922,7 @@
       // Au Grand Abalone, la position garde son plateau (phase 37) ; pas de machine (elles ne jouent qu'a Abalone).
       const position = puzzleEnCours || entrainementEnCours ? { texte: MARGUERITE_BELGE, nom: 'Marguerite Belge' } : { texte: ecrirePosition(partie.obtenirArbre().racine.etat), nom: variantName, plateau: formeDuPlateau().nom };
       const { machines: machinesChoisies, noms, evenement: evenementChoisi, ailleurs, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: position.nom, choixDeLaPosition: true, evenement, grandAbalone: formeNommee(position.plateau) !== FORME_ABALONE });
+      if (ailleurs === FERMEE_PAR_LA_VISITE) return; // la Demo l'a montree puis refermee (interface/demo-visite.js)
       if (ailleurs === 'direct') return partieDirecte.creer({ nom: position.nom, position: position.texte, plateau: position.plateau ?? FORME_ABALONE.nom, joueurs: joueursTapes(noms), evenement: evenementChoisi, reglagesPendules: reglagesChoisis });
       if (ailleurs) return document.getElementById(BOUTONS_D_UNE_AUTRE_POSITION[ailleurs]).click();
       const demarrer = () => {
@@ -9450,7 +9569,7 @@
       // Le site a peut-etre une autre version que l'appareil n'arrive pas a voir : elle se force (interface/mise-a-jour.js).
       const duSite = await versionDuSite();
       bandeauDeMiseAJour(null);
-      if (duSite && duSite !== NOM_VERSION_KAAH_TEST) return demander(() => proposerLeChargementForce(duSite));
+      if (duSite && estPlusRecente(duSite)) return demander(() => proposerLeChargementForce(duSite));
       if (!verifiee || !duSite) {
         montrerLEtatDeLaVersion(null);
         return window.alert(`Vérification impossible : pas d'internet ? Vous avez ${NOM_VERSION_KAAH_TEST} ; réessayez avec internet.`);
@@ -9564,7 +9683,7 @@
             surveillanceDesMisesAJour.chercher().then(async (repondu) => {
               const duSite = repondu ? await versionDuSite() : null;
               if (miseAJourEnAttente || rechercheDemandee) return;
-              if (duSite) montrerLEtatDeLaVersion(duSite === NOM_VERSION_KAAH_TEST ? 'aJour' : 'nouvelle');
+              if (duSite) montrerLEtatDeLaVersion(estPlusRecente(duSite) ? 'nouvelle' : 'aJour');
               else marquerLaVersionEnCours(null);
             });
           })
