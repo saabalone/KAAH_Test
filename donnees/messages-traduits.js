@@ -38,7 +38,7 @@ const MESSAGES_TRADUITS = [
   ["vérification...", "checking...", "comprobando..."],
   ["état inconnu.", "unknown state.", "estado desconocido."],
   ["Version : recherche...", "Version: looking up...", "Versión: buscando..."],
-  ["Version : {1} (autre version en cache : {2})", "Version: {1} (other version in cache: {2})", "Versión: {1} (otra versión en caché: {2})"],
+  ["Version : {1} (copie hors ligne : {2})", "Version: {1} (offline copy: {2})", "Versión: {1} (copia sin conexión: {2})"],
   ["Version : {1}", "Version: {1}", "Versión: {1}"],
   ["Installer", "Install", "Instalar"],
   ["Plus tard", "Later", "Más tarde"],

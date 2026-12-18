@@ -2323,6 +2323,37 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
     #colonne-principale > #plateau-poignee-hauteur {
       display: none;
     }
+
+    /* Rien d'ouvert : Reflexion IA et sa barre de navigation, sous le plateau, gardent leur hauteur ; c'est le plateau, puis
+       le bandeau vert (qui defile), qui retrecissent. Le bandeau poussait la barre hors de la fenetre (2026-12-19). */
+    body:not(.face-a-face) {
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    body:not(.face-a-face) #colonne-principale > #plateau {
+      flex: 0 1 auto;
+      min-height: 55vh;
+    }
+
+    body:not(.face-a-face) #message-demarrage-pendules {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* Un tableau ouvert (Sequence, Conseils, but d'un PZL...) : la colonne passe a DROITE du plateau, comme dans une fenetre
+       plus large. Dessous, il ne lui restait que quelques pixels (saab, 2026-12-19 : « sur PC fenêtre réduite je ne vois pas
+       la colonne de droite »). Aucun ouvert : le plateau garde toute la largeur. */
+    body:not(.face-a-face):has(#colonne-droite > div[id]:not([hidden]), #reflexion-ia[open]) {
+      grid-template-columns: 44px minmax(0, 1fr) clamp(176px, 34vw, 240px);
+      grid-template-areas: 'boutons plateau panneaux';
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    /* Une seule barre dans cette colonne etroite : celle de Reflexion IA, juste au-dessus, fait deja la meme chose. */
+    body:not(.face-a-face) #reflexion-ia:not([hidden]) ~ #arbre-panneau > #navigation {
+      display: none;
+    }
   }
 
   /* Poignee de hauteur du plateau (phase 18) : exception assumee a "le

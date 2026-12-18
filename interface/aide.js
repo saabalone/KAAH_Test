@@ -244,7 +244,7 @@ function demarrerAide(elements) {
       .then((noms) => {
         const nomCache = noms.find((n) => n.startsWith('kaah-'));
         if (nomCache && nomCache !== `kaah-${NOM_VERSION_KAAH_TEST}`) {
-          elements.version.textContent = `Version : ${versionAffichee} (autre version en cache : ${nomCache.replace('kaah-', '')})`;
+          elements.version.textContent = `Version : ${versionAffichee} (copie hors ligne : ${nomCache.replace('kaah-', '')})`;
         }
       })
       .catch(() => {});

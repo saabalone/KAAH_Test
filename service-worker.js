@@ -578,6 +578,26 @@ async function oublierLesAutresCaches() {
   await Promise.all(noms.filter((nom) => nom !== NOM_CACHE).map((nom) => caches.delete(nom)));
 }
 
+// Le bouton Nouvelle version peut recharger tous les fichiers du site par le service worker D'AVANT (interface/mise-a-jour.js,
+// forcerLeChargement) : ceux de cette version-ci sont alors ranges sous l'ancien nom, et l'Aide annoncait « autre version en
+// cache » pour rien (saab, 2026-12-19). Ce cache-la est recopie sous le bon nom, sans internet. Vrai s'il n'y a plus rien a charger.
+async function adopterLeCacheMalNomme() {
+  if (await estComplet(NOM_CACHE)) return true;
+  for (const nom of await caches.keys()) {
+    if (nom === NOM_CACHE || !nom.startsWith('kaah-') || !(await estComplet(nom))) continue;
+    const ancien = await caches.open(nom);
+    const texte = await (await ancien.match('./version.js'))?.text();
+    if (!texte || new Function(`${texte}\nreturn NOM_VERSION_KAAH_TEST;`)() !== NOM_VERSION_KAAH_TEST) continue;
+    const nouveau = await caches.open(NOM_CACHE);
+    const demandes = (await ancien.keys()).filter((demande) => !demande.url.endsWith(MARQUEUR_CACHE_COMPLET));
+    await Promise.all(demandes.map(async (demande) => nouveau.put(demande, await ancien.match(demande))));
+    await nouveau.put(MARQUEUR_CACHE_COMPLET, new Response(NOM_VERSION_KAAH_TEST)); // en dernier : le cache est complet
+    await oublierLesAutresCaches();
+    return true;
+  }
+  return false;
+}
+
 // Une version deja installee selon ce fonctionnement (un cache complet) ?
 async function installeeSurAccord() {
   for (const nom of await caches.keys()) if (nom.startsWith('kaah-') && (await estComplet(nom))) return true;
@@ -599,7 +619,7 @@ self.addEventListener('install', (evenement) => {
 self.addEventListener('activate', (evenement) => {
   evenement.waitUntil(
     (async () => {
-      if (await estComplet(NOM_CACHE)) await oublierLesAutresCaches();
+      if (await adopterLeCacheMalNomme().catch(() => false)) await oublierLesAutresCaches();
       await self.clients.claim();
     })()
   );
@@ -611,7 +631,7 @@ self.addEventListener('message', (evenement) => {
   const reponse = evenement.ports[0];
   if (!reponse) return;
   if (evenement.data === 'etat') {
-    evenement.waitUntil(estComplet(NOM_CACHE).then((complet) => reponse.postMessage({ version: NOM_VERSION_KAAH_TEST, complet, tailleMo: TAILLE_VERSION_KAAH_MO })));
+    evenement.waitUntil(adopterLeCacheMalNomme().catch(() => false).then((complet) => reponse.postMessage({ version: NOM_VERSION_KAAH_TEST, complet, tailleMo: TAILLE_VERSION_KAAH_MO })));
   } else if (evenement.data === 'charger') {
     evenement.waitUntil(
       (async () => {
