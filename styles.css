@@ -2801,6 +2801,12 @@ body > #navigation {
   border-radius: 6px;
 }
 
+/* Le meme tour vert que la barre de Reflexion IA (saab, 2026-12-19 : « en paysage les btn de la barre n'ont pas le tour
+   vert ») ; gris quand le bouton ne sert a rien. Pas ▲ ▼, qui deplacent la barre. */
+#navigation button:not(:disabled, .bouton-place-navigation) {
+  border: 2px solid var(--vert-demande);
+}
+
 #navigation button:disabled,
 #barre-annuler button:disabled {
   opacity: 0.35; /* deja au debut ou a la fin : visible sans avoir a cliquer pour le savoir */
@@ -5509,6 +5515,13 @@ select option:not(.reglage-modifie, .reglage-valide-dernier, .reglage-valide-anc
 @media (max-width: 699px) {
   .navigation-reflexion-ia {
     justify-content: center;
+    gap: 4px;
+  }
+  /* Les 7 boutons tiennent dans la largeur : ils depassaient des deux cotes, sur Fermer et hors de l'ecran (saab, 2026-12-19). */
+  .navigation-reflexion-ia button {
+    flex: 0 1 44px;
+    min-width: 0;
+    padding: 0;
   }
 }
 

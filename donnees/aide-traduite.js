@@ -428,6 +428,8 @@ const AIDE_TRADUITE = [
   ["Après un Entraînement ou une Ceinture : le Chrono.","After a Training or a Belt: the Stopwatch.","Después de un Entrenamiento o un Cinturón: el Cronómetro."],
   ["Dans un dossier commun (Download, Documents…), KAAH crée le sien : <b>KAAH_Export</b>.","In a shared folder (Download, Documents…), KAAH creates its own: <b>KAAH_Export</b>.","En una carpeta común (Download, Documentos…), KAAH crea la suya: <b>KAAH_Export</b>."],
   ["<button type=\"button\" data-mot=\"KAAH_Export\" data-point=\"aide-fichiers-exportes\">KAAH_Export</button> Le dossier des fichiers exportés, créé par KAAH dans Download ou Documents.","<button type=\"button\" data-mot=\"KAAH_Export\" data-point=\"aide-fichiers-exportes\">KAAH_Export</button> The folder for exported files, created by KAAH in Download or Documents.","<button type=\"button\" data-mot=\"KAAH_Export\" data-point=\"aide-fichiers-exportes\">KAAH_Export</button> La carpeta de los archivos exportados, creada por KAAH en Download o Documentos."],
+  ["<b>&lt;●</b> et <b>●&gt;</b> : l'éjection d'avant, l'éjection d'après.","<b>&lt;●</b> and <b>●&gt;</b>: the previous ejection, the next ejection.","<b>&lt;●</b> y <b>●&gt;</b>: la expulsión anterior, la expulsión siguiente."],
+  ["Un bouton gris n'a nulle part où aller.","A grey button has nowhere to go.","Un botón gris no tiene adónde ir."],
   ["<span>Abalone ou Grand Abalone ?</span>", "<span>Abalone or Grand Abalone?</span>", "<span>¿Abalone o Grand Abalone?</span>"],
   ["KAAH a les deux plateaux.", "KAAH has both boards.", "KAAH tiene los dos tableros."],
   ["1) Ouvrez <b>Variantes</b> (dans <b>Nouvelle partie</b>).", "1) Open <b>Variants</b> (in <b>New game</b>).", "1) Abre <b>Variantes</b> (en <b>Nueva partida</b>)."],

@@ -1052,6 +1052,9 @@ function demarrerPartie(
     elementsNavigation.suivant.disabled = alaFin;
     elementsNavigation.fin.disabled = alaFin;
     elementsNavigation.lecture.disabled = alaFin;
+    // Aucune bille sortie avant ou apres ce coup : rien ou aller (saab, 2026-12-19).
+    if (elementsNavigation.ejectionPrecedente) elementsNavigation.ejectionPrecedente.disabled = navigationBloquee() || !cheminDeLEjection(arbre, -1);
+    if (elementsNavigation.ejectionSuivante) elementsNavigation.ejectionSuivante.disabled = navigationBloquee() || !cheminDeLEjection(arbre, 1);
     if (navigationBloquee()) {
       for (const bouton of [elementsNavigation.debut, elementsNavigation.precedent, elementsNavigation.suivant, elementsNavigation.fin, elementsNavigation.lecture]) bouton.disabled = true;
     }
