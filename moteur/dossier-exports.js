@@ -16,6 +16,17 @@ const SOUS_DOSSIERS_DES_EXPORTS = {
   labalone: 'LabAlone',
 };
 
+// Un dossier commun a tout le telephone ou l'ordinateur : KAAH y cree le sien au lieu d'y semer ses sous-dossiers (saab,
+// 2026-12-18 : « la partie exportée est dans Download/Parties [...] fais plutôt un dossier KAAH_Export ce sera plus explicite »).
+// Compares sans accent ni majuscule.
+const DOSSIER_DE_KAAH = 'KAAH_Export';
+const DOSSIERS_COMMUNS = ['download', 'downloads', 'telechargement', 'telechargements', 'descargas', 'documents', 'documentos', 'desktop', 'bureau', 'escritorio'];
+const sansAccentNiMajuscule = (nom) => nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const estUnDossierCommun = (nom) => DOSSIERS_COMMUNS.includes(sansAccentNiMajuscule(nom));
+
+// Le chemin a montrer pour le dossier choisi.
+const cheminDesExports = (nomChoisi) => (estUnDossierCommun(nomChoisi) ? `${nomChoisi} / ${DOSSIER_DE_KAAH}` : nomChoisi);
+
 const CARACTERES_INTERDITS_DANS_UN_NOM = /[\\/:*?"<>|\u0000-\u001f]/g;
 const NOM_DE_FICHIER_VIDE = 'fichier';
 

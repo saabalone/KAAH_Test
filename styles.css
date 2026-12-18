@@ -359,6 +359,7 @@ button,
 }
 
 .dessin-icone .icone-hexagone {
+  flex: none; /* sinon le carre de 26 px le serre en largeur seulement : ses cotes ne sont plus egaux (saab, 2026-12-18) */
   transform: scale(0.72);
 }
 
@@ -456,7 +457,8 @@ button,
   font-size: 25px;
   line-height: 1;
   background: #8a8a8a;
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  /* Couche comme le plateau (saab, 2026-12-18), pointes sur les cotes ; 6 cotes egaux : la hauteur vaut 86,6 % de la largeur. */
+  clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0% 50%);
 }
 
 /* Jauge du nombre de parties enregistrees (phase 12ter,
@@ -7736,14 +7738,21 @@ body:not(.face-a-face) .message-demarrage.attente-orion {
 .aide-point > table :is(th, td) {
   white-space: normal;
 }
-/* Le glossaire : le mot (un bouton vert : il se touche), puis sa ligne. */
+/* Le glossaire : l'icone du mot s'il en a une, le mot (un bouton vert : il se touche), puis sa ligne. L'icone a sa colonne :
+   sans elle, elle prenait celle du mot et decalait tout. */
 .aide-glossaire > p {
   display: grid;
-  grid-template-columns: 9em 1fr;
+  grid-template-columns: 26px 8em 1fr;
   align-items: center;
   gap: 8px;
   margin: 0;
   border-bottom: 1px solid #2c2c2c;
+}
+.aide-glossaire > p > button {
+  grid-column: 2;
+}
+.aide-glossaire > p > .dessin-icone {
+  margin-right: 0;
 }
 .aide-glossaire button,
 .lien-aide {

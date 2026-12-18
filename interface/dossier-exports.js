@@ -8,8 +8,8 @@
 // Le navigateur garde le dossier dans IndexedDB (localStorage ne tient que du texte) et peut redemander l'autorisation apres un
 // redemarrage, seulement juste apres un clic.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : nomDeFichierPermis, nomDeFichierNumerote (moteur/dossier-exports.js),
-// telechargerParLeNavigateur (interface/fichiers.js) ne servent qu'une fois la page chargee.
+// Pas d'import ni d'export (voir moteur/plateau.js) : nomDeFichierPermis, nomDeFichierNumerote, DOSSIER_DE_KAAH,
+// estUnDossierCommun, cheminDesExports (moteur/dossier-exports.js), telechargerParLeNavigateur (interface/fichiers.js) ne servent qu'une fois la page chargee.
 
 const NOM_STOCKAGE_DOSSIER = 'kaah-dossier-exports';
 const MAGASIN_DOSSIER = 'dossier';
@@ -86,6 +86,19 @@ const existeDansLeDossier = (dossier, nom) => dossier.getFileHandle(nom).then(()
   throw erreur;
 });
 
+// Ou KAAH range ses sous-dossiers : le dossier choisi, ou le sien dans un dossier commun. C'est le dossier choisi qui est retenu :
+// l'autorisation porte sur lui. Un « KAAH_export » deja cree a la main sert : sur telephone et sous Windows, deux noms qui ne
+// different que par les majuscules sont le meme.
+async function dossierOuRanger(choisi) {
+  if (!estUnDossierCommun(choisi.name)) return choisi;
+  const exact = await choisi.getDirectoryHandle(DOSSIER_DE_KAAH).catch(() => null);
+  if (exact) return exact;
+  for await (const element of choisi.values()) {
+    if (element.kind === 'directory' && element.name.toLowerCase() === DOSSIER_DE_KAAH.toLowerCase()) return element;
+  }
+  return choisi.getDirectoryHandle(DOSSIER_DE_KAAH, { create: true });
+}
+
 // Le premier nom libre : jamais d'ecrasement.
 async function ecrireDansLeDossier(dossier, { texte, nom }) {
   const permis = nomDeFichierPermis(nom);
@@ -124,8 +137,9 @@ async function rangerUnExport(fichier) {
     return true;
   }
   if (!(await ecritureAutorisee(dossier, fichier.automatique))) throw new Error('autorisation refusée');
-  await ecrireDansLeDossier(await dossier.getDirectoryHandle(fichier.sousDossier, { create: true }), fichier);
-  annoncerCEstFait('✓ Exporté dans', `${dossier.name} / ${fichier.sousDossier}`, fichier.nom);
+  const rangement = await dossierOuRanger(dossier);
+  await ecrireDansLeDossier(await rangement.getDirectoryHandle(fichier.sousDossier, { create: true }), fichier);
+  annoncerCEstFait('✓ Exporté dans', `${rangement === dossier ? '' : `${dossier.name} / `}${rangement.name} / ${fichier.sousDossier}`, fichier.nom);
   return true;
 }
 
@@ -136,7 +150,7 @@ function demarrerDossierDesExports(question, reglages) {
     reglages.etat.textContent = !dossierPossible()
       ? 'Ce navigateur ne permet pas de choisir un dossier (Chrome et Edge le permettent) : tout va dans les Téléchargements.'
       : dossier ? 'Les fichiers exportés vont dans le dossier :' : 'Les fichiers exportés vont dans les Téléchargements.';
-    reglages.nom.textContent = dossier?.name ?? '';
+    reglages.nom.textContent = dossier ? cheminDesExports(dossier.name) : '';
     reglages.choisir.hidden = !dossierPossible();
     reglages.telechargements.hidden = !dossier;
   };

@@ -53,6 +53,14 @@ function reglagesDuCamp(reglages, camp) {
   return Object.fromEntries(CLES_REGLAGES_DU_CAMP.map((cle) => [cle, reglages.camps?.[camp]?.[cle] ?? reglages[cle] ?? 0]));
 }
 
+// Les pendules que la boite Nouvelle partie propose : celles de la partie d'avant, sauf si l'Entrainement les imposait
+// (`imposees`) ou si un camp etait sans limite — la boite l'ecrirait 86400 s, et la partie suivante garderait un ∞ que
+// personne n'a choisi (saab, 2026-12-18).
+function pendulesAProposer(dAvant, parDefaut, imposees) {
+  const sansLimite = ['noir', 'blanc'].some((camp) => estUnTempsSansLimite(reglagesDuCamp(dAvant, camp).tempsInitial));
+  return imposees || sansLimite ? parDefaut : dAvant;
+}
+
 // Les bonus et le delai de chaque camp, portes par les pendules.
 function bonusDesCamps(reglages) {
   const deCamp = (camp) => {

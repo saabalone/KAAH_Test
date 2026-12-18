@@ -1718,6 +1718,8 @@
       <details class="aide-point">
         <summary><span><span data-icone="bouton-nouvelle-partie">Nouvelle partie</span></span></summary>
         <p>La partie en cours reste dans Mes parties.</p>
+        <p>La boîte propose les pendules de la partie d'avant.<br>
+          Après un Entraînement ou une Ceinture : le Chrono.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="6">Nouvelle partie</button>.</p>
       </details>
       <details id="aide-correspondance" class="aide-point">
@@ -2098,6 +2100,7 @@
         <p>Parties, réglages, sauvegardes, tableaux du banc…<br>
           <b>Avec Chrome ou Edge</b> : dans un dossier à vous, si vous en choisissez un.<br>
           KAAH le demande une fois, au premier export.<br>
+          Dans un dossier commun (Download, Documents…), KAAH crée le sien : <b>KAAH_Export</b>.<br>
           Fermée sans choisir, rien n'est exporté.<br>
           Un message vert confirme chaque export : le dossier et le fichier.<br>
           Il y range tout seul : Parties, Réglages, Sauvegardes, Tournois…<br>
@@ -2136,7 +2139,7 @@
           Vos réglages, profils, Entraînement et historique restent.<br>
           Ce qui n'avait pas pu s'enregistrer s'enregistre alors tout seul.</p>
         <p><b>Que faire du fichier téléchargé ?</b><br>
-          Il est dans votre dossier KAAH, sinon dans les Téléchargements.<br>
+          Il est dans votre dossier KAAH_Export, sinon dans les Téléchargements.<br>
           – Le garder : déplacez-le où vous voulez (dossier, clé USB, cloud).<br>
           – Reprendre des parties : <b>Importer</b>, dans la colonne de gauche.<br>
           Choisissez ce fichier, puis cochez celles que vous voulez.<br>
@@ -2611,7 +2614,7 @@
           En orange, c'est presque plein.<br>
           <b>Vider</b> les oublie toutes.</p>
         <p>Pleines, elles partent dans une page <code>KAAH_recherches_….html</code>.<br>
-          Elle va dans votre dossier KAAH, sinon dans les Téléchargements.<br>
+          Elle va dans votre dossier KAAH_Export, sinon dans les Téléchargements.<br>
           Puis elles se vident, sans arrêter la partie.<br>
           Le tableau dit « pleines : exportées… ».</p>
         <p>Pour ne rien télécharger tout seul :<br>
@@ -5321,7 +5324,9 @@
   <dialog id="dialogue-dossier-exports" class="dialogue">
     <h2>Où ranger les fichiers de KAAH ?</h2>
     <p><b>Un dossier à part</b>, rangé tout seul : Parties, Réglages, Sauvegardes, Tournois…</p>
-    <p>Dans la fenêtre qui s'ouvre : allez dans Documents, créez un dossier KAAH, puis choisissez-le.</p>
+    <p><span>Sur téléphone : choisissez Download. KAAH y crée son dossier KAAH_Export.</span><br>
+      <span>Sur ordinateur : dans Documents, créez un dossier KAAH_Export et choisissez-le.</span><br>
+      <span>Si vous créez un dossier vous-même : entrez dedans avant de valider.</span></p>
     <p><b>Ou les Téléchargements</b>, mélangés aux autres fichiers.</p>
     <p class="note-reglages">Pour les y retrouver tous, cherchez « kaa » (sous Windows : *kaa*), pas « kaah_ ».<br>
       Leurs noms : KAAH_…, settings_kaah_… (réglages), KAA_… (positions My, entraînement).</p>
@@ -5463,7 +5468,7 @@
       <span class="ligne-rappel ligne-orion">Touchez 2 fois : le plateau apparaît tout de suite, sans progression.</span>
       <!-- Saab, 2026-12-17 : un plateau vide, vu deux fois pendant une Demo, jamais reproduit : « mettre une ligne qui dit de
            toucher btn Nouvelle partie pour débloquer » (aussi dans l'Aide, Problèmes connus). En premier, le plus urgent (saab). -->
-      <span class="ligne-rappel ligne-plateau-bloque">Plateau vide ou bloqué ? Touchez Nouvelle partie, puis Valider.</span>
+      <span class="ligne-rappel ligne-plateau-bloque">Plateau vide ou bloqué ? Touchez <span data-icone="bouton-nouvelle-partie">Nouvelle partie, puis Valider.</span></span>
       <span class="ligne-rappel">Touchez une pendule pour démarrer ou mettre en pause la partie.</span>
       <span class="ligne-rappel">À deux autour d'une table : passez en <span data-icone="bouton-face-a-face">Face-à-face.</span></span>
       <span class="ligne-rappel">Pendules debout ou couchées : <span data-icone="bouton-reglages">Réglages &gt; Affichage.</span></span>
@@ -8001,7 +8006,7 @@
       // puzzle ou un jeu d'Entrainement (la Marguerite belge).
       // Au Grand Abalone, la position garde son plateau (phase 37) ; pas de machine (elles ne jouent qu'a Abalone).
       const position = puzzleEnCours || entrainementEnCours ? { texte: MARGUERITE_BELGE, nom: 'Marguerite Belge' } : { texte: ecrirePosition(partie.obtenirArbre().racine.etat), nom: variantName, plateau: formeDuPlateau().nom };
-      const { machines: machinesChoisies, noms, evenement: evenementChoisi, ailleurs, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: position.nom, choixDeLaPosition: true, evenement, grandAbalone: formeNommee(position.plateau) !== FORME_ABALONE });
+      const { machines: machinesChoisies, noms, evenement: evenementChoisi, ailleurs, ...reglagesChoisis } = await nouvellePartie.ouvrir(pendulesAProposer(reglagesPendules, REGLAGES_PENDULES_PAR_DEFAUT, Boolean(entrainementEnCours)), { variante: position.nom, choixDeLaPosition: true, evenement, grandAbalone: formeNommee(position.plateau) !== FORME_ABALONE });
       if (ailleurs === FERMEE_PAR_LA_VISITE) return; // la Demo l'a montree puis refermee (interface/demo-visite.js)
       if (ailleurs === 'direct') return partieDirecte.creer({ nom: position.nom, position: position.texte, plateau: position.plateau ?? FORME_ABALONE.nom, joueurs: joueursTapes(noms), evenement: evenementChoisi, reglagesPendules: reglagesChoisis });
       if (ailleurs) return document.getElementById(BOUTONS_D_UNE_AUTRE_POSITION[ailleurs]).click();
@@ -9049,7 +9054,7 @@
           // `reglagesChoisis`, jamais `reglagesPendules` : ce nom-la, ceux de la partie en cours, est l'argument
           // (le reprendre ici le masquait, et la boite ne s'ouvrait plus — saab, 2026-10-28 : « Après un PZL,
           // j'ai voulu charger une variante mais elle ne s'affiche pas »).
-          const { machines: machinesChoisies, noms, evenement: evenementChoisi, ...reglagesChoisis } = await nouvellePartie.ouvrir(reglagesPendules, { variante: variante.nom, evenement, grandAbalone: formeNommee(variante.plateau) !== FORME_ABALONE });
+          const { machines: machinesChoisies, noms, evenement: evenementChoisi, ...reglagesChoisis } = await nouvellePartie.ouvrir(pendulesAProposer(reglagesPendules, REGLAGES_PENDULES_PAR_DEFAUT, Boolean(entrainementEnCours)), { variante: variante.nom, evenement, grandAbalone: formeNommee(variante.plateau) !== FORME_ABALONE });
           oublierPartieActive();
           definirPositionDepartSuivante(variante.texteBrut, variante.nom, { reglagesPendules: reglagesChoisis, machines: machinesChoisies, joueurs: joueursTapes(noms), evenement: evenementChoisi, plateau: variante.plateau });
           demarrerRechargement();
