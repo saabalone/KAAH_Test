@@ -51,8 +51,9 @@ function demarrerReflexionIA(details, sequencePrevue) {
   const recherche = demarrerRechercheIA(details.querySelector('.recherche-ia'), sequencePrevue);
   // La barre de navigation sous le tableau (saab, 2026-10-02 : « sinon je suis
   // oblige d'ouvrir Sequence pour avoir la barre ») : des doubles de celle du
-  // plateau (interface/disposition.js).
-  const actualiserNavigation = doublerBoutonsPlateau(details.querySelectorAll('.navigation-reflexion-ia [data-bouton-plateau]'));
+  // plateau (interface/disposition.js). Cherches dans la page, pas dans `details` : sur telephone, en fenetre etroite et en
+  // Face-à-face, la barre en est deja sortie, et ses boutons ne repondaient pas (saab, 2026-12-19).
+  const actualiserNavigation = doublerBoutonsPlateau(document.querySelectorAll('.navigation-reflexion-ia [data-bouton-plateau]'));
   // Sa poignee de largeur, sur son bord gauche : la meme largeur de colonne que
   // la Sequence (interface/sequence.js).
   activerRedimensionnementLargeur(details, details.querySelector('.poignee-largeur-reflexion'));
