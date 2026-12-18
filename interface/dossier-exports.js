@@ -99,21 +99,21 @@ async function dossierOuRanger(choisi) {
   return choisi.getDirectoryHandle(DOSSIER_DE_KAAH, { create: true });
 }
 
-// Le premier nom libre : jamais d'ecrasement.
-async function ecrireDansLeDossier(dossier, { texte, nom }) {
+// Le premier nom libre : jamais d'ecrasement, sauf `remplacer` (un banc de LabAlone repris).
+async function ecrireDansLeDossier(dossier, { texte, nom, remplacer = false }) {
   const permis = nomDeFichierPermis(nom);
   let rang = 1;
-  while (await existeDansLeDossier(dossier, nomDeFichierNumerote(permis, rang))) rang += 1;
+  while (!remplacer && (await existeDansLeDossier(dossier, nomDeFichierNumerote(permis, rang)))) rang += 1;
   const fichier = await dossier.getFileHandle(nomDeFichierNumerote(permis, rang), { create: true });
   const ecriture = await fichier.createWritable();
   await ecriture.write(texte);
   await ecriture.close();
 }
 
-// `fichier` : { texte, nom, type, sousDossier, automatique } (interface/fichiers.js). Renvoie la promesse de « exporté » : faux si la
+// `fichier` : { texte, nom, type, sousDossier, automatique, remplacer } (interface/fichiers.js). Renvoie la promesse de « exporté » : faux si la
 // question a ete fermee sans choisir.
 function enregistrerUnExport(fichier) {
-  if (!dossierPossible() || !fichier.sousDossier) {
+  if (!dossierPossible()) {
     telechargerParLeNavigateur(fichier);
     return Promise.resolve(true);
   }

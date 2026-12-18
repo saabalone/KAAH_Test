@@ -25,8 +25,8 @@ const texteDuProfilEntrainement = (nom, depuis, regles) => `${JSON.stringify({ n
 // Au Grand Abalone, un fichier a part (KAA_entrainement_GA_saab.json), au nom de son profil integre.
 function exporterProfilPourKAAHTest(profil) {
   const fichier = entrainementAuGrandAbalone() ? 'KAA_entrainement_GA_saab.json' : 'KAA_entrainement_saab.json';
-  // Toujours dans les Telechargements : publier-kaah.js l'y cherche.
-  telechargerTexte(texteDuProfilEntrainement(profilEntrainementIntegre().nom, profil.nom, valeursProfilEntrainement(profil).regles), fichier, 'application/json', null);
+  // publier-kaah.js le cherche dans ce sous-dossier, et dans les Telechargements.
+  telechargerTexte(texteDuProfilEntrainement(profilEntrainementIntegre().nom, profil.nom, valeursProfilEntrainement(profil).regles), fichier, 'application/json', SOUS_DOSSIERS_DES_EXPORTS.entrainement);
 }
 
 // La copie de secours des retouches que le navigateur n'a pas pu garder : sans question, qui pourrait la perdre.

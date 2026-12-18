@@ -246,8 +246,8 @@ function demarrerBancEssais(elements, obtenirBase, obtenirJeux, ouvrirUnePartie,
         // Ses parties dans un fichier a part, pour les revoir (moteur/banc-fichiers.js, nomDuFichierDesParties).
         const donnees = donneesDuDernier?.() ?? null;
         if (donnees?.parties.length) fichiers.push({ texte: pageDuBanc(contenuDuFichierDesParties(donnees), `LabAlone, les parties — ${nom}`, donneesDuBancEnHtml(donnees)), nom: `${nomDuFichierDesParties(nom)}.html`, type: 'text/html' });
-        // Dans le dossier choisi au premier export, en remplacant ceux du meme nom (interface/banc-essais-dossier.js) ; la fenetre
-        // fermee sans dossier : rien n'est exporte, Exporter reprend sa couleur.
+        // Dans le dossier des exports, en remplacant ceux du meme nom (interface/banc-essais-dossier.js) ; la question
+        // fermee sans choisir : rien n'est exporte, Exporter reprend sa couleur.
         exporterDansLeDossierDuBanc(fichiers).then((fait) => {
           if (fait) return;
           exporte = false;

@@ -8,8 +8,8 @@
 // (moteur/dossier-exports.js), enregistrerUnExport (interface/dossier-exports.js) ne servent qu'une fois la page chargee.
 
 // Les trois facons d'exporter passent par enregistrerUnExport (interface/dossier-exports.js) : le dossier KAAH s'il est choisi, sinon
-// les Telechargements. `sousDossier` : un de SOUS_DOSSIERS_DES_EXPORTS (moteur/dossier-exports.js), null : toujours les
-// Telechargements ; `automatique` : personne n'a touche de bouton, donc aucune question. Renvoient la promesse de « exporté » : faux si
+// les Telechargements. `sousDossier` : un de SOUS_DOSSIERS_DES_EXPORTS (moteur/dossier-exports.js) ;
+// `automatique` : personne n'a touche de bouton, donc aucune question. Renvoient la promesse de « exporté » : faux si
 // on a ferme la question sans choisir.
 function telechargerPartie(donnees, nomFichier, sousDossier = SOUS_DOSSIERS_DES_EXPORTS.parties) {
   return telechargerTexte(JSON.stringify(donnees), nomFichier.endsWith('.json') ? nomFichier : `${nomFichier}.json`, 'application/json', sousDossier);
