@@ -4,18 +4,32 @@
 // disque de l'utilisateur.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : ecrireReglagesJSON
-// (moteur/reglages.js) et formaterDateKAAWA (interface/sauvegarde.js)
-// viennent de fichiers charges avant celui-ci dans index.html.
+// (moteur/reglages.js), formaterDateKAAWA (interface/sauvegarde.js), SOUS_DOSSIERS_DES_EXPORTS, nomDeTelechargement
+// (moteur/dossier-exports.js), enregistrerUnExport (interface/dossier-exports.js) ne servent qu'une fois la page chargee.
 
-// Propose au navigateur de telecharger `donnees` comme un fichier JSON —
-// le mecanisme standard du web (Blob + lien invisible), pas une
-// dependance externe.
-function telechargerPartie(donnees, nomFichier) {
-  const texte = JSON.stringify(donnees);
-  const url = URL.createObjectURL(new Blob([texte], { type: 'application/json' }));
+// Les trois facons d'exporter passent par enregistrerUnExport (interface/dossier-exports.js) : le dossier KAAH s'il est choisi, sinon
+// les Telechargements. `sousDossier` : un de SOUS_DOSSIERS_DES_EXPORTS (moteur/dossier-exports.js), null : toujours les
+// Telechargements ; `automatique` : personne n'a touche de bouton, donc aucune question. Renvoient la promesse de « exporté » : faux si
+// on a ferme la question sans choisir.
+function telechargerPartie(donnees, nomFichier, sousDossier = SOUS_DOSSIERS_DES_EXPORTS.parties) {
+  return telechargerTexte(JSON.stringify(donnees), nomFichier.endsWith('.json') ? nomFichier : `${nomFichier}.json`, 'application/json', sousDossier);
+}
+
+// Format SPARSE de KAAWA (ecrireReglagesJSON, moteur/reglages.js). Nom EXACT demande par saab : `settings_kaah_<date KAAWA>`.
+function telechargerReglages(reglages) {
+  return telechargerTexte(ecrireReglagesJSON(reglages), `settings_kaah_${formaterDateKAAWA(new Date())}.json`, 'application/json', SOUS_DOSSIERS_DES_EXPORTS.reglages);
+}
+
+function telechargerTexte(texte, nomFichier, type, sousDossier, automatique = false) {
+  return enregistrerUnExport({ texte, nom: nomFichier, type, sousDossier, automatique });
+}
+
+// Propose au navigateur de telecharger le fichier : le mecanisme standard du web (Blob + lien invisible).
+function telechargerParLeNavigateur({ texte, nom, type }) {
+  const url = URL.createObjectURL(new Blob([texte], { type }));
   const lien = document.createElement('a');
   lien.href = url;
-  lien.download = nomFichier.endsWith('.json') ? nomFichier : `${nomFichier}.json`;
+  lien.download = nomDeTelechargement(nom);
   // Attache puis detache le lien : certains navigateurs ne declenchent le
   // telechargement d'un lien QUE s'il fait partie du document au moment
   // du clic (constate avec la partie exportee par saab, qui ne se
@@ -28,37 +42,6 @@ function telechargerPartie(donnees, nomFichier) {
   // tronque) : un delai, meme court, laisse le temps au navigateur de le
   // demarrer pour de bon. C'est tres probablement ce qui a produit le
   // fichier illisible que saab a essaye de reimporter.
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-// Meme mecanique que telechargerPartie ci-dessus, pour un fichier de
-// reglages plutot qu'une partie (phase 22, interface/reglages.js) : format
-// SPARSE de KAAWA (ecrireReglagesJSON, moteur/reglages.js), pas un simple
-// JSON.stringify. Nom EXACT demande par saab : `settings_kaah_<date
-// KAAWA>` (meme format de date que l'export d'une partie), plutot qu'un nom
-// fixe qui forçait le navigateur a numeroter les telechargements
-// (`settings_kaah (3).json`...).
-function telechargerReglages(reglages) {
-  const url = URL.createObjectURL(new Blob([ecrireReglagesJSON(reglages)], { type: 'application/json' }));
-  const lien = document.createElement('a');
-  lien.href = url;
-  lien.download = `settings_kaah_${formaterDateKAAWA(new Date())}.json`;
-  document.body.appendChild(lien);
-  lien.click();
-  lien.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-// Un texte quelconque en fichier (saab, 2026-10-03 : les recherches de KAI++
-// en tableau CSV, interface/recherche-ia.js) : meme mecanique.
-function telechargerTexte(texte, nomFichier, type) {
-  const url = URL.createObjectURL(new Blob([texte], { type }));
-  const lien = document.createElement('a');
-  lien.href = url;
-  lien.download = nomFichier;
-  document.body.appendChild(lien);
-  lien.click();
-  lien.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 

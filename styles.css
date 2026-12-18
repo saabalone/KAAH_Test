@@ -11,6 +11,12 @@
    meme seuil plutot qu'en choisir un autre. */
 
 :root {
+  /* Les explications en vert clair et plus grandes, les en-tetes et compteurs en gris tres clair (saab, 2026-12-18 : « ce qui est
+     écrit en gris n'est pas très visible », « fait de même partout pour pouvoir lire »). Le gris plus sombre ne reste que la ou il
+     veut dire quelque chose : bloque, deja la, hors du chemin, nulle. */
+  --couleur-note: #6fdc9a;
+  --taille-note: 14px;
+  --couleur-discrete: #d0d0d0;
   /* ===== REGLAGE : hauteur des boutons, champs et lignes a cocher =====
      Decide par saab (2026-09-24) : la place a l'ecran prime — "on perd de la
      place inutilement". 44px est le minimum conseille par Apple pour un doigt
@@ -621,7 +627,7 @@ button,
 .dialogue h3 {
   margin: 12px 0 4px;
   font-size: 12px;
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
   text-transform: uppercase;
 }
 
@@ -939,7 +945,7 @@ button,
 .ligne-permutation-entete {
   font: 12px sans-serif;
   font-weight: bold;
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
   margin-bottom: 4px;
 }
 
@@ -1061,8 +1067,8 @@ button,
 
 .note-reglages {
   margin: 2px 0 0;
-  font-size: 12px;
-  color: #9a9a9a;
+  font-size: var(--taille-note);
+  color: var(--couleur-note);
 }
 
 /* Pied de la boite Réglages (phase 22, corrigee deux fois) : Défaut/
@@ -1333,8 +1339,8 @@ button,
 
 .filtre-parties-aide {
   margin: 4px 0;
-  color: #9a9a9a;
-  font-size: 11px;
+  color: var(--couleur-note);
+  font-size: var(--taille-note);
 }
 
 /* Seuil de la jauge "Mes parties" (correctif, saab : deplace de "Réglages"
@@ -1449,12 +1455,21 @@ button,
   color: #3fcf7a;
   font-size: 12px;
   font-weight: bold;
-  text-align: center;
+  text-align: left;
   animation: clignoter-fin 0.8s ease-in-out 8;
 }
 
+/* Un point devant chaque ligne ; la suite d'une ligne coupee s'aligne sous son texte, pas sous le point. */
 .ligne-rappel {
   display: block;
+  padding-left: 12px;
+  text-indent: -12px;
+}
+.ligne-rappel::before {
+  content: '•';
+  display: inline-block;
+  width: 12px;
+  text-indent: 0;
 }
 
 /* L'appui long des telephones (interface/infobulle-tactile.js) : orange, pour trancher sur le vert du bandeau. */
@@ -1668,7 +1683,7 @@ button,
 .compteur-occurrences {
   font-size: 12px;
   font-weight: bold;
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
 }
 
 /* Seuil de nulle atteint (meme SEUIL_NULLE que interface/nulle.js) : la
@@ -1927,7 +1942,7 @@ button,
 
 .ligne-conseil-entete {
   font-weight: bold;
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
   border-bottom: 1px solid #5a5a5a;
 }
 
@@ -2113,7 +2128,7 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
   flex: 0 0 auto;
   margin-left: auto;
   padding-left: 8px;
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
   white-space: nowrap;
 }
 
@@ -2693,7 +2708,7 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
   flex: 0 0 auto;
   padding: 2px 6px;
   background: #1a1a1a;
-  color: #888;
+  color: var(--couleur-discrete);
   font: 11px sans-serif;
   text-align: center;
   /* Un clic le copie (index.html) ; il se selectionne aussi a la souris. */
@@ -3071,7 +3086,7 @@ body > #navigation {
 .resume-ia-perd { color: #e05a5a; }
 .resume-ia-nulle { color: #4aa8ff; }
 .resume-ia-mixte { color: #b070e0; }
-.resume-ia-inconnu { color: #9a9a9a; font-weight: normal; }
+.resume-ia-inconnu { color: var(--couleur-discrete); font-weight: normal; }
 
 .arbre-supprimer {
   color: #a33;
@@ -3093,7 +3108,7 @@ body > #navigation {
 }
 
 .arbre-numero {
-  color: #888;
+  color: var(--couleur-discrete);
   font-size: 13px;
 }
 
@@ -3122,7 +3137,7 @@ body > #navigation {
    creerSuffixesVide). La date, la plus longue des trois, y passe sur deux
    lignes (colonne volontairement etroite, voir .arbre-lignes plus haut). */
 .arbre-suffixes {
-  color: #999;
+  color: var(--couleur-discrete);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
@@ -4876,7 +4891,7 @@ body.face-a-face .cadre-evaluation-en-haut .cadre-evaluation-texte {
 .reflexion-commentaire {
   margin-left: 8px;
   font-weight: normal;
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
 }
 
 /* « en commentaire » decochee : entouree de vert, pour rappeler qu'on peut la
@@ -4918,7 +4933,7 @@ body.face-a-face .cadre-evaluation-en-haut .cadre-evaluation-texte {
 
 .note-recherche-ia {
   margin: 2px 0;
-  color: #9a9a9a;
+  color: var(--couleur-note);
 }
 
 .recherche-ia-defilement {
@@ -4985,7 +5000,7 @@ body.face-a-face .cadre-evaluation-en-haut .cadre-evaluation-texte {
 }
 
 .reflexion-ia th {
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
   font-weight: normal;
 }
 
@@ -5118,7 +5133,7 @@ body.face-a-face .cadre-evaluation-en-haut .cadre-evaluation-texte {
   position: sticky;
   top: 0;
   background: #262626;
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
   font-weight: normal;
 }
 
@@ -5558,7 +5573,7 @@ select option:not(.reglage-modifie, .reglage-valide-dernier, .reglage-valide-anc
   position: sticky;
   top: 0;
   background: #1e1e1e;
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
   font-weight: normal;
 }
 
@@ -5743,7 +5758,7 @@ select option:not(.reglage-modifie, .reglage-valide-dernier, .reglage-valide-anc
 
 .panneau-bille p {
   margin: 2px 0;
-  color: #9a9a9a;
+  color: var(--couleur-note);
 }
 
 .entete-panneau-bille {
@@ -5782,7 +5797,7 @@ select option:not(.reglage-modifie, .reglage-valide-dernier, .reglage-valide-anc
 }
 
 .panneau-bille th {
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
 }
 
 .choix-infos-case {
@@ -5875,7 +5890,7 @@ svg.dessin-aire {
 }
 
 .panneau-bille .reglage-du-terme {
-  color: #7a7a7a;
+  color: var(--couleur-discrete);
 }
 
 /* Sur ordinateur, la barre de navigation de Reflexion IA tout en bas de la
@@ -6182,7 +6197,7 @@ body:not(.version-de-travail) .aide-ajouts {
 }
 
 .banc-tableau th {
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
   font-weight: normal;
   vertical-align: bottom; /* les titres sur plusieurs lignes, alignes sur leurs valeurs */
 }
@@ -6249,7 +6264,7 @@ body:not(.version-de-travail) .aide-ajouts {
 }
 
 .banc-tour {
-  color: #7a7a7a;
+  color: var(--couleur-discrete);
   margin-left: 4px;
 }
 
@@ -6274,7 +6289,7 @@ body:not(.version-de-travail) .aide-ajouts {
 .tableau-historique td.temps-de-vos-parties { color: #cc6a00; font-weight: bold; }
 /* La meme couleur sous le temps de reflexion d'une machine (interface/conseil-temps-ia.js). */
 .conseil-temps-niveau.temps-de-vos-parties { color: #cc6a00; }
-.tableau-historique th { color: #9a9a9a; font-weight: normal; }
+.tableau-historique th { color: var(--couleur-discrete); font-weight: normal; }
 .historique-records td { text-align: left; }
 .historique-joueur { cursor: pointer; height: var(--hauteur-ligne-liste); }
 /* Une ligne sur deux plus claire, pour suivre une ligne jusqu'a ses chiffres (saab, 2026-12-10 : « Alterne le fond des lignes »). */
@@ -6494,7 +6509,7 @@ body.bloque-annuler :is(#nav-annuler, .bouton-annuler-joueur) {
   gap: 6px;
   margin: 0;
   font-size: 12px;
-  color: #9a9a9a;
+  color: var(--couleur-discrete);
 }
 .pendules-par-camp .entete-pendules-par-camp span {
   width: 70px; /* la largeur des champs, .ligne-nombre-pendule input */
@@ -6577,7 +6592,7 @@ body.bloque-annuler :is(#nav-annuler, .bouton-annuler-joueur) {
 .titre-groupe-regles th { color: #d9b62b; text-align: left; padding-top: 8px; }
 .tableau-regles-generales .libelle-regle { font-size: 12px; text-align: left; }
 .nom-ceinture { display: inline-block; vertical-align: middle; line-height: 1.1; }
-.dan-ceinture { font-size: 11px; color: #bbb; }
+.dan-ceinture { font-size: 11px; color: var(--couleur-discrete); }
 
 /* La boite Entrainement / Ceinture (interface/entrainement.js) : le choix du mode, les
    jeux proposes sous la ceinture ouverte, leur image et leurs deux sens. */
@@ -6608,7 +6623,7 @@ body.bloque-annuler :is(#nav-annuler, .bouton-annuler-joueur) {
 .suite-regression { background: #c62828; color: #fff; }
 .titre-jeu-historique { font-size: 11px; word-break: break-all; }
 /* Sous « ✓ obtenue » (interface/entrainement-historique.js, texteDeLObtention) : quand, dans quelle version, contre qui. */
-.obtention-ceinture { font-size: 11px; color: #9a9a9a; word-break: break-all; }
+.obtention-ceinture { font-size: 11px; color: var(--couleur-discrete); word-break: break-all; }
 /* La liste des jeux d'un grade (interface/entrainement-listes.js). */
 .ligne-liste-jeu { display: flex; align-items: center; gap: 8px; min-height: var(--hauteur-ligne-liste); font-size: 13px; }
 .ligne-liste-jeu .case-inclus { flex: 1; }
@@ -6998,7 +7013,12 @@ body.face-a-face .tableau-barres-groupes {
 }
 
 /* L'occupation du stockage (interface/sauvegarde-complete.js) : une cle par ligne. */
-.occupation-stockage { white-space: pre-line; }
+/* Le tableau « Place utilisée » (interface/tableau-stockage.js). */
+.tableau-place { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tableau-place th { color: var(--couleur-discrete); font-weight: normal; text-align: left; }
+.tableau-place th, .tableau-place td { padding: 4px 6px 4px 0; border-bottom: 1px solid #3a3a3a; vertical-align: top; }
+.tableau-place td:nth-child(2) { white-space: nowrap; text-align: right; }
+.tableau-place td .bouton-dialogue { display: block; width: 100%; margin-bottom: 3px; }
 
 /* Les couleurs des boutons d'action, partout (saab, 2026-10-14 et 15) : VERT, ce qui reste
    a faire pour ne rien perdre (Valider quand une retouche attend, Exporter quand un essai
@@ -7512,7 +7532,7 @@ body.apercu-kaah-test .note-apercu-test { display: block; }
 .poids-machine-nom .ligne-titre-groupe-ia th { padding-left: 0; text-align: left; }
 
 /* La marque d'export d'une partie (interface/mes-parties.js) : verte, le fichier est a jour ; orange, comme toute retouche, modifiee depuis. */
-.marque-export { flex: 0 0 auto; width: 22px; text-align: center; color: #6a6a6a; font: bold 15px sans-serif; }
+.marque-export { flex: 0 0 auto; width: 22px; text-align: center; color: #9a9a9a; font: bold 15px sans-serif; }
 .marque-export.export-a-jour { color: #3fcf7a; }
 .marque-export.export-modifiee { color: #e0832a; }
 
@@ -7663,7 +7683,7 @@ body:not(.face-a-face) .message-demarrage.attente-orion {
   cursor: pointer;
 }
 .banc-ouverture {
-  color: #7a7a7a;
+  color: var(--couleur-discrete);
 }
 
 /* Le nom d'un niveau de KAIGA a cote de son numero, « 5 (3−) » : LabAlone et Conseils (interface/niveaux-kaiga.js). Une largeur
@@ -7961,7 +7981,9 @@ body.face-a-face .note-face-a-face-nom {
 .ligne-rappel.ligne-hamburger {
   color: #e6c300;
 }
-.ligne-hamburger .dessin-icone {
+.ligne-rappel .dessin-icone {
+  color: #ffffff;
+  text-indent: 0;
   width: 20px;
   height: 20px;
   margin: 0 5px;
@@ -8014,6 +8036,10 @@ summary::-webkit-details-marker {
   color: #cc6a00;
   font-weight: bold;
 }
+
+/* Sur le fond vert de la boite (Installer, nouvelle version) : en plus clair, sinon illisibles (saab, 2026-12-18). */
+#message-confirmation .version-nouvelle { color: #ffe066; }
+#message-confirmation .version-ancienne { color: #ffc998; }
 
 /* Le profil d'affichage (interface/profil-affichage.js), au-dessus des reglages de chaque plateau : en gras. */
 .ligne-profil-affichage > span {
@@ -8075,7 +8101,7 @@ summary::-webkit-details-marker {
 /* Les − et + des billes : + au-dessus, − en dessous, pour que la ligne de la ronde tienne sur un telephone. */
 .billes-avec-pas { flex-direction: column-reverse; gap: 2px; }
 .billes-avec-pas .bouton-pas { min-width: 2.2em; min-height: 22px; padding: 0; line-height: 1; }
-.niveau-tournoi { color: #9a9a9a; font-size: 12px; white-space: nowrap; }
+.niveau-tournoi { color: var(--couleur-discrete); font-size: 12px; white-space: nowrap; }
 #bouton-ranger-tournoi { margin-bottom: 6px; }
 .revanche-tournoi td { border-top: none; color: #9a9a9a; }
 /* Le resultat d'une partie de Tournoi, a recopier (interface/fin-de-partie.js) : gros, pour se lire de loin. */
@@ -8439,4 +8465,24 @@ html[lang="fr"] .mot-demo::after {
   stroke-width: 0.6px;
   paint-order: stroke;
   font-weight: bold;
+}
+
+/* « Enregistré dans KAAH / Parties » (interface/dossier-exports.js) : au milieu, devant toute boite ouverte. `visible` :
+   meme avant l'arrivee du plateau, ou tout le reste est cache (saab, 2026-12-18 : « rien ne le dit et on ne sait pas si c'est parti »).
+   Un toucher le traverse. */
+body > .message-export { visibility: visible; }
+.message-export {
+  pointer-events: none;
+  inset: 35vh 0 auto;
+  font-size: 18px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  width: fit-content;
+  max-width: 90vw;
+  margin: 0 auto;
+  padding: 14px 20px;
+  border: 2px solid #3cb371;
+  border-radius: 8px;
+  background: #1f5130;
+  color: #fff;
 }

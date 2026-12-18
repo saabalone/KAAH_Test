@@ -221,6 +221,7 @@ function dessinDUnBoutonDuPlateau(selecteur) {
 
 function demarrerAide(elements) {
   illustrerLesIcones(elements.corps);
+  illustrerLesIcones(document.getElementById('message-demarrage-pendules'));
   colorerLesCouleurs(elements.corps);
   preparerChapitres(elements.corps);
   // Ce qui a change, en orange (interface/aide-nouveautes.js).

@@ -143,7 +143,7 @@ function demarrerTableauDesNomsKaiga(elements) {
   });
   elements.exporter.addEventListener('click', () => {
     const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Noms des profils KAIGA</title></head><body><h1>Noms des profils KAIGA</h1><table>${tableauDesNomsKaiga()}</table></body></html>`;
-    telechargerTexte(page, `Noms_profils_KAIGA_${formaterDateKAAWA(new Date())}.html`, 'text/html');
+    telechargerTexte(page, `Noms_profils_KAIGA_${formaterDateKAAWA(new Date())}.html`, 'text/html', SOUS_DOSSIERS_DES_EXPORTS.profilsIA);
   });
   elements.fermer.addEventListener('click', () => elements.dialogue.close());
 }

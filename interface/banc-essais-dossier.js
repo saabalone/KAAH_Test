@@ -10,7 +10,7 @@ let dossierDesExportsDuBanc = null; // le temps de la page
 
 // `fichiers` : [{ texte, nom, type }]. Renvoie faux si on a ferme la fenetre sans choisir de dossier (rien n'est exporte).
 async function exporterDansLeDossierDuBanc(fichiers) {
-  const telecharger = () => fichiers.forEach(({ texte, nom, type }) => telechargerTexte(texte, nom, type));
+  const telecharger = () => fichiers.forEach(({ texte, nom, type }) => telechargerTexte(texte, nom, type, SOUS_DOSSIERS_DES_EXPORTS.labalone));
   if (!window.showDirectoryPicker) return telecharger() ?? true;
   try {
     dossierDesExportsDuBanc ??= await window.showDirectoryPicker({ id: 'labalone', mode: 'readwrite', startIn: 'downloads' });

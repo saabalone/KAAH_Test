@@ -30,12 +30,12 @@ const STYLE_EXPORT_RECHERCHES = `
 body { background: #1e1e1e; color: #e4e4e4; font: 13px sans-serif; margin: 12px; }
 h1 { font-size: 18px; }
 h2 { font-size: 15px; color: #e4e4e4; border-top: 1px solid #5a5a5a; padding-top: 8px; margin-top: 18px; }
-h3 { font-size: 13px; color: #9a9a9a; font-weight: normal; margin: 10px 0 2px; }
+h3 { font-size: 13px; color: #d0d0d0; font-weight: normal; margin: 10px 0 2px; }
 .profil { color: #e0832a; margin: 2px 0; }
-.profil .reglage { color: #9a9a9a; }
+.profil .reglage { color: #d0d0d0; }
 table { border-collapse: collapse; }
 th, td { padding: 1px 4px; text-align: left; white-space: nowrap; vertical-align: top; }
-th { color: #9a9a9a; font-weight: normal; }
+th { color: #d0d0d0; font-weight: normal; }
 .recherche-ia-profondeur td { padding-top: 4px; color: #e0832a; font-weight: bold; white-space: normal; }
 .recherche-ia-choisi .recherche-ia-coup { color: #3fcf7a; font-weight: bold; }
 .essai-position-actuelle td { color: #9a9a9a; font-style: italic; }
@@ -95,9 +95,9 @@ function pageDesRecherches(archive) {
 }
 
 // Renvoie le nom du fichier telecharge.
-function exporterLesRecherches(archive) {
-  const fichier = `recherches_kaah_${formaterDateKAAWA(new Date())}.html`;
-  telechargerTexte(pageDesRecherches(archive), fichier, 'text/html');
+function exporterLesRecherches(archive, automatique = false) {
+  const fichier = `KAAH_recherches_${formaterDateKAAWA(new Date())}.html`;
+  telechargerTexte(pageDesRecherches(archive), fichier, 'text/html', SOUS_DOSSIERS_DES_EXPORTS.recherches, automatique);
   return fichier;
 }
 

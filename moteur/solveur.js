@@ -188,6 +188,23 @@ function verificationAnticipeeDue(branches, coupsJoues, decalageDuGagnant) {
   return verifierSolutionPuzzle(branches, coupsDuGagnant).ecartAuCoup !== null;
 }
 
+// Le coup du GAGNANT garde dans le cache, quand c'est a lui de jouer : la machine qui attaque un PZL le joue sans chercher (saab,
+// 2026-12-18 : « les PZL sont lent sur le 1er coup »). La branche doit porter TOUS les coups deja joues, ceux de la defense
+// compris : une defense qui n'y est pas gardee ne prouve rien sur la suite. null sinon.
+function coupDuGagnantEnCache(solStarts, coupsJoues, campGagnant) {
+  const decalage = campGagnant === 'blanc' ? 1 : 0;
+  if (coupsJoues.length % 2 !== decalage) return null; // a la defense de jouer
+  const gagnant = coupsJoues.filter((_, rang) => rang % 2 === decalage);
+  const perdant = coupsJoues.filter((_, rang) => rang % 2 !== decalage);
+  for (const texte of String(solStarts).split('|')) {
+    const tours = new Map(lireBrancheSolution(texte, decalage).map(([tour, coupGagnant, coupPerdant]) => [tour, { coupGagnant, coupPerdant }]));
+    const enAccord = gagnant.every((coup, rang) => tours.get(rang + 1)?.coupGagnant === coup) && perdant.every((coup, rang) => tours.get(rang + 1)?.coupPerdant === coup);
+    const coup = tours.get(gagnant.length + 1)?.coupGagnant ?? null;
+    if (enAccord && coup) return coup;
+  }
+  return null;
+}
+
 // La reponse du PERDANT gardee dans le cache, quand tous les coups joues (Noir
 // d'abord) suivent une de ses branches et que c'est a lui de jouer — la machine qui
 // defend un PZL la joue sans chercher (saab, 2026-10-10 : « si je reste dans la

@@ -36,3 +36,40 @@ function texteDeLaPlace({ total, zones }) {
   const citees = zones.filter((zone) => zone.taille >= PLACE_MINIMALE_CITEE).map((zone) => `${zone.nom} ${enMo(zone.taille)}`);
   return citees.length ? `${enMo(total)} Mo : ${citees.join(' · ')}` : `${enMo(total)} Mo`;
 }
+
+// Le tableau « Place utilisée » (Reglages ; saab, 2026-12-18 : « Comment savoir tout ce qui est stocké dans le navigateur pour savoir
+// quoi supprimer en cas de besoin? ») : les cles rangees par sujet, avec quoi faire. `endroit` : ce que ses boutons ouvrent
+// (interface/tableau-stockage.js) ; null : a garder.
+const SUJETS_DU_STOCKAGE = [
+  { nom: 'Mes parties', cles: ['kaah-mes-parties'], endroit: 'parties', conseil: 'Exportez celles à garder, puis supprimez : elles vont dans la Corbeille.' },
+  { nom: 'Corbeille', cles: ['kaah-corbeille'], endroit: 'corbeille', conseil: 'Ce que vous avez supprimé. La place se libère quand vous la videz.' },
+  { nom: 'Recherches gardées', cles: ['kaah-recherches-ia'], endroit: 'recherches', conseil: 'Les recherches de KAI++ et KAIGA par 1er coup. Exportez, puis videz.' },
+  { nom: 'Tournois', cles: ['kaah-tournoi', 'kaah-tournois', 'kaah-tournois-prepares'], endroit: 'tournois', conseil: 'Exportez, puis supprimez les anciens.' },
+  { nom: 'Solutions des PZL', cles: ['kaah-puzzles-sol-starts'], endroit: null, conseil: 'À garder : évite de les recalculer.' },
+  { nom: 'Variantes et PZL My', cles: ['kaah-variantes-my', 'kaah-puzzles-my'], endroit: null, conseil: 'À garder : vos créations.' },
+  { nom: 'Ceintures et historique', cles: ['kaah-entrainement', 'kaah-entrainement-ga', 'kaah-entrainement-historique', 'kaah-entrainement-historique-ga', 'kaah-historique-joueurs'], endroit: null, conseil: 'À garder : vos ceintures et vos résultats.' },
+  { nom: 'Profils IA et Entraînement', cles: ['kaah-profils-ia', 'kaah-profils-kaiga', 'kaah-profils-entrainement', 'kaah-profils-entrainement-ga'], endroit: null, conseil: 'À garder : vos profils.' },
+];
+const SUJET_DU_RESTE = { nom: 'Réglages et divers', endroit: null, conseil: 'À garder.' };
+
+// [{ nom, endroit, conseil, taille }], la plus grosse d'abord ; une cle sans sujet va dans « Réglages et divers ».
+function lignesDeLaPlace(tailles) {
+  const rangees = new Set(SUJETS_DU_STOCKAGE.flatMap(({ cles }) => cles));
+  const duReste = Object.keys(tailles).filter((cle) => !rangees.has(cle));
+  return [...SUJETS_DU_STOCKAGE, { ...SUJET_DU_RESTE, cles: duReste }]
+    .map(({ nom, cles, endroit, conseil }) => ({ nom, endroit, conseil, taille: cles.reduce((somme, cle) => somme + (tailles[cle] ?? 0), 0) }))
+    .filter(({ taille }) => taille > 0)
+    .sort((a, b) => b.taille - a.taille);
+}
+
+// La boite Corbeille ne montre qu'un genre a la fois : celui ou vider libere le plus. Vide : les parties.
+function genreLePlusLourd(corbeille) {
+  const poids = { parties: 0 };
+  for (const entree of corbeille) poids[entree.genre] = (poids[entree.genre] ?? 0) + JSON.stringify(entree).length;
+  return Object.keys(poids).reduce((meilleur, genre) => (poids[genre] > poids[meilleur] ? genre : meilleur), 'parties');
+}
+
+// Prevenir avant que rien ne s'enregistre plus (saab, 2026-12-18) : il reste alors de quoi garder plusieurs parties.
+const PLACE_DU_NAVIGATEUR = 5 * CARACTERES_PAR_MO;
+const PART_OU_ALERTER = 0.8;
+const bientotPlein = (tailles) => placeParZone(tailles).total >= PLACE_DU_NAVIGATEUR * PART_OU_ALERTER;

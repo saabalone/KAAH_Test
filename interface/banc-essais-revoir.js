@@ -198,7 +198,7 @@ function brancherRevueDesFichiers(elements, estOccupe, ouvrirUnePartie, surAffic
     const parties = fichier.parties.filter((partie) => cocheesDe(fichier).includes(partie.numero));
     if (parties.length === 0) return;
     const nom = nomDuFichierDuChoix(fichier.nom, formaterDateKAAWA(new Date()));
-    telechargerTexte(pageDuBanc(contenuDuFichierDesParties({ parties }), `LabAlone, les parties choisies — ${fichier.nom}`, donneesDuBancEnHtml({ parties })), `${nom}.html`, 'text/html');
+    telechargerTexte(pageDuBanc(contenuDuFichierDesParties({ parties }), `LabAlone, les parties choisies — ${fichier.nom}`, donneesDuBancEnHtml({ parties })), `${nom}.html`, 'text/html', SOUS_DOSSIERS_DES_EXPORTS.labalone);
   }
 
   function supprimerLesCochees() {

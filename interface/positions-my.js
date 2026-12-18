@@ -74,15 +74,7 @@ function importerEntreesMy(genre, importees) {
   return ecrireEntreesMy(genre, fusionnees) ? renommees : null;
 }
 
-// Meme mecanique que telechargerPartie (interface/fichiers.js).
+// telechargerTexte : interface/fichiers.js.
 function telechargerPositionsMy(genre) {
-  const texte = fichierPositionsMy(listerEntreesMy(genre));
-  const url = URL.createObjectURL(new Blob([texte], { type: 'application/json' }));
-  const lien = document.createElement('a');
-  lien.href = url;
-  lien.download = RANGEMENT_POSITIONS_MY[genre].fichier;
-  document.body.appendChild(lien);
-  lien.click();
-  lien.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  telechargerTexte(fichierPositionsMy(listerEntreesMy(genre)), RANGEMENT_POSITIONS_MY[genre].fichier, 'application/json', SOUS_DOSSIERS_DES_EXPORTS.positions);
 }

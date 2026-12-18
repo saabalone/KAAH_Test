@@ -198,7 +198,7 @@ function brancherFichiersProfilsKaiga(elements, { profilActuel, brouillon, broui
   });
 
   // Le profil valide, historique compris (jamais le brouillon).
-  elements.exporter.addEventListener('click', () => telechargerPartie({ ...profilActuel(), machine: MOTEUR_DU_GRAND_ABALONE }, `KAIGA_${profilActuel().nom}`));
+  elements.exporter.addEventListener('click', () => telechargerPartie({ ...profilActuel(), machine: MOTEUR_DU_GRAND_ABALONE }, `KAIGA_${profilActuel().nom}`, SOUS_DOSSIERS_DES_EXPORTS.profilsIA));
 
   // Un fichier de profil KAIGA (ses poids ont l'Éjection) ; un nom deja pris est numerote, jamais ecrase.
   elements.importer.addEventListener('click', () => {

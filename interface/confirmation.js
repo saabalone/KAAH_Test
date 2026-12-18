@@ -29,6 +29,7 @@
 function demarrerConfirmation(elements) {
   let rappelEnCours = null;
   let rappelDeRefus = null;
+  let boutonObligatoire = false;
 
   // Capture puis EFFACE `rappelEnCours` AVANT `dialogue.close()` : fermer
   // un <dialog> declenche son evenement `close` (voir plus bas, qui remet
@@ -60,8 +61,16 @@ function demarrerConfirmation(elements) {
   // garde ses rappels.
   elements.dialogue.addEventListener('close', () => {
     if (elements.dialogue.open) return;
+    // Un navigateur ferme quand meme au 2e Echap : la question revient.
+    if (boutonObligatoire && rappelEnCours) return elements.dialogue.showModal();
     rappelEnCours = null;
     rappelDeRefus = null;
+  });
+
+  // Une proposition de l'autre joueur (`boutonObligatoire`) : un clic a cote ou Echap ne la ferme pas — on a pu ne pas l'avoir vue,
+  // et l'autre attendrait une reponse (saab, 2026-12-18 : « mieux vaut toucher le btn pour être sur »).
+  elements.dialogue.addEventListener('cancel', (evenement) => {
+    if (boutonObligatoire) evenement.preventDefault();
   });
 
   // `message` : la question posee, specifique a l'appelant (annuler un
@@ -87,7 +96,8 @@ function demarrerConfirmation(elements) {
   // `enCouleur` : [[morceau, classe]...], des morceaux qui ne se traduisent pas (un nom de version) mis en couleur (saab,
   // 2026-12-10 : « mettre le nom de la nouvelle version en couleur et l'ancienne d'une autre couleur »).
   // `versLeHaut` : c'est le joueur du haut qui a touche ; en Face-a-face, la question se tourne vers lui (saab, 2026-12-12).
-  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null, enCouleur = null, titreConfirmer = '', versLeHaut = false } = {}) {
+  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null, enCouleur = null, titreConfirmer = '', versLeHaut = false, boutonObligatoire: obligatoire = false } = {}) {
+    boutonObligatoire = obligatoire;
     elements.dialogue.classList.toggle('dialogue-retourne', versLeHaut && document.body.classList.contains('face-a-face'));
     if (enCouleur) ecrireEnCouleur(message, enCouleur);
     else ecrireLeMessage(message, enRouge);

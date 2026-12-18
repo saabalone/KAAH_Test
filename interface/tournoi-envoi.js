@@ -37,7 +37,7 @@ async function envoyerLesPartiesALOrganisateur(resume, surMessage) {
   if (!fichiers.length) return surMessage('Aucune partie finie à envoyer.');
   // Plusieurs parties : un seul fichier (moteur/tournoi-envoi.js, paquetDesParties).
   const envoyes = fichiers.length === 1 ? fichiers : [{ donnees: paquetDesParties(fichiers), nom: `${resume.evenement}_${resume.noir}-${resume.blanc}_parties.json` }];
-  partagerDesFichiers(envoyes, resume.evenement, () => surMessage("Fichier dans Téléchargements : à envoyer à l'organisateur."), surMessage);
+  partagerDesFichiers(envoyes, resume.evenement, () => surMessage("Fichier enregistré : à envoyer à l'organisateur."), surMessage);
 }
 
 // Les tables de la ronde, pour les telephones des joueurs (saab : « l'organisateur envoie la table à chaque tél et tout
@@ -46,7 +46,7 @@ async function envoyerLesPartiesALOrganisateur(resume, surMessage) {
 function envoyerLesTables(tournoi, surMessage) {
   // Ouvert chez un joueur, le tournoi est en lecture seule (interface/tournoi-joueurs.js).
   const fichier = { donnees: { ...tournoiSansLesParties(tournoi), pourLesJoueurs: true }, nom: `${evenementDuTournoiEnCours(tournoi)}_tables.json` };
-  partagerDesFichiers([fichier], evenementDuTournoiEnCours(tournoi), () => surMessage("Fichier dans Téléchargements : à envoyer aux joueurs."), surMessage);
+  partagerDesFichiers([fichier], evenementDuTournoiEnCours(tournoi), () => surMessage("Fichier enregistré : à envoyer aux joueurs."), surMessage);
 }
 
 // Le partage du telephone, sinon le telechargement (`surTelechargement(nombre)`) ; `fichiers` : [{ donnees, nom }].
@@ -60,6 +60,9 @@ async function partagerDesFichiers(fichiers, titre, surTelechargement, surMessag
       if (erreur.name === 'AbortError') return surMessage('');
     }
   }
-  fichiers.forEach(({ donnees, nom }, rang) => setTimeout(() => telechargerPartie(donnees, nom), rang * ECART_ENTRE_TELECHARGEMENTS_ENVOI_MS));
+  for (const { donnees, nom } of fichiers) {
+    if (!(await telechargerPartie(donnees, nom, SOUS_DOSSIERS_DES_EXPORTS.tournois))) return surMessage('');
+    await new Promise((suite) => setTimeout(suite, ECART_ENTRE_TELECHARGEMENTS_ENVOI_MS));
+  }
   surTelechargement(fichiers.length);
 }

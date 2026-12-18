@@ -138,7 +138,7 @@ function demarrerRechercheIA(boite, sequencePrevue) {
   function avantDOublier(archive) {
     if (!exportAutomatiqueActif()) return false;
     setTimeout(() => {
-      dernierExport = ` · pleines : exportées (${exporterLesRecherches(archive)}, Téléchargements), puis vidées`;
+      dernierExport = ` · pleines : exportées (${exporterLesRecherches(archive, true)}), puis vidées`;
       afficherPoids();
     });
     return true;

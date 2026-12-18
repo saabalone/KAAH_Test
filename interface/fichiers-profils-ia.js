@@ -64,7 +64,7 @@ function brancherFichiersProfilsIA(elements, { profilActuel, nomActuel, brouillo
     const auteur = window.prompt("Votre nom : chez celui qui importera ce profil, il se mettra devant son nom (saab_Normal_v2), pour regrouper vos profils.", lireNomAuteurIA());
     if (auteur === null) return;
     retenirNomAuteurIA(auteur.trim());
-    telechargerPartie({ ...profilActuel(), auteur: auteur.trim() }, nomActuel());
+    telechargerPartie({ ...profilActuel(), auteur: auteur.trim() }, nomActuel(), SOUS_DOSSIERS_DES_EXPORTS.profilsIA);
   });
 
   // Le nom de l'auteur devant (sauf le sien) ; un nom deja pris est numerote,

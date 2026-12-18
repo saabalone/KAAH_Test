@@ -1648,6 +1648,8 @@
         <summary><span>Revanche, ou une autre partie</span></summary>
         <p><b>Une autre partie</b> : Revanche, Same, une variante, le Grand Abalone ou un PZL, comme d’habitude.<br>
           L’autre joueur l’accepte ou la refuse ; elle s’ouvre chez les deux, sans refaire les QR.</p>
+        <p>Une proposition de l’autre joueur reste affichée jusqu’à <b>Accepter</b> ou <b>Refuser</b>.<br>
+          Toucher à côté ne la ferme pas : elle ne se perd pas par erreur.</p>
         <p>En attendant, un message le dit, avec deux choix :<br>
           <b>Attendre sa réponse</b> : vous restez sur la partie en cours.<br>
           <b>L’ouvrir ici seul</b> : KAAH se déconnecte de l’autre, puis ouvre la nouvelle partie chez vous seulement.</p>
@@ -1746,6 +1748,7 @@
           Pareil pour Variantes, Puzzles et Corbeille.</p>
         <p>Un badge sur l'icône (vert, puis rouge) : il y a beaucoup de parties.<br>
           Touchez <b>Supprimer la sélection</b> (rouge) pour en enlever.<br>
+          Un message vert dit que c'est fait, ici et dans la Corbeille.<br>
           Elles restent dans la <b>Corbeille</b>.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="9">Mes parties</button>.</p>
       </details>
@@ -2093,13 +2096,33 @@
       <details class="aide-point">
         <summary data-icones="bouton-exporter"><span>Où sont les fichiers exportés ?</span></summary>
         <p>Parties, réglages, sauvegardes, tableaux du banc…<br>
-          Ils sont dans les <b>Téléchargements</b> de l'appareil.<br>
+          <b>Avec Chrome ou Edge</b> : dans un dossier à vous, si vous en choisissez un.<br>
+          KAAH le demande une fois, au premier export.<br>
+          Fermée sans choisir, rien n'est exporté.<br>
+          Un message vert confirme chaque export : le dossier et le fichier.<br>
+          Il y range tout seul : Parties, Réglages, Sauvegardes, Tournois…<br>
+          Rien n'est écrasé : le même nom devient « … (2) ».</p>
+        <p>Pour en changer : <b>Réglages > Dossier des fichiers exportés</b>.<br>
+          Le navigateur peut redemander l'autorisation : acceptez.</p>
+        <p><b>Sinon</b> : dans les <b>Téléchargements</b> de l'appareil.<br>
           <span class="ou-trouver-les-fichiers"></span></p>
+        <p><b>Pour les retrouver tous</b>, cherchez <b>kaa</b> (sous Windows : <b>*kaa*</b>).<br>
+          « kaah_ » ne suffit pas, trois sortes de noms existent :<br>
+          – <b>KAAH_…</b> : parties, sauvegardes, tournois, recherches, profils IA ;<br>
+          – <b>settings_kaah_…</b> : les réglages ;<br>
+          – <b>KAA_…</b> : variantes et puzzles My, entraînement.<br>
+          Les deux derniers gardent le nom que KAAWA attend.</p>
       </details>
       <details class="aide-point">
         <summary><span>Stockage plein</span></summary>
         <p>Le navigateur garde environ 5 Mo pour KAAH.<br>
           Plein, une partie ou un profil ne s'enregistre plus.</p>
+        <p><b>Voir ce qui prend de la place</b> :<br>
+          Réglages &gt; Place utilisée dans le navigateur.<br>
+          Chaque ligne donne la taille et dit quoi supprimer ou garder.<br>
+          Ses boutons mènent au bon endroit.<br>
+          Une partie supprimée va dans la Corbeille : videz-la pour libérer la place.<br>
+          KAAH vous prévient avant que ce soit plein, une fois par jour au plus.</p>
         <p>KAAH télécharge alors tout ce que contient le stockage.<br>
           Le fichier : <b>KAAH_stockage_plein_</b>&lt;date&gt;.json.<br>
           La partie en cours est dedans.</p>
@@ -2113,7 +2136,7 @@
           Vos réglages, profils, Entraînement et historique restent.<br>
           Ce qui n'avait pas pu s'enregistrer s'enregistre alors tout seul.</p>
         <p><b>Que faire du fichier téléchargé ?</b><br>
-          Il est dans les Téléchargements de l'appareil.<br>
+          Il est dans votre dossier KAAH, sinon dans les Téléchargements.<br>
           – Le garder : déplacez-le où vous voulez (dossier, clé USB, cloud).<br>
           – Reprendre des parties : <b>Importer</b>, dans la colonne de gauche.<br>
           Choisissez ce fichier, puis cochez celles que vous voulez.<br>
@@ -2587,8 +2610,8 @@
         <p>La place prise s'affiche : « 340 Ko (max 1465) ».<br>
           En orange, c'est presque plein.<br>
           <b>Vider</b> les oublie toutes.</p>
-        <p>Pleines, elles partent dans une page <code>recherches_kaah_….html</code>.<br>
-          Elle va dans les Téléchargements.<br>
+        <p>Pleines, elles partent dans une page <code>KAAH_recherches_….html</code>.<br>
+          Elle va dans votre dossier KAAH, sinon dans les Téléchargements.<br>
           Puis elles se vident, sans arrêter la partie.<br>
           Le tableau dit « pleines : exportées… ».</p>
         <p>Pour ne rien télécharger tout seul :<br>
@@ -2599,7 +2622,7 @@
       <details class="aide-point">
         <summary><span>Exporter, importer les recherches</span></summary>
         <p><b>Exporter</b> (titre du tableau) les met toutes dans une page.<br>
-          Son nom : <code>recherches_kaah_….html</code>.<br>
+          Son nom : <code>KAAH_recherches_….html</code>.<br>
           Partie par partie, dans l'ordre des coups.<br>
           Avec les mêmes tableaux et les mêmes couleurs.<br>
           Le profil de la machine n'est écrit que quand il change.<br>
@@ -3104,6 +3127,8 @@
         <p>Seulement les PZL à solution unique.<br>
           Sauf si « Aussi les PZL à plusieurs solutions » est cochée.<br>
           Les PZL douteux (⚠) ne sont jamais proposés d'eux-mêmes.</p>
+        <p><b>La machine joue toujours la solution</b>, quel que soit son niveau.<br>
+          En attaque comme en défense : la solution enregistrée, sinon le solveur.</p>
       </details>
       <details class="aide-point">
         <summary><span>Pendant un jeu</span></summary>
@@ -4574,9 +4599,29 @@
              qu'il fait, distinct du bouton Exporter tout (saab : « un peu confus, on ne sait pas bien la différence »). -->
         <label class="ligne-reglage"><input id="case-export-automatique" type="checkbox" /> Stockage plein : télécharger tout seul ce qu'il contient</label>
         <p class="note-reglages">Quand une partie ne s'enregistre plus, KAAH télécharge ce que contient le stockage du navigateur — vos parties surtout, et la partie en cours — dans <b>KAAH_stockage_plein_</b>&lt;date&gt;.json, puis propose de vider ce qui encombre (Mes parties sauf la partie en cours, les recherches gardées, la Corbeille) : la partie continue. Tout se reprend, au choix, par Importer (colonne de gauche). Décochée : KAAH le dit seulement.</p>
-        <p class="note-reglages">De même, quand les recherches de KAI++ gardées sont pleines : elles partent toutes dans <b>recherches_kaah_</b>&lt;date&gt;.html, puis se vident, sans arrêter la partie. Décochée : les plus anciennes s'effacent.</p>
-        <p class="note-reglages">Les fichiers exportés de KAAH (parties, réglages, sauvegardes…) vont dans les Téléchargements de l'appareil : <span class="ou-trouver-les-fichiers"></span></p>
-        <p id="occupation-stockage" class="note-reglages occupation-stockage"></p>
+        <p class="note-reglages">De même, quand les recherches de KAI++ gardées sont pleines : elles partent toutes dans <b>KAAH_recherches_</b>&lt;date&gt;.html, puis se vident, sans arrêter la partie. Décochée : les plus anciennes s'effacent.</p>
+      </details>
+      <!-- Ce que KAAH garde dans le navigateur, et quoi supprimer (interface/tableau-stockage.js). -->
+      <details class="rubrique-reglages" data-rubrique="place-utilisee">
+        <summary>Place utilisée dans le navigateur</summary>
+        <p class="note-reglages"><b id="total-place-utilisee"></b></p>
+        <table class="tableau-place">
+          <thead><tr><th>Quoi</th><th>Taille</th><th></th></tr></thead>
+          <tbody id="corps-place-utilisee"></tbody>
+        </table>
+        <p class="note-reglages">Les bases de coups importées et l'image de fond sont rangées à part : elles ne comptent pas ici.</p>
+        <p class="note-reglages">N'effacez pas « les données du site » dans le navigateur : vous perdriez tout, parties, ceintures et profils.</p>
+      </details>
+      <!-- Le dossier des exports (interface/dossier-exports.js). -->
+      <details class="rubrique-reglages" data-rubrique="dossier-exports">
+        <summary>Dossier des fichiers exportés</summary>
+        <p class="note-reglages"><span id="etat-dossier-exports"></span> <b id="nom-dossier-exports"></b></p>
+        <div class="barre-reglages-fichier">
+          <button id="bouton-choisir-dossier-exports" class="bouton-dialogue" type="button" title="Choisit le dossier où KAAH range ses fichiers exportés : parties, réglages, sauvegardes, tournois…">Choisir un dossier</button>
+          <button id="bouton-exports-telechargements" class="bouton-dialogue" type="button" title="N'utilise plus de dossier à part : les prochains exports iront dans les Téléchargements">Téléchargements</button>
+        </div>
+        <p class="note-reglages">Les Téléchargements : <span class="ou-trouver-les-fichiers"></span></p>
+        <p class="note-reglages">Pour y retrouver tous les fichiers de KAAH, cherchez « kaa » (sous Windows : *kaa*), pas « kaah_ » : les réglages s'appellent settings_kaah_…, les positions My et l'entraînement KAA_….</p>
       </details>
       <details class="rubrique-reglages" data-rubrique="fichier">
         <summary>Fichier de réglages</summary>
@@ -5272,6 +5317,22 @@
     </div>
   </dialog>
 
+  <!-- Au premier export, une fois (interface/dossier-exports.js). -->
+  <dialog id="dialogue-dossier-exports" class="dialogue">
+    <h2>Où ranger les fichiers de KAAH ?</h2>
+    <p><b>Un dossier à part</b>, rangé tout seul : Parties, Réglages, Sauvegardes, Tournois…</p>
+    <p>Dans la fenêtre qui s'ouvre : allez dans Documents, créez un dossier KAAH, puis choisissez-le.</p>
+    <p><b>Ou les Téléchargements</b>, mélangés aux autres fichiers.</p>
+    <p class="note-reglages">Pour les y retrouver tous, cherchez « kaa » (sous Windows : *kaa*), pas « kaah_ ».<br>
+      Leurs noms : KAAH_…, settings_kaah_… (réglages), KAA_… (positions My, entraînement).</p>
+    <p class="note-reglages">Vous pourrez changer : Réglages > Dossier des fichiers exportés.</p>
+    <div class="boutons-dialogue-cote-a-cote">
+      <button class="bouton-dialogue bouton-a-faire choisir-dossier" type="button" title="Ouvre la fenêtre du navigateur pour choisir le dossier ; KAAH s'en souvient">Choisir un dossier</button>
+      <button class="bouton-dialogue garder-telechargements" type="button" title="Garde les Téléchargements ; KAAH ne redemandera plus">Téléchargements</button>
+      <button class="bouton-dialogue ne-rien-exporter" type="button" title="Ferme cette question sans rien exporter">Ne rien exporter</button>
+    </div>
+  </dialog>
+  <div id="message-export" class="message-export" popover="manual" role="status"><span class="texte-export"></span> <b class="chemin-export"></b><br><span class="fichiers-exportes"></span></div>
   <dialog id="dialogue-confirmation" class="dialogue">
     <p id="message-confirmation"></p>
     <!-- Fra / Eng / Esp, seulement sur la question d'installation (la boite de chargement). -->
@@ -5395,7 +5456,8 @@
     <!-- Pendant le chargement d'une nouvelle version (interface/mise-a-jour.js). -->
     <p id="bandeau-mise-a-jour" class="bandeau-mise-a-jour" hidden></p>
     <p id="message-demarrage-pendules" class="message-demarrage" hidden>
-      <!-- Une indication par ligne (saab, 2026-10-01 : « sinon on melange tout »). Tant que le plateau attend au loin,
+      <!-- Une indication par ligne (saab, 2026-10-01 : « sinon on melange tout »), un point devant chacune et les vraies icones
+           (saab, 2026-12-18 ; interface/aide.js, illustrerLesIcones). Tant que le plateau attend au loin,
            seulement la premiere, puis les autres (saab, 2026-11-30 ; interface/arrivee-plateau.js, .attente-orion). -->
       <span class="ligne-rappel ligne-orion">Touchez le fond pour faire venir le plateau.</span>
       <span class="ligne-rappel ligne-orion">Touchez 2 fois : le plateau apparaît tout de suite, sans progression.</span>
@@ -5403,8 +5465,8 @@
            toucher btn Nouvelle partie pour débloquer » (aussi dans l'Aide, Problèmes connus). En premier, le plus urgent (saab). -->
       <span class="ligne-rappel ligne-plateau-bloque">Plateau vide ou bloqué ? Touchez Nouvelle partie, puis Valider.</span>
       <span class="ligne-rappel">Touchez une pendule pour démarrer ou mettre en pause la partie.</span>
-      <span class="ligne-rappel">À deux autour d'une table : passez en Face-à-face.</span>
-      <span class="ligne-rappel">Pendules debout ou couchées : Réglages &gt; Affichage.</span>
+      <span class="ligne-rappel">À deux autour d'une table : passez en <span data-icone="bouton-face-a-face">Face-à-face.</span></span>
+      <span class="ligne-rappel">Pendules debout ou couchées : <span data-icone="bouton-reglages">Réglages &gt; Affichage.</span></span>
       <!-- Saab, 2026-12-09 : « il faudrait l'indiquer peut être dans le bandeau d'ouverture car sinon on pourrait ne jamais le
            savoir (en marron/orange pour contraster du vert) » (interface/infobulle-tactile.js). -->
       <!-- Saab, 2026-12-10 : « indiquer dans le bandeau "Toucher le hamburger (mettre l'icone) montre le nom des icones" » ;
@@ -5961,6 +6023,7 @@
   <script src="./interface/entrainement-partie.js"></script>
   <script src="./interface/apercu-test.js"></script>
   <script src="./interface/sauvegarde-complete.js"></script>
+  <script src="./interface/tableau-stockage.js"></script>
   <script src="./interface/import-parties.js"></script>
   <script src="./interface/import-variantes.js"></script>
   <script src="./interface/import-puzzles.js"></script>
@@ -5987,7 +6050,10 @@
   <script src="./interface/entrainement.js"></script>
   <script src="./interface/fin-entrainement.js"></script>
   <script src="./interface/alerte-ceintures.js"></script>
+  <script src="./moteur/dossier-exports.js"></script>
   <script src="./interface/fichiers.js"></script>
+  <script src="./interface/message-fait.js"></script>
+  <script src="./interface/dossier-exports.js"></script>
   <script src="./interface/repetition-pas.js"></script>
   <script src="./interface/compte-titre.js"></script>
   <script src="./interface/filtre-parties.js"></script>
@@ -7546,7 +7612,7 @@
               message: `Envoyez ce code à ${annonce.nom} : c'est de nouveau à lui de jouer.`,
               code: codeDeRefusDeNulle(partie.obtenirArbre(), correspondanceActive),
             }),
-        }, { confirmerVert: true });
+        }, { confirmerVert: true, boutonObligatoire: true });
       }
     }
     demarrerCorrespondance(
@@ -7962,9 +8028,10 @@
     });
     document.getElementById('bouton-exporter').addEventListener('click', () => {
       const donnees = arbreVersDonnees(partie.obtenirArbre(), metadonneesActuelles(partie.obtenirPerteAuTemps()));
-      telechargerPartie(donnees, `${variantName}_${dateDebut}`);
       const idDeLaPartie = obtenirIdPartieActive();
-      if (idDeLaPartie) retenirPartiesExportees([{ id: idDeLaPartie, donnees }]);
+      telechargerPartie(donnees, `${variantName}_${dateDebut}`).then((exportee) => {
+        if (exportee && idDeLaPartie) retenirPartiesExportees([{ id: idDeLaPartie, donnees }]);
+      });
     });
     // La partie, et si on l'a, sa page de recherches 1er coup, choisies ensemble
     // (saab, 2026-10-06 : « qd on importe une partie, demander si on le fait
@@ -9058,14 +9125,24 @@
     caseSolveur.checked = solveurDesPuzzlesActif();
     caseSolveur.addEventListener('change', () => choisirSolveurDesPuzzles(caseSolveur.checked));
 
+    demarrerDossierDesExports(document.getElementById('dialogue-dossier-exports'), {
+      rubrique: document.querySelector('[data-rubrique="dossier-exports"]'),
+      etat: document.getElementById('etat-dossier-exports'),
+      nom: document.getElementById('nom-dossier-exports'),
+      choisir: document.getElementById('bouton-choisir-dossier-exports'),
+      telechargements: document.getElementById('bouton-exports-telechargements'),
+    });
+    demarrerTableauDuStockage({
+      rubrique: document.querySelector('[data-rubrique="place-utilisee"]'),
+      total: document.getElementById('total-place-utilisee'),
+      corps: document.getElementById('corps-place-utilisee'),
+    });
     // La sauvegarde complete (interface/sauvegarde-complete.js).
     demarrerSauvegardeComplete(
       {
         exporter: document.getElementById('bouton-exporter-tout'),
         importer: document.getElementById('bouton-importer-tout'),
         note: document.getElementById('note-sauvegarde-complete'),
-        rubrique: document.querySelector('[data-rubrique="sauvegarde-complete"]'),
-        occupation: document.getElementById('occupation-stockage'),
         exportAutomatique: document.getElementById('case-export-automatique'),
         ouTrouverLesFichiers: document.querySelectorAll('.ou-trouver-les-fichiers'),
       },
@@ -9287,18 +9364,21 @@
       caseEssaiPosition.checked = false;
     });
     {
-      // Une machine dans un PZL (saab, 2026-10-10) : la reponse de la defense gardee dans la
+      // Une machine dans un PZL (saab, 2026-10-10) : le coup de l'attaque ou la reponse de la defense, garde dans la
       // solution (dans l'orientation d'origine : on la repermute, et on ne la joue que si
       // elle se lit bien ici), et la profondeur utile (moteur/entrainement.js).
-      // En ceinture, le SOLVEUR joue la machine d'un PZL (saab, 2026-11-10 : « en ceinture il faut que se soit tjs le solver
+      // Sans coup garde, le SOLVEUR joue la machine, dans TOUT PZL (saab, 2026-12-18 : « il faut tjs jouer la solution pas un coup
+      // dépendant du niveau de l'IA ») ; d'abord en ceinture seulement (saab, 2026-11-10 : « en ceinture il faut que se soit tjs le solver
       // qui joue » — KAI++ ne jouait pas toujours la meilleure defense) : sa suite depuis le depart du PZL, apres les coups
       // joues (solveur/kaah-solveur.cpp, kaah_sequence : la defense la plus resistante, ou le gain le plus court). Cree au
       // premier coup de la machine, garde ensuite (sa table reste chaude). Son coup est relu par sa position (le texte Nacre
       // peut etre ambigu) ; rien dans la limite : KAI++ cherche (interface/ia.js).
+      // Le depart et les coups dans la MEME orientation, celle affichee (coupsAffiches) : avec les coups depermutes, il ne les
+      // trouvait pas sur un plateau tourne, et la machine jouait a son niveau (saab, 2026-12-18).
       let solveurDeLaCeinture = null;
       const coupDuSolveur = async (arbre) => {
         solveurDeLaCeinture ??= creerSolveur({ limiteDepart: LIMITE_DU_SOLVEUR_EN_CEINTURE_S, limiteParCoup: LIMITE_DU_SOLVEUR_EN_CEINTURE_S });
-        const { reponse } = await solveurDeLaCeinture.sequence({ position: ecrirePosition(arbre.racine.etat), noirGagne: puzzleEnCours.campGagnant === 'noir', toursMaximum: puzzleEnCours.toursMaximum, coups: coupsJoues(arbre) });
+        const { reponse } = await solveurDeLaCeinture.sequence({ position: ecrirePosition(arbre.racine.etat), noirGagne: puzzleEnCours.campGagnant === 'noir', toursMaximum: puzzleEnCours.toursMaximum, coups: coupsAffiches(arbre) });
         const lue = lireSequenceDuSolveur(reponse);
         if (lue.verdict !== 'valide' || lue.coups.length === 0) return null;
         const etat = etatCourant(arbre);
@@ -9309,18 +9389,18 @@
       // Au Grand Abalone, son solveur a lui (interface/machine-puzzle-kaiga.js).
       const machineDuPuzzleKaiga = puzzleEnCours && formeDuPlateau() !== FORME_ABALONE ? creerMachineDuPuzzleKaiga(formeDuPlateau()) : null;
       const coupDuSolveurGa = async (arbre) => {
-        const coup = await machineDuPuzzleKaiga.chercher(puzzleEnCours, arbre.racine.etat, coupsJoues(arbre));
+        const coup = await machineDuPuzzleKaiga.chercher(puzzleEnCours, arbre.racine.etat, coupsAffiches(arbre));
         return coup && { coup, sequence: [coup] };
       };
       const aideDuPuzzle = (arbre, camp) => {
         if (!puzzleEnCours) return null;
         const joues = coupsJoues(arbre).map((coup) => coup.toLowerCase());
         const machineGagnante = camp === puzzleEnCours.campGagnant;
-        const garde = machineGagnante ? null : reponseDuPerdantEnCache(solutionEnCacheDuPuzzle(puzzleEnCours.nom, solutionDuFichierPuzzle), joues, puzzleEnCours.campGagnant);
+        const garde = (machineGagnante ? coupDuGagnantEnCache : reponseDuPerdantEnCache)(solutionEnCacheDuPuzzle(puzzleEnCours.nom, solutionDuFichierPuzzle), joues, puzzleEnCours.campGagnant);
         const affiche = garde && permuterCoupNacre(garde, indexPermutationActivePuzzle);
         const etat = etatCourant(arbre);
         const lisible = affiche && lireCoupNacre(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, affiche);
-        return { coup: lisible ? affiche : null, plis: plisUtilesDuPuzzle(puzzleEnCours.toursMaximum, toursFinisDuGagnant(joues.length, puzzleEnCours.campGagnant), machineGagnante), ...(entrainementEnCours && !lisible ? (machineDuPuzzleKaiga ? { solveur: () => coupDuSolveurGa(arbre), arreterLeSolveur: machineDuPuzzleKaiga.arreter } : { solveur: () => coupDuSolveur(arbre) }) : {}) };
+        return { coup: lisible ? affiche : null, plis: plisUtilesDuPuzzle(puzzleEnCours.toursMaximum, toursFinisDuGagnant(joues.length, puzzleEnCours.campGagnant), machineGagnante), ...(!lisible ? (machineDuPuzzleKaiga ? { solveur: () => coupDuSolveurGa(arbre), arreterLeSolveur: machineDuPuzzleKaiga.arreter } : { solveur: () => coupDuSolveur(arbre) }) : {}) };
       };
       const commandeMachines = demarrerMachines({
         partie,
@@ -9537,21 +9617,24 @@
       const choixLangue = document.getElementById('choix-langue-chargement');
       choixLangue.hidden = false;
       document.getElementById('dialogue-confirmation').addEventListener('close', () => (choixLangue.hidden = true), { once: true });
+      // Traduite avant : c'est elle qu'on retrouve dans le message traduit pour la mettre en couleur.
+      const laTaille = traduire(`(${texteTaille})`) ?? `(${texteTaille})`;
       confirmation.demander(
-        // Ses mises a la ligne (saab, 2026-10-16) : styles.css, #message-confirmation.
-        `Installer KAAH sur cet appareil :\n(${NOM_VERSION_KAAH_TEST}),\npour y jouer ensuite même sans internet ?\nIl télécharge ses fichiers une seule fois (${texteTaille}).\n« Plus tard » : KAAH marche quand même,\navec internet, sans rien installer ;\nAide > Nouvelle version pour installer ensuite.`,
+        // Ses mises a la ligne (saab, 2026-10-16) : styles.css, #message-confirmation ; une ligne vide avant « Plus tard » et avant
+        // Aide (saab, 2026-12-18 : « sinon c'est trop dense on n'a pas envie de lire tout »).
+        `Installer KAAH sur cet appareil :\n(${NOM_VERSION_KAAH_TEST}),\npour y jouer ensuite même sans internet ?\nIl télécharge ses fichiers une seule fois ${laTaille}.\n\n« Plus tard » : KAAH marche quand même,\navec internet, sans rien installer.\n\nAide > Nouvelle version pour installer ensuite.`,
         () => {
           marquerLaVersionEnCours(CHARGEMENT_DE_VERSION);
           installerLeServiceWorker();
         },
         'Installer',
         { texte: 'Plus tard' },
-        { enRouge: `(${texteTaille})` }
+        { enCouleur: [[NOM_VERSION_KAAH_TEST, 'version-nouvelle'], [laTaille, 'message-en-rouge']] }
       );
     }
     function proposerLaMiseAJour({ version, tailleMo, charger }) {
       confirmation.demander(
-        `Une nouvelle version de KAAH est disponible (${version}, vous avez ${NOM_VERSION_KAAH_TEST}). La charger maintenant ? Il faut internet, ${tailleMo ? `${tailleMo} Mo` : 'quelques Mo'}. Sinon, Aide > Nouvelle version la proposera de nouveau.`,
+        `Une nouvelle version de KAAH est disponible :\n${version}\n(vous avez ${NOM_VERSION_KAAH_TEST}).\n\nLa charger maintenant ? Il faut internet, ${tailleMo ? `${tailleMo} Mo` : 'quelques Mo'}.\n\nSinon, Aide > Nouvelle version la proposera de nouveau.`,
         () => {
           marquerLaVersionEnCours(CHARGEMENT_DE_VERSION);
           charger();
@@ -9652,7 +9735,7 @@
       );
     }
     const alerterApresLeChargement = () => {
-      const ceintures = () => alerterDesCeintures(confirmation, () => document.getElementById('bouton-entrainement').click());
+      const ceintures = () => alerterDeLaPlace(confirmation) || alerterDesCeintures(confirmation, () => document.getElementById('bouton-entrainement').click());
       const alerter = () => (passeATerre ? direLePassageATerre(ceintures) : ancienReglageDAbalone ? direLePassageAuxPlateaux(ceintures) : ceintures());
       const boite = document.getElementById('dialogue-confirmation');
       if (boite.open) boite.addEventListener('close', () => setTimeout(alerter), { once: true });

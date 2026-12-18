@@ -50,7 +50,7 @@ const nouvelIdentifiantDeTournoi = () => `${Date.now().toString(36)}-${Math.rand
 
 // Le fichier du tournoi, avec les parties recuperees (Importer des resultats) s'il en a ; `suffixe` : '_sans_parties'.
 function exporterLeTournoi(tournoi, suffixe = '') {
-  telechargerTexte(JSON.stringify(tournoi, null, 1), `${evenementDuTournoiEnCours(tournoi)}${suffixe}.json`, 'application/json');
+  telechargerTexte(JSON.stringify(tournoi, null, 1), `${evenementDuTournoiEnCours(tournoi)}${suffixe}.json`, 'application/json', SOUS_DOSSIERS_DES_EXPORTS.tournois);
 }
 
 // Un fichier d'un tournoi ou de plusieurs (Exporter de « Mes tournois ») : tous entrent dans la liste ; celui de meme
@@ -143,7 +143,7 @@ function demarrerListeDesTournois(elements, tournoiSuisse, demanderConfirmation)
   // Saab : « exporter plusieurs tournoi d'un coup, selon le tri choisi » : ceux du tableau, dans son ordre.
   elements.exporter.addEventListener('click', () => {
     const tournois = elements.avecParties.checked ? affiches : affiches.map(tournoiSansLesParties);
-    telechargerTexte(JSON.stringify(tournois, null, 1), `Tournois_${nomDuTournoiParDefaut(new Date())}_${tournois.length}.json`, 'application/json');
+    telechargerTexte(JSON.stringify(tournois, null, 1), `Tournois_${nomDuTournoiParDefaut(new Date())}_${tournois.length}.json`, 'application/json', SOUS_DOSSIERS_DES_EXPORTS.tournois);
   });
   elements.importer.addEventListener('click', () => importerDesTournois(afficher, afficher));
   elements.fermer.addEventListener('click', () => elements.dialogue.close());

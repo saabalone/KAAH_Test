@@ -33,7 +33,7 @@ function demarrerLAnnulationEnDirect(partie, camp, { envoyer, nomDeLAutre, confi
       if (nombre === 0) return;
       const question = nombre === 1 ? `${nomDeLAutre()} demande d'annuler son dernier coup. Accepter ?` : `${nomDeLAutre()} demande d'annuler son dernier coup, et votre réponse avec. Accepter ?`;
       const accepter = () => (coups === nombreDeCoups() && enCours() ? envoyer({ t: 'annuler-accepte', coups }) : window.alert('Trop tard : la partie a continué.'));
-      confirmer(question, accepter, 'Accepter', { texte: 'Refuser', titre: 'La partie continue', surRefus: () => envoyer({ t: 'annuler-refuse', coups }) }, { confirmerVert: true });
+      confirmer(question, accepter, 'Accepter', { texte: 'Refuser', titre: 'La partie continue', surRefus: () => envoyer({ t: 'annuler-refuse', coups }) }, { confirmerVert: true, boutonObligatoire: true });
     } else if (t === 'annuler-accepte') {
       attendreSaReponse(null);
       const lesMiens = temps();

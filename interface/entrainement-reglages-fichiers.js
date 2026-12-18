@@ -10,7 +10,7 @@
 // valeursProfilEntrainement (moteur/entrainement-profil.js), ajouterProfilEntrainement, profilEntrainementIntegre,
 // entrainementAuGrandAbalone (interface/profils-entrainement.js), telechargerTexte, choisirFichiersTexte
 // (interface/fichiers.js), formaterDateKAAWA (interface/sauvegarde.js),
-// occupationDuStockage, exportAutomatiqueActif (interface/sauvegarde-complete.js), profilEntrainementActif,
+// texteDeLaPlace, placeParZone (moteur/place-stockage.js), exportAutomatiqueActif (interface/sauvegarde-complete.js), profilEntrainementActif,
 // estProfilEntrainementIntegre, enregistrerProfilEntrainement (interface/profils-entrainement.js), demarrerHistorique,
 // validerVersion (moteur/historique-reglages.js) viennent de fichiers charges
 // avant celui-ci.
@@ -25,13 +25,14 @@ const texteDuProfilEntrainement = (nom, depuis, regles) => `${JSON.stringify({ n
 // Au Grand Abalone, un fichier a part (KAA_entrainement_GA_saab.json), au nom de son profil integre.
 function exporterProfilPourKAAHTest(profil) {
   const fichier = entrainementAuGrandAbalone() ? 'KAA_entrainement_GA_saab.json' : 'KAA_entrainement_saab.json';
-  telechargerTexte(texteDuProfilEntrainement(profilEntrainementIntegre().nom, profil.nom, valeursProfilEntrainement(profil).regles), fichier, 'application/json');
+  // Toujours dans les Telechargements : publier-kaah.js l'y cherche.
+  telechargerTexte(texteDuProfilEntrainement(profilEntrainementIntegre().nom, profil.nom, valeursProfilEntrainement(profil).regles), fichier, 'application/json', null);
 }
 
-// La copie de secours des retouches que le navigateur n'a pas pu garder.
+// La copie de secours des retouches que le navigateur n'a pas pu garder : sans question, qui pourrait la perdre.
 function sauverLesRetouchesEnFichier(regles, nom) {
   const date = formaterDateKAAWA(new Date());
-  telechargerTexte(texteDuProfilEntrainement(`${nom}_secours`, nom, regles), `KAA_entrainement_secours_${date}.json`, 'application/json');
+  telechargerTexte(texteDuProfilEntrainement(`${nom}_secours`, nom, regles), `KAA_entrainement_secours_${date}.json`, 'application/json', SOUS_DOSSIERS_DES_EXPORTS.entrainement, true);
 }
 
 function messageDuStockagePlein(copieTelechargee) {
@@ -40,7 +41,7 @@ function messageDuStockagePlein(copieTelechargee) {
 `;
   return `Le profil n’a PAS pu être enregistré : le stockage du navigateur est plein (ou indisponible).
 
-${copieTelechargee ? rienDePerdu : ''}Ce qui occupe le stockage : ${occupationDuStockage()}
+${copieTelechargee ? rienDePerdu : ''}Ce qui occupe le stockage : ${texteDeLaPlace(placeParZone(taillesDuStockage()))}
 
 Pour faire de la place : videz les corbeilles, supprimez des parties de Mes parties (exportées d’abord), puis recommencez.`;
 }

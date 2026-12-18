@@ -218,11 +218,13 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
   // Mes parties ») : un fichier de partie (JSON de KAAWA) par partie cochee,
   // nomme comme dans la liste (nomDeFichierKAAWA, comme les fichiers de KAAWA) ;
   // un peu d'ecart entre eux, sinon le navigateur n'en garde qu'un.
-  elements.exporter.addEventListener('click', () => {
+  elements.exporter.addEventListener('click', async () => {
     const entrees = listerPartiesEnregistrees().filter((entree) => idsSelectionnes.has(entree.id));
-    entrees.forEach((entree, rang) =>
-      setTimeout(() => telechargerPartie(entree.donnees, nomDeFichierKAAWA(entree.donnees)), rang * ECART_ENTRE_TELECHARGEMENTS_MS)
-    );
+    for (const entree of entrees) {
+      // La question du dossier fermee sans choisir : rien n'est exporte, ni marque exporte.
+      if (!(await telechargerPartie(entree.donnees, nomDeFichierKAAWA(entree.donnees)))) return;
+      await new Promise((suite) => setTimeout(suite, ECART_ENTRE_TELECHARGEMENTS_MS));
+    }
     retenirPartiesExportees(entrees);
     rafraichir();
   });
@@ -245,12 +247,15 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
       else refusees.push(id);
     }
     finirLaSuppression(ids);
+    const rangees = ids.length - refusees.length;
+    if (rangees > 0) annoncerCEstFait(`✓ ${pluriel(rangees, 'partie')} dans la Corbeille`);
     if (refusees.length === 0) return;
     demanderConfirmation(
       `Le stockage du navigateur est plein : ${refusees.length > 1 ? `${refusees.length} parties ne peuvent pas aller` : 'la partie ne peut pas aller'} dans la corbeille. ${refusees.length > 1 ? 'Les' : 'La'} supprimer DÉFINITIVEMENT, sans corbeille ? (Pour ${refusees.length > 1 ? 'les' : 'la'} garder, ${refusees.length > 1 ? 'exportez-les' : 'exportez-la'} d'abord : bouton Exporter.)`,
       () => {
         for (const id of refusees) supprimerPartieNommee(id);
         finirLaSuppression(refusees);
+        annoncerCEstFait(`✓ Suppression définitive : ${pluriel(refusees.length, 'partie')}`);
       },
       'Supprimer définitivement'
     );

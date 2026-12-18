@@ -40,7 +40,7 @@ function demarrerTableauDesNomsIA(elements) {
   });
   elements.exporter.addEventListener('click', () => {
     const lignes = lignesDesNomsIA().map(({ nouveau, ancien, ajouts }) => ({ nouveau, ancien, ajouts }));
-    telechargerTexte(JSON.stringify(lignes, null, 1), `KAA_noms_profils_ia_${formaterDateKAAWA(new Date())}.json`, 'application/json');
+    telechargerTexte(JSON.stringify(lignes, null, 1), `KAA_noms_profils_ia_${formaterDateKAAWA(new Date())}.json`, 'application/json', SOUS_DOSSIERS_DES_EXPORTS.profilsIA);
   });
   elements.fermer.addEventListener('click', () => elements.dialogue.close());
 }

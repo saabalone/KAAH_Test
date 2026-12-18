@@ -179,7 +179,7 @@ async function entreeCompletee(entree, tours, solveur, suivi, reversibles = fals
 // My. `recolte()` : { entrees, date, ajoutee }, celle du banc en cours.
 function brancherLaRecolteDuBanc(elements, recolte) {
   elements.exporterRecolte.addEventListener('click', () => {
-    telechargerTexte(fichierPositionsMy(recolte().entrees.map(({ entree }) => entree)), `KAA_PZL_banc_${recolte().date}.json`, 'application/json');
+    telechargerTexte(fichierPositionsMy(recolte().entrees.map(({ entree }) => entree)), `KAA_PZL_banc_${recolte().date}.json`, 'application/json', SOUS_DOSSIERS_DES_EXPORTS.labalone);
   });
   elements.ajouterRecolte.addEventListener('click', () => {
     const renommees = importerEntreesMy('puzzles', recolte().entrees.map(({ entree }) => entree));

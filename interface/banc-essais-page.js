@@ -150,7 +150,7 @@ function contenuDuBanc({ reference, essais, parties, resume, parametres, recolte
 const STYLE_PAGE_BANC = `body { background: #1e1e1e; color: #e4e4e4; font: 13px sans-serif; margin: 12px; }
 h1 { font-size: 18px; } h3 { font-size: 15px; margin-top: 18px; } .note-reglages { color: #c4c4c4; }
 table { border-collapse: collapse; } th, td { padding: 2px 6px; border-bottom: 1px solid #3a3a3a; text-align: left; vertical-align: top; }
-th { color: #9a9a9a; font-weight: normal; vertical-align: bottom; } th.banc-reference { color: #d9b62b; font-weight: bold; } .banc-change { color: #e0832a; font-weight: bold; }
+th { color: #d0d0d0; font-weight: normal; vertical-align: bottom; } th.banc-reference { color: #d9b62b; font-weight: bold; } .banc-change { color: #e0832a; font-weight: bold; }
 .banc-mieux td:first-child { color: #3fcf7a; } .banc-moins td:first-child { color: #e0832a; } .banc-essai { color: #3fcf7a; } .banc-perdue { color: #e05a5a; } .banc-nulle { color: #4aa8ff; }
 .banc-coups { font-family: monospace; font-size: 12px; max-width: 900px; } .banc-tour { color: #7a7a7a; margin-left: 4px; }
 .banc-essai-noir td { color: #8c8c8c; } .banc-essai-blanc td { color: #ffffff; }

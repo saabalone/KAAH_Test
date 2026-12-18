@@ -264,7 +264,7 @@ function demarrerDirect(elements, partie, direct, rappels) {
       partie.mettreEnPause(message.enPause);
       partie.recalerLesPendules(message.temps);
     } else if (message.t === 'nulle' && !finie()) {
-      rappels.confirmer(`${nomDeLAutre()} propose la nulle. L'accepter ?`, () => finie() || partie.terminerLaPartie('D'), 'Accepter', { texte: 'Refuser', titre: 'La partie continue', surRefus: () => envoyer({ t: 'nulle-refusee' }) }, { confirmerVert: true });
+      rappels.confirmer(`${nomDeLAutre()} propose la nulle. L'accepter ?`, () => finie() || partie.terminerLaPartie('D'), 'Accepter', { texte: 'Refuser', titre: 'La partie continue', surRefus: () => envoyer({ t: 'nulle-refusee' }) }, { confirmerVert: true, boutonObligatoire: true });
     } else if (message.t === 'nulle-refusee') {
       attendreSaReponse(null);
       window.alert(`${nomDeLAutre()} refuse la nulle.`);

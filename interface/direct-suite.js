@@ -59,7 +59,7 @@ function demarrerLesSuitesDuDirect({ direct, liaison, montrerLEtat, montrerLEtat
       liaison.envoyer({ t: 'suite-acceptee' });
       enchainer(suite, { cle, camp: suite.campDeLInvite, hote: false }, rappels.machineDe(direct.camp));
     };
-    rappels.confirmer(question, accepter, 'Accepter', { texte: 'Refuser', titre: 'Rester sur cette partie', surRefus: () => liaison.envoyer({ t: 'suite-refusee' }) }, { confirmerVert: true });
+    rappels.confirmer(question, accepter, 'Accepter', { texte: 'Refuser', titre: 'Rester sur cette partie', surRefus: () => liaison.envoyer({ t: 'suite-refusee' }) }, { confirmerVert: true, boutonObligatoire: true });
   }
   // Une autre va la recouvrir, la liaison restant ouverte.
   function quitterLaPage() {

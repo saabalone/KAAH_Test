@@ -178,7 +178,11 @@ function demarrerCorbeille(elements, rappels) {
 
   elements.restaurer.addEventListener('click', () => {
     if (rangsCoches.size === 0) return;
-    if (restaurerEntreesCorbeille([...rangsCoches]) > 0) quelqueChoseRestaure = true;
+    const nombre = restaurerEntreesCorbeille([...rangsCoches]);
+    if (nombre > 0) {
+      quelqueChoseRestaure = true;
+      annoncerCEstFait(`✓ Remis à leur place : ${pluriel(nombre, 'élément')}`);
+    }
     rangsCoches = new Set();
     rafraichir();
   });
@@ -200,9 +204,10 @@ function demarrerCorbeille(elements, rappels) {
     rappels.demanderConfirmation(
       `Supprimer définitivement ${pluriel(rangs.length, 'élément')} (${formaterVolume(volumeEnOctets(entreesCochees()))}) ? Cette action est irréversible.${rappelDesFichiers(entreesCochees())}`,
       () => {
-        supprimerEntreesCorbeille(rangs);
+        const faite = supprimerEntreesCorbeille(rangs);
         rangsCoches = new Set();
         rafraichir();
+        if (faite) annoncerCEstFait(`✓ Suppression définitive : ${pluriel(rangs.length, 'élément')}`);
       },
       'Supprimer'
     );
@@ -212,9 +217,10 @@ function demarrerCorbeille(elements, rappels) {
     rappels.demanderConfirmation(
       `Vider la corbeille (${TITRE_CORBEILLE[genre].split('— ')[1]}) ? Cette action est irréversible.${rappelDesFichiers(entreesDuGenre(genre))}`,
       () => {
-        viderLeGenreStocke(genre);
+        const videe = viderLeGenreStocke(genre);
         rangsCoches = new Set();
         rafraichir();
+        if (videe) annoncerCEstFait('✓ Corbeille vidée');
       },
       'Vider'
     );

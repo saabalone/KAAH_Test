@@ -69,7 +69,9 @@ function demarrerReglagePartiesAGarder(champ, demanderConfirmation, apres) {
       apres();
     };
     if (nombre === 0) return valider();
-    demanderConfirmation(`Parties finies gardées : ${garder} au plus. À effacer pour de bon (ni Corbeille, ni fichier) : ${nombre}. Les parties en cours restent.`, valider, 'Effacer', { surRefus: afficher });
+    // Le nombre retenu se reaffiche tout de suite : la question fermee sans repondre (un clic a cote) ne laisse pas le nouveau.
+    afficher();
+    demanderConfirmation(`Parties finies gardées : ${garder} au plus. À effacer pour de bon (ni Corbeille, ni fichier) : ${nombre}. Les parties en cours restent.`, valider, 'Effacer');
   });
   // Comme une valeur tapee : la meme confirmation s'il faut effacer.
   for (const bouton of champ.parentElement.querySelectorAll('[data-pas]')) {

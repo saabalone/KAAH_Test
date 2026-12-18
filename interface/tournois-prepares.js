@@ -70,7 +70,7 @@ function brancherLesTournoisPrepares(zone, formulaire, confirmer) {
   chercher('exporter-tournois-prepares').addEventListener('click', () => {
     const [tournois, series, variantes] = [lireLesTournoisPrepares(), lireLesSeriesDePzl(), lireLesSeriesDeVariantes()];
     if (!tournois.length && !series.length && !variantes.length) return (message.textContent = 'Rien à exporter : enregistrez d’abord un tournoi, ou gardez une série.');
-    telechargerTexte(JSON.stringify(paquetDesTournoisPrepares(tournois, series, variantes), null, 1), FICHIER_DES_TOURNOIS_PREPARES, 'application/json');
+    telechargerTexte(JSON.stringify(paquetDesTournoisPrepares(tournois, series, variantes), null, 1), FICHIER_DES_TOURNOIS_PREPARES, 'application/json', SOUS_DOSSIERS_DES_EXPORTS.tournois);
   });
   chercher('importer-tournois-prepares').addEventListener('click', () =>
     choisirFichiersTexte('.json,.txt,application/json,text/plain', false, ([fichier]) => {

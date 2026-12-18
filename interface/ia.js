@@ -336,7 +336,7 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
     }
 
     if (aide?.coup) return jouer({ texte: aide.coup, source: 'solution', profondeur: 0, evaluation: 0, noeuds: 0, sequence: [] });
-    // En ceinture, le SOLVEUR joue la machine d'un PZL (saab, 2026-11-10 : « en ceinture il faut que se soit tjs le solver qui
+    // Le SOLVEUR joue la machine d'un PZL, hors Entrainement aussi depuis le 2026-12-18 (saab, 2026-11-10 : « en ceinture il faut que se soit tjs le solver qui
     // joue ») : sa defense la plus resistante, ou son gain le plus court (index.html, aideDuPuzzle). Rien de lui (plus de gain
     // dans les tours, ou trop long) : la machine cherche, comme avant. Au Grand Abalone, le sien (interface/machine-puzzle-kaiga.js).
     const auGrandAbalone = machine.moteur === MOTEUR_DU_GRAND_ABALONE;

@@ -25,7 +25,7 @@ function demarrerLInversionEnDirect(inversions, { envoyer, nomDeLAutre, confirme
     if (!inchangee()) return;
     if (t === 'inverser') {
       const accepter = () => (inchangee() ? envoyer({ t: 'inverser-accepte', coups }) : window.alert('Trop tard : la partie a continué.'));
-      confirmer(`${nomDeLAutre()} propose d’inverser les camps : chacun prend les billes de l’autre, avec son nom et son temps. Accepter ?`, accepter, 'Accepter', { texte: 'Refuser', titre: 'La partie continue', surRefus: () => envoyer({ t: 'inverser-refuse', coups }) }, { confirmerVert: true });
+      confirmer(`${nomDeLAutre()} propose d’inverser les camps : chacun prend les billes de l’autre, avec son nom et son temps. Accepter ?`, accepter, 'Accepter', { texte: 'Refuser', titre: 'La partie continue', surRefus: () => envoyer({ t: 'inverser-refuse', coups }) }, { confirmerVert: true, boutonObligatoire: true });
     } else if (t === 'inverser-accepte') {
       envoyer({ t: 'inverser-fait', coups });
       inverserIci();
