@@ -150,6 +150,7 @@ function demarrerRechercheAide(elements) {
     if (assez) trouves = noeudsDeTexte().flatMap((noeud) => surligner(noeud, terme));
     elements.compte.textContent = !assez ? '' : trouves.length === 0 ? 'rien trouvé' : `${trouves.length} trouvé${trouves.length > 1 ? 's' : ''}`;
     elements.precedent.disabled = elements.suivant.disabled = trouves.length === 0;
+    elements.champ.classList.toggle('aide-mot-cherche', trouves.length > 0); // en jaune, comme l'endroit trouve
     const rang = sujet ? Math.max(0, trouves.findIndex((mark) => sujet.contains(mark))) : Math.min(rangVoulu, trouves.length - 1);
     aller(rang);
   }

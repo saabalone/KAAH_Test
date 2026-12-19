@@ -4215,13 +4215,19 @@ body.mode-tournoi .bouton-inverser-camps {
   color: #c4c4c4;
 }
 
+/* Une recherche en cours (saab, 2026-12-20) : le champ du meme jaune que l'endroit trouve. */
+.aide-recherche input.aide-mot-cherche {
+  background: #ffe14d;
+  color: #0a0a0a;
+}
+
 mark.aide-trouve {
   background: #6b5a14;
   color: inherit;
 }
 
 mark.aide-trouve.aide-trouve-courant {
-  background: #cc6a00;
+  background: #ffe14d; /* le jaune des renvois (.aide-arrivee) : l'orange dit « a change » (saab, 2026-12-20) */
   color: #0a0a0a;
 }
 
