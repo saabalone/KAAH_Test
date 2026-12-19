@@ -22,6 +22,105 @@
     } catch {}
   </script>
 
+  <!-- Le DEMARRAGE SURVEILLE (saab, 2026-12-19 : un testeur envoie un plateau vide, « je n'ai pas la réponse pour savoir quelle
+       version et comment c'est arrivé ») : s'il manque un seul fichier a KAAH (reseau faible), ou au moindre echec du demarrage,
+       le plateau restait dessine sans billes ni boutons, sans un mot. Ecrit ICI, et non dans un fichier a part : lui aussi
+       pourrait manquer. Un fichier manque : la page se recharge seule, RECHARGEMENTS_DU_DEMARRAGE fois au plus ; sinon un
+       panneau dit la version, la cause et quoi faire. Ses trois langues sont ici pour la meme raison. -->
+  <style>
+    #panneau-demarrage { box-sizing: border-box; width: min(480px, calc(100vw - 16px)); padding: 12px; border: 2px solid #ff8a80; border-radius: 8px; background: #2a1010; color: #fff; font: 15px/1.4 sans-serif; }
+    #panneau-demarrage p { margin: 0 0 8px; overflow-wrap: anywhere; }
+    #panneau-demarrage button { min-height: 30px; margin: 0 8px 6px 0; padding: 4px 12px; border: 1px solid #888; border-radius: 6px; background: #333; color: #fff; font: inherit; }
+    #panneau-demarrage button:first-of-type { border-color: #35b66a; background: #1f7a3a; }
+  </style>
+  <script>
+    const RECHARGEMENTS_DU_DEMARRAGE = 2;
+    const CLE_RECHARGEMENTS_DU_DEMARRAGE = 'kaah-rechargements-du-demarrage';
+    const demarrageSurveille = { fini: false, manquants: [], erreur: null };
+    const TEXTES_DU_DEMARRAGE = {
+      fr: ['KAAH n\'a pas pu démarrer en entier.', 'Vos parties enregistrées ne sont pas touchées.', 'fichier non chargé', 'Réessayer', 'Partie neuve', 'Copier le détail', 'Copié ✓', 'Recharge KAAH, avec tous ses fichiers', 'Repart sur une partie neuve ; celle-ci reste dans Mes parties', 'Copie ces lignes, pour les envoyer à saab'],
+      en: ['KAAH could not start completely.', 'Your saved games are not affected.', 'file not loaded', 'Try again', 'New game', 'Copy the details', 'Copied ✓', 'Reloads KAAH, with all its files', 'Starts again with a new game; this one stays in My games', 'Copies these lines, to send them to saab'],
+      es: ['KAAH no pudo arrancar del todo.', 'Tus partidas guardadas no se ven afectadas.', 'archivo no cargado', 'Reintentar', 'Nueva partida', 'Copiar el detalle', 'Copiado ✓', 'Recarga KAAH, con todos sus archivos', 'Empieza una nueva partida; esta queda en Mis partidas', 'Copia estas líneas, para enviárselas a saab'],
+    };
+
+    function rechargementsDuDemarrage() {
+      try {
+        return Number(sessionStorage.getItem(CLE_RECHARGEMENTS_DU_DEMARRAGE) ?? 0);
+      } catch {
+        return RECHARGEMENTS_DU_DEMARRAGE; // pas de memoire : ne jamais recharger sans fin
+      }
+    }
+
+    // Appelee avant tout le reste du demarrage, qui oublie la position choisie en la lisant : un rechargement la retrouve.
+    function rechargerSIlManqueUnFichier() {
+      const faits = rechargementsDuDemarrage();
+      if (demarrageSurveille.manquants.length === 0 || faits >= RECHARGEMENTS_DU_DEMARRAGE) return;
+      sessionStorage.setItem(CLE_RECHARGEMENTS_DU_DEMARRAGE, String(faits + 1));
+      demarrageSurveille.recharge = true;
+      location.reload();
+      throw new Error('KAAH se recharge : un fichier manquait');
+    }
+
+    function demarrageFini() {
+      demarrageSurveille.fini = true;
+      try {
+        sessionStorage.removeItem(CLE_RECHARGEMENTS_DU_DEMARRAGE);
+      } catch {}
+    }
+
+    // Tous les fichiers redemandes au site, et non a la memoire du navigateur : elle peut melanger deux versions.
+    async function reessayerLeDemarrage() {
+      try {
+        await Promise.all([...document.scripts].filter((script) => script.src).map((script) => fetch(script.src, { cache: 'reload' })));
+      } catch {} // sans internet, ou en double-clic : on recharge quand meme
+      location.reload();
+    }
+
+    function montrerLeDemarrageRate() {
+      if (demarrageSurveille.fini || demarrageSurveille.recharge || document.getElementById('panneau-demarrage')) return;
+      let langue = null;
+      try {
+        langue = localStorage.getItem('kaah-langue'); // la cle de interface/langue.js
+      } catch {}
+      const [titre, rassurer, nonCharge, reessayer, neuve, copier, copie, aideReessayer, aideNeuve, aideCopier] = TEXTES_DU_DEMARRAGE[langue] ?? TEXTES_DU_DEMARRAGE.fr;
+      const version = typeof NOM_VERSION_KAAH_TEST === 'string' ? NOM_VERSION_KAAH_TEST : 'version ?';
+      const { manquants, erreur } = demarrageSurveille;
+      const detail = [version, ...manquants.map((nom) => `${nonCharge} : ${nom}`), erreur, navigator.userAgent].filter(Boolean).join(' | ');
+      const panneau = document.createElement('dialog'); // au premier plan, meme si l'Aide s'est ouverte
+      panneau.id = 'panneau-demarrage';
+      for (const texte of [titre, rassurer, detail]) panneau.appendChild(document.createElement('p')).textContent = texte;
+      const bouton = (texte, aide, action) => {
+        const element = panneau.appendChild(document.createElement('button'));
+        element.textContent = texte;
+        element.title = aide;
+        element.addEventListener('click', () => action(element));
+      };
+      bouton(reessayer, aideReessayer, reessayerLeDemarrage);
+      bouton(neuve, aideNeuve, () => {
+        try {
+          sessionStorage.setItem('kaah-id-partie-active', ''); // la cle de interface/sauvegarde.js ; vide : aucune partie en cours
+        } catch {}
+        location.reload();
+      });
+      bouton(copier, aideCopier, (element) => navigator.clipboard?.writeText(detail).then(() => (element.textContent = copie)));
+      document.body.classList.remove('plateau-attendu'); // il cachait tout jusqu'a l'arrivee du plateau (styles.css)
+      document.body.appendChild(panneau);
+      panneau.showModal();
+    }
+
+    // `true` : un fichier qui ne se charge pas ne previent que de cette facon.
+    addEventListener('error', (evenement) => {
+      if (evenement.target instanceof HTMLScriptElement) demarrageSurveille.manquants.push(evenement.target.getAttribute('src'));
+      else if (!demarrageSurveille.fini) demarrageSurveille.erreur ??= `${evenement.message} (${(evenement.filename ?? '').split('/').pop()}:${evenement.lineno})`;
+    }, true);
+    addEventListener('load', montrerLeDemarrageRate);
+    // La version sous ☰, toujours visible : lisible sur une photo de l'ecran (saab, 2026-12-19). Ici, pour l'etre aussi quand le
+    // demarrage echoue.
+    addEventListener('DOMContentLoaded', () => {
+      if (typeof VERSION_KAAH_TEST === 'number') document.getElementById('version-sous-le-menu').textContent = `v${VERSION_KAAH_TEST}${SUFFIXE_VERSION_KAAH_TEST}`;
+    });
+  </script>
+
   <!-- Rend l'application installable (phase 8). -->
   <link rel="manifest" href="./pwa/manifeste.webmanifest" />
   <meta name="theme-color" content="#1a1a1a" />
@@ -50,7 +149,7 @@
        CLAUDE.md, "rien d'important au survol seul" : un vrai bouton,
        jamais un simple hover, un telephone n'ayant pas de curseur. -->
   <div id="colonne-gauche">
-    <button id="bouton-etendre-colonne" title="Voir le nom des boutons" aria-label="Voir le nom des boutons">☰</button>
+    <button id="bouton-etendre-colonne" title="Voir le nom des boutons" aria-label="Voir le nom des boutons">☰<span id="version-sous-le-menu" class="version-sous-le-menu" aria-hidden="true"></span></button>
     <!-- 5 GROUPES ESPACES (phase 18, correctif de disposition) : demande
          explicite de saab, un ordre precis plutot que la liste plate
          d'avant — "[New] [Mes parties, Variantes, Pzl] [Conseil, Menaces]
@@ -1442,6 +1541,8 @@
           Un espace devient « _ », un accent disparaît.<br>
           Les autres signes sont retirés.<br>
           Car « - » et « , » servent de séparateurs dans le titre de la partie.</p>
+        <p>Sur le plateau, le nom d'une IA s'arrête à 15 caractères.<br>
+          Le nom entier s'affiche au survol, ou d'un appui long.</p>
         <p>Vous pouvez attendre la fin de la partie.<br>
           S'il reste un Joueur_1 ou un Joueur_2, une boîte demande les noms.<br>
           Blanc est sur fond blanc, Noir sur fond noir.<br>
@@ -1696,6 +1797,8 @@
         <summary><span>Le bouton <span class="dessin-icone dessin-icone-vert">☰</span></span></summary>
         <p>Il est en haut.<br>
           Il affiche le nom de chaque bouton.</p>
+        <p>Sous ☰, en petit : la version de KAAH (v106 par exemple).<br>
+          On la lit aussi sur une photo de l'écran.</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-reglages"><span>Choisir et ranger les icônes</span></summary>
@@ -1998,6 +2101,7 @@
           les pendules se couchent en haut et en bas à droite.<br>
           Le compteur Occ passe sous le titre.<br>
           La même case est dans la boîte des pendules (Nouvelle partie), quel que soit le mode.<br>
+          Le plus rapide : touchez l'icône Pendule, à gauche du plateau.<br>
           Le choix est gardé par cet appareil, jusqu'à ce que vous décochiez la case.<br>
           Il ne change pas le profil du plateau (Terre, Mars...), ni son nom sur le plateau.<br>
           Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="11">Pendules et pause</button>.</p>
@@ -3943,6 +4047,7 @@
           Avec internet, KAAH vérifie tout seul (quelques Ko).</p>
         <p><b>Vert</b>, « Nouvelle version ! » : il y en a une.<br>
           <b>« À jour ✓ »</b> : rien de nouveau.<br>
+          Aide fermée : les boutons Aide et ☰ sont entourés de jaune tant qu'une nouvelle version attend.<br>
           <b>« Installer KAAH »</b> : il n'est pas encore installé.</p>
         <p>Touchez-le : KAAH demande s'il faut la <b>charger</b> (quelques Mo).<br>
           Non : la version actuelle reste, hors ligne comme avant.<br>
@@ -3998,10 +4103,13 @@
       <summary>Problèmes connus</summary>
       <details class="aide-point">
         <summary data-icones="bouton-nouvelle-partie"><span>Plateau vide ou bloqué</span></summary>
-        <p>C'est rare, et vu pendant une Démo.<br>
-          Touchez <b>Nouvelle partie</b>, puis <b>Valider</b> : tout se débloque.<br>
-          La partie en cours reste dans Mes parties.<br>
-          Si cela vous arrive, dites-moi ce que vous faisiez juste avant.</p>
+        <p>C'est rare : un fichier de KAAH ne s'est pas chargé (réseau faible).<br>
+          KAAH recharge alors la page tout seul.</p>
+        <p>Si cela ne suffit pas, une boîte rouge s'ouvre :<br>
+          <b>Réessayer</b> recharge tous les fichiers ;<br>
+          <b>Partie neuve</b> : la partie en cours reste dans Mes parties ;<br>
+          <b>Copier le détail</b> : envoyez-le-moi, il donne la version et la cause.</p>
+        <p>Pas de boîte ? Touchez <b>Nouvelle partie</b>, puis <b>Valider</b>, ou rechargez la page.</p>
       </details>
       <details class="aide-point">
         <summary><span>Android : la page se fige</span></summary>
@@ -5479,7 +5587,7 @@
       <span class="ligne-rappel ligne-plateau-bloque">Plateau vide ou bloqué ? Touchez <span data-icone="bouton-nouvelle-partie">Nouvelle partie, puis Valider.</span></span>
       <span class="ligne-rappel">Touchez une pendule pour démarrer ou mettre en pause la partie.</span>
       <span class="ligne-rappel">À deux autour d'une table : passez en <span data-icone="bouton-face-a-face">Face-à-face.</span></span>
-      <span class="ligne-rappel">Pendules debout ou couchées : <span data-icone="bouton-reglages">Réglages &gt; Affichage.</span></span>
+      <span class="ligne-rappel">Pendules debout ou couchées : <span data-icone="bouton-mode-pendules">Pendule.</span></span>
       <!-- Saab, 2026-12-09 : « il faudrait l'indiquer peut être dans le bandeau d'ouverture car sinon on pourrait ne jamais le
            savoir (en marron/orange pour contraster du vert) » (interface/infobulle-tactile.js). -->
       <!-- Saab, 2026-12-10 : « indiquer dans le bandeau "Toucher le hamburger (mettre l'icone) montre le nom des icones" » ;
@@ -6229,6 +6337,7 @@
   <script src="./interface/saisie.js"></script>
 
   <script>
+    rechargerSIlManqueUnFichier(); // le demarrage surveille, en tete de ce fichier
     // La langue (interface/langue.js) : avant tout le reste, pour que la page
     // s'affiche tout de suite dans la langue choisie. Avant elle, l'empreinte de chaque rubrique de l'Aide, en francais
     // (interface/aide-nouveautes.js).
@@ -9585,10 +9694,16 @@
     // l'Aide s'ouvre seule au lancement (interface/aide.js) ; le bouton, vert s'il y a une nouvelle version.
     const TEXTES_DU_BOUTON_DE_VERSION = { installer: 'Installer KAAH', nouvelle: 'Nouvelle version !', aJour: 'À jour ✓' };
     const TEXTE_DU_BOUTON_SANS_ETAT = 'Nouvelle version';
+    const TITRE_AIDE = 'Aide : jouer, boutons, installation, problèmes connus';
+    const TITRE_AIDE_NOUVELLE_VERSION = 'Aide : une nouvelle version est disponible (bouton vert, en haut)';
     let etatDeLaVersion = null; // null : on n'en sait rien (sans internet)
     function montrerLEtatDeLaVersion(etat) {
       etatDeLaVersion = etat;
       boutonNouvelleVersion.classList.toggle('bouton-a-faire', etat === 'nouvelle');
+      // L'Aide fermee, ou sur une photo de l'ecran : le bouton Aide est entoure (saab, 2026-12-19 : « il faudrait entourer le
+      // btn Aide qui avertirait et aussi sur une photo on verrait si c'est à jour »), et ☰, seul toujours visible sur telephone.
+      for (const id of ['bouton-aide', 'bouton-etendre-colonne']) document.getElementById(id).classList.toggle('nouvelle-version-disponible', etat === 'nouvelle');
+      document.getElementById('bouton-aide').title = etat === 'nouvelle' ? TITRE_AIDE_NOUVELLE_VERSION : TITRE_AIDE;
       marquerLaVersionEnCours(null);
     }
     // En orange tant que KAAH travaille (saab, 2026-10-28 : « il faudra passer en orange dès qu'on clic 'Nouvelle
@@ -9826,6 +9941,7 @@
     // Les panneaux de droite ouverts avant Tourner le plateau ou Inverser les camps (interface/panneaux-rouverts.js) : tout
     // est branche ici.
     rouvrirLesPanneauxRetenus();
+    demarrageFini(); // toujours en dernier
   </script>
 </body>
 </html>

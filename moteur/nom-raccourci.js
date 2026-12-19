@@ -14,6 +14,9 @@ function sansLeDernierCaractere(morceaux) {
 const avecLaFinCachee = (morceaux) => [...morceaux.slice(0, -1), { ...morceaux.at(-1), texte: morceaux.at(-1).texte + FIN_CACHEE }];
 const nombreDeCaracteres = (morceaux) => morceaux.reduce((somme, { texte }) => somme + [...texte].length, 0);
 
+// Au plus `longueur` caracteres, « … » compris.
+const morceauxLimites = (morceaux, longueur) => morceauxQuiTiennent(morceaux, (courts) => nombreDeCaracteres(courts) <= longueur);
+
 // `morceaux` : [{ texte, couleur }] ; `tient(morceaux)` : vrai s'ils entrent dans la place. Il reste toujours une lettre.
 function morceauxQuiTiennent(morceaux, tient) {
   if (tient(morceaux)) return morceaux;

@@ -101,19 +101,26 @@ function disposerLigneNom(groupe) {
   // fonction est appelee plusieurs fois par coup, et chaque setAttribute redessine.
   const textes = ['.nom-tour', '.bouton-annuler-joueur'].map((classe) => groupe.querySelector(classe).textContent); // traduits apres coup (interface/langue.js)
   const etats = ['nom-en-danger', 'nom-machine', 'resultat-fin'].map((classe) => groupe.classList.contains(classe));
-  const cle = JSON.stringify([morceaux, textes, etats, faceAFace]);
+  const cle = JSON.stringify([morceaux, textes, etats, faceAFace, groupe.ownerSVGElement?.dataset.pendulesHorizontales]);
   if (groupe.dataset.cle === cle) return;
   groupe.dataset.cle = cle;
-  ecrireLeNom(groupe, morceaux);
-  const trop = depassementDeLaLigne(groupe, poserLaLigne(groupe, faceAFace), groupe.classList.contains('nom-joueur-en-haut') && faceAFace);
-  poserLInfobulleDuNom(groupe, trop > 0 ? groupe.dataset.nom : null);
-  if (trop <= 0) return;
-  raccourcirLeNom(groupe, morceaux, trop);
-  poserLaLigne(groupe, faceAFace);
+  const courts = morceauxSurLaLigne(groupe, morceaux);
+  ecrireLeNom(groupe, courts);
+  const retournee = groupe.classList.contains('nom-joueur-en-haut') && faceAFace;
+  const mesurer = () => depassementsDeLaLigne(groupe, poserLaLigne(groupe, faceAFace), retournee);
+  let depassements = mesurer();
+  const trop = longueurEnTrop(groupe, depassements);
+  poserLInfobulleDuNom(groupe, trop > 0 || courts !== morceaux ? groupe.dataset.nom : null);
+  if (trop > 0) {
+    raccourcirLeNom(groupe, courts, trop);
+    depassements = mesurer();
+  }
+  const glissement = glissementDeLaLigne(groupe, depassements);
+  if (glissement !== 0) poserLaLigne(groupe, faceAFace, glissement);
 }
 
-// Pose chaque cadre ; renvoie les bords de la ligne entiere, ANNULER compris : { xGauche, xDroite }.
-function poserLaLigne(groupe, faceAFace) {
+// Pose chaque cadre, le nom centre, ou decale de `glissement` ; renvoie les bords de la ligne entiere, ANNULER compris : { xGauche, xDroite }.
+function poserLaLigne(groupe, faceAFace, glissement = 0) {
   const y = Number(groupe.dataset.y);
   const texte = groupe.querySelector('.nom-texte');
   const tour = groupe.querySelector('.nom-tour');
@@ -128,7 +135,7 @@ function poserLaLigne(groupe, faceAFace) {
   // Un <text> masque (display: none) se mesure a 0 : visible avant de mesurer.
   tour.style.display = '';
   const largeurFond = texte.getComputedTextLength() + MARGE_X_NOM * 2;
-  const xFond = -largeurFond / 2;
+  const xFond = glissement - largeurFond / 2;
   fond.setAttribute('x', xFond);
   fond.setAttribute('y', haut);
   fond.setAttribute('width', largeurFond);

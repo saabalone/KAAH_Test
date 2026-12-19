@@ -521,13 +521,30 @@ button,
    cacher (ouvert) — donc jamais gris. */
 #bouton-etendre-colonne {
   display: block;
-  min-height: 36px;
+  min-height: 44px; /* ☰ et la version dessous, sans toucher le tour jaune */
   background: var(--vert-demande);
   color: #ffffff;
   border: 1px solid var(--vert-demande);
   border-radius: 6px;
   font-size: 16px;
   cursor: pointer;
+}
+
+/* La version, en petit sous ☰ (index.html, demarrage surveille) ; un numero de travail (v106.4) tient aussi dans la colonne. */
+.version-sous-le-menu {
+  display: block;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+/* Une nouvelle version attend (index.html, montrerLEtatDeLaVersion) : en jaune, car ☰ et d'autres icones ont deja du vert.
+   Vers l'interieur : la colonne qui defile rognerait un tour exterieur. */
+#bouton-aide.nouvelle-version-disponible,
+#bouton-etendre-colonne.nouvelle-version-disponible {
+  outline: 4px solid #ffd400;
+  outline-offset: -4px;
 }
 
 #boutons-sauvegarde button {
