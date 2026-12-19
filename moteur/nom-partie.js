@@ -123,6 +123,8 @@ function codeDuVainqueur(donnees, coupsJoues) {
   if (donnees.Eject?.P2 >= BILLES_EJECTEES_POUR_GAGNER) return CODES_DU_VAINQUEUR.noir;
   if (donnees.Eject?.P1 >= BILLES_EJECTEES_POUR_GAGNER) return CODES_DU_VAINQUEUR.blanc;
   if (STATUTS_PERDUS_PAR_LE_TRAIT.includes(donnees.Term)) return coupsJoues % 2 === 0 ? CODES_DU_VAINQUEUR.blanc : CODES_DU_VAINQUEUR.noir;
+  // PZL manque : gagne la defense, qui a le trait.
+  if (donnees.Term === STATUT_PUZZLE_MANQUE) return coupsJoues % 2 === 0 ? CODES_DU_VAINQUEUR.noir : CODES_DU_VAINQUEUR.blanc;
   return VAINQUEUR_INCONNU;
 }
 

@@ -23,7 +23,7 @@
 // sur Echap (qui ferme le <dialog> sans rien declencher ici, exactement
 // comme annuler l'ancienne boite window.confirm).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js).
+// Pas d'import ni d'export (voir moteur/plateau.js) : traduire (interface/langue.js), illustrerLesBoutonsCites (interface/boutons-cites.js).
 
 // `elements` : { dialogue, message, confirmer, refuser }.
 function demarrerConfirmation(elements) {
@@ -110,8 +110,10 @@ function demarrerConfirmation(elements) {
     elements.refuser.hidden = Boolean(refus.cache);
     elements.confirmer.classList.toggle('confirmation-verte', confirmerVert && !neutre);
     elements.confirmer.classList.toggle('confirmation-neutre', neutre);
+    elements.confirmer.classList.toggle('bouton-danger', !confirmerVert && !neutre); // rouge aussi quand le message le cite
     elements.refuser.classList.toggle('bouton-danger', Boolean(refus.danger) && !neutre);
     elements.refuser.classList.toggle('bouton-a-faire', !confirmerVert && !refus.danger && !neutre);
+    illustrerLesBoutonsCites(elements.message, [elements.confirmer, elements.refuser]);
     rappelEnCours = surConfirmation;
     rappelDeRefus = refus.surRefus ?? null;
     elements.dialogue.showModal();
@@ -122,7 +124,7 @@ function demarrerConfirmation(elements) {
   function ecrireLeMessage(message, enRouge) {
     const rang = enRouge ? message.indexOf(enRouge) : -1;
     if (rang < 0) {
-      elements.message.textContent = message;
+      elements.message.textContent = traduire(message) ?? message;
       return;
     }
     const rouge = document.createElement('span');

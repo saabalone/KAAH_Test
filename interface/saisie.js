@@ -220,6 +220,8 @@ function demarrerPartie(
   // interface). Le predicat est relu A CHAQUE CLIC et non retenu : reculer
   // dans l'arbre suffit alors a rouvrir le jeu, sans rien avoir a annuler.
   let sansSuite = () => false;
+  // Le camp qui a tenu jusqu'au bout des tours d'un PZL (moteur/puzzles-partie.js, campQuiATenuLePuzzle), ou null.
+  let vainqueurDuPuzzle = () => null;
   // Le TRAIT D'UNE MACHINE EN MARCHE (saab, 2026-11-21 : « sur les parties avec KAI, il ne faut pas que je puisse jouer à sa place par
   // clic sur les billes [...] (et peut être mettre le vert des billes grisé), par contre si on veut jouer à la place de KAI, on doit
   // pouvoir le faire en passant par la boite Nom/Arrêt machine ») : le plateau refuse alors les clics, et les ronds verts passent au
@@ -782,6 +784,9 @@ function demarrerPartie(
       // plus bas, comme pour toute navigation.
       arbre = marquerStatutFin(arbre, arbre.chemin, 'N');
       jouerSon?.('game_over');
+    } else if (vainqueurDuPuzzle()) {
+      arbre = marquerStatutFin(arbre, arbre.chemin, STATUT_PUZZLE_MANQUE);
+      jouerSon?.('game_over');
     }
     // L'instantane du coup qu'on vient de jouer, pour qu'y revenir plus
     // tard affiche ce temps-la plutot que le direct (voir l'en-tete du
@@ -993,7 +998,9 @@ function demarrerPartie(
         ? 'nul' // valeur speciale : rendu.actualiserTrait sait l'afficher aux DEUX camps a la fois
         : noeudCourant(arbre).statutFin === 'R'
           ? couleurAdverse(etat.joueurAuTrait) // abandon : celui qui a le trait renonce (moteur/sauvegarde.js)
-          : etat.vainqueur;
+          : noeudCourant(arbre).statutFin === STATUT_PUZZLE_MANQUE
+            ? etat.joueurAuTrait // la defense : l'attaquant vient de jouer son dernier tour
+            : etat.vainqueur;
     // Aucun camp n'est plus "au trait" une fois la partie terminee, d'une
     // facon ou d'une autre.
     const joueurAuTrait = gagnant ? null : etat.joueurAuTrait;
@@ -1128,6 +1135,21 @@ function demarrerPartie(
     definirPositionSansSuite: (predicat) => {
       sansSuite = predicat;
       actualiserAffichagePartie(); // abandon et nulle n'ont pas de sens sur une position sans suite
+    },
+    definirVainqueurDuPuzzle: (predicat) => {
+      vainqueurDuPuzzle = predicat;
+      // Une partie d'avant la v107.3, rouverte sur sa fin : elle y etait « en cours », ou perdue au temps par la defense, sa
+      // pendule courant encore.
+      const noeud = noeudCourant(arbre);
+      if (noeud.enfants.length > 0 || noeud.statutFin === STATUT_PUZZLE_MANQUE || !predicat()) return;
+      if (perteAuTemps && cheminEgal(perteAuTemps.chemin, arbre.chemin)) perteAuTemps = null;
+      const racine = remplacerNoeud(arbre.racine, arbre.chemin, (n) => ({ ...n, statutFin: STATUT_PUZZLE_MANQUE, vainqueurConnu: undefined }));
+      arbre = { ...arbre, racine };
+      synchroniserPendulesAvecEtat();
+      actualiserAffichagePartie();
+      sequence.actualiser(arbre);
+      commentaires.actualiser(arbre);
+      setTimeout(notifierChangement, 0); // une fois la page toute branchee
     },
     // Voir `traitDeLaMachine` plus haut. Marche/Arret ne change pas la position : interface/ia.js rappelle alors
     // actualiserTraitDeLaMachine pour griser ou rendre le vert.

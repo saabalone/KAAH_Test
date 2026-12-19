@@ -52,10 +52,9 @@ function suffixeEjection(etatNoeud, etatParent) {
   return ` (-${b}-${w})`;
 }
 
-// " [N]" (normal, 6 ejections) ou " [T]" (temps ecoule) si ce noeud
+// " [N]" (normal, 6 ejections), " [T]" (temps ecoule), " [D]" (nulle), " [M]" (PZL manque) si ce noeud
 // termine la partie — memes lettres que le `term_status` de KAAWA (voir
-// moteur.marquerStatutFin ; "D" et "M" viendront avec les nulles et les
-// puzzles, phases 16 et 15).
+// moteur.marquerStatutFin).
 function suffixeFinDePartie(noeud) {
   return noeud.statutFin ? ` [${noeud.statutFin}]` : '';
 }

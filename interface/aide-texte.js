@@ -4,9 +4,9 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
-// Les noms de couleur de l'Aide ecrits DANS leur couleur (saab, 2026-10-01) ;
-// noir et blanc, illisibles ainsi sur le fond sombre, dans un cadre de leur
-// couleur, le mot de la couleur opposee. Au feminin et au pluriel aussi.
+// Les noms de couleur de l'Aide ecrits DANS leur couleur (saab, 2026-10-01),
+// au feminin et au pluriel aussi. Sauf noir et blanc, ecrits comme le reste : ce sont surtout les deux joueurs, et le cadre qu'il
+// leur fallait sur le fond sombre etait bizarre (saab, 2026-12-20).
 const COULEURS_DE_L_AIDE = [
   [/^(vert(e|s|es)?|greens?|verdes?)$/i, 'mot-vert'],
   [/^(oranges?|naranjas?)$/i, 'mot-orange'],
@@ -14,8 +14,6 @@ const COULEURS_DE_L_AIDE = [
   [/^(rouges?|red|roj[oa]s?)$/i, 'mot-rouge'],
   [/^(bleu(e|s|es)?|blue|azul(es)?)$/i, 'mot-bleu'],
   [/^(gris(e|es)?|grey|gris(es)?)$/i, 'mot-gris'],
-  [/^(noir(e|s|es)?|black|negr[oa]s?)$/i, 'mot-noir'],
-  [/^(blanc(he|s|hes)?|white|blanc[oa]s?)$/i, 'mot-blanc'],
 ];
 const MOTS_DE_COULEUR = /(\p{L}+)/gu;
 

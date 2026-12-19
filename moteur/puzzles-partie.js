@@ -53,6 +53,12 @@ function etatDuPuzzle(puzzle, { coupsJoues, ejectionsDuGagnant, vainqueur }) {
   return { resultat: perdu ? 'perdu' : 'en cours', tour, toursRestants, tropTot: false, verification };
 }
 
+// Le camp qui defendait et a gagne, quand l'objectif est manque (tours epuises, ou l'attaquant battu) ; null sinon.
+function campQuiATenuLePuzzle(puzzle, etat) {
+  if (etat.resultat !== 'perdu') return null;
+  return puzzle.campGagnant === 'noir' ? 'blanc' : 'noir';
+}
+
 // Les tours que `campGagnant` a finis apres `nombreDeCoups` coups d'un PZL (moteur/entrainement.js, plisUtilesDuPuzzle) : au Grand
 // Abalone, un tour est fait de 2 coups ; celui qu'il n'a joue qu'a moitie n'est pas fini.
 function toursFinisDuGagnant(nombreDeCoups, campGagnant) {

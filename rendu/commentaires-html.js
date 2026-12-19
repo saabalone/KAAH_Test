@@ -160,7 +160,7 @@ function creerLigneCommentaire(noeud, chemin, cle, aDesFreres, parties, arbre, e
   // resume de la Sequence (saab, 2026-11-11 : « Tu n'as pas mis les couleurs ni le score dans Commentaire ») : calcules a
   // l'affichage (rendu/arbre-html.js, creerNomsDesMachines), comme les tags Occ — jamais ecrits dans le commentaire.
   // Sous la ligne, sur toute sa largeur (styles.css, .noms-ia-commentaire) : le coup lui-meme n'a que 40 % de la place.
-  const finie = Boolean(noeud.etat.vainqueur) || ['N', 'T', 'D', 'R'].includes(noeud.statutFin);
+  const finie = Boolean(noeud.etat.vainqueur) || ['N', 'T', 'D', 'R', STATUT_PUZZLE_MANQUE].includes(noeud.statutFin);
   const noms = creerNomsDesMachines(arbre, [{ noeud, chemin }], 'span', 'noms-ia-commentaire');
   let dessous = noms;
   if (chemin.length > 0 && finie && noeud.enfants.length === 0) {

@@ -424,6 +424,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/fermeture-dialogues.js',
   './interface/ordre-colonne.js',
   './interface/choix-icones.js',
+  './interface/boutons-cites.js',
   './interface/code-correspondance.js',
   './interface/correspondance-rangement.js',
   './interface/correspondance.js',

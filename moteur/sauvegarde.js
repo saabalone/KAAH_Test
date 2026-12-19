@@ -70,7 +70,7 @@ function nomDuJoueur(camp, joueurs) {
 // est pas terminee.
 // `noeud.vainqueurConnu` (pose par donneesVersArbre, voir plus bas)
 // l'emporte sur tout le reste : un noeud importe avec un statut que KAAH
-// ne sait pas produire lui-meme ("M", echec d'un puzzle, phase 16) n'a aucun
+// ne sait pas produire lui-meme (d'une autre application) n'a aucun
 // moyen de RE-deriver son vainqueur depuis l'etat ou depuis une defaite
 // au temps suivie en direct : le nom lu dans le fichier est alors la
 // SEULE source de verite, a restituer tel quel plutot qu'a deviner.
@@ -86,6 +86,7 @@ function ecrireVainqueur(noeud, chemin, finDePartie, joueurs) {
   // Abandon (statut "R") ou temps ecoule ("T") : perd celui qui a le trait sur
   // ce noeud (KAAWA, action_resign ; sa pendule tournait), l'autre camp gagne.
   if (noeud.statutFin === 'R' || noeud.statutFin === 'T') return nomDuJoueur(couleurAdverse(noeud.etat.joueurAuTrait), joueurs);
+  if (noeud.statutFin === STATUT_PUZZLE_MANQUE) return nomDuJoueur(noeud.etat.joueurAuTrait, joueurs);
   if (finDePartie && cheminsEgaux(finDePartie.chemin, chemin)) {
     const gagnant = finDePartie.camp === 'noir' ? 'blanc' : 'noir';
     return nomDuJoueur(gagnant, joueurs);

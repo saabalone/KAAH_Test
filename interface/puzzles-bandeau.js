@@ -42,19 +42,20 @@ function choisirSolveurDesPuzzles(actif) {
   }
 }
 
-function afficherEtatPuzzle(element, puzzle, etat, verdict = null, etiquette = '') {
+// `enDefense` : c'est la machine qui attaquait ; l'objectif manque est alors la victoire du joueur (saab, 2026-12-19).
+function afficherEtatPuzzle(element, puzzle, etat, verdict = null, etiquette = '', enDefense = false) {
   if (!puzzle) {
     element.hidden = true;
     return;
   }
   element.hidden = false;
-  const ton = tonDuPuzzle(etat, verdict);
+  const ton = tonDuPuzzle(etat, verdict, enDefense);
   // `bandeau-puzzle-final` : une fin de puzzle doit SE VOIR (saab : "pas assez
   // visible, le faire clignoter") — gros, fond de couleur, clignotant (styles.css).
   element.className = `bandeau-puzzle bandeau-puzzle-${ton}${etat.resultat === 'en cours' ? '' : ' bandeau-puzzle-final'}`;
   const suffixe = etiquette ? ` ${etiquette}` : '';
   if (etat.resultat !== 'en cours') {
-    element.textContent = `${decrireObjectif(puzzle)} — ${phraseDeResultat(etat, verdict)}${suffixe}`;
+    element.textContent = `${decrireObjectif(puzzle)} — ${enDefense && etat.resultat === 'perdu' ? phraseDeLaDefense(puzzle) : phraseDeResultat(etat, verdict)}${suffixe}`;
     return;
   }
   // En grand, le but puis les tours qui restent (saab, 2026-12-13 : « il n'apparait qu'en petit », « afficher "plus que n tours" »).
@@ -70,8 +71,11 @@ const texteDesToursRestants = (restants) => (restants > 1 ? `Plus que ${restants
 // "ce n'est pas la solution" — demande de saab), 'incertain' (orange :
 // verification en cours, peut-etre, solveur indisponible), 'en-cours' (partie
 // pas finie).
-function tonDuPuzzle(etat, verdict) {
+const phraseDeLaDefense = (puzzle) => (puzzle.campGagnant === 'noir' ? 'Bravo! Blanc a tenu : il gagne!' : 'Bravo! Noir a tenu : il gagne!');
+
+function tonDuPuzzle(etat, verdict, enDefense = false) {
   if (etat.resultat === 'en cours') return 'en-cours';
+  if (enDefense && etat.resultat === 'perdu') return 'solution';
   if (etat.resultat === 'perdu' || etat.tropTot) return 'refus';
   if (verdict?.verdict === 'valide') return 'solution';
   if (verdict?.verdict === 'invalide') return 'refus';

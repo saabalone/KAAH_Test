@@ -335,6 +335,8 @@ button,
   margin-right: 4px;
   vertical-align: middle;
   background: #3a3a3a;
+  color: #e4e4e4; /* celle de la colonne : ⚙ est un caractere, il prenait le vert ou le violet du titre (saab, 2026-12-20) */
+  font-weight: normal;
   border-radius: 4px;
   overflow: hidden;
 }
@@ -4284,6 +4286,35 @@ mark.aide-trouve.aide-trouve-courant {
   margin: 0;
 }
 
+/* Le titre ou mene un renvoi (interface/aide-glossaire.js, ouvrirLeSujet) : le jaune de la recherche, et trois clignotements. */
+.dialogue-aide .aide-corps summary.aide-arrivee,
+.dialogue-aide .aide-corps summary.aide-arrivee * {
+  color: #0a0a0a !important; /* plus fort que l'orange « a change » et le violet « lu » */
+}
+.dialogue-aide .aide-corps details > summary.aide-arrivee.aide-arrivee {
+  background: #ffe14d;
+  animation: titre-d-arrivee 0.6s ease-in-out 3;
+}
+/* Le mot qu'on venait chercher, dans le sujet. */
+.dialogue-aide .aide-corps b.aide-arrivee {
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: #ffe14d;
+  color: #0a0a0a;
+  animation: titre-d-arrivee 0.6s ease-in-out 3;
+}
+/* Le fond seul clignote : le titre reste en haut pendant qu'on defile, transparent il laissait voir le texte dessous. */
+@keyframes titre-d-arrivee {
+  50% { background: #a08a1e; }
+}
+.dialogue-aide .aide-corps summary.aide-arrivee .dessin-icone * {
+  color: #e4e4e4 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialogue-aide .aide-corps details > summary.aide-arrivee.aide-arrivee,
+  .dialogue-aide .aide-corps b.aide-arrivee { animation: none; }
+}
+
 /* Les fleches de la recherche, grisees tant que rien n'est trouve (interface/aide-recherche.js). */
 #bouton-precedent-aide:disabled,
 #bouton-suivant-aide:disabled {
@@ -4886,23 +4917,6 @@ body.face-a-face .cadre-evaluation-en-haut .cadre-evaluation-texte {
 .mot-rouge { color: #e04040; }
 .mot-bleu { color: #4aa8ff; }
 .mot-gris { color: #9a9a9a; }
-
-.mot-noir,
-.mot-blanc {
-  padding: 0 3px;
-  border-radius: 3px;
-}
-
-.mot-noir {
-  background: #000000;
-  color: #ffffff;
-  border: 1px solid #5a5a5a;
-}
-
-.mot-blanc {
-  background: #ffffff;
-  color: #000000;
-}
 
 .bouton-marche-machine[hidden],
 #bouton-ia-nom-joueur[hidden],
@@ -7220,6 +7234,20 @@ label[title] {
   border-color: #cfe9d6;
 }
 
+/* Un bouton nomme dans un texte (interface/boutons-cites.js) : son dessin, qui ne se touche pas. */
+.bouton-dialogue.bouton-cite {
+  display: inline-block;
+  width: auto;
+  min-height: 0;
+  height: auto;
+  margin: 0 2px;
+  padding: 1px 6px;
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 4px;
+  cursor: default;
+}
+
 /* Les nouveaux PZL a valider, sur la plus haute ceinture reussie (interface/entrainement-nouveaux.js). */
 .nouveaux-pzl {
   color: #e0832a;
@@ -7287,6 +7315,11 @@ label[title] {
 .aide-entete .bouton-nouvelle-version { display: block; justify-self: start; margin: 2px 0 6px; }
 .aide-entete .bouton-nouvelle-version[hidden] { display: none; }
 /* En cours (recherche, chargement, installation ; index.html, marquerLaVersionEnCours) : orange, le signal « actif ». */
+/* Une nouvelle version attend : il clignote tant que l'Aide est ouverte ; il s'arrete des qu'on l'a touche (bouton-en-cours). */
+#bouton-nouvelle-version.bouton-qui-clignote:not(.bouton-en-cours) { animation: clignoter-fin 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  #bouton-nouvelle-version.bouton-qui-clignote { animation: none; }
+}
 #bouton-nouvelle-version.bouton-en-cours { background: #cc6a00; border-color: #cc6a00; color: #ffffff; }
 .choix-langue { display: flex; gap: 6px; }
 .choix-langue[hidden] { display: none; }
@@ -7781,6 +7814,10 @@ body:not(.face-a-face) .message-demarrage.attente-orion {
 }
 .aide-point[open] > summary {
   font-weight: bold;
+}
+/* Un renvoi amene le sujet SOUS le titre du chapitre, qui cachait ses premieres lignes. */
+.dialogue-aide .aide-corps .aide-point {
+  scroll-margin-top: var(--hauteur-commande);
 }
 .dialogue-aide .aide-corps .aide-point[open] > summary {
   top: var(--hauteur-commande);

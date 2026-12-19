@@ -658,7 +658,7 @@
     <button id="bouton-mode-entrainement" class="bouton-dialogue bouton-mode-entrainement" type="button" title="Entraînement : des séries de jeux contre la machine, à votre rythme">Entraînement</button>
     <p class="note-reglages">Pour s'exercer : on choisit la ceinture qu'on veut, un jeu parmi ceux proposés, et on joue. Rien ne se gagne ni ne se perd ; tout est noté dans l'historique.</p>
     <button id="bouton-mode-ceinture" class="bouton-dialogue bouton-mode-entrainement" type="button" title="Ceinture : passer les grades, du plus facile au plus difficile">Ceinture</button>
-    <p class="note-reglages">Pour monter de grade : on vise une ceinture et on réussit sa série ; une ceinture sautée se confirme ensuite. Les mêmes conditions de jeu qu'à l'Entraînement, mais sans Conseils ni Menaces.</p>
+    <p class="note-reglages" data-boutons-cites>Pour monter de grade : on vise une ceinture et on réussit sa série ; une ceinture sautée se confirme ensuite. Les mêmes conditions de jeu qu'à l'Entraînement, mais sans Conseils ni Menaces.</p>
     <!-- Saab, 2026-12-05 : « expliquer pour les joueurs qui ne sont pas débutants qu'il vaut mieux viser des ceintures plus
          élevées plutôt que suivre l'ordre ». -->
     <p class="note-reglages">Pas débutant ? Visez plus haut que la ceinture suivante : les ceintures sautées se confirment ensuite, plus vite qu'une série.</p>
@@ -1332,6 +1332,7 @@
          son sujet (data-point) et le cherche (interface/aide-glossaire.js). -->
     <details id="glossaire-aide" class="aide-glossaire">
       <summary>Glossaire</summary>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">_</button> Dans un titre : partie pas finie.</p>
       <p data-icones="plateau:.bouton-fin-piste[data-action='abandon']"><button type="button" data-mot="Abandonner" data-point="aide-abandonner-ou-proposer-nulle">Abandonner</button> Rendre la partie.</p>
       <p><button type="button" data-mot="AbaPro" data-point="aide-quelle-force">AbaPro</button> Un autre programme d'Abalone, pour mesurer KAAH.</p>
       <p><button type="button" data-mot="Aire" data-point="aide-evaluer-une-aire-du-plateau-ordinateur">Aire</button> Une partie du plateau, évaluée seule.</p>
@@ -1340,6 +1341,7 @@
       <p><button type="button" data-mot="Base de coups" data-point="aide-reglages-la-base-de-coups">Base de coups</button> Les coups déjà joués dans beaucoup de parties.</p>
       <p data-icones="plateau:.bouton-berserk"><button type="button" data-mot="Berserk" data-point="aide-berserk">Berserk</button> La moitié de son temps en moins ; en tournoi, sa victoire vaut plus.</p>
       <p><button type="button" data-mot="Branche" data-point="aide-les-branches">Branche</button> Une autre suite, jouée depuis une position passée.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">Br_</button> Dans un titre : la partie a des branches.</p>
       <p><button type="button" data-mot="Buchholz" data-point="aide-tournoi-classement">Buchholz</button> La somme des points des adversaires : départage un tournoi.</p>
       <p data-icones="bouton-entrainement"><button type="button" data-mot="Ceinture" data-point="aide-ceinture">Ceinture</button> Un grade à gagner contre la machine.</p>
       <p data-icones="bouton-mode-pendules"><button type="button" data-mot="Chrono" data-point="aide-pendule-ou-chrono">Chrono</button> Un temps qui ne fait jamais perdre.</p>
@@ -1348,11 +1350,14 @@
       <p data-icones="bouton-conseils"><button type="button" data-mot="Conseils" data-point="aide-conseils">Conseils</button> Les coups les plus joués ici.</p>
       <p><button type="button" data-mot="Corbeille" data-point="aide-rien-ne-s-efface-tout-de-suite">Corbeille</button> Ce que vous avez supprimé, à reprendre.</p>
       <p data-icones="bouton-correspondance"><button type="button" data-mot="Correspondance" data-point="aide-correspondance">Correspondance</button> Jouer à distance, par codes.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">D</button> Dans un titre : nulle.</p>
       <p><button type="button" data-mot="Dan" data-point="aide-les-grades">Dan</button> Un grade après la ceinture marron.</p>
       <p><button type="button" data-mot="Élagage" data-point="aide-l-elagage-el">Élagage</button> Ne chercher que les meilleurs coups.</p>
       <p data-icones="bouton-nouvelle-partie"><button type="button" data-mot="En direct" data-point="aide-direct-relier">En direct</button> Jouer la même partie sur deux appareils.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">Es_</button> Dans un titre : une copie d'essai.</p>
       <p><button type="button" data-mot="Évaluation" data-point="aide-l-evaluation">Évaluation</button> La valeur d'une position pour un camp.</p>
       <p data-icones="bouton-exporter"><button type="button" data-mot="Exporter" data-point="aide-exporter">Exporter</button> Garder une partie dans un fichier.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">F</button> Dans un titre : forfait (tournoi).</p>
       <p data-icones="bouton-face-a-face"><button type="button" data-mot="Face-à-face" data-point="aide-jouer-en-face-a-face">Face-à-face</button> Deux joueurs autour du même téléphone.</p>
       <p><button type="button" data-mot="Grand Abalone" data-point="aide-les-regles-du-grand-abalone">Grand Abalone</button> Le grand plateau : 91 cases, 2 coups par tour.</p>
       <p data-icones="bouton-graphique"><button type="button" data-mot="Graphique" data-point="aide-le-graphique-ordinateur">Graphique</button> L'évaluation en courbes.</p>
@@ -1365,7 +1370,10 @@
       <p><button type="button" data-mot="KAIGA" data-point="aide-les-niveaux-de-kaiga-grand-abalone">KAIGA</button> La machine du Grand Abalone.</p>
       <p data-icones="bouton-banc-essais"><button type="button" data-mot="LabAlone" data-point="aide-a-quoi-ca-sert">LabAlone</button> Faire jouer des IA entre elles.</p>
       <p><button type="button" data-mot="Livre" data-point="aide-le-livre-d-ouvertures">Livre</button> Les premiers coups que la machine connaît.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">M</button> Dans un titre : PZL manqué, la défense gagne.</p>
       <p data-icones="bouton-menaces"><button type="button" data-mot="Menaces" data-point="aide-menaces">Menaces</button> Les poussées possibles.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">n</button> Dans un titre : nulle (à la place du vainqueur).</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">N</button> Dans un titre : fin normale, toutes les billes à éjecter le sont.</p>
       <p><button type="button" data-mot="Niveau" data-point="aide-les-niveaux-abalone">Niveau</button> Combien de coups la machine regarde d'avance.</p>
       <p data-icones="plateau:.bouton-fin-piste[data-action='nulle']"><button type="button" data-mot="Nulle" data-point="aide-abandonner-ou-proposer-nulle">Nulle</button> Une partie sans gagnant.</p>
       <p data-icones="bouton-occurrences"><button type="button" data-mot="Occurrences" data-point="aide-occurrences">Occurrences</button> Les fois où la même position revient.</p>
@@ -1376,6 +1384,7 @@
       <p><button type="button" data-mot="Piège" data-point="aide-version-4-le-piege">Piège</button> Une bille qui ne peut plus aller au centre.</p>
       <p data-icones="bouton-reglages"><button type="button" data-mot="Profil IA" data-point="aide-retoucher-un-profil">Profil IA</button> Les réglages d'une machine.</p>
       <p data-icones="bouton-puzzles"><button type="button" data-mot="PZL" data-point="aide-variantes-et-puzzles">PZL</button> Un puzzle : gagner en un nombre de tours.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">R</button> Dans un titre : abandon.</p>
       <p><button type="button" data-mot="Réflexion IA" data-point="aide-le-tableau-reflexion-ia">Réflexion IA</button> Ce que la machine a cherché.</p>
       <p><button type="button" data-mot="Relancer" data-point="aide-relancer">Relancer</button> Faire rejouer les machines d'ici.</p>
       <p><button type="button" data-mot="Revanche" data-point="aide-partie-terminee-options">Revanche</button> La même partie, couleurs inversées.</p>
@@ -1385,8 +1394,12 @@
       <p data-icones="bouton-solveur-position"><button type="button" data-mot="Solveur" data-point="aide-bravo-ou-pas">Solveur</button> Ce qui vérifie la solution d'un puzzle.</p>
       <p><button type="button" data-mot="Suggestion" data-point="aide-demander-un-coup-a-la-machine">Suggestion</button> Un coup proposé par la machine.</p>
       <p><button type="button" data-mot="Sumito" data-point="aide-les-versions-1-a-5">Sumito</button> Pousser des billes adverses : 2 contre 1, 3 contre 1, 3 contre 2.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">T</button> Dans un titre : temps écoulé.</p>
+      <p><button type="button" data-mot="Titre d'une partie" data-point="aide-le-titre-d-une-partie">Titre d'une partie</button> Ce que disent ses lettres : N, T, R, D, M, F.</p>
       <p><button type="button" data-mot="Tournoi" data-point="aide-tournoi-suisse">Tournoi</button> Suisse, toutes rondes (poules) ou élimination directe.</p>
       <p data-icones="bouton-variantes"><button type="button" data-mot="Variantes" data-point="aide-variantes-et-puzzles">Variantes</button> Les positions de départ.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">x</button> Dans un titre : Noir gagne.</p>
+      <p><button type="button" data-point="aide-le-titre-d-une-partie">y</button> Dans un titre : Blanc gagne.</p>
     </details>
 
     <!-- La Demo (saab, 2026-12-16), un chapitre a elle, avec un renvoi depuis Jouer un coup : interface/demo.js,
@@ -1432,7 +1445,7 @@
       <details id="aide-abalone-ou-grand-abalone" class="aide-point">
         <summary><span>Abalone ou Grand Abalone ?</span></summary>
         <p>KAAH a les deux plateaux.</p>
-        <p>1) Ouvrez <b>Variantes</b> (dans <b>Nouvelle partie</b>).<br>
+        <p>1) Ouvrez <b>Variantes</b> (dans <b><span data-icone="bouton-nouvelle-partie">Nouvelle partie</span></b>).<br>
           2) En haut, touchez <b>Abalone</b> ou <b>Grand Abalone</b>.<br>
           3) Touchez une variante pour la voir.<br>
           4) Touchez-la encore pour la jouer.</p>
@@ -1493,7 +1506,7 @@
           Le compteur de chaque camp est près de sa piste.</p>
         <p>À la fin, les billes du perdant rétrécissent.<br>
           Pour une nulle, celles des deux camps.<br>
-          Leur taille se règle dans Réglages, Affichage.<br>
+          Leur taille se règle dans <span data-icone="bouton-reglages">Réglages</span>, Affichage.<br>
           Elles restent petites quand on navigue dans la partie.<br>
           Elles reprennent leur taille sur une branche.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="3">Éjection et victoire</button>.</p>
@@ -1552,7 +1565,7 @@
       </details>
       <details id="aide-mode-affichage-coup" class="aide-point">
         <summary><span>Mode d'affichage coup</span></summary>
-        <p><b>Ronds verts</b>, dans la boîte du nom et dans Nouvelle partie : où toucher pour jouer.</p>
+        <p><b>Ronds verts</b>, dans la boîte du nom et dans <span data-icone="bouton-nouvelle-partie">Nouvelle partie</span> : où toucher pour jouer.</p>
         <p><b>Nacre</b> : la case du coup Nacre, comme avant.<br>
           Sur une poussée, c'est la bille adverse poussée.<br>
           <b>Nacre étendu</b> : sur une poussée, le trou où arrive la dernière bille poussée.<br>
@@ -1566,7 +1579,7 @@
         <summary><span>Le fond : Orion ou votre image</span></summary>
         <p>Le plateau arrive de l'espace, devant la constellation d'Orion.<br>
           Touchez le fond pour le faire venir ; deux fois, il arrive tout de suite.<br>
-          Réglages &gt; Plateau : la case <b>Orion</b> et la durée de l'arrivée.</p>
+          <span data-icone="bouton-reglages">Réglages</span> &gt; Plateau : la case <b>Orion</b> et la durée de l'arrivée.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="8">Faire venir le plateau</button>.</p>
         <p><b>Importer une image</b> : une photo ou un dessin à la place d'Orion.<br>
           Toute taille convient : KAAH la réduit lui-même (quelques centaines de Ko).<br>
@@ -1657,7 +1670,7 @@
           Un choix de branche, une confirmation, une nulle.<br>
           Annuler, ou une pendule qui attend.</p>
         <p>La bille choisie a un anneau orange à la place du voile.<br>
-          Le voile se retire dans Réglages, « Sélection sur bille ».</p>
+          Le voile se retire dans <span data-icone="bouton-reglages">Réglages</span>, « Sélection sur bille ».</p>
       </details>
     </details>
 
@@ -1668,7 +1681,7 @@
         <p>Deux téléphones, ou un téléphone et un PC, dans la même pièce. À distance : rubrique suivante.<br>
           Le coup joué sur l’un apparaît sur l’autre.<br>
           Il faut <b>Chrome</b> ou <b>Edge</b>, et le <b>même Wi-Fi</b> sur les deux ; Opera ne sait pas se relier.</p>
-        <p>1) <b>Nouvelle partie</b> : choisissez la variante, les noms, les pendules, puis <b>En direct…</b> et votre camp.<br>
+        <p>1) <b><span data-icone="bouton-nouvelle-partie">Nouvelle partie</span></b> : choisissez la variante, les noms, les pendules, puis <b>En direct…</b> et votre camp.<br>
           2) <b>Montrer le QR (sans internet)</b> : l’autre joueur le photographie, KAAH s’ouvre chez lui.<br>
           Le téléphone demande avec quoi ouvrir le lien ? Choisissez KAAH ou Chrome, pas Opera.<br>
           3) Il vous montre son QR : touchez <b>Scanner sa réponse</b>.<br>
@@ -1679,7 +1692,7 @@
       <details id="aide-direct-distance" class="aide-point">
         <summary><span>Jouer à distance, chacun chez soi</span></summary>
         <p>Par internet : le Wi-Fi de chacun, ou les données mobiles (4G, 5G). Tous les navigateurs conviennent : Chrome, Edge, Safari, Opera…</p>
-        <p>1) <b>Nouvelle partie</b>, <b>En direct…</b>, votre camp, puis <b>Préparer le lien (avec internet)</b>.<br>
+        <p>1) <b><span data-icone="bouton-nouvelle-partie">Nouvelle partie</span></b>, <b>En direct…</b>, votre camp, puis <b>Préparer le lien (avec internet)</b>.<br>
           2) <b>Copier le lien</b> ou <b>Partager le lien</b> : envoyez-le par message à l’autre joueur.<br>
           3) Il l’ouvre : la partie commence toute seule.<br>
           Un seul lien suffit, même après une coupure.</p>
@@ -1763,7 +1776,7 @@
           Orange, touchez-le pour <b>Reprendre</b> : la partie continue où elle en était, pendules comprises.</p>
         <p><b>Reprendre à distance</b> : chacun rouvre la partie dans KAAH, rien d’autre. Les deux appareils se retrouvent seuls.<br>
           Après <b>Déconnecter</b>, touchez <b>Reprendre</b>. L’autre a perdu la partie ? <b>Renvoyer le lien</b>.</p>
-        <p><b>Vous avez joué autre chose entre-temps</b>, seul ou contre un autre ? La partie reste dans <b>Mes parties</b> : rouvrez-la.<br>
+        <p><b>Vous avez joué autre chose entre-temps</b>, seul ou contre un autre ? La partie reste dans <b><span data-icone="bouton-mes-parties">Mes parties</span></b> : rouvrez-la.<br>
           En <b>bleu</b>, <b>(en cours lg)</b> : en ligne, la rouvrir suffit.<br>
           En <b>violet</b>, <b>(en cours QR)</b> : il faut refaire le QR.<br>
           KAAH n’efface jamais ces parties tout seul.<br>
@@ -1873,12 +1886,30 @@
           Supprimer vous le rappelle.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="9">Mes parties</button>.</p>
       </details>
+      <details id="aide-le-titre-d-une-partie" class="aide-point">
+        <summary data-icones="bouton-mes-parties"><span>Le titre d'une partie : N, T, R, D, M, F</span></summary>
+        <p>Dans l'ordre : date, événement, variante ou PZL, Noir-Blanc, score, tours, vainqueur, fin.<br>
+          Par exemple « -0-5tr5 y, M » : 0 bille noire et 5 blanches éjectées, 5 tours, Blanc gagne, tours épuisés.</p>
+        <p><b>Le vainqueur</b> : <b>x</b> Noir, <b>y</b> Blanc, <b>n</b> nulle.<br>
+          « (en cours) » : la partie n'est pas finie.</p>
+        <p><b>La fin</b>, la dernière lettre :<br>
+          <b>N</b> : fin normale, toutes les billes à éjecter le sont (6, ou 10 au Grand Abalone).<br>
+          <b>T</b> : temps écoulé.<br>
+          <b>R</b> : abandon.<br>
+          <b>D</b> : nulle.<br>
+          <b>M</b> : PZL manqué, les tours sont épuisés ; la défense gagne.<br>
+          <b>F</b> : forfait (tournoi).<br>
+          <b>_</b> : pas finie.<br>
+          Les mêmes lettres sont entre crochets dans la Séquence : [N], [T]…</p>
+        <p><b>Au début</b> : <b>Br_</b>, la partie a des branches ; <b>Es_</b>, une copie d'essai.</p>
+      </details>
       <details class="aide-point">
         <summary data-icones="bouton-mes-parties"><span>Mes parties : le filtre ▶</span></summary>
         <p>Touchez le petit <b>▶</b> à côté de la case « tout ».<br>
           Un champ s'ouvre par élément du titre.<br>
           Date, événement, variante, joueurs, score, tours.<br>
-          Vainqueur, statut, branches Br_.</p>
+          Vainqueur, statut, branches Br_.<br>
+          Les lettres du statut : voir <button type="button" class="lien-aide" data-point="aide-le-titre-d-une-partie">Le titre d'une partie</button>.</p>
         <p>Le vainqueur s'écrit <b>x</b> (Noir), <b>n</b> (Nulle) ou <b>y</b> (Blanc).<br>
           Ou par ce mot, ou par le nom du joueur.</p>
         <p>Seules les parties qui correspondent restent affichées.<br>
@@ -2226,7 +2257,7 @@
         <p>Le navigateur garde environ 5 Mo pour KAAH.<br>
           Plein, une partie ou un profil ne s'enregistre plus.</p>
         <p><b>Voir ce qui prend de la place</b> :<br>
-          Réglages &gt; Place utilisée dans le navigateur.<br>
+          <span data-icone="bouton-reglages">Réglages</span> &gt; Place utilisée dans le navigateur.<br>
           Chaque ligne donne la taille et dit quoi supprimer ou garder.<br>
           Ses boutons mènent au bon endroit.<br>
           Une partie supprimée va dans la Corbeille : videz-la pour libérer la place.<br>
@@ -2237,7 +2268,7 @@
         <p>Puis il propose de <b>Vider</b> ce qui encombre :<br>
           – toute la Corbeille ;<br>
           – les recherches gardées ;<br>
-          – les plus anciennes de Mes parties.</p>
+          – les plus anciennes de <span data-icone="bouton-mes-parties">Mes parties</span>.</p>
         <p>Vos 20 dernières parties restent, moins si elles sont très grosses.<br>
           La partie en cours reste toujours.<br>
           Les parties pas finies sur deux appareils (lg, QR) aussi.<br>
@@ -2281,6 +2312,7 @@
           Elle reste orange jusqu'à ce que vous la fermiez.<br>
           Son chapitre aussi, tant qu'une rubrique orange reste dedans.<br>
           La toute première fois, sur un appareil neuf : rien en orange.</p>
+        <p><b>En jaune</b> : l'endroit où mène le renvoi touché, et le mot cherché.</p>
       </details>
     </details>
 
@@ -2380,7 +2412,7 @@
           Mais il peut rater un bon coup.</p>
         <p>Le nom de la machine dit le vrai réglage.<br>
           <b>KAIGA3El25</b> = 3 tours, élagage 25.<br>
-          Les mêmes niveaux servent à <b>Réfléchir</b> (Conseils) et à LabAlone.</p>
+          Les mêmes niveaux servent à <b>Réfléchir</b> (<span data-icone="bouton-conseils">Conseils</span>) et à LabAlone.</p>
         <table id="tableau-niveaux-aide-kaiga" class="tableau-historique"></table>
       </details>
       <details class="aide-point">
@@ -2424,7 +2456,7 @@
       <details id="aide-le-livre-d-ouvertures" class="aide-point">
         <summary><span>Le livre d'ouvertures</span></summary>
         <p>La case est cochée au départ.<br>
-          Elle est dans Réglages &gt; Machine, et pour chaque machine.<br>
+          Elle est dans <span data-icone="bouton-reglages">Réglages</span> &gt; Machine, et pour chaque machine.<br>
           Chaque profil a aussi la sienne.<br>
           Celle de Réglages peut l'interdire à toutes les machines.</p>
         <p>Tant que la position est dans la base de coups :<br>
@@ -2441,7 +2473,7 @@
           Les ouvertures de KAIGA10 contre lui-même, sur 20 coups.<br>
           Sans résultat : en violet, combien de fois chaque coup a été joué.<br>
           KAIGA y prend un des plus joués, au moins la moitié du premier.<br>
-          Les Conseils le montrent aussi.</p>
+          Les <span data-icone="bouton-conseils">Conseils</span> le montrent aussi.</p>
       </details>
       <details class="aide-point">
         <summary><span>Varier les premiers coups</span></summary>
@@ -2667,7 +2699,7 @@
       <details class="aide-point">
         <summary><span>La taille des tableaux (ordinateur)</span></summary>
         <p>Les tableaux prennent toute la hauteur libre.<br>
-          Réflexion IA autant que possible, la Séquence le reste.</p>
+          Réflexion IA autant que possible, la <span data-icone="bouton-sequence">Séquence</span> le reste.</p>
         <p>Les poignées de la Séquence règlent sa largeur et sa hauteur.<br>
           Une poignée à gauche des tableaux règle la largeur de la colonne.<br>
           Le plateau rétrécit au besoin.</p>
@@ -2727,7 +2759,7 @@
           Puis elles se vident, sans arrêter la partie.<br>
           Le tableau dit « pleines : exportées… ».</p>
         <p>Pour ne rien télécharger tout seul :<br>
-          Réglages &gt; Sauvegarde complète.<br>
+          <span data-icone="bouton-reglages">Réglages</span> &gt; Sauvegarde complète.<br>
           Décochez « Stockage plein : télécharger tout seul… ».<br>
           Les plus anciennes s'effacent alors.</p>
       </details>
@@ -2754,7 +2786,7 @@
       <details id="aide-retoucher-un-profil" class="aide-point">
         <summary><span>Retoucher un profil</span></summary>
         <p>Un <b>profil IA</b> : les réglages d'une machine.<br>
-          Il est dans Réglages, rubrique « Machine ».<br>
+          Il est dans <span data-icone="bouton-reglages">Réglages</span>, rubrique « Machine ».<br>
           Chaque <b>poids</b> a un − et un +.<br>
           Chaque poids a aussi une <b>case</b>.<br>
           Décochée, il ne compte plus.<br>
@@ -2793,7 +2825,7 @@
         <summary><span>« Ce qu'il cherche »</span></summary>
         <p>Chaque profil dit ce qu'il cherche.<br>
           Attaquer, tenir le centre…<br>
-          Le vôtre s'écrit sous son nom dans Réglages.<br>
+          Le vôtre s'écrit sous son nom dans <span data-icone="bouton-reglages">Réglages</span>.<br>
           Celui des profils intégrés est fixe.<br>
           Il s'affiche aussi quand vous choisissez une machine.</p>
       </details>
@@ -2803,7 +2835,7 @@
           Avec sa date et ses changements.<br>
           Touchez-en une pour y revenir.</p>
         <p>Retoucher une ancienne version, puis valider, ouvre une branche.<br>
-          Elle est décalée, comme dans la Séquence.</p>
+          Elle est décalée, comme dans la <span data-icone="bouton-sequence">Séquence</span>.</p>
       </details>
       <details class="aide-point">
         <summary><span>Exporter et importer un profil</span></summary>
@@ -2869,7 +2901,7 @@
       <details class="aide-point">
         <summary><span>Vos jeux d'ajouts : P<i>n</i>M<i>m</i></span></summary>
         <!-- Saab, 2026-11-01 : « je ne vois pas l'explication de Mn de PnMn pour mes versions de poids » ; ceux de l'appareil : interface/aide.js. -->
-        <p>Cochez ou décochez des ajouts dans Réglages &gt; Machine.<br>
+        <p>Cochez ou décochez des ajouts dans <span data-icone="bouton-reglages">Réglages</span> &gt; Machine.<br>
           Vous en faites un jeu à vous.</p>
         <p>Il prend le nom du jeu de KAAH le plus proche.<br>
           Puis <b>M</b> et son numéro sur cet appareil.<br>
@@ -2940,7 +2972,7 @@
       <details class="aide-point">
         <summary><span>Essai sur la position du plateau</span></summary>
         <p>Cochez <b>Essai sur position</b> dans Réflexion IA.<br>
-          Réglages s'ouvre, avec le profil de la machine au trait.<br>
+          <span data-icone="bouton-reglages">Réglages</span> s'ouvre, avec le profil de la machine au trait.<br>
           Le plateau reste libre, et l'essai suit la position.<br>
           Décochez, ou fermez Réglages, pour le refermer.<br>
           L'essai a ses propres boutons |&lt;&lt; &lt;&lt; &gt;&gt; &gt;&gt;|.</p>
@@ -2969,7 +3001,7 @@
           Ce coup y est joué, et la copie s'ouvre dessus.<br>
           La machine au trait y prend les poids essayés.<br>
           Elle dit ce qu'elle jouerait sur chaque position déjà jouée.<br>
-          La partie d'origine reste dans Mes parties.</p>
+          La partie d'origine reste dans <span data-icone="bouton-mes-parties">Mes parties</span>.</p>
       </details>
       <details class="aide-point">
         <summary><span>Le clic droit sur une bille (ordinateur)</span></summary>
@@ -3245,8 +3277,8 @@
       <details class="aide-point">
         <summary><span>Pendant un jeu</span></summary>
         <p>Le plateau seul.</p>
-        <p><b>En Ceinture</b>, les Conseils, les Menaces et le Solveur sont bloqués ; à l'Entraînement, ils sont permis.<br>
-          <b>Bloqués dans les deux</b> : Séquence, Commentaires, Occurrences et Réglages.<br>
+        <p><b>En Ceinture</b>, les <span data-icone="bouton-conseils">Conseils</span>, les <span data-icone="bouton-menaces">Menaces</span> et le Solveur sont bloqués ; à l'Entraînement, ils sont permis.<br>
+          <b>Bloqués dans les deux</b> : <span data-icone="bouton-sequence">Séquence</span>, <span data-icone="bouton-commentaires">Commentaires</span>, Occurrences et <span data-icone="bouton-reglages">Réglages</span>.<br>
           <b>Cachées</b> : l'évaluation et la réflexion de la machine.<br>
           Pas d'IA ni de Suggestion pour vous.</p>
         <p>3 pauses au plus.<br>
@@ -3328,7 +3360,7 @@
           Le résultat s'affiche en tableau.</p>
         <p>Sur ordinateur seulement : c'est trop lourd pour un téléphone.<br>
           Touchez l'icône <b>🧪</b> de la colonne de gauche.<br>
-          Ou <b>LabAlone</b>, dans Réglages &gt; Profil IA, à côté de Comparer.</p>
+          Ou <b>LabAlone</b>, dans <span data-icone="bouton-reglages">Réglages</span> &gt; Profil IA, à côté de Comparer.</p>
         <p><b>LabAlone</b> : le laboratoire d'Abalone (nom trouvé par saab).</p>
       </details>
       <details class="aide-point">
@@ -3343,7 +3375,7 @@
         <p>▲ ▼ les changent (les flèches du clavier aussi).<br>
           La référence a les siens à côté de son nom.</p>
         <p>Beaucoup de poids à changer ?<br>
-          1) Retouchez-les dans Réglages &gt; Profil IA.<br>
+          1) Retouchez-les dans <span data-icone="bouton-reglages">Réglages</span> &gt; Profil IA.<br>
           2) Validez.<br>
           3) Cochez la nouvelle version à côté de l'ancienne.</p>
       </details>
@@ -3530,7 +3562,7 @@
         <summary><span>Rien ne s'efface tout de suite</span></summary>
         <p>Une partie supprimée part dans la <b>Corbeille</b>.<br>
           Une position « My » aussi.</p>
-        <p>Le bouton <b>Corbeille</b> est en bas de Mes parties.<br>
+        <p>Le bouton <b>Corbeille</b> est en bas de <span data-icone="bouton-mes-parties">Mes parties</span>.<br>
           Aussi dans Variantes et Puzzles.<br>
           Chacune ne montre que ce que sa boîte a supprimé.<br>
           Le bouton dit combien : « Corbeille (3) ».</p>
@@ -3591,6 +3623,9 @@
         <p><b>« Bravo! C'est la solution! »</b> (vert).<br>
           <b>« Ce n'est pas la solution! »</b> (rouge).<br>
           Par exemple, la défense jouée était trop faible.<br>
+          <b>Vous défendez contre l'IA</b>, et elle ne gagne pas dans ses tours : « Bravo! Blanc a tenu : il gagne! » (vert).<br>
+          Les pendules s'arrêtent là.<br>
+          Le titre de la partie finit par <b>M</b> : voir <button type="button" class="lien-aide" data-point="aide-le-titre-d-une-partie" data-terme="M">Le titre d'une partie</button>.<br>
           <b>« C'est peut-être la solution... »</b> (orange).<br>
           Le calcul a dépassé sa limite de temps : rien n'est prouvé.</p>
         <p><b>Combien de solutions ?</b><br>
@@ -3703,7 +3738,7 @@
           <b>▶&#xFE0E;</b> : Lecture.<br>
           <b>&gt;&gt;</b> : le coup suivant.<br>
           <b>&gt;&gt;|</b> : le dernier coup.</p>
-        <p>La barre n'apparaît qu'avec la Séquence ou les Commentaires.<br>
+        <p>La barre n'apparaît qu'avec la <span data-icone="bouton-sequence">Séquence</span> ou les <span data-icone="bouton-commentaires">Commentaires</span>.<br>
           On navigue sans rien perdre.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="7">Revenir en arrière</button>.</p>
       </details>
@@ -3718,7 +3753,7 @@
         <summary><span>Les branches</span></summary>
         <p>Jouez un autre coup depuis une position passée.<br>
           Cela crée une <b>branche</b>.<br>
-          Les anciens coups restent dans la Séquence.</p>
+          Les anciens coups restent dans la <span data-icone="bouton-sequence">Séquence</span>.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="7">Revenir en arrière</button>.</p>
       </details>
       <details id="aide-annuler" class="aide-point">
@@ -3840,7 +3875,7 @@
         <p>Après le QR code ou ▶, la partie est prête : type du tournoi, noms, couleurs, départ, handicap.<br>
           Les aides se cachent, comme en Ceinture.<br>
           Tourner le plateau et Inverser les camps sont grisés.</p>
-        <p>Mauvaise table ? Avant le 1er coup : Mes parties > Tournoi, puis <b>▶</b> sur la bonne ligne.<br>
+        <p>Mauvaise table ? Avant le 1er coup : <span data-icone="bouton-mes-parties">Mes parties</span> > Tournoi, puis <b>▶</b> sur la bonne ligne.<br>
           Ou photographiez de nouveau le bon QR code.</p>
         <p>Un joueur absent : <b>FORFAIT</b> de son côté, avant le 1er coup, puis Valider : il perd.</p>
         <p>Le tableau du tournoi chez un joueur se lit seulement : rien à y remplir, la partie le fait.</p>
@@ -3856,7 +3891,7 @@
           Sous Android et sur ordinateur, KAAH prévient si elle est basse et pas en charge ; un iPhone ne le permet pas.</p>
         <p><b>Au début</b> : dites à chaque joueur de venir aussitôt si son téléphone a un problème ; KAAH le rappelle sous le QR.<br>
           En PZL, qu’il commence dès son QR : en cas de panne, le temps compte depuis ce moment.</p>
-        <p><b>Même téléphone</b> : la partie commencée est dans <b>Mes parties</b> ; rouvrez-la et continuez.<br>
+        <p><b>Même téléphone</b> : la partie commencée est dans <b><span data-icone="bouton-mes-parties">Mes parties</span></b> ; rouvrez-la et continuez.<br>
           Ne photographiez pas de nouveau le QR : il démarre une partie neuve.</p>
         <p><b>Téléphone mort</b> : l’organisateur affiche de nouveau le <b>QR</b> de la table, un autre téléphone le photographie.<br>
           La partie en cours recommence au début : ses coups étaient dans le téléphone mort.<br>
@@ -3994,7 +4029,7 @@
         <p>Le clavier cache une partie de la boîte du nom.<br>
           Touchez à côté de la boîte : le clavier se range.<br>
           La boîte reste ouverte, avec le choix de l'IA.</p>
-        <p>Plus simple : quittez le Face-à-face pour écrire les noms.<br>
+        <p>Plus simple : quittez le <span data-icone="bouton-face-a-face">Face-à-face</span> pour écrire les noms.<br>
           Puis revenez-y.</p>
       </details>
     </details>
@@ -4029,7 +4064,7 @@
           Il télécharge ses fichiers une fois.<br>
           Vous jouez ensuite même sans internet.</p>
         <p><b>Plus tard</b> : il marche quand même, avec internet.<br>
-          Pour l'installer ensuite : le bouton <b>Nouvelle version</b>.</p>
+          Pour l'installer ensuite : le bouton <b>Installer KAAH</b>, en haut de l'Aide.</p>
         <p>En double-clic sur le fichier, on ne peut pas l'installer.</p>
       </details>
       <details class="aide-point">
@@ -4045,7 +4080,7 @@
         <summary><span>Nouvelle version</span></summary>
         <p>Les boutons sont en haut de cette Aide.<br>
           Avec internet, KAAH vérifie tout seul (quelques Ko).</p>
-        <p><b>Vert</b>, « Nouvelle version ! » : il y en a une.<br>
+        <p><b>Vert</b> et clignotant, « Nouvelle version ! » : il y en a une.<br>
           <b>« À jour ✓ »</b> : rien de nouveau.<br>
           Aide fermée : les boutons Aide et ☰ sont entourés de jaune tant qu'une nouvelle version attend.<br>
           <b>« Installer KAAH »</b> : il n'est pas encore installé.</p>
@@ -5271,7 +5306,7 @@
   <dialog id="dialogue-import-parties" class="dialogue">
     <h2>Importer des parties</h2>
     <p id="fichier-import-parties" class="note-reglages"></p>
-    <p class="note-reglages">Les parties cochées s'ajoutent à Mes parties, ce qui est coché de sa Corbeille retourne dans la Corbeille (d'où chacun se restaure comme d'habitude) ; rien d'autre ne change (réglages, profils, Entraînement…).</p>
+    <p class="note-reglages" data-boutons-cites>Les parties cochées s'ajoutent à Mes parties, ce qui est coché de sa Corbeille retourne dans la Corbeille (d'où chacun se restaure comme d'habitude) ; rien d'autre ne change (réglages, profils, Entraînement…).</p>
     <label class="ligne-reglage"><input id="case-tout-cocher-import" type="checkbox" /> Tout cocher</label>
     <h3>Ses parties</h3>
     <div id="liste-import-parties" class="liste-import-parties"></div>
@@ -5322,7 +5357,7 @@
     <div id="noms-connus-nom-joueur" class="noms-connus" hidden></div>
     <!-- Saab, 2026-12-05 (« pour le nom en FàF peut être mettre une alerte pour dire de sortir et revenir ») : en face-a-face
          seulement (styles.css), le clavier est mal tourne pour l'un des deux joueurs. -->
-    <p class="note-face-a-face-nom">Face-à-face : pour écrire un nom, plus simple de quitter le Face-à-face, puis d'y revenir.</p>
+    <p class="note-face-a-face-nom" data-boutons-cites>Face-à-face : pour écrire un nom, plus simple de quitter le Face-à-face, puis d'y revenir.</p>
     <!-- Le handicap du camp (saab, 2026-12-08 : « ajouter des btn Handicap pour Noir et Blanc ») : ses billes deja ejectees au
          depart, avant le 1er coup seulement (interface/handicap-nom.js). -->
     <div id="ligne-handicap-nom" class="ligne-handicap-nom">
@@ -5332,7 +5367,7 @@
       </label>
       <!-- Et retirer des billes du depart (saab, 2026-12-08), en les touchant sur le plateau : interface/retrait-billes.js. -->
       <button id="bouton-retirer-billes" class="bouton-dialogue" type="button" title="Ferme cette fenêtre : touchez sur le plateau les billes à retirer (retouchée, une bille revient), puis Terminer recommence la partie sans elles">Retirer des billes</button>
-      <p id="note-handicap-nom" class="note-reglages" hidden>Partie commencée : le handicap se règle avant le 1er coup (Nouvelle partie, ou Same en fin de partie).</p>
+      <p id="note-handicap-nom" class="note-reglages" hidden data-boutons-cites>Partie commencée : le handicap se règle avant le 1er coup (Nouvelle partie, ou Same en fin de partie).</p>
     </div>
     <!-- Les ronds verts de ce joueur (saab, 2026-12-09), interface/destinations-joueur.js. -->
     <div class="ligne-ronds-verts">
@@ -5446,7 +5481,7 @@
     <p><b>Ou les Téléchargements</b>, mélangés aux autres fichiers.</p>
     <p class="note-reglages">Pour les y retrouver tous, cherchez « kaa » (sous Windows : *kaa*), pas « kaah_ ».<br>
       Leurs noms : KAAH_…, settings_kaah_… (réglages), KAA_… (positions My, entraînement).</p>
-    <p class="note-reglages">Vous pourrez changer : Réglages > Dossier des fichiers exportés.</p>
+    <p class="note-reglages" data-boutons-cites>Vous pourrez changer : Réglages > Dossier des fichiers exportés.</p>
     <div class="boutons-dialogue-cote-a-cote">
       <button class="bouton-dialogue bouton-a-faire choisir-dossier" type="button" title="Ouvre la fenêtre du navigateur pour choisir le dossier ; KAAH s'en souvient">Choisir un dossier</button>
       <button class="bouton-dialogue garder-telechargements" type="button" title="Garde les Téléchargements ; KAAH ne redemandera plus">Téléchargements</button>
@@ -6252,6 +6287,7 @@
   <script src="./interface/fermeture-dialogues.js"></script>
   <script src="./interface/ordre-colonne.js"></script>
   <script src="./interface/choix-icones.js"></script>
+  <script src="./interface/boutons-cites.js"></script>
   <script src="./interface/code-correspondance.js"></script>
   <script src="./interface/correspondance-rangement.js"></script>
   <script src="./interface/correspondance.js"></script>
@@ -7628,7 +7664,9 @@
       }
       const etat = etatDuPuzzleCourant(arbre);
       const verdict = verificationPuzzle.suivre(coupsAffiches(arbre), coupsJoues(arbre), etat);
-      afficherEtatPuzzle(elementBandeauPuzzle, puzzleEnCours, etat, verdict, etiquetteReglagesPzl());
+      const estMachine = (camp) => commandeDesMachines?.estMachine(camp) ?? Boolean(machines?.[camp]);
+      const enDefense = estMachine(puzzleEnCours.campGagnant) && !estMachine(couleurAdverse(puzzleEnCours.campGagnant));
+      afficherEtatPuzzle(elementBandeauPuzzle, puzzleEnCours, etat, verdict, etiquetteReglagesPzl(), enDefense);
       // « Vérifier sans limite » tant que le solveur n'a pas tranche ; « Arrêter » pendant qu'il cherche sans limite.
       const enCoursSansLimite = verdict?.verdict === 'en cours' && verdict.sansLimite;
       boutonVerifierSansLimite.hidden = !(verdict?.verdict === 'indetermine' || enCoursSansLimite) || !verificationPuzzle.verifierSansLimite;
@@ -7642,8 +7680,9 @@
       };
       // Le cadre de fin du plateau ("Gagné Options") prend la couleur du verdict
       // (styles.css) : rouge si ce n'est pas la solution, orange si pas tranche.
-      const ton = tonDuPuzzle(etat, verdict);
-      svg.classList.toggle('verdict-puzzle-refus', ton === 'refus');
+      // Objectif manque : « Gagné » pour la defense, « Perdu » pour l'attaque, dans leurs couleurs a eux.
+      const ton = tonDuPuzzle(etat, verdict, enDefense);
+      svg.classList.toggle('verdict-puzzle-refus', ton === 'refus' && !campQuiATenuLePuzzle(puzzleEnCours, etat));
       svg.classList.toggle('verdict-puzzle-incertain', ton === 'incertain');
     }
 
@@ -7655,6 +7694,8 @@
     partie.definirPositionSansSuite(
       () => puzzleEnCours !== null && etatDuPuzzleCourant(partie.obtenirArbre()).resultat === 'perdu'
     );
+    // La defense a tenu : elle a gagne, et les pendules s'arretent (saab, 2026-12-19).
+    partie.definirVainqueurDuPuzzle(() => puzzleEnCours && campQuiATenuLePuzzle(puzzleEnCours, etatDuPuzzleCourant(partie.obtenirArbre())));
     // L'Option qui a demarre cette partie se refait encore (voir demarrerFinDePartie).
     partie.definirOptionARefaire(optionAModifier);
     // Une partie Test (moteur/nom-partie.js) : n'importe quel coup de la ligne jouee se supprime.
@@ -8529,7 +8570,9 @@
       // En tournoi, la boite de fin s'ouvre seule (saab : « qd une partie est finie, la boite Fin de partie doit s'ouvrir »).
       if (vientDeFinir && partieDeTournoi(evenement) && !epreuveEnCours) setTimeout(() => finDePartie.ouvrir(), DELAI_FIN_DE_TOURNOI_MS);
       const sansNom = campsSansNom();
-      if (!vientDeFinir || sansNom.length === 0 || entrainementEnCours) return;
+      // Un PZL manque se refait aussitot : pas de boite a chaque essai.
+      const manque = finie && noeudA(arbre, finDeLaPartie(arbre)).statutFin === STATUT_PUZZLE_MANQUE;
+      if (!vientDeFinir || manque || sansNom.length === 0 || entrainementEnCours) return;
       nomsDeFin.ouvrir(sansNom);
     }
     // Jauge du nombre de parties enregistrees (phase 12ter,
@@ -9700,6 +9743,7 @@
     function montrerLEtatDeLaVersion(etat) {
       etatDeLaVersion = etat;
       boutonNouvelleVersion.classList.toggle('bouton-a-faire', etat === 'nouvelle');
+      boutonNouvelleVersion.classList.toggle('bouton-qui-clignote', etat === 'nouvelle'); // saab, 2026-12-19
       // L'Aide fermee, ou sur une photo de l'ecran : le bouton Aide est entoure (saab, 2026-12-19 : « il faudrait entourer le
       // btn Aide qui avertirait et aussi sur une photo on verrait si c'est à jour »), et ☰, seul toujours visible sur telephone.
       for (const id of ['bouton-aide', 'bouton-etendre-colonne']) document.getElementById(id).classList.toggle('nouvelle-version-disponible', etat === 'nouvelle');
@@ -9750,7 +9794,7 @@
       confirmation.demander(
         // Ses mises a la ligne (saab, 2026-10-16) : styles.css, #message-confirmation ; une ligne vide avant « Plus tard » et avant
         // Aide (saab, 2026-12-18 : « sinon c'est trop dense on n'a pas envie de lire tout »).
-        `Installer KAAH sur cet appareil :\n(${NOM_VERSION_KAAH_TEST}),\npour y jouer ensuite même sans internet ?\nIl télécharge ses fichiers une seule fois ${laTaille}.\n\n« Plus tard » : KAAH marche quand même,\navec internet, sans rien installer.\n\nAide > Nouvelle version pour installer ensuite.`,
+        `Installer KAAH sur cet appareil :\n(${NOM_VERSION_KAAH_TEST}),\npour y jouer ensuite même sans internet ?\n\n« Installer » : KAAH télécharge ses fichiers,\nune seule fois ${laTaille}.\n\n« Plus tard » : KAAH marche quand même,\navec internet, sans rien installer.\n\nAide > Installer KAAH pour le faire ensuite.`,
         () => {
           marquerLaVersionEnCours(CHARGEMENT_DE_VERSION);
           installerLeServiceWorker();

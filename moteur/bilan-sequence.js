@@ -27,12 +27,13 @@ function noeudsDeLaLigne(arbre) {
 // Les camps perdants d'un noeud de fin, d'apres les regles de fin d'Abalone
 // et de la pendule : 6 billes ejectees font perdre l'autre camp ; au temps ou
 // par abandon, perd celui qui avait le trait ; une nulle fait perdre les deux
-// (saab : « en cas de Nulle, les 2 camps se reduisent »). Un statut que KAAH
-// ne produit pas (echec de puzzle importe) ne reduit personne.
+// (saab : « en cas de Nulle, les 2 camps se reduisent ») ; un PZL manque fait
+// perdre l'attaquant, qui vient de jouer.
 function perdantsDuNoeud(noeud) {
   if (noeud.etat.vainqueur) return [couleurAdverse(noeud.etat.vainqueur)];
   if (noeud.statutFin === 'D') return ['noir', 'blanc'];
   if (noeud.statutFin === 'T' || noeud.statutFin === 'R') return [noeud.etat.joueurAuTrait];
+  if (noeud.statutFin === STATUT_PUZZLE_MANQUE) return [couleurAdverse(noeud.etat.joueurAuTrait)];
   return [];
 }
 

@@ -6,14 +6,10 @@
 // (moteur/plateau.js) viennent d'autres fichiers du moteur, appeles seulement a l'usage.
 
 // Marque le noeud designe par `chemin` d'un code de fin de partie — "N"
-// (normal, 6 ejections), "T" (temps ecoule) ou "D" (nulle acceptee, phase
-// 17) — comme le champ `term_status` de KAAWA. Purement informatif pour
+// (normal, 6 ejections), "T" (temps ecoule), "D" (nulle acceptee, phase
+// 17) ou "M" (PZL manque) — comme le champ `term_status` de KAAWA. Purement informatif pour
 // l'affichage (voir rendu/arbre-ligne.js) : ne change ni `etat` ni la
-// suite de l'arbre. NE COUVRE PAS l'echec d'un puzzle (phase 16, code "M"
-// chez KAAWA) : la encore contrairement a KAAWA, KAAH ne le stocke nulle
-// part — un puzzle rate se RECALCULE a chaque affichage depuis la position
-// et les coups joues (moteur.etatDuPuzzle), rien a memoriser sur le noeud
-// lui-meme (voir index.html, definirPositionSansSuite).
+// suite de l'arbre.
 function marquerStatutFin(arbre, chemin, statut) {
   const racine = remplacerNoeud(arbre.racine, chemin, (noeud) => ({ ...noeud, statutFin: statut }));
   return { ...arbre, racine };
@@ -27,19 +23,22 @@ function marquerStatutFin(arbre, chemin, statut) {
 // dans une partie de tournoi ») : la partie ne se joue pas ; KAAWA lit tout statut autre que "_" comme une fin, et le
 // fichier nomme le gagnant (Winner).
 const STATUT_FORFAIT = 'F';
+// Un PZL dont les tours sont epuises sans que l'attaquant gagne (KAAWA : « Nombre de coups maximum atteint ») : la defense, qui a
+// alors le trait, a gagne.
+const STATUT_PUZZLE_MANQUE = 'M';
 function estStatutDefinitif(statut) {
-  return statut === 'D' || statut === 'R' || statut === STATUT_FORFAIT;
+  return statut === 'D' || statut === 'R' || statut === STATUT_FORFAIT || statut === STATUT_PUZZLE_MANQUE;
 }
 
 // « Fin de partie : Options » (phase 20bis) est-elle disponible ? Regle de KAAWA
 // (show_end_options) : quand la partie est TERMINEE sur le noeud regarde (6
-// ejections, temps ecoule, nulle ou abandon) ET que ce noeud est le noeud FINAL de
+// ejections, temps ecoule, nulle, abandon ou PZL manque) ET que ce noeud est le noeud FINAL de
 // la sequence d'ORIGINE. Elargie par saab (2026-10-02 : « un Nulle entre IA et pas
 // d'Option ») : aussi toute fin au BOUT d'une ligne — une branche (Relancer), ou
 // la suite jouee apres un temps ecoule. Jamais en cours de partie ni un coup plus tot.
 function optionsDeFinDisponibles(arbre) {
   const noeud = noeudCourant(arbre);
-  const finie = Boolean(noeud.etat.vainqueur) || ['N', 'T', 'D', 'R'].includes(noeud.statutFin);
+  const finie = Boolean(noeud.etat.vainqueur) || ['N', 'T', 'D', 'R', STATUT_PUZZLE_MANQUE].includes(noeud.statutFin);
   if (!finie) return false;
   const fin = finDeLaPartie(arbre);
   return (fin !== null && cheminsEgaux(arbre.chemin, fin)) || noeud.enfants.length === 0;
