@@ -50,7 +50,7 @@ function gradeDeDepart([mode, minutes, niveau, jeuxParSerie = null, handicap = 0
   const dan = Boolean(CEINTURES[grade].dan);
   return {
     niveau,
-    ia: { tempsInitial: TEMPS_DE_LA_MACHINE_S, sansLimite: dan, elagage: dan ? 0 : niveau + ELAGAGE_EN_PLUS_DU_NIVEAU, reflexion },
+    ia: { tempsInitial: TEMPS_DE_LA_MACHINE_S, sansLimite: dan, elagage: dan ? 0 : niveau + ELAGAGE_EN_PLUS_DU_NIVEAU, hasard: 0, reflexion },
     joueur: { mode, tempsInitial: minutes * SECONDES_PAR_MINUTE, bonusParCoup: BONUS_DU_JOUEUR_S, bonusParEjection: BONUS_DU_JOUEUR_S, delai: BONUS_DU_JOUEUR_S },
     jeuxParSerie,
     // Saab : « 1 aller/retour suffit », puis « on met tout à 1 par défaut » (Dans compris).

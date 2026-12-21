@@ -17,7 +17,7 @@
 // demarrerReglagesEntrainement (interface/entrainement-reglages.js), htmlDeLAlerteDuProfil (interface/entrainement-alerte-profil.js),
 // choisirProfilEntrainementActif, profilEntrainementIntegre (interface/profils-entrainement.js),
 // reglagesDeLEntrainement (interface/profils-entrainement.js), parcoursDuJoueur,
-// enregistrerParcours, propositionsDeLaCeinture
+// enregistrerParcours, propositionsDeLaCeinture, reprendreLesJeuxDuDessus (moteur/entrainement-reprise.js)
 // (interface/entrainement-partie.js), bilanDeLaCeinture, jeuxDejaGagnes
 // (interface/entrainement-historique.js), ligneDeCeinture, descriptionDuGrade,
 // etatEnModeCeinture, htmlDesPropositions, etatsDesJeux, sensDuJeuChoisi,
@@ -46,6 +46,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
   let sorte = 'variantes';
   let ouverte = null; // la ceinture dont on voit les jeux
   let choisi = null; // le jeu touche, montre en image
+  let aLOuverture = false;
   let tirages = new Map(); // mode Entrainement : les propositions, tirees a l'ouverture
   brancherSaisieNomJoueur(elements.champ);
   const plateau = creerChoixDuPlateau(elements.plateau, () => {
@@ -106,6 +107,14 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     return tirages.get(cle);
   }
 
+  // A l'ouverture : le jeu suivant si le dernier est fini (saab, 2026-12-20 : « mettre le focus sur le suivant au lieu de scroller
+  // pour en trouver un »). En Ceinture, « fini » : reussi, dans ses deux sens s'il le faut ; sinon il reste choisi.
+  function passerAuSuivant(jeux) {
+    const rang = jeux.findIndex((jeu) => jeu.nom === choisi);
+    const fini = mode === 'ceinture' ? jeux[rang]?.etat !== 'libre' : dernierJeuDEntrainement()?.date === 'fini';
+    if (fini) choisi = [...jeux.slice(rang + 1), ...jeux.slice(0, Math.max(rang, 0))].find((jeu) => jeu.etat === 'libre')?.nom ?? null;
+  }
+
   function afficherTableau(nom) {
     const reglages = reglagesDeLEntrainement();
     const parcours = parcoursDuJoueur(nom, sorte);
@@ -122,6 +131,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
       const estOuverte = grade === ouverte && (mode === 'entrainement' || aConfirmer.includes(grade) || (grade === parcours.cible && !parcours.aConfirmer));
       const vue = { mode, sorte };
       const jeux = estOuverte ? etatsDesJeux(vue, grade, parcours, regles, propositions(grade, reglages), reglages.ceintures[grade][sorte]?.imposes ?? []) : [];
+      if (estOuverte && aLOuverture) passerAuSuivant(jeux);
       const sens = choisi ? sensDuJeuChoisi(vue, grade, parcours, choisi, jeux.find((jeu) => jeu.nom === choisi)?.etat ?? 'libre', sensSeulEnCours(parcours, grade, regles)) : [];
       const html = estOuverte ? htmlDesPropositions({ sorte, grade, consigne: consigneDeLaCeinture(vue, grade, parcours, regles), jeux, choisi, sens }) : '';
       const signal = grade === parcours.ceinture ? signalDesNouveauxPzl(nouveaux, echapperSignal) : '';
@@ -140,6 +150,8 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     elements.proprietaire.checked = Boolean(nom) && nom === proprietaireCoche();
     elements.proprietaire.disabled = !nom;
     elements.lignePasGagnes.hidden = mode !== 'entrainement';
+    // Le hasard n'est que dans les machines des Variantes d'Abalone (moteur/niveaux-ceinture.js).
+    elements.noteHasard.hidden = sorte !== 'variantes' || plateauDeLEntrainement() !== FORME_ABALONE.nom;
     colorerIconeEntrainement(elements.bouton);
     elements.alerteProfil.innerHTML = htmlDeLAlerteDuProfil();
     elements.champ.placeholder = NOM_SELON_LE_MODE[mode].exemple;
@@ -158,12 +170,20 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     else if (cible.dataset.jeu) choisi = cible.dataset.jeu === choisi ? null : cible.dataset.jeu;
     else {
       const grade = Number(cible.dataset.viser ?? cible.dataset.ouvrir);
-      if (cible.dataset.viser) enregistrerParcours(joueur(), sorte, viserCeinture(parcoursDuJoueur(joueur(), sorte), grade));
+      if (cible.dataset.viser) viserLaCeinture(grade);
       ouverte = ouverte === grade && cible.dataset.ouvrir ? null : grade;
       choisi = null;
     }
     afficher();
   });
+
+  // Les jeux gagnes a la ceinture juste au-dessus comptent pour celle-ci (moteur/entrainement-reprise.js).
+  function viserLaCeinture(grade) {
+    const reglages = reglagesDeLEntrainement();
+    const candidats = (autre) => candidatsDe(autre, reglages);
+    const regles = reglesDeSerieDuGrade(reglages, grade, sorte, typesDe, candidats);
+    enregistrerParcours(joueur(), sorte, reprendreLesJeuxDuDessus(viserCeinture(parcoursDuJoueur(joueur(), sorte), grade), regles, candidats(grade)));
+  }
 
   function lancerLeJeu(bouton) {
     const position = tousLesJeux().find((jeu) => jeu.nom === bouton.dataset.nom);
@@ -217,8 +237,12 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     ({ sorte, ouverte, choisi } = ouvertureDeLaBoiteEntrainement(mode, plateau.nom(), joueur(), sorte));
     tirages = new Map();
     afficherNomsConnus(elements.nomsConnus, elements.champ);
+    aLOuverture = true;
     afficher();
+    aLOuverture = false;
     elements.dialogue.showModal();
+    // Fermee, la boite ne defile pas : le jeu choisi, sinon la ceinture ouverte, sous les yeux.
+    (elements.tableau.querySelector('.bouton-jeu-propose.bouton-actif') ?? elements.tableau.querySelector('.ceinture-visee, .bouton-visee'))?.scrollIntoView({ block: 'center' });
   }
 
   colorerIconeEntrainement(elements.bouton);

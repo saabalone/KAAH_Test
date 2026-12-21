@@ -201,6 +201,7 @@ function lireMachine(brut) {
     // KAIGA : ses poids, partis avec la partie (moteur/kaiga.js ; saab, 2026-12-01 : « sinon on ne va pas savoir »).
     ...(brut.moteur === MOTEUR_DU_GRAND_ABALONE && brut.poidsKaiga && typeof brut.poidsKaiga === 'object' ? { poidsKaiga: poidsKaigaComplets(brut.poidsKaiga) } : {}),
     // Le hasard d'une machine d'Entrainement (interface/entrainement-partie.js), 0 compris : le bouton Hasard n'y change rien.
+    // Aussi celui choisi pour une partie ordinaire (interface/choix-niveau-ceinture.js).
     ...(Number.isFinite(brut.hasard) && brut.hasard >= 0 ? { hasard: brut.hasard } : {}),
     // L'indice de son profil (moteur/profils-ia.js), s'il en a un.
     ...(Number.isInteger(brut.indiceProfil) && brut.indiceProfil > 0 ? { indiceProfil: brut.indiceProfil } : {}),
@@ -268,7 +269,8 @@ function nomDeLaMachine(machine) {
 // phases (2026-11-05) porte encore le nom sans lui : il doit continuer a suivre le choix (interface/noms-joueurs.js).
 function estLeNomDeLaMachine(nom, machine) {
   const { phasesAuScore, ...sansLeSeuil } = machine.poids;
-  return nom === nomDeLaMachine(machine) || nom === nomDeLaMachine({ ...machine, poids: sansLeSeuil });
+  // Et une partie de ceinture d'avant le 2026-12-20, le nom sans le hasard.
+  return nom === nomDeLaMachine(machine) || nom === nomDeLaMachine({ ...machine, hasard: 0 }) || nom === nomDeLaMachine({ ...machine, poids: sansLeSeuil });
 }
 
 // La version du profil dans le nom : une ancienne version choisie (versionHistorique), sinon la version courante d'un
@@ -279,6 +281,9 @@ function suffixeDeLaVersionDuProfil({ versionHistorique, versionProfil }) {
   if (versionHistorique) return `${SUFFIXE_VERSION_DU_PROFIL_NOM_IA}${versionHistorique}`;
   return versionProfil > PREMIERE_VERSION_DU_PROFIL_IA ? `${SUFFIXE_VERSION_DU_PROFIL_NOM_IA}${versionProfil}` : '';
 }
+
+// Le hasard, juste apres le niveau ; a la fin du nom, « _h » est la version du profil (SUFFIXE_VERSION_DU_PROFIL_NOM_IA).
+const SUFFIXE_HASARD_NOM_IA = '_h';
 
 // Le meme nom en morceaux { cle, texte } — moteur, niveau, style, temps, profil (la version,
 // l'elagage, les ajouts, le jeu de poids, l'historique), et les « _ » entre eux : l'affichage
@@ -319,9 +324,10 @@ function morceauxDuNomDeLaMachine(machine) {
   // Sans limite, la reflexion par defaut : rien (saab, 2026-11-15 : « au lieu de mettre inf dans le titre on ne met rien et ça
   // réduit le titre ») ; un temps choisi, toujours.
   const temps = machine.reflexionMax === REFLEXION_SANS_LIMITE_S ? [] : [{ cle: 'separateur', texte: '_' }, { cle: 'temps', texte: formaterTempsReflexion(machine.reflexionMax) }];
+  // Son hasard apres son niveau (saab, 2026-12-20 : « KAI++1_h'hasard'_Nor… », « rien si 0 ») : KAI++1_h60_Nor.
   return [
     { cle: 'moteur', texte: PREFIXES_MOTEURS_IA[machine.moteur ?? 'kai'] },
-    { cle: 'niveau', texte: String(machine.niveau) },
+    { cle: 'niveau', texte: `${machine.niveau}${machine.hasard > 0 ? `${SUFFIXE_HASARD_NOM_IA}${machine.hasard}` : ''}` },
     { cle: 'separateur', texte: '_' },
     { cle: 'style', texte: ABREVIATIONS_STYLES_IA[machine.style] },
     ...temps,

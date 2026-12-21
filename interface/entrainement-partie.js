@@ -128,10 +128,10 @@ function lancerJeuDEntrainement({ joueur, sorte, ceinture, sens, mode = 'ceintur
   if (sorte === 'variantes') {
     const grade = reglages.ceintures[ceinture];
     machine = machineDUnGrade(grade);
-    // Le hasard de la machine, fixe par la serie et non par le bouton Hasard (interface/hasard.js) : aucun a la 1re partie
-    // d'une variante, puis a partir du 2e essai (moteur/entrainement-serie.js, hasardDeLEssai).
-    const hasard = mode === 'ceinture' ? hasardDeLEssai(parcoursDuJoueur(joueur, sorte), position.nom, reglages.serie) : 0;
-    machine = { ...machine, hasard };
+    // Le hasard de la machine, jamais celui du bouton Hasard (interface/hasard.js) : le plus grand de celui du grade et de celui
+    // de la serie, a partir du 2e essai sur une variante (moteur/entrainement-essais.js, hasardDeLEssai).
+    const hasardDeLaSerie = mode === 'ceinture' ? hasardDeLEssai(parcoursDuJoueur(joueur, sorte), position.nom, reglages.serie) : 0;
+    machine = { ...machine, hasard: Math.max(grade.ia.hasard, hasardDeLaSerie) };
     reglagesPendules = pendulesDeLaCeinture(reglages, ceinture, campDuJoueur, prendreSupplementDeLaMachine(joueur, campOppose(campDuJoueur)));
     // Les ceintures rouges : le joueur part avec des billes deja ejectees.
     texteBrut = avecLaForme(forme, () => positionAvecHandicap(texteBrut, campDuJoueur, grade.handicap));
@@ -209,15 +209,16 @@ function oublierJeuDEntrainement(enCours) {
 // `typesDe(nom)` : les types d'un jeu (pour les quotas par type) ; `proposablesDe(grade)` : les jeux
 // que l'appareil peut proposer (un impose absent est ignore, moteur/entrainement-lecture.js).
 // `resultat` : vrai (reussi), faux, ou RESULTAT_NULLE (moteur/entrainement-serie.js).
-function noterResultatDEntrainement(enCours, resultat, typesDe, proposablesDe = null) {
+// `reglages` : ceux du profil actif, lus une fois par l'appelant (les relire coute cher).
+function noterResultatDEntrainement(enCours, resultat, typesDe, proposablesDe = null, reglages = reglagesDeLEntrainement()) {
   ecrireStockageEntrainement(CLE_ENTRAINEMENT_EN_COURS, { ...enCours, date: 'fini' });
   // Un nouveau PZL gagne est valide (interface/entrainement-nouveaux.js).
   if (resultat === true) validerUnNouveauPzl(enCours.joueur, enCours.sorte, enCours.nom);
   // Une nulle reussit aussi en Entrainement si la serie le dit (moteur/entrainement-serie.js, nulleReussie).
-  const nulleReussie = resultat === RESULTAT_NULLE && reglagesDeLEntrainement().serie.nulleReussie;
+  const nulleReussie = resultat === RESULTAT_NULLE && reglages.serie.nulleReussie;
   if (enCours.mode === 'entrainement') return { evenement: resultat === true || nulleReussie ? 'reussi' : 'rate', parcours: null, avant: null, regles: null };
   const avant = parcoursDuJoueur(enCours.joueur, enCours.sorte);
-  const regles = reglesDeSerieDuGrade(reglagesDeLEntrainement(), avant.cible ?? enCours.ceinture, enCours.sorte, typesDe, proposablesDe);
+  const regles = reglesDeSerieDuGrade(reglages, avant.cible ?? enCours.ceinture, enCours.sorte, typesDe, proposablesDe);
   const { parcours, evenement } = apresUnResultat(avant, enCours.ceinture, enCours.nom, enCours.sens, resultat, regles);
   enregistrerParcours(enCours.joueur, enCours.sorte, parcours);
   return { evenement, parcours, avant, regles };

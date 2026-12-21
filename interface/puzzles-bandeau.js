@@ -55,7 +55,7 @@ function afficherEtatPuzzle(element, puzzle, etat, verdict = null, etiquette = '
   element.className = `bandeau-puzzle bandeau-puzzle-${ton}${etat.resultat === 'en cours' ? '' : ' bandeau-puzzle-final'}`;
   const suffixe = etiquette ? ` ${etiquette}` : '';
   if (etat.resultat !== 'en cours') {
-    element.textContent = `${decrireObjectif(puzzle)} — ${enDefense && etat.resultat === 'perdu' ? phraseDeLaDefense(puzzle) : phraseDeResultat(etat, verdict)}${suffixe}`;
+    element.textContent = `${decrireObjectif(puzzle)} — ${enDefense ? phraseDeLaDefense(puzzle, etat) : phraseDeResultat(etat, verdict)}${suffixe}`;
     return;
   }
   // En grand, le but puis les tours qui restent (saab, 2026-12-13 : « il n'apparait qu'en petit », « afficher "plus que n tours" »).
@@ -71,11 +71,18 @@ const texteDesToursRestants = (restants) => (restants > 1 ? `Plus que ${restants
 // "ce n'est pas la solution" — demande de saab), 'incertain' (orange :
 // verification en cours, peut-etre, solveur indisponible), 'en-cours' (partie
 // pas finie).
-const phraseDeLaDefense = (puzzle) => (puzzle.campGagnant === 'noir' ? 'Bravo! Blanc a tenu : il gagne!' : 'Bravo! Noir a tenu : il gagne!');
+// Au joueur qui defend (saab, 2026-12-20 : « le message n'est pas encore adressé au joueur qui défend ») : l'attaque a une solution,
+// tenir jusqu'au dernier tour est donc le mieux qu'il puisse faire — les ceintures le comptent reussi (moteur/entrainement.js, issueDuPuzzle).
+function phraseDeLaDefense({ campGagnant }, etat) {
+  const blancDefend = campGagnant === 'noir';
+  if (etat.resultat === 'perdu') return blancDefend ? 'Bravo! Blanc a tenu : il gagne!' : 'Bravo! Noir a tenu : il gagne!';
+  if (etat.tropTot) return blancDefend ? 'Trop tôt! Blanc pouvait tenir plus longtemps.' : 'Trop tôt! Noir pouvait tenir plus longtemps.';
+  return blancDefend ? "Bien défendu! Blanc a tenu jusqu'au dernier tour." : "Bien défendu! Noir a tenu jusqu'au dernier tour.";
+}
 
 function tonDuPuzzle(etat, verdict, enDefense = false) {
   if (etat.resultat === 'en cours') return 'en-cours';
-  if (enDefense && etat.resultat === 'perdu') return 'solution';
+  if (enDefense) return etat.tropTot ? 'refus' : 'solution';
   if (etat.resultat === 'perdu' || etat.tropTot) return 'refus';
   if (verdict?.verdict === 'valide') return 'solution';
   if (verdict?.verdict === 'invalide') return 'refus';

@@ -4501,7 +4501,21 @@ body.clavier-ouvert .dialogue-retourne {
   margin-top: 8px;
 }
 
-.options-fin p {
+/* Ce que fait Fermer, seulement a la fin d'un jeu d'Entrainement (index.html). */
+body:not(.mode-entrainement) .note-fermer-entrainement { display: none; }
+
+/* La suite conseillee en fin de jeu d'Entrainement (interface/fin-entrainement.js) : sur le fond vert de la boite, un vert vif
+   a l interieur du bouton (a l exterieur, il debordait de la boite), sinon le cadre ne se voit pas. */
+.options-fin .bouton-conseille {
+  box-shadow: inset 0 0 0 3px #5fe08a;
+}
+/* Quitter la serie, entoure de rouge de la meme facon (saab, 2026-12-20 : « aussi met Quitter entouré rouge »). */
+.options-fin #bouton-quitter-entrainement {
+  box-shadow: inset 0 0 0 3px #e05555;
+}
+
+.options-fin p,
+.note-fermer-entrainement {
   margin: 2px 0 0;
   font-size: 12px;
 }
@@ -4869,6 +4883,12 @@ body.face-a-face .cadre-evaluation-en-haut .cadre-evaluation-texte {
   align-items: center;
   gap: 4px;
 }
+
+.nombre-avec-boutons[hidden] { display: none; }
+
+/* Le hasard qui joue, encadre en orange (interface/choix-niveau-ceinture.js). */
+.reglages-machine .reglage-en-cours { border: 2px solid #cc6600; border-radius: 4px; }
+.marches-ceinture .reglage-en-cours { padding: 2px 6px; }
 
 .bouton-pas {
   min-width: var(--hauteur-commande);
@@ -6575,6 +6595,10 @@ body.bloque-annuler :is(#nav-annuler, .bouton-annuler-joueur) {
 }
 
 .case-proprietaire { font-size: 12px; }
+/* « Pas encore gagnés d'abord » : seulement en Entrainement (interface/entrainement.js) ; display flex battait [hidden]. */
+#ligne-pas-gagnes-entrainement[hidden] { display: none; }
+/* Toucher la pendule de la machine pour ne pas l'attendre : seulement en Entrainement et Ceinture (interface/ia.js). */
+body:not(.mode-entrainement) .ligne-pause-machine { display: none; }
 
 /* Noir et Blanc differents (interface/pendules-mode.js) : la colonne de Blanc et
    les titres Noir / Blanc, seulement avec la case. */

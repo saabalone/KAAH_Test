@@ -41,7 +41,8 @@ function descriptionDuGrade(reglages, grade, sorte, nombreDeJeux) {
   const siens = reglages.ceintures[grade];
   if (sorte === 'variantes') {
     const details = [siens.handicap ? `handicap ${siens.handicap}` : '', siens.jeuxParSerie ? `série sur ${siens.jeuxParSerie} variantes` : ''].filter(Boolean).join(', ');
-    const machine = entrainementAuGrandAbalone() ? `KAIGA niveau ${nomDuRangKaiga(siens.niveau)}` : `KAI++ niveau ${siens.niveau}${siens.ia.elagage ? `, élagage ${siens.ia.elagage}` : ''}`;
+    const force = entrainementAuGrandAbalone() ? `KAIGA niveau ${nomDuRangKaiga(siens.niveau)}` : `KAI++ niveau ${siens.niveau}${siens.ia.elagage ? `, élagage ${siens.ia.elagage}` : ''}`;
+    const machine = `${force}${siens.ia.hasard ? `, hasard ${siens.ia.hasard} %` : ''}`;
     return `${machine}${details ? ` · ${details}` : ''}<br><span class="note-reglages">${libelleDesPendules(reglages, grade)}</span>`;
   }
   const pzl = [libelleDesPendulesDuPuzzle(reglages, grade), siens.pzlAttaqueSeule ? 'attaque seulement' : '', siens.annuler ? '' : 'sans Annuler'].filter(Boolean).join(' · ');

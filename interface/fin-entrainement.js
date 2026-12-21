@@ -110,6 +110,10 @@ function demarrerFinDEntrainement(elements, actions) {
     elements.section.hidden = false;
     elements.message.textContent = message;
     elements.continuer.hidden = !jeuSuivant;
+    // La suite conseillee, entouree de vert (saab, 2026-12-20 : « Entourer en vert « Continuer : ... » qd il reste la revanche et
+    // « Autre jeu » qd la revanche est faite ») : styles.css, .bouton-conseille.
+    elements.continuer.classList.toggle('bouton-conseille', Boolean(jeuSuivant));
+    elements.autre.classList.toggle('bouton-conseille', !jeuSuivant);
     if (jeuSuivant) elements.continuer.textContent = `${jeuSuivant.rejouer ? 'Rejouer' : 'Continuer'} : ${LIBELLES_CONTINUER[jeuSuivant.sorte][jeuSuivant.sens]} de ${jeuSuivant.nom}`;
     if (!elements.dialogue.open) elements.dialogue.showModal();
   }

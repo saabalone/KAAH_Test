@@ -82,7 +82,7 @@ function retenirLesGradesEnColonnes(enColonnes) {
 // Tout le contenu de la boite du tableau des reglages : la barre, l'alerte du profil, Supprimer, le tableau, l'Historique
 // (extrait d'interface/entrainement-reglages.js, afficher). `valeurs` : le brouillon, ou le profil.
 function htmlDesReglagesEntrainement({ options, integre, brouillon, exporte, lectureSeule, valeurs, enColonnes, texteDeRegle }) {
-  return `${lectureSeule ? '<p class="note-reglages">Les réglages tels que saab les a fixés : on les lit, on ne les change pas ici.</p>' : ''}
+  return `${lectureSeule ? '<p class="note-reglages">Les réglages de KAAH : on les lit, on ne les change pas ici.</p>' : ''}
 ${htmlDeLaBarreDesReglages({ options, integre, brouillon, exporte, lectureSeule })}
 ${lectureSeule ? '' : htmlDeLAlerteDuProfil()}
 ${integre ? '<p class="note-reglages">Profil intégré : valider une retouche crée un nouveau profil.</p>' : '<button class="bouton-dialogue" type="button" data-supprimer title="Envoie ce profil et toutes ses versions à la corbeille (bouton Corbeille, en bas), d’où il se restaure">Supprimer ce profil</button>'}

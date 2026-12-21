@@ -89,8 +89,9 @@ async function jouerUnePartieDuBanc(tache, reference, essai, parametres, kai, ba
         dureeMs: dureeDeReflexionDuBancMs(reglage.temps),
         historique: historique.join('\n'),
         elagage: jouee.elagage,
-        // Le hasard (moteur/hasard.js), des essais seulement : la reference reste le repere (saab, 2026-12-02).
-        margeHasard: reglage === essai ? margeDuHasard(jouee, parametres.margeHasard) : 0,
+        // Le hasard (moteur/hasard.js), des essais seulement : la reference reste le repere (saab, 2026-12-02), sauf la machine
+        // d'une ceinture (margeHasardReference, interface/banc-essais-ceintures.js).
+        margeHasard: margeDuHasard(jouee, reglage === essai ? parametres.margeHasard : parametres.margeHasardReference ?? 0),
       }, (progres) => {
         const reponse = lireReponseKaiPlus(progres);
         if (reponse) suivi({ profondeur: reponse.profondeur, evaluation: reponse.evaluation });

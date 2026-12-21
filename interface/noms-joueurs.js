@@ -105,7 +105,7 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
   // La machine que donnerait le choix affiche : celle en jeu (avec ses poids du
   // debut de partie) tant qu'on garde son profil, sinon celle du profil choisi.
   function machineChoisie() {
-    const choix = choixIA.lire();
+    const choix = choixAvecLaCeinture(choixIA.lire());
     const enJeu = machineEnJeu();
     if (choix.role === ROLE_HUMAIN) return null;
     // KAIGA, comme KAI++ : celle en jeu (ses poids du debut de partie) tant qu'on garde son profil, sinon le profil choisi.
@@ -119,7 +119,7 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
     }
     if (enJeu && choix.profil === valeurDuProfilDeLaMachine(enJeu)) {
       const elagage = choix.elagage ?? retrouverProfilDeLaMachine(enJeu)?.elagage ?? enJeu.elagage;
-      const machine = lireMachine({ ...enJeu, moteur: choix.role, niveau: choix.niveau, reflexionMax: reflexionDuChoix(choix), livre: choix.livre, premiersCoupsVaries: choix.premiersCoupsVaries, elagage });
+      const machine = lireMachine({ ...enJeu, moteur: choix.role, niveau: choix.niveau, reflexionMax: reflexionDuChoix(choix), livre: choix.livre, premiersCoupsVaries: choix.premiersCoupsVaries, elagage, ...hasardDeLaMachineDuChoix(choix) });
       return choix.elagage === null || choix.elagage === undefined ? machine : avecLElagageForce(machine, choix.elagage);
     }
     return machineDuChoix(choix);
@@ -243,7 +243,7 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
     const kaigaGarde = kaiga ? { valeur: valeurKaiga, texte: machine.numeroDePoids ? `${machine.profil} (en jeu)` : 'ses poids du début de partie' } : null;
     choixIA.definir(
       machine
-        ? { role: machine.moteur, niveau: kaiga ? rangDuNiveauKaiga(machine.niveau, machine.elagage) : machine.niveau, profil: valeurDuProfilDeLaMachine(machine), reflexionMax: machine.reflexionMax, livre: machine.livre, premiersCoupsVaries: machine.premiersCoupsVaries === true, elagage: machine.elagage === elagageDuProfil ? null : machine.elagage, ...(kaiga ? { profilKaiga: valeurKaiga } : {}) }
+        ? { role: machine.moteur, niveau: kaiga ? rangDuNiveauKaiga(machine.niveau, machine.elagage) : machine.niveau, profil: valeurDuProfilDeLaMachine(machine), reflexionMax: machine.reflexionMax, livre: machine.livre, premiersCoupsVaries: machine.premiersCoupsVaries === true, elagage: machine.elagage === elagageDuProfil ? null : machine.elagage, ...hasardDuChoixDeLaMachine(machine), ...(kaiga ? { profilKaiga: valeurKaiga } : {}) }
         : { ...choixProposeDansLaBoite(campEnCours), role: ROLE_HUMAIN },
       profilDuJeu ? profilDuJeu.nom : machine?.profil,
       kaigaGarde
@@ -262,7 +262,8 @@ function demarrerNomsJoueurs(svg, elements, joueurs, nomsParDefaut, surChangemen
   // affiche (sinon le dernier moteur choisi, KAI++ au debut) : le joueur ne change pas.
   elements.suggestion.addEventListener('click', () => {
     if (!machinePermise()) return window.alert(MESSAGE_MACHINE_PUZZLE);
-    const choix = elements.choixIA.hidden ? choixProposeDansLaBoite(campEnCours) : choixIA.lire();
+    // Un conseil n'est jamais affaibli : ni le niveau d'une ceinture, ni le hasard.
+    const choix = { ...(elements.choixIA.hidden ? choixProposeDansLaBoite(campEnCours) : choixIA.lire()), niveauCeinture: false, hasard: null };
     const role = choix.role === ROLE_HUMAIN ? choix.moteur : choix.role;
     // Au Grand Abalone, KAIGA, sa seule machine (saab, 2026-12-02 : « Il faut faire tout GA comme Abalone ») : le dernier
     // moteur choisi peut etre KAI++, qui ne joue pas sur ce plateau ; son niveau d'Abalone (en coups) chercherait trop

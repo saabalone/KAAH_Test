@@ -10,7 +10,7 @@
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
 // Le choix d'une machine en clefs d'une lettre (saab : « on peut raccourcir aussi pour alléger ») ; son moteur aussi.
-const CLEFS_COURTES_DU_CHOIX = { role: 'r', niveau: 'n', profil: 'p', reflexionMax: 't', livre: 'l', premiersCoupsVaries: 'c', elagage: 'e', profilKaiga: 'pk' };
+const CLEFS_COURTES_DU_CHOIX = { role: 'r', niveau: 'n', profil: 'p', reflexionMax: 't', livre: 'l', premiersCoupsVaries: 'c', elagage: 'e', profilKaiga: 'pk', hasard: 'h' };
 const MOTEURS_COURTS = { 'kai++': 'k', kaiga: 'g' };
 const inverse = (table) => Object.fromEntries(Object.entries(table).map(([long, court]) => [court, long]));
 const traduireLesClefs = (objet, table) => Object.fromEntries(Object.entries(objet).map(([clef, valeur]) => [table[clef] ?? clef, valeur]));

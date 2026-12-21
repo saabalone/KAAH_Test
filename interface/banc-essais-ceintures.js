@@ -60,7 +60,7 @@ async function jouerLaVarianteDuPassage(jeu, variante, candidat, grade, base, ka
   const tache = { referenceNoir: campDeLIA === 'blanc', graine: depart?.graine ?? Math.floor(Math.random() * GRAINE_MAX_BANC), position };
   // Une partie a regarder sur le petit plateau (interface/banc-essais-ceintures-page.js).
   suivi({ partie: { position, essaiNoir: campDeLIA === 'noir', adversaire: `machine ${CEINTURES[jeu.ceinture].nom.toLowerCase()} (niv. ${grade.niveau})`, titre: `${CEINTURES[jeu.ceinture].nom}, ${variante.nom} (${jeu.sens})` } });
-  const partie = await jouerUnePartieDuBanc(tache, machine, candidat, { hasard: 0, livre: true, premiersCoupsVaries: PREMIERS_COUPS_VARIES }, kai, base, controle, suivi, { depart, garder: (point) => garder({ ...point, graine: tache.graine }) });
+  const partie = await jouerUnePartieDuBanc(tache, machine, candidat, { hasard: 0, livre: true, premiersCoupsVaries: PREMIERS_COUPS_VARIES, margeHasardReference: grade.ia.hasard }, kai, base, controle, suivi, { depart, garder: (point) => garder({ ...point, graine: tache.graine }) });
   if (!partie) return null;
   const reussi = partie.fin.startsWith(DEBUT_D_UNE_NULLE_DU_BANC) ? RESULTAT_NULLE : partie.fin === campDeLIA;
   return { reussi, issue: `${partie.fin} ${partie.score}, ${partie.coups.length} coups` };

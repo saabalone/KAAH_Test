@@ -59,6 +59,14 @@ function campQuiATenuLePuzzle(puzzle, etat) {
   return puzzle.campGagnant === 'noir' ? 'blanc' : 'noir';
 }
 
+// Le camp qui a defendu jusqu'au dernier tour demande, l'attaquant n'ayant gagne qu'a celui-la ; null sinon. Un PZL a toujours une
+// solution : la defense ne peut pas mieux faire, c'est elle qu'on felicite (saab, 2026-12-20 : « il faut mettre Gagné pour le
+// défenseur, et Perdu pour l'Attaquant »). Le plateau seulement : la partie, elle, garde son vainqueur, celui des ejections.
+function campQuiABienDefendu(puzzle, etat) {
+  if (etat.resultat !== 'resolu' || etat.tropTot) return null;
+  return puzzle.campGagnant === 'noir' ? 'blanc' : 'noir';
+}
+
 // Les tours que `campGagnant` a finis apres `nombreDeCoups` coups d'un PZL (moteur/entrainement.js, plisUtilesDuPuzzle) : au Grand
 // Abalone, un tour est fait de 2 coups ; celui qu'il n'a joue qu'a moitie n'est pas fini.
 function toursFinisDuGagnant(nombreDeCoups, campGagnant) {

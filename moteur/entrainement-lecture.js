@@ -71,7 +71,7 @@ function reglagesDuProfilEntrainement(profil) {
     },
     ceintures: CEINTURES.map((_, i) => ({
       niveau: r[`c${i}niveau`],
-      ia: { tempsInitial: r[`c${i}ia`], sansLimite: Boolean(r[`c${i}iaSansLimite`]), elagage: r[`c${i}iaElagage`] ?? 0, reflexion: r[`c${i}iaReflexion`] },
+      ia: { tempsInitial: r[`c${i}ia`], sansLimite: Boolean(r[`c${i}iaSansLimite`]), elagage: r[`c${i}iaElagage`] ?? 0, hasard: r[`c${i}iaHasard`] ?? 0, reflexion: r[`c${i}iaReflexion`] },
       joueur: { mode: r[`c${i}mode`], tempsInitial: r[`c${i}temps`], bonusParCoup: r[`c${i}bonus`] ?? 0, bonusParEjection: r[`c${i}bonusEjection`] ?? 0, delai: r[`c${i}delai`] ?? 0 },
       jeuxParSerie: r[`c${i}jeux`] ?? null,
       victoiresParJeu: r[`c${i}victoires`] ?? null,

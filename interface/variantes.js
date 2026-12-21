@@ -107,6 +107,7 @@ function demarrerSelectionVariantes(elements, variantes, surChargement, surPrevi
     previsualiser(varianteProposee());
     rafraichir();
     elements.dialogue.showModal();
+    centrerLaLigneChoisie(); // apres showModal : fermee, la boite n'a pas de hauteur
   });
 
   function previsualiser(variante) {
@@ -178,6 +179,14 @@ function demarrerSelectionVariantes(elements, variantes, surChargement, surPrevi
     } else if (cadreLigne.bottom > cadreListe.bottom) {
       elements.liste.scrollTop += cadreLigne.bottom - cadreListe.bottom;
     }
+  }
+
+  // A l'ouverture. Par offsetTop : getBoundingClientRect serait faux pendant que la boite arrive a l'ecran (son animation).
+  function centrerLaLigneChoisie() {
+    const ligne = elements.liste.querySelector('.ligne-variante-previsualisee');
+    if (!ligne) return;
+    const haut = ligne.offsetTop - (ligne.offsetParent === elements.liste ? 0 : elements.liste.offsetTop);
+    elements.liste.scrollTop = haut - (elements.liste.clientHeight - ligne.offsetHeight) / 2;
   }
 
   function creerLigne(variante, estFavorite) {

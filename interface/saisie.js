@@ -222,6 +222,9 @@ function demarrerPartie(
   let sansSuite = () => false;
   // Le camp qui a tenu jusqu'au bout des tours d'un PZL (moteur/puzzles-partie.js, campQuiATenuLePuzzle), ou null.
   let vainqueurDuPuzzle = () => null;
+  // Le camp du joueur qui a defendu un PZL jusqu'au dernier tour (moteur/puzzles-partie.js, campQuiABienDefendu), ou null : « Gagné »
+  // sur le plateau.
+  let bienDefendu = () => null;
   // Le TRAIT D'UNE MACHINE EN MARCHE (saab, 2026-11-21 : « sur les parties avec KAI, il ne faut pas que je puisse jouer à sa place par
   // clic sur les billes [...] (et peut être mettre le vert des billes grisé), par contre si on veut jouer à la place de KAI, on doit
   // pouvoir le faire en passant par la boite Nom/Arrêt machine ») : le plateau refuse alors les clics, et les ronds verts passent au
@@ -1000,7 +1003,7 @@ function demarrerPartie(
           ? couleurAdverse(etat.joueurAuTrait) // abandon : celui qui a le trait renonce (moteur/sauvegarde.js)
           : noeudCourant(arbre).statutFin === STATUT_PUZZLE_MANQUE
             ? etat.joueurAuTrait // la defense : l'attaquant vient de jouer son dernier tour
-            : etat.vainqueur;
+            : (etat.vainqueur && bienDefendu()) || etat.vainqueur;
     // Aucun camp n'est plus "au trait" une fois la partie terminee, d'une
     // facon ou d'une autre.
     const joueurAuTrait = gagnant ? null : etat.joueurAuTrait;
@@ -1135,6 +1138,10 @@ function demarrerPartie(
     definirPositionSansSuite: (predicat) => {
       sansSuite = predicat;
       actualiserAffichagePartie(); // abandon et nulle n'ont pas de sens sur une position sans suite
+    },
+    definirBienDefendu: (predicat) => {
+      bienDefendu = predicat;
+      actualiserAffichagePartie(); // une partie rouverte sur sa fin
     },
     definirVainqueurDuPuzzle: (predicat) => {
       vainqueurDuPuzzle = predicat;

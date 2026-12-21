@@ -634,6 +634,8 @@
       <input id="recherche-parties" class="recherche-parties" type="search" placeholder="Rechercher une partie (mots du nom)" aria-label="Rechercher une partie" autocomplete="off" />
     </div>
     <div id="liste-parties" class="liste-dialogue"></div>
+    <!-- Saab, 2026-12-21 : recopier dans les boites ce qui n etait que dans l Aide (« ok, tous et Ma ceinture »). -->
+    <p class="note-reglages">Fin du titre : x Noir gagne, y Blanc, n nulle ; puis N normale, T temps, R abandon, D nulle, M PZL manqué, F forfait, _ pas finie.</p>
     <!-- Creer une partie (phase 23, interface/creation-partie.js) : ici plutot
          que dans la colonne de gauche (saab), depuis la position de depart de la
          partie choisie. -->
@@ -661,7 +663,13 @@
     <p class="note-reglages" data-boutons-cites>Pour monter de grade : on vise une ceinture et on réussit sa série ; une ceinture sautée se confirme ensuite. Les mêmes conditions de jeu qu'à l'Entraînement, mais sans Conseils ni Menaces.</p>
     <!-- Saab, 2026-12-05 : « expliquer pour les joueurs qui ne sont pas débutants qu'il vaut mieux viser des ceintures plus
          élevées plutôt que suivre l'ordre ». -->
+    <!-- Saab, 2026-12-21 : « Ajouter dans la boite Entrainement que des nouveaux PZL [...] ajoutés dans une nouvelle version peuvent
+         être validés pour la ceinture acquise dans une ancienne version (mettre peut être en orange pour bien le voir) ». -->
+    <p class="note-reglages nouveaux-pzl">Nouvelle version avec de nouveaux PZL ? Ceux ajoutés à une ceinture déjà acquise se valident en Entraînement, à votre plus haute ceinture : ⚠ les signale. La ceinture reste acquise.</p>
     <p class="note-reglages">Pas débutant ? Visez plus haut que la ceinture suivante : les ceintures sautées se confirment ensuite, plus vite qu'une série.</p>
+    <!-- Saab, 2026-12-21 : « si on peut expliquer aussi dans les boites c'est mieux, car tout le monde ne va pas chercher dans Aide ». -->
+    <p class="note-reglages">Ratée plus haut ? Les jeux gagnés à la ceinture juste au-dessus comptent pour celle d’en dessous ; deux ceintures plus bas, ils sont à rejouer.</p>
+    <p class="note-reglages">Débutant ? Suivez l’ordre : chaque série fait mieux maîtriser ses jeux.</p>
     <div class="boutons-dialogue-cote-a-cote">
       <button id="bouton-fermer-choix-entrainement" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
     </div>
@@ -676,7 +684,7 @@
     <p id="explication-entrainement" class="note-reglages"></p>
     <input id="champ-joueur-entrainement" type="text" maxlength="30" autocomplete="off" placeholder="Votre nom (obligatoire)" />
     <div id="noms-connus-entrainement" class="noms-connus" hidden></div>
-    <label class="ligne-reglage case-proprietaire"><input id="case-proprietaire-entrainement" type="checkbox" /> Ma ceinture (l'icône montre la ceinture du nom choisi)</label>
+    <label class="ligne-reglage case-proprietaire" title="Cochée : l’icône Entraînement montre la ceinture de ce nom. Ses 4 ronds : en haut à gauche, la ceinture en Variantes ; en haut à droite, en PZL ; en bas, les ceintures d’avant."><input id="case-proprietaire-entrainement" type="checkbox" /> Ma ceinture (l'icône montre la ceinture du nom choisi)</label>
     <label id="ligne-pas-gagnes-entrainement" class="ligne-reglage case-proprietaire" title="En Entraînement : les jeux que vous n'avez encore jamais gagnés (en Entraînement ou en Ceinture) sont proposés avant les autres"><input id="case-pas-gagnes-entrainement" type="checkbox" /> Pas encore gagnés d'abord</label>
     <p id="message-entrainement" class="note-reglages">Donnez votre nom (pas Joueur_1) : chacun a ses ceintures.</p>
     <div class="ligne-onglets-entrainement">
@@ -685,6 +693,8 @@
       <button id="bouton-tableau-entrainement" class="bouton-dialogue" type="button" title="Ouvre le tableau des réglages des grades (profil d'entraînement)">Tableau des réglages</button>
       <button id="bouton-historique-entrainement" class="bouton-dialogue" type="button" title="Les séries déjà jouées et leurs résultats">Historique</button>
     </div>
+    <!-- Ce que veut dire le hasard d'une machine de ceinture (saab, 2026-12-21 : « Fais le aussi dans d'autres boites si besoin »). -->
+    <p id="note-hasard-entrainement" class="note-reglages">« hasard 60 % » : la machine joue parfois un coup un peu moins bon que son meilleur. Il baisse de ceinture en ceinture ; plus de hasard à partir de la Noire.</p>
     <!-- Un autre profil que celui de saab est en cours (interface/entrainement-alerte-profil.js). -->
     <div id="alerte-profil-entrainement" class="seulement-version-de-travail"></div>
     <!-- La zone qui defile : le tableau des ceintures, et les jeux de la ceinture ouverte. -->
@@ -1958,7 +1968,8 @@
           Son but s’affiche en grand à côté du plateau (Noir gagne en 3 tours), avec les tours qui restent.<br>
           En Pause, le but est aussi écrit sur le vert ; contre une machine, le plateau reste visible.<br>
           Un premier toucher montre un aperçu.<br>
-          Le second charge.</p>
+          Le second charge.<br>
+          Après un puzzle fini, la liste s'ouvre sur le suivant.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="6">Nouvelle partie</button>, <button type="button" class="lien-aide bouton-demo" data-theme="12">Puzzles</button>.</p>
         <p>Une rangée de boutons les classe.<br>
           Équilibrées, Handi, types ; Easy, Medium…<br>
@@ -2474,6 +2485,25 @@
           Sans résultat : en violet, combien de fois chaque coup a été joué.<br>
           KAIGA y prend un des plus joués, au moins la moitié du premier.<br>
           Les <span data-icone="bouton-conseils">Conseils</span> le montrent aussi.</p>
+      </details>
+      <details id="aide-niveau-ceinture" class="aide-point">
+        <summary><span>Niveau ceinture et Hasard</span></summary>
+        <p><b>Niveau ceinture</b> est cochée au départ, pour KAI++.<br>
+          Du niveau 1 au niveau 6, il joue comme la machine de la ceinture.<br>
+          Même élagage, même Hasard : plus facile pour un débutant.<br>
+          À partir du niveau 7, rien ne change.</p>
+        <p><b>+</b> le rend un peu plus fort, sans changer de niveau.<br>
+          <b>1_h60</b>, puis <b>1_h50</b>, <b>1_h40</b>... : 10 % de Hasard en moins à chaque fois, jusqu'à 0.<br>
+          <b>−</b> revient vers la ceinture.<br>
+          Son nom le dit : KAI++<b>1_h60</b>_Nor ; sans Hasard, KAI++<b>1</b>_Nor.<br>
+          <b>h60</b> veut dire Hasard 60 %.<br>
+          Le réglage qui joue est encadré en orange.</p>
+        <p>Décochée : KAI++ joue toujours son meilleur coup.<br>
+          Faites-le pour une partie de mesure.</p>
+        <p><b>Hasard au choix</b> : votre pourcentage, à la place de celui de la ceinture.<br>
+          Il garde l'élagage de son profil : au même Hasard, il est plus faible.</p>
+        <p>Une machine avec son Hasard ne suit plus le bouton <b>Hasard</b> de Réflexion IA.<br>
+          Au Grand Abalone, KAIGA n'en a pas.</p>
       </details>
       <details class="aide-point">
         <summary><span>Varier les premiers coups</span></summary>
@@ -3119,6 +3149,13 @@
           Mais seulement par leurs jeux imposés (📌), pas par toute une série.<br>
           Ceux déjà gagnés à la ceinture visée comptent.<br>
           On arrive donc au même grade en moins de parties.</p>
+        <p><b>Ratée plus haut ? Pas tout à refaire.</b><br>
+          Les jeux gagnés à la ceinture juste au-dessus comptent pour celle d'en dessous.<br>
+          Deux ceintures plus bas, ils sont à rejouer.<br>
+          Ceux gagnés plus bas ne comptent jamais plus haut.<br>
+          Un bon joueur a donc intérêt à viser plus haut.</p>
+        <p><b>Débutant ? Suivez l'ordre.</b><br>
+          Chaque série fait mieux maîtriser ses jeux.</p>
       </details>
       <details id="aide-les-grades" class="aide-point">
         <summary><span>Les grades</span></summary>
@@ -3146,6 +3183,11 @@
           Le <b>Tableau des réglages</b> et l'<b>Historique</b>.<br>
           Enfin le tableau de vos ceintures.<br>
           Il donne la machine et les pendules de chaque grade, ou ses PZL.</p>
+        <p>En Variantes, de la Blanche à la Marron, la machine ne joue pas toujours son meilleur coup.<br>
+          C'est son <b>Hasard</b> : plus il est grand, plus elle est faible.<br>
+          60 % en Blanche, 50 % jusqu'à la Verte, 40 % en Bleue, 30 % en Marron.<br>
+          À partir de la Noire, plus de Hasard au 1er essai ; au Grand Abalone non plus.<br>
+          Il est dans le Tableau des réglages, ligne <b>IA Hasard</b>.</p>
       </details>
       <details class="aide-point">
         <summary><span>Choisir un jeu</span></summary>
@@ -3265,9 +3307,9 @@
           <b>Marron</b> : 4 tours.<br>
           <b>1er au 3e Dan</b> : 5, 6, 7 tours et plus.<br>
           <b>Ensuite</b> : les plus difficiles.<br>
-          Avec un temps par puzzle (de 3:00 à 1:00).<br>
           <b>Rouges</b> : sans Annuler.</p>
-        <p>Leur pendule se règle à part de celle des Variantes.</p>
+        <p>Un temps par puzzle : 2:00 en Blanche et en Jaune, 10:00 en Orange, puis de moins en moins, jusqu'à 1:00.<br>
+          Leur pendule se règle à part de celle des Variantes.</p>
         <p>Seulement les PZL à solution unique.<br>
           Sauf si « Aussi les PZL à plusieurs solutions » est cochée.<br>
           Les PZL douteux (⚠) ne sont jamais proposés d'eux-mêmes.</p>
@@ -3292,8 +3334,11 @@
         <p>La boîte Options s'ouvre avec le résultat.</p>
         <p><b>Continuer</b> : la revanche, ou la victoire suivante.<br>
           <b>Rejouer</b> : après un essai raté.<br>
-          <b>Autre jeu</b>.<br>
-          <b>Quitter</b>.</p>
+          <b>Autre jeu</b> : la liste s'ouvre sur le suivant, si celui-ci est fini.<br>
+          <b>Quitter</b> : une partie ordinaire ; la série se reprend plus tard.<br>
+          <b>Fermer</b> : revoir la partie finie, sans quitter la série.</p>
+        <p>Le bouton conseillé est entouré de vert.<br>
+          Quitter est entouré de rouge.</p>
       </details>
       <details class="aide-point">
         <summary><span>L'historique</span></summary>
@@ -3624,6 +3669,7 @@
           <b>« Ce n'est pas la solution! »</b> (rouge).<br>
           Par exemple, la défense jouée était trop faible.<br>
           <b>Vous défendez contre l'IA</b>, et elle ne gagne pas dans ses tours : « Bravo! Blanc a tenu : il gagne! » (vert).<br>
+          L'IA gagne à son dernier tour seulement : « Bien défendu! » (vert), et <b>Gagné</b> est pour vous ; plus tôt : « Trop tôt! » (rouge).<br>
           Les pendules s'arrêtent là.<br>
           Le titre de la partie finit par <b>M</b> : voir <button type="button" class="lien-aide" data-point="aide-le-titre-d-une-partie" data-terme="M">Le titre d'une partie</button>.<br>
           <b>« C'est peut-être la solution... »</b> (orange).<br>
@@ -4233,6 +4279,8 @@
     <div id="options-fin-normales" class="options-fin">
       <button id="bouton-revanche" class="bouton-dialogue" type="button" title="Rejoue la même partie en échangeant les couleurs">Revanche (Inverser)</button>
       <p>Même position : les joueurs échangent leurs couleurs.</p>
+      <!-- Saab, 2026-12-21 : recopier dans les boites ce qui n etait que dans l Aide (« ok, tous et Ma ceinture »). -->
+      <p>Chacun reste à sa place : le plateau se retourne.</p>
       <button id="bouton-same" class="bouton-dialogue" type="button" title="Rejoue la même partie, mêmes couleurs et mêmes réglages">Same (Même setup)</button>
       <p>Même position, mêmes joueurs, mêmes couleurs.</p>
       <button id="bouton-change" class="bouton-dialogue" type="button" title="Nouvelle partie sur une autre variante">Change (Nouvelle variante)</button>
@@ -4240,8 +4288,11 @@
       <!-- Saab, 2026-10-28 : « En fin de PZL, la boite affiche 'Nouvelle variante' mais il faudrait aussi nouveau PZL ». -->
       <button id="bouton-nouveau-pzl" class="bouton-dialogue" type="button" title="Nouvelle partie sur un autre puzzle">Nouveau PZL</button>
       <p>Choisir un autre puzzle.</p>
+      <p>Trompé d’Option ? Tant que personne n’a joué, touchez Tr 1 Options.</p>
     </div>
     <button id="bouton-fermer-fin-de-partie" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
+    <!-- Saab, 2026-12-20 : « Que fait Fermer par rapport à Quitter? », puis « Indique le en dessous ». -->
+    <p class="note-fermer-entrainement">Revoir la partie finie, sans quitter la série.</p>
   </dialog>
 
   <!-- Reglage des sons (interface/reglages-sons.js). -->
@@ -5564,6 +5615,8 @@
             <tbody></tbody>
           </table>
         </div>
+        <!-- Saab, 2026-12-21 : recopier dans les boites ce qui n etait que dans l Aide (« ok, tous et Ma ceinture »). -->
+        <p class="note-reglages note-reflexion-ia">« 3/5 ⏱ » : temps écoulé à la profondeur 3 sur 5, elle joue le meilleur coup trouvé. « fin vue » : elle voit la fin et joue sa séquence.</p>
         <!-- Poignee entre les deux tableaux (interface/hauteurs-colonne.js). -->
         <div class="poignee-reflexion-recherche" title="Glisser pour partager la hauteur entre Réflexion IA et la Recherche par 1er coup" hidden></div>
         <!-- La recherche de KAI++ par premier coup (saab, 2026-10-02), sur
@@ -5628,6 +5681,8 @@
       <!-- Saab, 2026-12-10 : « indiquer dans le bandeau "Toucher le hamburger (mettre l'icone) montre le nom des icones" » ;
            en jaune. -->
       <span class="ligne-rappel ligne-hamburger">Touchez<span class="dessin-icone dessin-icone-vert" aria-hidden="true">☰</span>pour voir le nom des icônes.</span>
+      <!-- Saab, 2026-12-21 : recopier dans les boites ce qui n etait que dans l Aide (« ok, tous et Ma ceinture »). -->
+      <span class="ligne-rappel ligne-pause-machine">Ne pas attendre la machine : touchez sa pendule (orange) ; verte, touchez-la pour jouer son coup.</span>
       <span class="ligne-rappel ligne-appui-long">Sur téléphone, un appui long sur un bouton dit ce qu'il fait.</span>
     </p>
     <svg id="plateau" role="img" aria-label="Plateau d'Abalone"></svg>
@@ -6010,10 +6065,12 @@
   <script src="./moteur/entrainement-essais.js"></script>
   <script src="./moteur/entrainement-confirmation.js"></script>
   <script src="./moteur/entrainement-propositions.js"></script>
+  <script src="./moteur/entrainement-reprise.js"></script>
   <script src="./moteur/entrainement-ia.js"></script>
   <script src="./moteur/sauvegarde-complete.js"></script>
   <script src="./moteur/entrainement-reglages.js"></script>
   <script src="./moteur/entrainement-lecture.js"></script>
+  <script src="./moteur/niveaux-ceinture.js"></script>
   <script src="./moteur/entrainement-profil.js"></script>
   <script src="./moteur/entrainement-versions.js"></script>
   <script src="./moteur/noms-connus.js"></script>
@@ -6105,6 +6162,7 @@
   <script src="./interface/temps-des-machines.js"></script>
   <script src="./interface/reflexion-machine.js"></script>
   <script src="./interface/niveaux-kaiga.js"></script>
+  <script src="./interface/choix-niveau-ceinture.js"></script>
   <script src="./interface/choix-joueurs.js"></script>
   <script src="./interface/nom-machine-couleurs.js"></script>
   <script src="./interface/pendules-mode.js"></script>
@@ -7656,6 +7714,12 @@
       return morceaux.length > 0 ? `[${morceaux.join(', ')}]` : '';
     }
 
+    // La machine attaque, le joueur defend.
+    function joueurEnDefense() {
+      const estMachine = (camp) => commandeDesMachines?.estMachine(camp) ?? Boolean(machines?.[camp]);
+      return Boolean(puzzleEnCours) && estMachine(puzzleEnCours.campGagnant) && !estMachine(couleurAdverse(puzzleEnCours.campGagnant));
+    }
+
     function actualiserBandeauPuzzle(arbre) {
       if (!puzzleEnCours) {
         afficherEtatPuzzle(elementBandeauPuzzle, null, null);
@@ -7664,12 +7728,11 @@
       }
       const etat = etatDuPuzzleCourant(arbre);
       const verdict = verificationPuzzle.suivre(coupsAffiches(arbre), coupsJoues(arbre), etat);
-      const estMachine = (camp) => commandeDesMachines?.estMachine(camp) ?? Boolean(machines?.[camp]);
-      const enDefense = estMachine(puzzleEnCours.campGagnant) && !estMachine(couleurAdverse(puzzleEnCours.campGagnant));
+      const enDefense = joueurEnDefense();
       afficherEtatPuzzle(elementBandeauPuzzle, puzzleEnCours, etat, verdict, etiquetteReglagesPzl(), enDefense);
       // « Vérifier sans limite » tant que le solveur n'a pas tranche ; « Arrêter » pendant qu'il cherche sans limite.
       const enCoursSansLimite = verdict?.verdict === 'en cours' && verdict.sansLimite;
-      boutonVerifierSansLimite.hidden = !(verdict?.verdict === 'indetermine' || enCoursSansLimite) || !verificationPuzzle.verifierSansLimite;
+      boutonVerifierSansLimite.hidden = enDefense || !(verdict?.verdict === 'indetermine' || enCoursSansLimite) || !verificationPuzzle.verifierSansLimite;
       boutonVerifierSansLimite.textContent = enCoursSansLimite ? 'Arrêter la vérification' : 'Vérifier sans limite';
       boutonVerifierSansLimite.classList.toggle('bouton-danger', Boolean(enCoursSansLimite));
       boutonVerifierSansLimite.classList.toggle('bouton-a-faire', !enCoursSansLimite);
@@ -7682,7 +7745,7 @@
       // (styles.css) : rouge si ce n'est pas la solution, orange si pas tranche.
       // Objectif manque : « Gagné » pour la defense, « Perdu » pour l'attaque, dans leurs couleurs a eux.
       const ton = tonDuPuzzle(etat, verdict, enDefense);
-      svg.classList.toggle('verdict-puzzle-refus', ton === 'refus' && !campQuiATenuLePuzzle(puzzleEnCours, etat));
+      svg.classList.toggle('verdict-puzzle-refus', ton === 'refus' && !enDefense && !campQuiATenuLePuzzle(puzzleEnCours, etat));
       svg.classList.toggle('verdict-puzzle-incertain', ton === 'incertain');
     }
 
@@ -7696,6 +7759,7 @@
     );
     // La defense a tenu : elle a gagne, et les pendules s'arretent (saab, 2026-12-19).
     partie.definirVainqueurDuPuzzle(() => puzzleEnCours && campQuiATenuLePuzzle(puzzleEnCours, etatDuPuzzleCourant(partie.obtenirArbre())));
+    partie.definirBienDefendu(() => (joueurEnDefense() ? campQuiABienDefendu(puzzleEnCours, etatDuPuzzleCourant(partie.obtenirArbre())) : null));
     // L'Option qui a demarre cette partie se refait encore (voir demarrerFinDePartie).
     partie.definirOptionARefaire(optionAModifier);
     // Une partie Test (moteur/nom-partie.js) : n'importe quel coup de la ligne jouee se supprime.
@@ -7983,17 +8047,19 @@
     }
 
     function noterLeJeuDEntrainement(enCours, arbre, donnees, reussi) {
+      // Lus une seule fois : la serie les demandait pour chaque grade, et le coup final attendait (saab, 2026-12-20 : 7 s).
+      const reglages = reglagesDeLEntrainement();
       // La machine perdue au temps : du temps en plus a sa prochaine partie de cette couleur.
       if (enCours.sorte === 'variantes' && reussi && donnees.Term === STATUT_TEMPS_ECOULE) {
         const campMachine = enCours.campDuJoueur === 'noir' ? 'blanc' : 'noir';
-        ajouterSupplementDeLaMachine(enCours.joueur, campMachine, reglagesDeLEntrainement().supplementIAApresTemps);
+        ajouterSupplementDeLaMachine(enCours.joueur, campMachine, reglages.supplementIAApresTemps);
       }
       const jeuxDeLaSorte = enCours.sorte === 'pzl' ? puzzlesDisponibles : variantesDisponibles;
       const typesDe = (nom) => typesDuJeu(enCours.sorte, jeuxDeLaSorte.find((jeu) => jeu.nom === nom) ?? { nom });
       // Une nulle (comptee comme une defaite) peut valoir une partie de plus
       // (moteur/entrainement-serie.js, suiteDUnEssai).
-      const proposablesDe = (grade) => nomsProposablesDuGrade(reglagesDeLEntrainement(), grade, enCours.sorte, jeuxDeLaSorte, KAA_PZL_SOLUTIONS);
-      const resultat = noterResultatDEntrainement(enCours, donnees.Term === STATUT_NULLE ? RESULTAT_NULLE : reussi, typesDe, proposablesDe);
+      const proposablesDe = (grade) => nomsProposablesDuGrade(reglages, grade, enCours.sorte, jeuxDeLaSorte, KAA_PZL_SOLUTIONS);
+      const resultat = noterResultatDEntrainement(enCours, donnees.Term === STATUT_NULLE ? RESULTAT_NULLE : reussi, typesDe, proposablesDe, reglages);
       // Saab, 2026-10-10 : « le titre de la partie, le tps et réussi/échoué ».
       noterDansLHistoriqueDEntrainement(enCours, reussi, nomDeFichierKAAWA(donnees), tempsCumules(arbre)[enCours.campDuJoueur]);
       const suivant = jeuSuivantDEntrainement(enCours, resultat.evenement, resultat.parcours, resultat.regles);
@@ -9342,6 +9408,7 @@
         onglets: document.querySelectorAll('.onglet-entrainement'),
         boutonTableau: document.getElementById('bouton-tableau-entrainement'),
         alerteProfil: document.getElementById('alerte-profil-entrainement'),
+        noteHasard: document.getElementById('note-hasard-entrainement'),
         boutonHistorique: document.getElementById('bouton-historique-entrainement'),
         tableauReglages: {
           dialogue: document.getElementById('dialogue-tableau-entrainement'),
@@ -9447,7 +9514,8 @@
         boutonSupprimerPuzzle.disabled = !puzzle?.my;
       },
       // Le PZL en jeu : la case de la permutation dit son etat quand aucun n'est regarde.
-      () => puzzleEnCours?.nom ?? null
+      () => puzzleEnCours?.nom ?? null,
+      () => Boolean(puzzleEnCours) && etatDuPuzzleCourant(partie.obtenirArbre()).resultat !== 'en cours'
     );
 
     // Conseils (phase 15) : la base Next Move choisie dans les Reglages (la

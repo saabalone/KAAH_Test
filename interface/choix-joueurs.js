@@ -55,10 +55,14 @@ const CHOIX_JOUEUR_PAR_DEFAUT = {
   // (moteur/coups-varies.js). A decocher pour une partie de mesure (contre AP).
   premiersCoupsVaries: true,
   elagage: null,
+  // Le niveau des ceintures, ou un hasard au choix (interface/choix-niveau-ceinture.js).
+  niveauCeinture: true,
+  marche: 0,
+  hasard: null,
 };
 
-// L'elagage d'un choix : le force, sinon celui de son profil.
-const elagageDuChoix = (choix) => choix.elagage ?? profilDuChoix(choix.profil)?.elagage ?? 0;
+// L'elagage d'un choix : celui de sa ceinture, ou le force, sinon celui de son profil.
+const elagageDuChoix = (choix) => choixAvecLaCeinture(choix).elagage ?? profilDuChoix(choix.profil)?.elagage ?? 0;
 // Sa reflexion : la choisie, sinon celle proposee pour son niveau (interface/reflexion-machine.js).
 // KAIGA a la sienne (interface/reflexion-machine.js) : celle de KAI++ (sans limite, son profil elague) ne finissait jamais.
 const reflexionProposeeDuChoix = (choix) => (choix.role === MOTEUR_DU_GRAND_ABALONE ? reflexionProposeeKaiga(choix.niveau) : reflexionProposee(choix.niveau, elagageDuChoix(choix) > 0));
@@ -139,6 +143,7 @@ function brancherChoixMachine(element, surChangement) {
   }
   const detailNiveau = Object.assign(document.createElement('p'), { className: 'note-reglages reglage-ga detail-niveau-kaiga' });
   ligneNiveaux.after(detailNiveau);
+  const afficherLeHasard = creerLignesDuHasard(detailNiveau, () => choix, (retouche) => changer(retouche));
 
   // La liste des profils, filtree par style, avec les anciennes versions
   // (interface/liste-profils-choix.js) ; un profil supprime ou cache par le
@@ -181,11 +186,13 @@ function brancherChoixMachine(element, surChangement) {
     element.querySelector('.choix-livre').checked = choix.livre;
     element.querySelector('.choix-coups-varies').checked = choix.premiersCoupsVaries;
     const champElagage = element.querySelector('.choix-elagage');
-    champElagage.value = choix.elagage ?? '';
-    const duProfil = profilDuChoix(choix.profil)?.elagage ?? 0;
-    // Dans le champ vide : celui du profil.
+    const deLaCeinture = niveauDeCeintureDuChoix(choix);
+    champElagage.value = deLaCeinture ? '' : choix.elagage ?? '';
+    // Dans le champ vide : celui de la ceinture, sinon du profil.
+    const duProfil = deLaCeinture?.elagage ?? profilDuChoix(choix.profil)?.elagage ?? 0;
     champElagage.placeholder = duProfil ? String(duProfil) : 'sans';
-    champElagage.classList.toggle('valeur-par-defaut', choix.elagage === null);
+    champElagage.classList.toggle('valeur-par-defaut', Boolean(deLaCeinture) || choix.elagage === null);
+    afficherLeHasard();
     // Ce que cherche le profil choisi (saab, 2026-10-03, moteur/profils-ia.js).
     element.querySelector('.description-choix-profil').textContent = profilDuChoix(choix.profil)?.description ?? '';
     const descriptionKaiga = element.querySelector('.description-choix-kaiga');
@@ -234,7 +241,7 @@ function brancherChoixMachine(element, surChangement) {
   for (const bouton of element.querySelectorAll('[data-niveau]')) {
     // La reflexion revient a celle proposee pour le niveau (saab, 2026-11-10 : « si on est niveau 10 il ne faut pas qu'il
     // reste à 2s ») ; de meme d'un profil ou d'un elagage a l'autre, plus bas.
-    bouton.addEventListener('click', () => changer({ niveau: Number(bouton.dataset.niveau), reflexionMax: null }));
+    bouton.addEventListener('click', () => changer({ niveau: Number(bouton.dataset.niveau), marche: 0, reflexionMax: null }));
   }
   element.querySelector('.choix-profil-ia').addEventListener('change', (evenement) => {
     colorerListeProfilsIA(evenement.target);
@@ -250,10 +257,10 @@ function brancherChoixMachine(element, surChangement) {
   });
   element.querySelector('.choix-livre').addEventListener('change', (evenement) => changer({ livre: evenement.target.checked }));
   element.querySelector('.choix-coups-varies').addEventListener('change', (evenement) => changer({ premiersCoupsVaries: evenement.target.checked }));
-  // Vide : celui du profil ; garde d'un profil a l'autre (pour les comparer au meme El).
+  // Un elagage tape n'est plus celui de la ceinture. Vide : celui du profil ; garde d'un profil a l'autre (pour les comparer au meme El).
   element.querySelector('.choix-elagage').addEventListener('change', (evenement) => {
     const valeur = evenement.target.value.trim();
-    changer({ elagage: valeur === '' ? null : Math.max(0, Math.round(Number(valeur)) || 0), reflexionMax: null });
+    changer({ niveauCeinture: false, elagage: valeur === '' ? null : Math.max(0, Math.round(Number(valeur)) || 0), reflexionMax: null });
   });
   listeStyles.addEventListener('change', () => {
     const avant = choix.profil;
@@ -308,7 +315,8 @@ function brancherChoixMachine(element, surChangement) {
 
 // La machine d'un choix (moteur/profils-ia.js) — tout le profil part avec la
 // partie, meme s'il est modifie ou supprime ensuite —, ou null pour un humain.
-function machineDuChoix(choix) {
+function machineDuChoix(demande) {
+  const choix = choixAvecLaCeinture(demande);
   if (choix.role === ROLE_HUMAIN) return null;
   // KAIGA joue son profil (moteur/profils-kaiga.js) : ses poids partent avec la partie, son nom les dit (KAIGA3_Nor_20s_v1).
   if (choix.role === MOTEUR_DU_GRAND_ABALONE) {
@@ -317,7 +325,7 @@ function machineDuChoix(choix) {
     return machineDuProfilKaiga(profilKaiga, { niveau: tours, elagage, reflexionMax: reflexionDuChoix(choix), livre: choix.livre });
   }
   const profil = profilDuChoix(choix.profil) ?? trouverProfilIA(nomDuProfilIAParDefaut());
-  const machine = machineDuProfil(profil, { niveau: choix.niveau, reflexionMax: reflexionDuChoix(choix), moteur: choix.role, livre: choix.livre, premiersCoupsVaries: choix.premiersCoupsVaries });
+  const machine = { ...machineDuProfil(profil, { niveau: choix.niveau, reflexionMax: reflexionDuChoix(choix), moteur: choix.role, livre: choix.livre, premiersCoupsVaries: choix.premiersCoupsVaries }), ...hasardDeLaMachineDuChoix(choix) };
   return choix.elagage === null || choix.elagage === undefined ? machine : avecLElagageForce(machine, choix.elagage);
 }
 

@@ -19,7 +19,7 @@ const SECONDES_PAR_MINUTE_AFFICHEE = 60;
 // L'ordre et les noms de saab (2026-10-14) : la machine, la serie, les variantes puis leur
 // pendule, les PZL puis leur pendule, le reste.
 const COLONNES_DES_GRADES = {
-  niveau: 'IA<br>Niv.', iaSansLimite: 'IA<br>∞', ia: 'IA<br>Tps mn', iaElagage: 'IA<br>Élag.', iaReflexion: 'IA<br>Réfl. s',
+  niveau: 'IA<br>Niv.', iaSansLimite: 'IA<br>∞', ia: 'IA<br>Tps mn', iaElagage: 'IA<br>Élag.', iaHasard: 'IA<br>Hasard', iaReflexion: 'IA<br>Réfl. s',
   victoires: 'Vict.', jeux: 'Jeux',
   variantes: 'Variantes', camp: 'Var.<br>Camp', handicap: 'Var.<br>Handi.', variantesProposees: 'Var.<br>tirées', mode: 'Var.<br>Pendule', temps: 'Var.<br>mn',
   bonus: 'Var.<br>+ coup', bonusEjection: 'Var.<br>+ éj.', delai: 'Var.<br>Délai',
@@ -28,7 +28,7 @@ const COLONNES_DES_GRADES = {
 };
 // Un groupe sur deux sur fond gris, pour les reperer : la machine, les variantes et leur
 // pendule, le reste — la serie (Vict., Jeux) et les PZL gardent le fond du tableau.
-const REGLAGES_SUR_FOND_GRIS = ['niveau', 'iaSansLimite', 'ia', 'iaElagage', 'iaReflexion', 'variantes', 'camp', 'handicap', 'variantesProposees', 'mode', 'temps', 'bonus', 'bonusEjection', 'delai', 'reinitialiserTout', 'annuler'];
+const REGLAGES_SUR_FOND_GRIS = ['niveau', 'iaSansLimite', 'ia', 'iaElagage', 'iaHasard', 'iaReflexion', 'variantes', 'camp', 'handicap', 'variantesProposees', 'mode', 'temps', 'bonus', 'bonusEjection', 'delai', 'reinitialiserTout', 'annuler'];
 // Caches au Grand Abalone (saab, 2026-12-03 : « ok cache ») : un niveau de KAIGA porte deja son elagage.
 const REGLAGES_D_ABALONE_SEUL = ['iaElagage'];
 const classeDeFond = (suffixe) => `${REGLAGES_SUR_FOND_GRIS.includes(suffixe) ? 'fond-gris' : ''}${REGLAGES_D_ABALONE_SEUL.includes(suffixe) ? ' reglage-abalone-seul' : ''}`;

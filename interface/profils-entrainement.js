@@ -1,6 +1,6 @@
 // Les PROFILS d'Entrainement (phase 36 ; saab, 2026-10-08 : « comme les profils
-// IA avec histo ») : le profil integre « Entraînement de saab » (jamais modifie :
-// valider une retouche cree un nouveau profil, « Entraînement de saab_v2 ») et
+// IA avec histo ») : le profil integre « Entraînement de KAAH » (jamais modifie :
+// valider une retouche cree un nouveau profil, « Entraînement de KAAH_v2 ») et
 // ceux de cet appareil (`kaah-profils-entrainement`), chacun avec ses versions
 // (moteur/historique-reglages.js). Le profil ACTIF est celui que l'Entrainement joue.
 //
@@ -16,7 +16,7 @@
 //
 // LE GRAND ABALONE (saab, 2026-12-02 : « Fais le tableau des ceintures comme Abalone, avec toutes les variantes qu'on a
 // déjà, je remplirai ensuite les niveaux ») : ses ceintures ont leurs propres profils, ranges a part (`…-ga`), et leur
-// profil integre « Entraînement GA de saab », exporte par saab lui aussi. Tout ce fichier sert le plateau de
+// profil integre « Entraînement GA de KAAH », exporte par saab lui aussi. Tout ce fichier sert le plateau de
 // l'Entrainement (choisirPlateauDeLEntrainement : celui de la boite Entrainement) ; la boite fermee, celui « au repos » : le
 // plateau du jeu d'Entrainement en cours, sinon celui de la partie affichee (index.html).
 
@@ -28,7 +28,7 @@ const PROFIL_ENTRAINEMENT_INTEGRE = Object.freeze({
   nom: NOM_PROFIL_ENTRAINEMENT_INTEGRE,
   regles: KAA_ENTRAINEMENT_SAAB ? valeursProfilEntrainement(KAA_ENTRAINEMENT_SAAB).regles : REGLES_ENTRAINEMENT_PAR_DEFAUT,
 });
-const NOM_PROFIL_ENTRAINEMENT_GA_INTEGRE = 'Entraînement GA de saab';
+const NOM_PROFIL_ENTRAINEMENT_GA_INTEGRE = 'Entraînement GA de KAAH';
 // Sans l'elagage des machines (saab, 2026-12-03 : « comme les niveaux seront déjà fonction de Elag il faut tout décocher ») :
 // au Grand Abalone, chaque niveau de KAIGA porte deja son elagage.
 const PROFIL_ENTRAINEMENT_GA_INTEGRE = Object.freeze({
@@ -70,12 +70,14 @@ function lireProfilEntrainement(brut) {
   return { nom: brut.nom.trim(), ...valeursProfilEntrainement(brut), ...(lireHistorique(DESCRIPTION_PROFIL_ENTRAINEMENT, brut) ?? {}) };
 }
 
-function lireProfilsEntrainementPerso() {
+// `garder(brut)` : ceux a lire ; deplier l'historique de chaque profil coute cher (saab, 2026-12-20 : le dernier coup d'un PZL de
+// ceinture s'affichait 7 s apres son son, a lire tous ses profils a chaque fois qu'on cherchait le profil actif).
+function lireProfilsEntrainementPerso(garder = () => true) {
   try {
     const bruts = JSON.parse(window.localStorage.getItem(cleEntrainementDuPlateau(CLE_PROFILS_ENTRAINEMENT)) ?? '[]');
     if (!Array.isArray(bruts)) return [];
     // Les versions sont rangees au plus court (moteur/entrainement-versions.js).
-    return bruts.map((brut) => lireProfilEntrainement(Array.isArray(brut?.historique) ? { ...brut, historique: deployerVersionsEntrainement(brut.historique) } : brut)).filter(Boolean);
+    return bruts.filter(garder).map((brut) => lireProfilEntrainement(Array.isArray(brut?.historique) ? { ...brut, historique: deployerVersionsEntrainement(brut.historique) } : brut)).filter(Boolean);
   } catch {
     return [];
   }
@@ -98,7 +100,11 @@ function listerProfilsEntrainement() {
   return [profilEntrainementIntegre(), ...lireProfilsEntrainementPerso()];
 }
 
-const trouverProfilEntrainement = (nom) => listerProfilsEntrainement().find((profil) => profil.nom === nom) ?? null;
+// L'integre d'abord, comme dans la liste ; sinon seul le profil de ce nom est lu.
+const trouverProfilEntrainement = (nom) =>
+  nom === profilEntrainementIntegre().nom
+    ? profilEntrainementIntegre()
+    : lireProfilsEntrainementPerso((brut) => typeof brut?.nom === 'string' && brut.nom.trim() === nom)[0] ?? null;
 const estProfilEntrainementIntegre = (nom) => nom === profilEntrainementIntegre().nom;
 
 function profilEntrainementActif() {

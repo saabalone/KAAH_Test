@@ -41,7 +41,7 @@ function machinesDesInscrits(noms) {
 }
 
 // Ce qu'il faut du choix pour refaire la machine sur un autre telephone (machineDuChoix).
-const CLES_DU_CHOIX_TRANSMIS = ['role', 'niveau', 'profil', 'reflexionMax', 'livre', 'premiersCoupsVaries', 'elagage', 'profilKaiga'];
+const CLES_DU_CHOIX_TRANSMIS = ['role', 'niveau', 'profil', 'reflexionMax', 'livre', 'premiersCoupsVaries', 'elagage', 'profilKaiga', 'hasard'];
 // Sans ce qui vaut deja par defaut, ni le profil de l'autre moteur : le QR reste petit.
 const choixTransmis = (choix) =>
   Object.fromEntries(
@@ -50,7 +50,8 @@ const choixTransmis = (choix) =>
       .map((cle) => [cle, choix[cle]])
   );
 // La machine d'un choix recu (interface/qr-lien.js), complete par les valeurs par defaut.
-const machineDuChoixRecu = (choix) => machineDuChoix({ ...CHOIX_JOUEUR_PAR_DEFAUT, ...choix });
+// Un niveau de ceinture est parti avec ses vraies valeurs (choixAvecLaCeinture) : sans elles, c'est un niveau ordinaire.
+const machineDuChoixRecu = (choix) => machineDuChoix({ ...CHOIX_JOUEUR_PAR_DEFAUT, niveauCeinture: false, ...choix });
 // Son nom : le QR ne le porte pas quand ce choix le redonne (moteur/qr-tournoi.js).
 const nomDuChoixRecu = (choix) => nomDeLaMachine(machineDuChoixRecu(choix));
 
@@ -103,7 +104,7 @@ function demarrerLAjoutDesMachines(bouton, dialogue, zone, message, plateauChois
       messageDeLaBoite.textContent = `${nom} est déjà inscrite : changez son niveau, son temps ou son profil.`;
       return;
     }
-    retenirLesMachinesInscrites({ ...lireLesMachinesInscrites(), [nom]: { machine, choix: choixTransmis(choix) } });
+    retenirLesMachinesInscrites({ ...lireLesMachinesInscrites(), [nom]: { machine, choix: choixTransmis(choixAvecLaCeinture(choix)) } });
     zone.value = ajouterUnJoueur(zone.value, nom, '');
     zone.dispatchEvent(new Event('input')); // la liste des inscrits et le conseil des rondes suivent
     message.textContent = `${nom} inscrite.`;

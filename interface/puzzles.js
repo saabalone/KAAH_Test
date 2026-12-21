@@ -36,9 +36,10 @@ const RANG_DES_FAVORIS = -1; // avant la premiere rubrique
 // l'utilisateur confirme (voir index.html, qui sait demarrer une partie
 // neuve sur cette position). `surPrevisualisation(puzzle ou null)` : comme dans
 // interface/variantes.js. `permutation` : la case de la permutation aleatoire, qui dit l'etat du PZL regarde,
-// a defaut de celui en jeu (`nomDuPuzzleEnJeu()`, null hors PZL ; interface/puzzles-permutations.js).
-function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisualisation, nomDuPuzzleEnJeu) {
+// a defaut de celui en jeu (`nomDuPuzzleEnJeu()`, null hors PZL ; interface/puzzles-permutations.js). `puzzleEnJeuFini()` : la liste s'ouvre sur le suivant.
+function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisualisation, nomDuPuzzleEnJeu, puzzleEnJeuFini = () => false) {
   let previsualise = null;
+  let affiches = []; // les PZL de la liste, dans son ordre
   const actualiserCasePermutation = brancherCasePermutation(
     elements.permutation,
     () => previsualise?.nom ?? nomDuPuzzleEnJeu(),
@@ -77,8 +78,19 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     reinitialiserChoixPermutations();
     actualiserCasePermutation();
     rafraichir();
+    proposerLeSuivant();
     elements.dialogue.showModal();
+    centrerLaLigneChoisie(); // apres showModal : fermee, la boite n'a pas de hauteur
   });
+
+  // Le PZL en jeu, ou celui d'apres s'il est fini (saab, 2026-12-20 : « mettre le focus sur le suivant au lieu de scroller pour en
+  // trouver un »). Pas encore « vu » : c'est la boite qui le montre, personne ne l'a touche.
+  function proposerLeSuivant() {
+    const rang = affiches.findIndex((puzzle) => puzzle.nom === nomDuPuzzleEnJeu());
+    if (rang < 0) return;
+    previsualiser(affiches[rang + (puzzleEnJeuFini() ? 1 : 0)] ?? affiches[rang], false);
+    rafraichir();
+  }
 
   // La position CHOISIE pour ce puzzle (l'orientation tiree au hasard, ou
   // celle du fichier si l'interrupteur est desactive) : celle que l'apercu
@@ -88,10 +100,10 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     return { ...puzzle, texteBrut: dansLaFormeDuPuzzle(puzzle, () => choisirPermutationPourPuzzle(puzzle).texteBrut) };
   }
 
-  function previsualiser(puzzle) {
+  function previsualiser(puzzle, touche = true) {
     previsualise = puzzle;
     if (puzzle) {
-      retenirLeJeuVu(puzzle.nom);
+      if (touche) retenirLeJeuVu(puzzle.nom);
       afficherApercu(puzzle);
     } else elements.apercu.innerHTML = '';
     actualiserCasePermutation();
@@ -134,6 +146,7 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     // alphabetique comme pour les variantes, et c'est voulu : les puzzles y
     // sont ranges du plus facile au plus difficile.
     const triees = [...duFiltre].sort((premier, second) => rangDe(premier) - rangDe(second) || rangDuType(premier) - rangDuType(second));
+    affiches = triees;
     let rang = null;
     for (const puzzle of triees) {
       if (rangDe(puzzle) !== rang) {
@@ -163,6 +176,14 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     } else if (cadreLigne.bottom > cadreListe.bottom) {
       elements.liste.scrollTop += cadreLigne.bottom - cadreListe.bottom;
     }
+  }
+
+  // A l'ouverture. Par offsetTop : getBoundingClientRect serait faux pendant que la boite arrive a l'ecran (son animation).
+  function centrerLaLigneChoisie() {
+    const ligne = elements.liste.querySelector('.ligne-variante-previsualisee');
+    if (!ligne) return;
+    const haut = ligne.offsetTop - (ligne.offsetParent === elements.liste ? 0 : elements.liste.offsetTop);
+    elements.liste.scrollTop = haut - (elements.liste.clientHeight - ligne.offsetHeight) / 2;
   }
 
   function creerLigne(puzzle, estFavori, vus) {

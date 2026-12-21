@@ -1,7 +1,7 @@
 {
-  "nom": "Entraînement GA de saab",
+  "nom": "Entraînement GA de KAAH",
   "depuis": "Entraînement GA de saab_v2 (3)",
-  "date": "2612041914",
+  "date": "2612201600",
   "regles": {
     "victoiresParJeu": 1,
     "jeuxParSerie": 1,
@@ -44,6 +44,7 @@
     "c0pzlAttaqueSeule": true,
     "c0pzlProposes": 3,
     "c0pzlMode": "bonus",
+    "c0pzlTemps": 120,
     "c0annuler": true,
     "c1niveau": 2,
     "c1ia": 300,
@@ -60,6 +61,7 @@
     "c1pzl": "!Mini_PZL_E_0011 GA, (-9-8)xtr2x1|!Mini_PZL_E_0014 GA, (-9-8)xtr2x1|!Mini_PZL_E_2612041326_(-6-9)xtr1x1|!Mini_PZL_E_2612041333_(-9-4)xtr1y|!Mini_PZL_E_2612041339_(-9-6)xtr1y|!Mini_PZL_E_2612041341_(-7-8)xtr2x1|!Mini_PZL_E_2612041345_(-9-8)xtr2x1|!PZL_E_2612031517_(-9-9)xtr1x1|!PZL_E_2612041205_(-5-9)xtr1x1|!PZL_E_2612041210_(-9-6)xtr1y|!PZL_E_2612041215_(-9-4)xtr1y",
     "c1pzlProposes": 3,
     "c1pzlMode": "bonus",
+    "c1pzlTemps": 120,
     "c1annuler": true,
     "c2niveau": 3,
     "c2ia": 300,

@@ -38,7 +38,7 @@ const GROUPES_REGLES_ENTRAINEMENT = [
       // Saab, 2026-11-22 : « une nulle ne serait pas suffisant pour valider ? » — « On coche partout ».
       ['nulleReussie', 'Une nulle réussit le jeu, comme une victoire (décochée : un essai raté)', 'case', D_ENTRAINEMENT.serie.nulleReussie, true],
       // Saab, 2026-12-03 (moteur/entrainement-serie.js, hasardDeLEssai).
-      ['hasardDesEssais', 'Hasard de la machine à partir du 2e essai sur une variante, en % d’une bille : elle varie ses coups, la 1re partie reste sans hasard (décochée : jamais)', 'nombre', D_ENTRAINEMENT.serie.hasardDesEssais, true],
+      ['hasardDesEssais', 'Hasard de la machine à partir du 2e essai sur une variante, en % d’une bille : elle varie ses coups, la 1re partie reste sans hasard, sauf si « IA Hasard » est cochée pour la ceinture (décochée : jamais)', 'nombre', D_ENTRAINEMENT.serie.hasardDesEssais, true],
       ['joursSansJouer', 'Jours sans jouer à son grade (ou plus haut) avant de redescendre d’une ceinture, une seule fois (décochée : jamais)', 'nombre', D_ENTRAINEMENT.serie.joursAvantRegression, true],
       ['nonJoueeIgnoree', 'Une partie où le joueur n’a pas joué ne compte pas', 'case', true, true],
     ],
@@ -88,6 +88,8 @@ const GROUPES_REGLES_ENTRAINEMENT = [
         [`c${i}iaSansLimite`, 'La machine sans limite de temps', 'case', c.ia.sansLimite || undefined, true],
         [`c${i}ia`, 'Temps de la machine (min), si elle a une limite', 'minutes', c.ia.tempsInitial, false],
         [`c${i}iaElagage`, 'Élagage de la machine (décochée : aucun)', 'nombre', siDefini(c.ia.elagage), true, 10],
+        // Saab, 2026-12-20 : pour les debutants, une machine plus faible (moteur/hasard.js) ; la derniere valeur : quand on la coche.
+        [`c${i}iaHasard`, 'Hasard de la machine en Variantes, en % d’une bille : plus il est grand, plus elle est faible (décochée : aucun)', 'nombre', siDefini(c.ia.hasard), true, 50],
         [`c${i}iaReflexion`, 'Réflexion max de la machine par coup (s)', 'nombre', c.ia.reflexion, false],
         [`c${i}victoires`, 'Victoires par jeu, chacune l’aller et la revanche (décochée : celles de la série)', 'nombre', c.victoiresParJeu, true, 1],
         [`c${i}jeux`, 'Jeux à réussir pour cette ceinture : autant de variantes (ou de PZL) différentes (décochée : ceux de la série)', 'nombre', siDefini(c.jeuxParSerie), true, 2],
@@ -122,7 +124,8 @@ const REGLES_ENTRAINEMENT = GROUPES_REGLES_ENTRAINEMENT.flatMap((groupe) => grou
 const CLES_REGLES_ENTRAINEMENT = REGLES_ENTRAINEMENT.map((regle) => regle.cle);
 const REGLE_ENTRAINEMENT = Object.fromEntries(REGLES_ENTRAINEMENT.map((regle) => [regle.cle, regle]));
 const REGLES_ENTRAINEMENT_PAR_DEFAUT = Object.freeze(Object.fromEntries(REGLES_ENTRAINEMENT.filter((regle) => regle.defaut !== undefined).map((regle) => [regle.cle, regle.defaut])));
-const NOM_PROFIL_ENTRAINEMENT_INTEGRE = 'Entraînement de saab';
+// « de KAAH » (saab, 2026-12-21 : « Il faudrait changer Profil de saab en Profil de KAAH, c'est plus logique »).
+const NOM_PROFIL_ENTRAINEMENT_INTEGRE = 'Entraînement de KAAH';
 const VALEUR_MAX_REGLE = 24 * 60 * 60; // une journee, en secondes : rien n'est plus grand
 const CAMPS_D_UNE_CEINTURE = ['noir', 'blanc'];
 

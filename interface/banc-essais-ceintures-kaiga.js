@@ -25,7 +25,7 @@ async function jouerLaVarianteKaigaDuPassage(jeu, variante, candidat, grade, has
   const position = avecLaForme(FORME_GRAND_ABALONE, () => positionAvecHandicap(variante.texteBrut, campDeLIA, grade.handicap));
   const tache = { referenceNoir: campDeLIA === 'blanc', graine: depart?.graine ?? Math.floor(Math.random() * GRAINE_MAX_BANC), position };
   suivi({ partie: { position, forme: FORME_GRAND_ABALONE, essaiNoir: campDeLIA === 'noir', adversaire: `machine ${CEINTURES[jeu.ceinture].nom.toLowerCase()} (niv. ${nomDuRangKaiga(grade.niveau)})`, titre: `${CEINTURES[jeu.ceinture].nom}, ${variante.nom} (${jeu.sens})` } });
-  const partie = await jouerUnePartieKaigaDuBanc(tache, machine, candidat, { coupsAuHasard: 0, margeHasard: 0, margeHasardReference: hasard }, kaiga, controle, suivi, { depart, garder: (point) => garder({ ...point, graine: tache.graine }) });
+  const partie = await jouerUnePartieKaigaDuBanc(tache, machine, candidat, { coupsAuHasard: 0, margeHasard: 0, margeHasardReference: Math.max(grade.ia.hasard, hasard) }, kaiga, controle, suivi, { depart, garder: (point) => garder({ ...point, graine: tache.graine }) });
   if (!partie) return null;
   const reussi = partie.fin.startsWith(DEBUT_D_UNE_NULLE_DU_BANC) ? RESULTAT_NULLE : partie.fin === campDeLIA;
   return { reussi, issue: `${partie.fin} ${partie.score}, ${partie.tours} tours` };
