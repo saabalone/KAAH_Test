@@ -285,7 +285,7 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
     const selection = filtrees.filter((entree) => idsSelectionnes.has(entree.id));
     elements.supprimer.disabled = n === 0;
     elements.exporter.disabled = n === 0;
-    elements.exporter.textContent = n === 0 ? 'Exporter' : `Exporter (${n})`;
+    ecrireLeNomDuBouton(elements.exporter, n === 0 ? 'Exporter' : `Exporter (${n})`); // interface/icones-des-boutons.js
     elements.supprimer.textContent = n === 0 ? 'Supprimer la sélection' : `Supprimer la sélection ${libelleNombreEtVolume(n, volumeEnOctets(selection))}`;
     elements.caseTout.disabled = filtrees.length === 0;
     elements.caseTout.checked = filtrees.length > 0 && filtrees.every((entree) => idsSelectionnes.has(entree.id));

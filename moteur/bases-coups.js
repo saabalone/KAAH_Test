@@ -14,7 +14,8 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : ce fichier ne depend
 // d'aucun autre.
 
-const NOM_BASE_INTEGREE = 'KAA_NEXT_MOVE_REF_PS_AO_MIGS_ULA_Multi_Best_Stat_Fus.csv';
+// Depuis le 2026-12-22, avec MSB : la mort subite Belge, les parties de saab (generer-bases-coups.js).
+const NOM_BASE_INTEGREE = 'KAA_NEXT_MOVE_REF_PS_AO_MIGS_ULA_MSB_Multi_Best_Stat_Fus.csv';
 const ENTETE_BASE_NEXT_MOVE = 'full_posRef,next_move_Ref,nb_W,nb_L,nb_D';
 const NOMBRE_DE_COLONNES_BASE = 5;
 const MARQUE_BOM = '\uFEFF';

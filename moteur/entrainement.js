@@ -76,7 +76,7 @@ const TYPES_DE_PUZZLE = [
 // (Un PZL qui n'existe plus, sans ses tours : aucun type.)
 function typesDuJeu(sorte, jeu) {
   if (sorte !== 'pzl') return jeu.types ?? [];
-  if (jeu.categorie === 'Vrac') return [TYPE_VRAC.cle];
+  if (estUnPuzzleEnVrac(jeu)) return [TYPE_VRAC.cle]; // Vrac ou MSB (moteur/classement.js)
   if (!jeu.toursMaximum) return [];
   const prefixe = jeu.toursMaximum <= TOURS_AVEC_MINI.at(-1) && PREFIXE_MINI_PUZZLE.test(jeu.nom) ? 'mini' : 'pzl';
   return [`${prefixe}${Math.min(jeu.toursMaximum, TOURS_DU_PREMIER_DAN + DERNIER_DAN_PAR_LES_TOURS - PREMIER_DAN)}`];
@@ -116,7 +116,7 @@ const estPuzzleDouteux = (puzzle) => PUZZLES_DOUTEUX.includes(puzzle.nom);
 // Les PZL qu'on peut proposer sans les avoir choisis un a un : pas les douteux ni ceux en « Vrac » (moteur/classement.js), et, avec
 // `uniqueSeulement`, ceux a une seule solution au premier coup.
 function puzzlesProposables(puzzles, uniqueSeulement, comptes = {}) {
-  return puzzles.filter((puzzle) => !estPuzzleDouteux(puzzle) && puzzle.categorie !== 'Vrac' && (!uniqueSeulement || solutionsDuPuzzle(puzzle, comptes) === 1));
+  return puzzles.filter((puzzle) => !estPuzzleDouteux(puzzle) && !estUnPuzzleEnVrac(puzzle) && (!uniqueSeulement || solutionsDuPuzzle(puzzle, comptes) === 1));
 }
 
 // Les PZL qu'un grade propose de lui-meme : les proposables de ses tours (puzzlesDuGrade).

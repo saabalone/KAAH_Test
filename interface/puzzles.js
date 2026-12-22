@@ -126,7 +126,7 @@ function demarrerSelectionPuzzles(elements, puzzles, surChargement, surPrevisual
     const vus = lireLesJeuxVus();
     // Les rubriques des ceintures, Mini ou non et ses tours (saab, 2026-12-04 : « Tu peux mettre aussi les rubriques dans la boîte
     // PZL » ; moteur/entrainement.js, TYPES_DE_PUZZLE) ; ceux en « Vrac », entre eux, se rangent aussi par leurs tours.
-    const entreVrac = filtre.cle() === 'Vrac';
+    const entreVrac = CATEGORIES_A_PART.includes(filtre.cle());
     const duFiltre = filtrerPuzzles(duPlateau(puzzles, plateau.nom()), filtre.cle());
     // « My » : une rubrique par import (saab, 2026-12-04 : « classe les par import »), et les tours dans chacune.
     const imports = filtre.cle() === 'my' ? rubriquesDesImports(duFiltre.map((puzzle) => puzzle.entree)) : null;

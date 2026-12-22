@@ -360,7 +360,8 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
     }
     // L'ajout So (moteur/solveur-en-fin.js) : en partie, quand la derniere bille adverse est piegee, le solveur d'abord ; rien de lui
     // (pas de gain dans ses tours, ou trop long) : KAI++ cherche, comme avant.
-    const toursDuSolveur = genre === 'jeu' && !aide ? toursDuSolveurEnFin(machine, etat) : 0;
+    // Reflechir (une suggestion) : le solveur des la derniere bille adverse, piegee ou non (moteur/solveur-en-fin.js).
+    const toursDuSolveur = aide ? 0 : genre === 'jeu' ? toursDuSolveurEnFin(machine, etat) : genre === 'suggestion' ? toursDuSolveurPourReflechir(machine, etat) : 0;
     if (toursDuSolveur > 0) {
       demanderAuSolveurEnFin(etat, toursDuSolveur).then((trouve) => {
         if (!positionInchangee(etat, genre)) return finir();

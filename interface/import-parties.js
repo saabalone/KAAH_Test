@@ -67,7 +67,7 @@ function demarrerImportDesParties(elements, apresImport) {
   function actualiserLeBouton() {
     const cochees = casesLibres().filter((coche) => coche.checked).length;
     elements.importer.disabled = cochees === 0;
-    elements.importer.textContent = `Importer ${cochees}`;
+    ecrireLeNomDuBouton(elements.importer, `Importer ${cochees}`); // interface/icones-des-boutons.js
     elements.toutCocher.checked = cochees > 0 && cochees === casesLibres().length;
     elements.toutCocher.disabled = casesLibres().length === 0;
   }

@@ -20,6 +20,7 @@ const ACCES_AU_DOSSIER = { mode: 'readwrite' };
 const dossierPossible = () => Boolean(window.showDirectoryPicker);
 let dossierDesExports; // undefined : pas encore relu ; null : aucun
 let poserLaQuestionDuDossier = async () => false; // demarrerDossierDesExports
+let montrerLeDossierDesExports = () => {}; // demarrerDossierDesExports : partout ou il est ecrit
 let suiteDesExports = Promise.resolve(); // un export apres l'autre : une seule question pour dix parties
 
 function operationSurDossier(mode, action) {
@@ -55,6 +56,7 @@ async function retenirLeDossierDesExports(dossier) {
   } catch (erreur) {
     console.error('Dossier des exports pas retenu :', erreur);
   }
+  montrerLeDossierDesExports();
 }
 
 function telechargementsChoisis() {
@@ -143,20 +145,27 @@ async function rangerUnExport(fichier) {
   return true;
 }
 
-// `question` : la boite du premier export ; `reglages` : { rubrique, etat, nom, choisir, telechargements }.
-function demarrerDossierDesExports(question, reglages) {
-  const afficher = async () => {
+// `question` : la boite du premier export ; `reglages` : { etat, nom, choisir, telechargements } ; `lignes` : les memes, dans les
+// boites qui exportent (interface/dossier-exports-lignes.js).
+function demarrerDossierDesExports(question, reglages, lignes) {
+  const places = [reglages, ...lignes];
+  montrerLeDossierDesExports = async () => {
     const dossier = await lireLeDossierDesExports();
-    reglages.etat.textContent = !dossierPossible()
+    const etat = !dossierPossible()
       ? 'Ce navigateur ne permet pas de choisir un dossier (Chrome et Edge le permettent) : tout va dans les Téléchargements.'
       : dossier ? 'Les fichiers exportés vont dans le dossier :' : 'Les fichiers exportés vont dans les Téléchargements.';
-    reglages.nom.textContent = dossier ? cheminDesExports(dossier.name) : '';
-    reglages.choisir.hidden = !dossierPossible();
-    reglages.telechargements.hidden = !dossier;
+    for (const place of places) {
+      place.etat.textContent = etat;
+      place.nom.textContent = dossier ? cheminDesExports(dossier.name) : '';
+      place.choisir.hidden = !dossierPossible();
+      place.telechargements.hidden = !dossier;
+    }
   };
-  reglages.rubrique.addEventListener('toggle', afficher);
-  reglages.choisir.addEventListener('click', () => choisirLeDossierDesExports().then(afficher));
-  reglages.telechargements.addEventListener('click', () => retenirLeDossierDesExports(null).then(afficher));
+  for (const { choisir, telechargements } of places) {
+    choisir.addEventListener('click', choisirLeDossierDesExports);
+    telechargements.addEventListener('click', () => retenirLeDossierDesExports(null));
+  }
+  montrerLeDossierDesExports();
 
   // Fermee sans choisir (Echap, un clic a cote, « Ne rien exporter », ou la fenetre du navigateur refermee) : faux, rien n'est exporte
   // (saab, 2026-12-18 : « je voulais juste voir sans rien exporter »), et la question reviendra au prochain export.

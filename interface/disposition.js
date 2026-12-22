@@ -3,11 +3,11 @@
 // navigation n'apparaitront qu'avec les tableaux, entre Annuler et Tableau »).
 // Annuler est toujours visible : sous le plateau sur telephone (la ou le
 // pouce arrive — regle CLAUDE.md), sous le panneau Sequence sur ordinateur,
-// au milieu du plateau en face-a-face. La barre vit DANS le panneau Sequence/
-// Commentaires, en haut, sur telephone (Annuler est au-dessus du panneau), et
-// en bas en face-a-face — fermer le panneau la cache avec lui ; sur ordinateur,
-// dans la colonne des tableaux, toujours visible (saab, 2026-10-06 :
-// interface/navigation-colonne.js). Un seul jeu de boutons et d'ecouteurs de
+// au milieu du plateau en face-a-face. La barre vit dans la
+// colonne des tableaux, toujours visible : tout en haut sur telephone, juste sous
+// le plateau (saab, 2026-12-21) ; sur ordinateur, a la place choisie (saab,
+// 2026-10-06 : interface/navigation-colonne.js). En face-a-face, au bas du panneau
+// Sequence : fermer le panneau la cache avec lui. Un seul jeu de boutons et d'ecouteurs de
 // clic (voir interface/saisie.js, elementsNavigation) : `appendChild` sur
 // un element existant le DEPLACE (il ne le duplique pas) et garde ses
 // ecouteurs de clic intacts, contrairement a une reconstruction par
@@ -79,7 +79,7 @@ function demarrerDispositionNavigation(navigation, barreAnnuler, colonnePrincipa
   // saab, 2026-10-06 : une seule barre, « ca fait doublon ») : celle de
   // Reflexion IA n'y sert plus (styles.css la cache). En face-a-face, comme
   // avant : la barre au bas de la Sequence, celle de Reflexion IA dans la
-  // colonne. Sur telephone, celle de Reflexion IA juste sous elle, visible meme repliee.
+  // colonne. Sur telephone non plus, celle de Reflexion IA ne sert plus (saab, 2026-12-21).
   const navigationReflexion = reflexionIA.querySelector('.navigation-reflexion-ia');
   function placer() {
     if (SEUIL_ORDINATEUR.matches) {
@@ -136,7 +136,9 @@ function demarrerDispositionNavigation(navigation, barreAnnuler, colonnePrincipa
       reflexionIA.after(navigationReflexion);
       colonnePrincipale.appendChild(barreAnnuler);
       barreAnnuler.after(messageDemarrage);
-      arbrePanneau.prepend(navigation);
+      // Sous le plateau, au-dessus des tableaux : la aussi quand aucun n'est ouvert (saab, 2026-12-21 : « remets la, je ne vois
+      // pourquoi la cacher »).
+      colonneDroite.prepend(navigation);
       // Symetrique du nettoyage ci-dessus : une hauteur choisie a la main
       // sur ORDINATEUR (interface/sequence.js, activerRedimensionnementHauteur)
       // n'a pas plus de sens en portrait, ou c'est le flex-grow
@@ -175,6 +177,8 @@ function demarrerExtensionColonneGauche(bouton, colonne) {
     'pointerdown',
     (evenement) => {
       if (colonne.contains(evenement.target) || evenement.target.closest?.('dialog')) return;
+      // Le ☰ du bandeau (interface/icones-actives.js) : son clic, juste apres, rouvrirait ce que cet appui ferme (saab, 2026-12-21).
+      if (evenement.target.closest?.(`[data-bouton-cite="${bouton.id}"]`)) return;
       colonne.classList.remove('colonne-gauche-etendue');
     },
     true

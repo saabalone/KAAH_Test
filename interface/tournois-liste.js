@@ -98,7 +98,7 @@ function demarrerListeDesTournois(elements, tournoiSuisse, demanderConfirmation)
     const lignes = trierLesLignes(tournois.map(ligneDuTournoi), colonne, sens);
     affiches = lignes.map((ligne) => tournois.find((tournoi) => cleDuTournoi(tournoi) === ligne.cle));
     elements.exporter.disabled = !affiches.length;
-    elements.exporter.textContent = `Exporter (${affiches.length})`;
+    ecrireLeNomDuBouton(elements.exporter, `Exporter (${affiches.length})`); // interface/icones-des-boutons.js
     const entetes = COLONNES_DES_TOURNOIS.map(([cle, titre]) => `<th class="tri-tournois" data-colonne="${cle}">${titre}${cle === colonne ? `<span> ${sens > 0 ? '▲' : '▼'}</span>` : ''}</th>`);
     const enCours = tournoiSuisse.cleEnCours();
     const corps = lignes.map((ligne) => {

@@ -105,13 +105,11 @@ function coupCoherentAvecLePlateau(coup, plateau, joueurAuTrait) {
   // legal, cliquer dessus ne ferait rien du tout.
   if (camp !== joueurAuTrait) return false;
 
-  // Filtre 2 : broadside sur la meme colonne, a plus d'une case d'ecart. Celui de KAAWA, garde a l'Abalone pour lui
-  // ressembler ; il tait pourtant des coups legaux, un groupe qui avance le long de sa rangee (« a1a3 » depuis la Marguerite
-  // Belge). Pas au Grand Abalone, que KAAWA ne connait pas : la plupart de ses premiers coups le sont (« f11f8 », « b1b4 »).
-  if (formeDuPlateau() === FORME_ABALONE && depart[0] === arrivee[0]) {
-    const ecart = Math.abs(Number(depart.slice(1)) - Number(arrivee.slice(1)));
-    if (ecart > 1 && plateau[arrivee]?.couleur !== camp) return false;
-  }
+  // Filtre 2 : le coup doit etre JOUABLE ici (saab, 2026-12-22 : « je ne comprends pas pourquoi ce filtre si un coup est jouable? »).
+  // Il remplace celui de KAAWA (meme lettre a plus d'une case : les deux bouts du meme camp), qui taisait des coups legaux, une
+  // poussee le long de sa rangee (« g4g7 » contre g7 g8), et laissait passer des coups injouables. A l'Abalone ; pas au Grand
+  // Abalone, que KAAWA ne connait pas, et dont le livre a son propre chemin.
+  if (formeDuPlateau() === FORME_ABALONE && !lireCoupNacre(couleursDuPlateau(plateau), joueurAuTrait, coup)) return false;
 
   return true;
 }
@@ -125,17 +123,27 @@ function coupCoherentAvecLePlateau(coup, plateau, joueurAuTrait) {
 // Renvoie toujours un tableau, jamais une erreur : une position absente de
 // la base, ou un texte illisible, donnent simplement [] — comme
 // obtenir_conseil, qui attrape lui-meme toute exception.
+// Saab, 2026-12-22 (« oui change, KAAWA n'est pas important ») : les resultats d'une base sont DANS LE SENS DE SA CLE — victoires du
+// camp ecrit en premier dans la position de reference, defaites de l'autre. Une position et la meme couleurs echangees ont la meme
+// cle (moteur/permutations.js) : quand la canonisation echange les camps, Gagne et Perdu s'echangent. KAAWA rangeait les victoires
+// de Noir de la vraie partie, que la cle ne dit pas : la meme position vue des deux couleurs melangeait ses resultats.
+// Le meme echange sert dans les deux sens : de la vraie position vers la cle, et retour.
+function resultatsDansLeSensDeLaCle({ victoires, defaites }, campsInverses) {
+  return campsInverses ? { victoires: defaites, defaites: victoires } : { victoires, defaites };
+}
+
 function obtenirConseils(base, texteBrutPosition, joueurAuTrait) {
   try {
     const etat = lirePosition(texteBrutPosition);
-    const { positionReference, indexPermutation } = positionCanonique(texteBrutPosition);
+    const { positionReference, indexPermutation, campsInverses } = positionCanonique(texteBrutPosition);
     const entrees = base.get(positionReference) ?? [];
 
     const conseils = [];
     for (const entree of entrees) {
       const coup = permuterCoupNacreInverse(entree.coup, indexPermutation);
       if (!coupCoherentAvecLePlateau(coup, etat.plateau, joueurAuTrait)) continue;
-      conseils.push({ coup, victoires: entree.victoires, defaites: entree.defaites, nulles: entree.nulles });
+      // La base dans le sens de sa cle (voir resultatsDansLeSensDeLaCle) : ramenee aux victoires de Noir de CETTE position.
+      conseils.push({ coup, ...resultatsDansLeSensDeLaCle(entree, campsInverses), nulles: entree.nulles });
     }
 
     conseils.sort((a, b) => b.victoires - a.victoires);

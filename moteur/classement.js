@@ -50,8 +50,12 @@ const CATEGORIES_PUZZLES = [
   { cle: 'PZL_H', libelle: 'Hard' },
   // Recoltes en nombre, en plus de ceux choisis pour les ceintures (saab, 2026-12-04 : « remplacer les 'A trier' par 'Vrac' »).
   { cle: 'Vrac', libelle: 'Vrac', cacheeSiVide: true },
+  // Ceux de la mort subite Belge, tires des parties de saab (saab, 2026-12-22 : « mets les à part car c'est des MSB »).
+  { cle: 'MSB', libelle: 'MSB', cacheeSiVide: true },
 ];
-const estUnPuzzleEnVrac = (puzzle) => puzzle.categorie === 'Vrac';
+// A part : apres les autres dans Tous, et les ceintures ne les proposent pas (moteur/entrainement.js).
+const CATEGORIES_A_PART = ['Vrac', 'MSB'];
+const estUnPuzzleEnVrac = (puzzle) => CATEGORIES_A_PART.includes(puzzle.categorie);
 
 // Les variantes de la categorie `cle`. « handi » : handi_score OU handi_bille (KAAWA,
 // populate_handi_variants). Une variante a plusieurs types apparait dans chacun.
@@ -65,10 +69,10 @@ function filtrerVariantes(variantes, cle) {
 
 const estUnMiniPuzzle = (puzzle) => String(puzzle.categorie ?? '').startsWith('Mini');
 function filtrerPuzzles(puzzles, cle) {
-  // Tous : les Mini-PZL d'abord, ceux en vrac en dernier, chacun gardant son ordre.
+  // Tous : les Mini-PZL d'abord, ceux a part en dernier (Vrac, puis MSB), chacun gardant son ordre.
   if (cle === 'tous') {
     const choisis = puzzles.filter((puzzle) => !estUnPuzzleEnVrac(puzzle));
-    return [...choisis.filter(estUnMiniPuzzle), ...choisis.filter((puzzle) => !estUnMiniPuzzle(puzzle)), ...puzzles.filter(estUnPuzzleEnVrac)];
+    return [...choisis.filter(estUnMiniPuzzle), ...choisis.filter((puzzle) => !estUnMiniPuzzle(puzzle)), ...CATEGORIES_A_PART.flatMap((cle) => puzzles.filter((puzzle) => puzzle.categorie === cle))];
   }
   if (cle === 'my') return puzzles.filter((puzzle) => puzzle.my);
   return puzzles.filter((puzzle) => puzzle.categorie === cle);

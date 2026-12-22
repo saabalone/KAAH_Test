@@ -8,8 +8,9 @@
 const STOCKAGE_INDISPONIBLE = "Impossible d'enregistrer (stockage du navigateur indisponible).";
 
 const CLE_MENAGE_FAIT = 'kaah-doublons-my-ranges';
-// A changer quand des PZL que des joueurs ont dans My entrent dans KAAH (2026-12-05 : les 23 ramenes a 1 solution).
-const DERNIER_MENAGE = '2026-12-05';
+// A changer quand des PZL que des joueurs ont dans My entrent dans KAAH (2026-12-05 : les 23 ramenes a 1 solution ; 2026-12-22 : les
+// 86 de la mort subite Belge).
+const DERNIER_MENAGE = '2026-12-22';
 
 // Renvoie combien sont partis, ou null si le navigateur refuse : la corbeille d'abord, rien ne se perd.
 function mettreLesDoublonsALaCorbeille(duJeu) {

@@ -365,6 +365,12 @@ button,
   transform: scale(0.72);
 }
 
+/* Dans un bouton d'une boite (interface/icones-des-boutons.js) : sur la couleur du bouton, et sans le faire grandir. */
+button > .dessin-icone {
+  height: 24px;
+  background: none;
+}
+
 /* La couleur qu'une icone a par defaut dans la colonne, aussi hors d'elle (saab : « mettre en vert
    l'icone hamberger comme il est dans l'appli » ; « FàF aussi, tous ceux qui ont des couleurs par défaut
    doivent l'avoir dans Aide ») : le vert de ☰ (#bouton-etendre-colonne, sans dessin a copier : son
@@ -1254,6 +1260,25 @@ button,
   margin: 4px 0;
 }
 
+/* Le dossier des exports dans les boites qui exportent (interface/dossier-exports-lignes.js) : sur une ligne si elle tient. */
+.ligne-dossier-exports:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 4px 0;
+}
+.ligne-dossier-exports .bouton-dialogue {
+  min-height: var(--hauteur-ligne-liste);
+  margin-top: 0;
+  padding: 0 8px;
+}
+/* Variantes et Puzzles : seulement avec leur bouton Exporter My. */
+#dialogue-variantes:has(#bouton-exporter-variantes-my[hidden]) .ligne-dossier-exports,
+#dialogue-puzzles:has(#bouton-exporter-puzzles-my[hidden]) .ligne-dossier-exports {
+  display: none;
+}
+
 .barre-parties .bouton-dialogue {
   min-height: var(--hauteur-commande);
   margin-top: 0;
@@ -1491,6 +1516,14 @@ button,
   display: inline-block;
   width: 12px;
   text-indent: 0;
+}
+
+/* Ses icones et leurs noms se touchent (interface/icones-actives.js). */
+.message-demarrage :is([data-icone], [data-copie-de], [data-bouton-cite]) {
+  cursor: pointer;
+}
+.message-demarrage [data-icone] {
+  text-decoration: underline;
 }
 
 /* L'appui long des telephones (interface/infobulle-tactile.js) : orange, pour trancher sur le vert du bandeau. */
@@ -2363,15 +2396,19 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
     /* Un tableau ouvert (Sequence, Conseils, but d'un PZL...) : la colonne passe a DROITE du plateau, comme dans une fenetre
        plus large. Dessous, il ne lui restait que quelques pixels (saab, 2026-12-19 : « sur PC fenêtre réduite je ne vois pas
        la colonne de droite »). Aucun ouvert : le plateau garde toute la largeur. */
-    body:not(.face-a-face):has(#colonne-droite > div[id]:not([hidden]), #reflexion-ia[open]) {
+    body:not(.face-a-face):has(#colonne-droite > div[id]:not([hidden], #navigation), #reflexion-ia[open]) {
       grid-template-columns: 44px minmax(0, 1fr) clamp(176px, 34vw, 240px);
       grid-template-areas: 'boutons plateau panneaux';
       grid-template-rows: minmax(0, 1fr);
     }
 
-    /* Une seule barre dans cette colonne etroite : celle de Reflexion IA, juste au-dessus, fait deja la meme chose. */
-    body:not(.face-a-face) #reflexion-ia:not([hidden]) ~ #arbre-panneau > #navigation {
-      display: none;
+    /* Les tableaux a droite ont toute la hauteur : la barre peut prendre 2 lignes, avec de plus grands boutons. */
+    body:not(.face-a-face):has(#colonne-droite > div[id]:not([hidden], #navigation), #reflexion-ia[open]) #colonne-droite > #navigation {
+      flex-wrap: wrap;
+    }
+    body:not(.face-a-face):has(#colonne-droite > div[id]:not([hidden], #navigation), #reflexion-ia[open]) #colonne-droite > #navigation button {
+      flex: 0 0 auto;
+      min-width: 36px;
     }
   }
 
@@ -2863,14 +2900,19 @@ body > #navigation {
 }
 
 @media (max-width: 699px) {
+  /* Les 7 boutons sur une seule ligne (saab, 2026-12-21 : « sinon on perd de la hauteur pour les tableaux ») : ils se
+     partagent la largeur. Seulement quand les tableaux sont SOUS le plateau (2 colonnes) ; a droite, 2 lignes vont bien. */
+  #navigation {
+    flex-wrap: nowrap;
+  }
   #navigation button {
-    min-width: 44px; /* regle des 44 px, CLAUDE.md : precision du doigt, pas de la souris */
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 60px;
+    padding: 0;
     /* DEROGATION ASSUMEE a la regle des 44px de CLAUDE.md, et seulement sur
        la HAUTEUR : saab l'a demandee explicitement ("penser a reduire la
-       hauteur des btn de la barre de Navigation"). La largeur reste a 44px,
-       et c'est elle qui compte le plus ici — les six boutons sont cote a
-       cote sur une seule rangee, un doigt rate un voisin bien plus
-       facilement qu'il ne rate la rangee entiere. A remonter a 44 si saab
+       hauteur des btn de la barre de Navigation"). A remonter a 44 si saab
        trouve la barre moins confortable a l'usage. */
     min-height: 38px;
     /* Police reduite (16 -> 13px, saab : "essaye de reduire la largeur
@@ -2964,6 +3006,9 @@ body > #navigation {
 
 #historique-navigation button {
   flex: 1 1 0;
+  min-width: 0;
+  padding: 0 2px;
+  white-space: nowrap;
   min-height: 30px;
   background: #3a3a3a;
   color: #e4e4e4;
@@ -2976,6 +3021,50 @@ body > #navigation {
 #historique-navigation button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* Les petites icones des tableaux dont l'icone n'est pas dans la colonne (interface/autres-tableaux.js). */
+.autres-tableaux {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+h2 > .autres-tableaux {
+  margin-left: 8px;
+}
+
+.autres-tableaux .bouton-autre-tableau,
+#historique-navigation .bouton-autre-tableau {
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: var(--hauteur-commande);
+  padding: 0 1px;
+  background: #3a3a3a;
+  border: 1px solid #5a5a5a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* A part, et d'une seule classe : « seulement-version-de-travail » doit l'emporter. */
+.bouton-autre-tableau {
+  display: inline-flex;
+}
+
+.bouton-autre-tableau[hidden] {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .autres-tableaux .banc-ordinateur {
+    display: none;
+  }
+}
+
+#colonne-droite .bouton-autre-tableau.bouton-actif {
+  background: #cc6a00;
 }
 
 #arbre-entete {
@@ -3653,14 +3742,14 @@ body > #navigation {
 .bouton-inverser-camps-noir { fill: #000000; }
 .bouton-inverser-camps-blanc { fill: #ffffff; }
 
-/* Ni puzzle, ni Entrainement, ni correspondance (index.html). */
-body.sans-inversion-des-camps .bouton-inverser-camps {
+/* Ni puzzle, ni Entrainement, ni correspondance (index.html). Sur le plateau seulement : son dessin dans l'Aide restait vide (saab, 2026-12-21). */
+body.sans-inversion-des-camps #plateau .bouton-inverser-camps {
   display: none;
 }
 
 /* Partie de tournoi (saab, 2026-12-11 : « penser à griser les 2 btn d'inversion ») : ses noms et couleurs vont au tournoi. */
-body.mode-tournoi .bouton-tourner-plateau,
-body.mode-tournoi .bouton-inverser-camps {
+body.mode-tournoi #plateau .bouton-tourner-plateau,
+body.mode-tournoi #plateau .bouton-inverser-camps {
   opacity: 0.35;
   cursor: default;
 }
@@ -6008,8 +6097,6 @@ svg.dessin-aire {
   display: none;
 }
 
-/* Repliee, Reflexion IA ne cache sa barre que sur ordinateur : sur telephone, c'est la seule barre a portee quand la
-   Sequence est fermee (saab, 2026-12-07 ; interface/disposition.js). */
 @media (min-width: 700px) {
   #reflexion-ia:not([open]) ~ .navigation-reflexion-ia {
     display: none;
@@ -6030,6 +6117,7 @@ svg.dessin-aire {
   display: none;
 }
 
+/* Sur 2 lignes si la colonne est etroite : elle a toute la hauteur (saab, 2026-12-21 : « ce n'est pas grave en 2 lignes »). */
 #colonne-droite > #navigation {
   justify-content: flex-start;
   gap: 4px;
@@ -6061,6 +6149,27 @@ svg.dessin-aire {
 
 #colonne-droite > #navigation #nav-monter {
   margin-left: auto;
+}
+
+/* Sur telephone, juste sous le plateau, avant tous les tableaux, sur une ligne ; ni ▲ ni ▼. Celle de Reflexion IA ferait doublon. */
+@media (max-width: 699px) {
+  #colonne-droite > #navigation {
+    order: -3;
+    flex-wrap: nowrap;
+    justify-content: center;
+    margin: 0;
+    padding: 4px;
+    background: #1a1a1a;
+  }
+  #colonne-droite > #navigation button {
+    min-width: 0;
+    min-height: 38px;
+    font-size: 13px;
+  }
+  #colonne-droite > #navigation .bouton-place-navigation,
+  .navigation-reflexion-ia {
+    display: none;
+  }
 }
 
 /* − et + du temps de reflexion d'une machine (saab, 2026-10-07 ;
@@ -6832,6 +6941,8 @@ body:not(.version-locale) .bouton-version-locale { display: none; }
 .tableau-ceintures-jeux [data-coller-grade] { display: none; }
 .tableau-ceintures-jeux.colonne-copiee [data-coller-grade], .colonne-copiee [data-coller-grade] { display: inline-block; }
 .dialogue-ceintures-jeux { position: relative; }
+.explications-ceintures-jeux { margin: 4px 0; }
+.explications-ceintures-jeux summary { cursor: pointer; }
 .image-ceintures-jeux { position: absolute; right: 26px; bottom: 26px; z-index: 8; width: 210px; padding: 4px; background: #1a1a1a; border: 2px solid #cc6a00; border-radius: 8px; cursor: pointer; text-align: center; }
 .image-ceintures-jeux[hidden] { display: none; }
 .image-ceintures-jeux svg { width: 200px; height: 200px; }
@@ -7197,6 +7308,10 @@ body:not(.version-de-travail) .seulement-version-de-travail { display: none; }
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+}
+
+.entete-conseils h2 {
+  margin-right: auto;
 }
 
 .entete-conseils .bouton-dialogue {

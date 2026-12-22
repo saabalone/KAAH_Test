@@ -19,6 +19,9 @@ const ENTETE_DES_BASES_DE_COUPS = 'full_posRef,next_move_Ref,nb_W,nb_L,nb_D';
 // Les fins de ligne des CSV de KAAWA : moteur/stats-symetriques.js decoupe sur elles.
 const FIN_DE_LIGNE_DES_BASES = '\r\n';
 const RESULTATS_DES_PARTIES = { N: 'victoires', B: 'defaites', '=': 'nulles' };
+// « - » : SANS FIN PROUVEE (saab, 2026-12-22, la mort subite Belge) — le coup qui aurait evite une faute, sans resultat sur ;
+// seul le dernier coup de la ligne entre, a 0-0-0, que Conseils montre en gris.
+const SANS_FIN_PROUVEE = '-';
 const EJECTIONS_DE_LA_VICTOIRE = 6;
 
 const memeDirection = (a, b) => a.q === b.q && a.r === b.r;
@@ -71,14 +74,15 @@ const lireCoupNacreDeLaPartie = (etat, texte) => lireCoupNacre(couleursDuPlateau
 
 // Une ligne d'un fichier de parties (donnees/parties) : « position <tab> N|B|=|? <tab> coups ».
 function lirePartieDeBase(ligne) {
-  const [depart = '', resultat = '', coups = ''] = ligne.trim().split('\t');
-  return { depart, resultat, coups: coups.split(' ').filter(Boolean) };
+  const [depart = '', resultat = '', coups = '', trait = ''] = ligne.trim().split('\t');
+  // 4e colonne « B » : Blanc au trait au depart (la source MSB, generer-bases-coups.js) ; sans elle, Noir, comme toujours.
+  return { depart, resultat, coups: coups.split(' ').filter(Boolean), trait: trait === 'B' ? 'blanc' : 'noir' };
 }
 
 // Les positions et les coups d'une partie, jusqu'au premier coup illisible ou a la fin. `lireCoup(etat, texte)` : comme
 // AbaPro (lireCoupAbaPro), ou en Nacre (lireCoupNacreDeLaPartie).
 function rejouerLaPartie(partie, lireCoup) {
-  let etat = lirePosition(partie.depart);
+  let etat = { ...lirePosition(partie.depart), joueurAuTrait: partie.trait ?? 'noir' };
   const joues = [];
   for (const texte of partie.coups) {
     if (etat.vainqueur) break;
@@ -97,6 +101,7 @@ function resultatRejoue(fin) {
   return null;
 }
 
+const CHAMP_DANS_L_AUTRE_SENS = { victoires: 'defaites', defaites: 'victoires' };
 const cleDeLaBase = (position, coup) => `${position},${coup}`;
 
 function compterDansLaBase(stats, position, coup, champ, nombre = 1) {
@@ -112,17 +117,29 @@ function compterDansLaBase(stats, position, coup, champ, nombre = 1) {
 // partie « ? » sans 6e bille ejectee ne range rien. Ses coups notes comme AbaPro, sauf `lireCoup` (rejouerLaPartie).
 function ajouterPartieALaBase(stats, partie, lireCoup = lireCoupAbaPro) {
   const { joues, fin, illisible } = rejouerLaPartie(partie, lireCoup);
+  if (partie.resultat === SANS_FIN_PROUVEE) return rangerSansFinProuvee(stats, joues, illisible);
   const resultat = partie.resultat === '?' ? resultatRejoue(fin) : partie.resultat;
   const champ = RESULTATS_DES_PARTIES[resultat];
   if (!champ) return { coups: 0, illisible, cles: [] };
   const cles = joues.map(({ etat, coup }) => {
-    const { positionReference, indexPermutation } = positionCanonique(ecrirePosition(etat));
+    const { positionReference, indexPermutation, campsInverses } = positionCanonique(ecrirePosition(etat));
     const texte = ecrireCoupNacreSansAmbiguite(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, coup);
     const coupReference = permuterCoupNacre(texte, indexPermutation);
-    compterDansLaBase(stats, positionReference, coupReference, champ);
+    // Dans le sens de la cle (moteur/next-move.js, resultatsDansLeSensDeLaCle).
+    compterDansLaBase(stats, positionReference, coupReference, campsInverses ? CHAMP_DANS_L_AUTRE_SENS[champ] ?? champ : champ);
     return { cle: cleDeLaBase(positionReference, coupReference), camp: etat.joueurAuTrait };
   });
   return { coups: joues.length, illisible, cles };
+}
+
+// Le dernier coup d'une ligne « - », a 0-0-0 : sans resultat, il ne change rien a un coup deja connu.
+function rangerSansFinProuvee(stats, joues, illisible) {
+  if (illisible || joues.length === 0) return { coups: 0, illisible, cles: [] };
+  const { etat, coup } = joues[joues.length - 1];
+  const { positionReference, indexPermutation } = positionCanonique(ecrirePosition(etat));
+  const coupReference = permuterCoupNacre(ecrireCoupNacreSansAmbiguite(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, coup), indexPermutation);
+  compterDansLaBase(stats, positionReference, coupReference, 'victoires', 0);
+  return { coups: 1, illisible, cles: [] };
 }
 
 // Ajoute a `stats` les lignes d'une base de coups deja faite (le CSV de KAAWA, par exemple).
@@ -151,8 +168,9 @@ function statsEnCsv(stats) {
 const PARTIES_D_UN_COUP_REPETE = 2;
 const partiesDuCoup = ({ victoires, defaites, nulles }) => victoires + defaites + nulles;
 
-function selectionMulti(stats, clesDesParties) {
-  const gardees = new Set([...stats].filter(([, ligne]) => partiesDuCoup(ligne) >= PARTIES_D_UN_COUP_REPETE).map(([cle]) => cle));
+// `toujours` : les cles gardees quoi qu'il arrive (saab, 2026-12-22 : « le nb de parties >1 sera une exception pour MSB »).
+function selectionMulti(stats, clesDesParties, toujours = new Set()) {
+  const gardees = new Set([...stats].filter(([cle, ligne]) => toujours.has(cle) || partiesDuCoup(ligne) >= PARTIES_D_UN_COUP_REPETE).map(([cle]) => cle));
   for (const cles of clesDesParties) {
     const campsTrouves = new Set();
     for (const { cle, camp } of cles) {

@@ -26,6 +26,16 @@ function toursDuSolveurEnFin(reglage, etat) {
   return billesBloquees(couleursDuPlateau(etat.plateau), adverse) > 0 ? tours : 0;
 }
 
+// Reflechir dans Conseils (saab, 2026-12-22 : « pourquoi pas a chaque fois? ») : KAI++ voit un gain une fois, pas l'autre (son temps,
+// son elagage) ; le solveur, lui, n'elague rien. Il est donc demande des que l'adversaire n'a plus qu'une bille a perdre, piegee ou
+// non, avec les tours de So, sinon TOURS_DU_SOLVEUR_EN_FIN_PROPOSES (moteur/ia-ajouts.js).
+function toursDuSolveurPourReflechir(reglage, etat) {
+  const adverse = couleurAdverse(etat.joueurAuTrait);
+  const perdues = adverse === 'noir' ? etat.billesEjecteesNoires : etat.billesEjecteesBlanches;
+  if (perdues < BILLES_PERDUES_AVANT_LA_DERNIERE) return 0;
+  return reglage.poids.solveurEnFin > 0 ? reglage.poids.solveurEnFin : TOURS_DU_SOLVEUR_EN_FIN_PROPOSES;
+}
+
 // Le solveur fait toujours jouer Noir en premier (solveur/kaah-solveur.cpp, kaah_sequence) : Blanc au trait, on lui pose la meme
 // position, les deux camps echanges (chaque moitie de la position garde ses cases et ses billes ejectees, elles changent de camp).
 const positionCampsEchanges = (position) => {
