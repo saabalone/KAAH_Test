@@ -42,20 +42,20 @@ async function editerUneListeDeReglage(bouton, ouvrirListe, lectureSeule) {
 
 // Les listes de jeux (`sorte` : 'variantes' ou 'pzl') de toutes les ceintures, en un
 // tableau (`ouvrirCeinturesJeux`) : celles qu'il change se reportent ici (cochees d'office).
-// Renvoie (promesse) si l'une a change.
+// Renvoie (promesse) { change, choix } : si l'une a change, et le jeu touche pour le jouer ({ nom, grade }, ou null).
 async function editerLesJeuxDesCeinturesDuTableau(conteneur, sorte, ouvrirCeinturesJeux, lectureSeule) {
   const cellules = CEINTURES.map((_, grade) => conteneur.querySelector(`[data-ligne="c${grade}${sorte}"]`));
   const actuelles = cellules.map((cellule) => (cellule.querySelector('[data-coche]').checked ? cellule.querySelector('[data-valeur]').value : undefined));
   const { regles } = lireLesChampsDesReglages(conteneur);
   const jeuxParSerie = CEINTURES.map((_, grade) => regles[`c${grade}jeux`] ?? regles.jeuxParSerie ?? 1);
-  const nouvelles = await ouvrirCeinturesJeux?.(sorte, actuelles, jeuxParSerie, lectureSeule);
-  if (lectureSeule || !nouvelles) return false;
+  const { nouvelles, choix } = await ouvrirCeinturesJeux(sorte, actuelles, jeuxParSerie, lectureSeule);
+  if (lectureSeule || !nouvelles) return { change: false, choix };
   nouvelles.forEach((nouvelle, grade) => {
     if (nouvelle === undefined) return;
     cellules[grade].querySelector('[data-valeur]').value = nouvelle;
     cellules[grade].querySelector('[data-coche]').checked = true;
   });
-  return true;
+  return { change: true, choix };
 }
 
 // Le sens du tableau des grades, retenu sur l'appareil (saab, 2026-10-11 : « mettre par

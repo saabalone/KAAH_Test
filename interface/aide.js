@@ -53,10 +53,13 @@ async function etatHorsLigne() {
 // se recharge lui-meme (nouvelle partie, mode simple...) : index.html le
 // signale juste avant (signalerRechargementVolontaire).
 const CLE_RECHARGEMENT_VOLONTAIRE = 'kaah-rechargement-volontaire';
+// Pourquoi KAAH s'est recharge. Avant la v111.9 il ecrivait 'oui' sans le dire : lu comme une mise a jour, si la version a change.
+const RECHARGEMENT_ORDINAIRE = 'ordinaire';
+const RECHARGEMENT_DE_MISE_A_JOUR = 'mise-a-jour';
 
-function signalerRechargementVolontaire() {
+function signalerRechargementVolontaire(raison = RECHARGEMENT_ORDINAIRE) {
   try {
-    window.sessionStorage.setItem(CLE_RECHARGEMENT_VOLONTAIRE, 'oui');
+    window.sessionStorage.setItem(CLE_RECHARGEMENT_VOLONTAIRE, raison);
   } catch {
     // Tant pis : l'Aide s'ouvrira aussi apres ce rechargement.
   }
@@ -77,18 +80,18 @@ function versionNouvellementChargee() {
 
 // Lu une fois par chargement, puis retenu : l'Aide et l'arrivee du plateau (interface/arrivee-plateau.js) le demandent
 // toutes deux, et la marque s'efface a la premiere lecture.
-let lancementParLUtilisateurRetenu = null;
-function lancementParLUtilisateur() {
-  if (lancementParLUtilisateurRetenu !== null) return lancementParLUtilisateurRetenu;
+let raisonDuRechargementRetenue; // null : lance par l'utilisateur
+function raisonDuRechargement() {
+  if (raisonDuRechargementRetenue !== undefined) return raisonDuRechargementRetenue;
   try {
-    const volontaire = window.sessionStorage.getItem(CLE_RECHARGEMENT_VOLONTAIRE) === 'oui';
+    raisonDuRechargementRetenue = window.sessionStorage.getItem(CLE_RECHARGEMENT_VOLONTAIRE);
     window.sessionStorage.removeItem(CLE_RECHARGEMENT_VOLONTAIRE);
-    lancementParLUtilisateurRetenu = !volontaire;
   } catch {
-    lancementParLUtilisateurRetenu = true;
+    raisonDuRechargementRetenue = null;
   }
-  return lancementParLUtilisateurRetenu;
+  return raisonDuRechargementRetenue;
 }
+const lancementParLUtilisateur = () => raisonDuRechargement() === null;
 
 // Les chapitres numerotes (« 1. Jouer un coup »), et chacun, a l'ouverture,
 // remonte en haut de la boite en laissant voir quelques lignes au-dessus de
@@ -227,7 +230,9 @@ function demarrerAide(elements) {
   preparerChapitres(elements.corps);
   // Ce qui a change, en orange (interface/aide-nouveautes.js).
   marquerLesNouveautesDeLAide();
-  const nouvelleVersion = versionNouvellementChargee();
+  // Apres un rechargement ordinaire, une nouvelle version n'est pas encore « vue » : l'Aide la dira au prochain lancement.
+  const rechargementOrdinaire = raisonDuRechargement() === RECHARGEMENT_ORDINAIRE;
+  const nouvelleVersion = !rechargementOrdinaire && versionNouvellementChargee();
   const deplierLEntete = preparerLEnteteQuiSeReplie(elements.dialogue, [elements.version, elements.horsLigne], elements.replier);
   function afficherHorsLigne() {
     elements.horsLigne.textContent = 'Hors ligne : vérification...';
@@ -272,6 +277,6 @@ function demarrerAide(elements) {
   // page prete. Aussi apres le chargement d'une nouvelle version, meme si KAAH s'est recharge lui-meme (saab, 2026-12-09 :
   // « Au chargement d'une nouvelle version, afficher Aide car on dirait que ça affiche parfois Mes parties »).
   // Au lancement, seulement si le profil d'affichage le coche (saab, 2026-12-10 ; moteur/profil-affichage.js).
-  const situation = { lanceParLUtilisateur: lancementParLUtilisateur(), nouvelleVersion, partieEnCours: false };
+  const situation = { lanceParLUtilisateur: lancementParLUtilisateur(), miseAJourChargee: !lancementParLUtilisateur() && !rechargementOrdinaire, nouvelleVersion, partieEnCours: false };
   if (fenetresAOuvrir(ouvertureDuProfilDAffichage(), situation).aide) setTimeout(ouvrir, 0);
 }

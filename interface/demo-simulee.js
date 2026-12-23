@@ -85,6 +85,34 @@ const SIMULATIONS_DE_LA_VISITE = {
     bouton.textContent = 'Rechercher ▼';
   },
 
+  // Une ceinture ou un jeu de la boite Entrainement : le vrai bouton, car il ne fait que montrer (rien n'est retenu avant ▶).
+  regarder(bouton) {
+    bouton.click();
+  },
+
+  // Le nom d'un jeu dans Ceintures × Variantes : son image et ses ceintures, sans le retenir parmi les jeux vus.
+  imageDuJeu(nom) {
+    // Revoir : un second toucher sur le meme jeu fermerait son image.
+    const dejaMontre = document.getElementById('nom-image-ceintures-jeux').textContent === nom.closest('tr').dataset.nom;
+    if (dejaMontre && !document.getElementById('image-ceintures-jeux').hidden) return;
+    const vus = window.localStorage.getItem(CLE_JEUX_VUS);
+    nom.click();
+    if (vus === null) window.localStorage.removeItem(CLE_JEUX_VUS);
+    else window.localStorage.setItem(CLE_JEUX_VUS, vus);
+  },
+
+  // Le drapeau ou le « = » : la vraie question verte, sur le vrai plateau, que personne n'attend (interface/abandon-nulle.js).
+  demanderLaFin(bouton) {
+    const svg = document.getElementById('plateau');
+    amenerLePlateauSansAttendre(); // interface/arrivee-plateau.js
+    retenirAvantLaSimulation('fin', () => cacherLaDemandeDeFin(svg));
+    cacherLaDemandeDeFin(svg);
+    montrerLaDemandeDeFin(svg, bouton);
+  },
+  cacherLaQuestion() {
+    cacherLaDemandeDeFin(document.getElementById('plateau'));
+  },
+
   // Le doigt seul : la pendule touchee pour de faux ne lance rien (la pause, elle, se montre : interface/demo-visite.js).
   rien() {},
 

@@ -21,6 +21,22 @@
 // (moteur/regles.js), afficherConfirmationFin, masquerBoutonsFin
 // (rendu/abandon-nulle.js) viennent de fichiers charges avant celui-ci dans index.html.
 
+const nomDuJoueurDuPlateau = (svg, camp) => svg.querySelector(`#nom-${camp}`).dataset.nom; // entier, meme raccourci a l'ecran
+
+// La question, sans rien attendre (la Demo la montre aussi, interface/demo-simulee.js). Le cadre orange du tour et le bouton
+// presse passent en vert (--vert-demande) tant qu'elle est la. `bouton` : le drapeau ou le « = » de celui qui demande.
+function montrerLaDemandeDeFin(svg, bouton) {
+  const { action, camp } = bouton.dataset;
+  const nom = nomDuJoueurDuPlateau(svg, camp);
+  for (const element of [svg.querySelector(`#nom-${camp}`), bouton]) element.classList.add('demande-en-cours');
+  if (action === 'abandon') afficherConfirmationFin(svg, camp, `${nom} abandonne ?`);
+  else afficherConfirmationFin(svg, couleurAdverse(camp), `${nom} propose nulle ?`);
+}
+function cacherLaDemandeDeFin(svg) {
+  masquerBoutonsFin(svg);
+  for (const element of svg.querySelectorAll('.demande-en-cours')) element.classList.remove('demande-en-cours');
+}
+
 // `lecture` : { peutTerminer(), terminer(statut), nulleDemandeeAilleurs(), peutDeclarerForfait(), declarerForfait(camp) } — `peutTerminer` dit si la partie
 // est encore vivante sur la position regardee, `terminer` recoit 'R' (abandon) ou 'D'
 // (nulle).
@@ -28,31 +44,9 @@ function demarrerAbandonNulle(svg, lecture) {
   let action = null; // 'abandon' | 'nulle' | 'forfait' tant qu'une confirmation est attendue
   let campForfait = null; // le joueur absent (rendu/bouton-forfait.js)
 
-  // Le cadre orange du tour et le bouton presse passent en vert (--vert-demande) tant
-  // qu'une demande attend une reponse.
-  function marquerDemande(camp, enCours) {
-    svg.querySelector(`#nom-${camp}`).classList.toggle('demande-en-cours', enCours);
-  }
-
   function reinitialiser() {
     action = null;
-    masquerBoutonsFin(svg);
-    marquerDemande('noir', false);
-    marquerDemande('blanc', false);
-    for (const bouton of svg.querySelectorAll('.bouton-fin-piste')) bouton.classList.remove('demande-en-cours');
-  }
-
-  function nomDuJoueur(camp) {
-    return svg.querySelector(`#nom-${camp}`).dataset.nom; // entier, meme raccourci a l'ecran
-  }
-
-  // `camp` : celui qui demande, le proprietaire du bouton.
-  function demanderConfirmation(choisie, camp) {
-    reinitialiser();
-    action = choisie;
-    marquerDemande(camp, true);
-    if (choisie === 'abandon') afficherConfirmationFin(svg, camp, `${nomDuJoueur(camp)} abandonne ?`);
-    else afficherConfirmationFin(svg, couleurAdverse(camp), `${nomDuJoueur(camp)} propose nulle ?`);
+    cacherLaDemandeDeFin(svg);
   }
 
   svg.addEventListener('click', (evenement) => {
@@ -64,8 +58,8 @@ function demarrerAbandonNulle(svg, lecture) {
       reinitialiser();
       action = 'forfait';
       campForfait = forfait.dataset.camp;
-      marquerDemande(campForfait, true);
-      afficherConfirmationFin(svg, campForfait, `${nomDuJoueur(campForfait)} forfait ?`);
+      svg.querySelector(`#nom-${campForfait}`).classList.add('demande-en-cours');
+      afficherConfirmationFin(svg, campForfait, `${nomDuJoueurDuPlateau(svg, campForfait)} forfait ?`);
       return;
     }
     const bouton = cible.closest('.bouton-fin-piste');
@@ -76,8 +70,8 @@ function demarrerAbandonNulle(svg, lecture) {
       if (dejaDemande) return;
       // L'autre joueur est sur un autre appareil : c'est la-bas qu'on lui demande (interface/direct.js).
       if (bouton.dataset.action === 'nulle' && lecture.nulleDemandeeAilleurs()) return lecture.terminer('D');
-      demanderConfirmation(bouton.dataset.action, bouton.dataset.camp);
-      bouton.classList.add('demande-en-cours');
+      action = bouton.dataset.action;
+      montrerLaDemandeDeFin(svg, bouton);
       return;
     }
     const reponse = cible.closest('.confirmation-bouton');

@@ -22,13 +22,13 @@
 // (interface/entrainement-historique.js), ligneDeCeinture, descriptionDuGrade,
 // etatEnModeCeinture, htmlDesPropositions, etatsDesJeux, sensDuJeuChoisi,
 // consigneDeLaCeinture (interface/entrainement-ceintures.js),
-// colorerIconeEntrainement (interface/entrainement-icone.js), TITRES_DES_MODES, JOUEUR_SANS_NOM, NOM_SELON_LE_MODE,
+// colorerIconeEntrainement, montrerLaCeintureDuNom (interface/entrainement-icone.js), TITRES_DES_MODES, JOUEUR_SANS_NOM, NOM_SELON_LE_MODE,
 // retenirJoueurDEntrainement, lireJoueurDEntrainement, ouvertureDeLaBoiteEntrainement, dessinerApercuDeLEntrainement,
 // brancherLeTableauDesReglages, brancherLeChoixDuMode (interface/entrainement-boite.js) viennent de fichiers charges avant celui-ci.
 
 // `elements` : { pasGagnes, lignePasGagnes (la case « Pas encore gagnés d'abord »), bouton (l'icone), choix ({ dialogue, entrainement, ceinture, fermer } :
 // la boite du choix du mode), dialogue, titre, explication, champ, nomsConnus,
-// proprietaire, message, onglets (data-sorte), boutonTableau, tableauReglages ({ dialogue,
+// options (la rubrique repliee du nom), nomDuTitre, ceinturesDuNom (l'icone de sa ceinture, dans le titre et au bout du champ), proprietaire, message, onglets (data-sorte), boutonTableau, tableauReglages ({ dialogue,
 // corps, fermer }), boutonHistorique, tableau, fermer } ; `jeuxDuPlateau()` : { variantes, puzzles } du plateau de
 // l'Entrainement (interface/profils-entrainement.js, plateauDeLEntrainement), ce qui existe.
 // `lancer(jeu, position)` ; `historique` : demarrerHistoriqueDEntrainement ;
@@ -46,6 +46,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
   let sorte = 'variantes';
   let ouverte = null; // la ceinture dont on voit les jeux
   let choisi = null; // le jeu touche, montre en image
+  let touchee = null; // { grade, nom, vientDEtreVisee } : la ceinture (et le jeu) touches dans un tableau, montres jusqu'au toucher suivant
   let aLOuverture = false;
   let tirages = new Map(); // mode Entrainement : les propositions, tirees a l'ouverture
   brancherSaisieNomJoueur(elements.champ);
@@ -69,6 +70,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     ouvrirListe,
     ouvrirCeinturesJeux,
     typesDUnJeu,
+    choisir: (choix) => fermerLeTableauDesReglages(() => montrerLeChoix(choix)),
     confirmer,
     faireDeLaPlace,
   });
@@ -137,7 +139,11 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
       const signal = grade === parcours.ceinture ? signalDesNouveauxPzl(nouveaux, echapperSignal) : '';
       return ligneDeCeinture({ grade, description: descriptionDuGrade(reglages, grade, sorte, candidatsDe(grade, reglages).length) + signal, etat, compte, ouverte: estOuverte, propositions: html });
     });
+    // La liste des jeux defile sur elle-meme (styles.css) : redessinee, elle reste ou on l'avait laissee.
+    const listes = () => [...elements.tableau.querySelectorAll('[data-liste-de]')];
+    const defilements = new Map(listes().map((liste) => [liste.dataset.listeDe, liste.scrollTop]));
     elements.tableau.innerHTML = `<table class="tableau-historique tableau-ceintures">${lignes.join('')}</table>`;
+    for (const liste of listes()) liste.scrollTop = defilements.get(liste.dataset.listeDe) ?? 0;
     dessinerApercuDeLEntrainement(elements.tableau, tousLesJeux().find((autre) => autre.nom === choisi));
   }
 
@@ -147,6 +153,9 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     elements.explication.textContent = explication;
     for (const onglet of elements.onglets) onglet.classList.toggle('actif', onglet.dataset.sorte === sorte);
     const nom = joueur();
+    elements.nomDuTitre.textContent = nom ?? '';
+    // Sa ceinture a cote de son nom, tout de suite (saab, 2026-12-23).
+    for (const place of elements.ceinturesDuNom) montrerLaCeintureDuNom(elements.bouton, place, nom);
     elements.proprietaire.checked = Boolean(nom) && nom === proprietaireCoche();
     elements.proprietaire.disabled = !nom;
     elements.lignePasGagnes.hidden = mode !== 'entrainement';
@@ -159,22 +168,33 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     elements.message.hidden = Boolean(nom);
     // Sans nom, l'Entrainement montre les ceintures d'un nouveau joueur.
     elements.tableau.hidden = !nom && !sansNomPermis();
-    if (!elements.tableau.hidden) afficherTableau(nom ?? JOUEUR_SANS_NOM);
+    if (elements.tableau.hidden) return;
+    afficherTableau(nom ?? JOUEUR_SANS_NOM);
+    if (touchee) montrerLaCeintureTouchee();
   }
 
   elements.tableau.addEventListener('click', (evenement) => {
+    if (evenement.target.closest('[data-en-entrainement]')) {
+      mode = 'entrainement';
+      return montrerLeChoix(touchee);
+    }
     const cible = evenement.target.closest('[data-viser], [data-ouvrir], [data-jeu], [data-sens], [data-fermer-apercu]');
     if (!cible || (!joueur() && !sansNomPermis())) return;
     if (cible.dataset.sens) return lancerLeJeu(cible);
+    const voulue = touchee;
+    touchee = null;
     if (cible.matches('[data-fermer-apercu]')) choisi = null;
     else if (cible.dataset.jeu) choisi = cible.dataset.jeu === choisi ? null : cible.dataset.jeu;
     else {
       const grade = Number(cible.dataset.viser ?? cible.dataset.ouvrir);
       if (cible.dataset.viser) viserLaCeinture(grade);
       ouverte = ouverte === grade && cible.dataset.ouvrir ? null : grade;
-      choisi = null;
+      // Viser la ceinture touchee dans un tableau : le jeu touche avec elle s'ouvre aussi.
+      choisi = cible.dataset.viser && voulue?.grade === grade ? voulue.nom : null;
     }
-    afficher();
+    afficherAvecLeJeu(choisi);
+    // La ceinture qu'on vient d'ouvrir en haut : ses jeux sont dessous, sous les yeux.
+    if (!cible.dataset.jeu && !cible.matches('[data-fermer-apercu]')) elements.tableau.querySelector('.ceinture-visee')?.scrollIntoView({ block: 'start' });
   });
 
   // Les jeux gagnes a la ceinture juste au-dessus comptent pour celle-ci (moteur/entrainement-reprise.js).
@@ -198,11 +218,19 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
   for (const onglet of elements.onglets) {
     onglet.addEventListener('click', () => {
       sorte = onglet.dataset.sorte;
-      ouverte = choisi = null;
+      ouverte = choisi = touchee = null;
       afficher();
     });
   }
+  // Le nom et les options sont en haut de ce qui defile : depliees, on les amene sous les yeux.
+  elements.options.addEventListener('toggle', () => {
+    if (elements.options.open) elements.tableau.parentElement.scrollTop = 0;
+  });
   elements.champ.addEventListener('input', afficher);
+  // Le nom fini d'ecrire (jamais lettre par lettre), la ceinture touchee dans un tableau est visee.
+  const viserAvecCeNom = () => touchee && joueur() && viserLaCeintureTouchee();
+  elements.champ.addEventListener('change', viserAvecCeNom);
+  elements.nomsConnus.addEventListener('click', viserAvecCeNom); // un nom pris dans la liste
   elements.alerteProfil.addEventListener('click', (evenement) => {
     if (!evenement.target.closest('[data-profil-integre]')) return;
     choisirProfilEntrainementActif(profilEntrainementIntegre().nom);
@@ -219,13 +247,74 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     definirProprietaire(elements.proprietaire.checked ? joueur() : null);
     afficher();
   });
-  brancherLeTableauDesReglages(elements.boutonTableau, elements.tableauReglages, tableauReglages);
+  const fermerLeTableauDesReglages = brancherLeTableauDesReglages(elements.boutonTableau, elements.tableauReglages, tableauReglages);
   elements.boutonHistorique.addEventListener('click', () => historique.ouvrir(joueur()));
   elements.fermer.addEventListener('click', () => elements.dialogue.close());
   elements.dialogue.addEventListener('close', () => {
     remettreLePlateauDeLEntrainement();
     colorerIconeEntrainement(elements.bouton);
   });
+
+  // Une ceinture, et peut-etre un jeu, touches dans le tableau des reglages (saab, 2026-12-23) : ouverts ici, prets a jouer. En
+  // Ceinture, elle devient la visee (« puis encore clic sur viser, c'est bcp de clics, non? »), avec les jeux de sa serie.
+  function montrerLeChoix({ grades, sorte: nouvelleSorte = sorte, nom = null, grade = laCeintureParmi(grades, nouvelleSorte) }) {
+    sorte = nouvelleSorte;
+    tirages.delete(`${sorte}|${grade}`); // le jeu choisi entre dans les propositions
+    ouverte = grade;
+    touchee = { grade, nom };
+    afficherAvecLeJeu(nom);
+    if (elements.tableau.hidden) {
+      // La Ceinture attend un nom : son champ, sous les yeux ; la ceinture touchee se montre des qu'il est ecrit.
+      elements.options.open = true;
+      return elements.champ.focus();
+    }
+    viserLaCeintureTouchee();
+  }
+
+  // Seule l'image du jeu a ete touchee : la ceinture visee (en Entrainement, celle qu'on voyait ouverte) si elle le propose.
+  function laCeintureParmi(grades, laSorte) {
+    const { cible, ceinture } = parcoursDuJoueur(joueur() ?? JOUEUR_SANS_NOM, laSorte);
+    return ceintureDuJeuTouche(grades, mode === 'ceinture' ? cible : (ouverte ?? ceinture), ceinture);
+  }
+
+  function viserLaCeintureTouchee() {
+    if (elements.tableau.querySelector(`[data-viser="${touchee.grade}"]`)) {
+      viserLaCeinture(touchee.grade);
+      touchee.vientDEtreVisee = true;
+      afficherAvecLeJeu(touchee.nom);
+    }
+    montrerLeJeuOuLaCeinture();
+  }
+
+  // `nom` : le jeu a ouvrir ; pas dans la liste, aucun n'est choisi.
+  function afficherAvecLeJeu(nom) {
+    choisi = nom;
+    afficher();
+    if (!nom || jeuEstPropose(nom)) return;
+    choisi = null;
+    afficher();
+  }
+  const jeuEstPropose = (nom) => [...elements.tableau.querySelectorAll('[data-jeu]:not(:disabled)')].some((bouton) => bouton.dataset.jeu === nom);
+
+  // La ceinture touchee dans un tableau, entouree, et dessous ce qu'il faut faire si elle ne se joue pas tout de suite (saab,
+  // 2026-12-23 : « ça ouvre la boite mais pas sur celle choisie »).
+  function montrerLaCeintureTouchee() {
+    const ligne = elements.tableau.querySelector(`tr[data-grade="${touchee.grade}"]`);
+    const viser = ligne.querySelector('[data-viser]');
+    ligne.classList.add('ceinture-touchee');
+    viser?.classList.add('bouton-a-faire');
+    const message = messageDuChoixDuTableau({ ouverte: ligne.classList.contains('ceinture-visee'), aViser: viser !== null, vientDEtreVisee: touchee.vientDEtreVisee, jeuAbsent: touchee.nom !== null && !jeuEstPropose(touchee.nom) });
+    if (message) ligne.insertAdjacentHTML('afterend', `<tr class="message-choix-entrainement"><td colspan="4">${message}</td></tr>`);
+  }
+
+  // Le jeu choisi sous les yeux, sinon la ceinture ouverte en haut : ses jeux se voient dessous ; sinon la prochaine a viser.
+  function montrerLeJeuOuLaCeinture() {
+    const jeu = elements.tableau.querySelector('.bouton-jeu-propose.bouton-actif');
+    if (jeu) jeu.scrollIntoView({ block: 'center' });
+    else (elements.tableau.querySelector('.ceinture-touchee') ?? elements.tableau.querySelector('.ceinture-visee, .bouton-visee') ?? elements.tableau.querySelector('[data-viser]')?.closest('tr'))?.scrollIntoView({ block: 'start' });
+    // Telephone couche : l'image du jeu n'y est pas figee en bas (styles.css), elle passe avant la liste.
+    elements.tableau.querySelector('.choix-jeu-entrainement')?.scrollIntoView({ block: 'nearest' });
+  }
 
   // Ouvre la boite dans `mode` : le dernier joueur, et la ceinture du dernier jeu de ce
   // mode (en Entrainement : la derniere essayee, la blanche au depart).
@@ -237,12 +326,14 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     ({ sorte, ouverte, choisi } = ouvertureDeLaBoiteEntrainement(mode, plateau.nom(), joueur(), sorte));
     tirages = new Map();
     afficherNomsConnus(elements.nomsConnus, elements.champ);
+    // Le nom et les options sont replies, sauf si la Ceinture attend un nom.
+    elements.options.open = !joueur() && !sansNomPermis();
+    touchee = null;
     aLOuverture = true;
     afficher();
     aLOuverture = false;
     elements.dialogue.showModal();
-    // Fermee, la boite ne defile pas : le jeu choisi, sinon la ceinture ouverte, sous les yeux.
-    (elements.tableau.querySelector('.bouton-jeu-propose.bouton-actif') ?? elements.tableau.querySelector('.ceinture-visee, .bouton-visee'))?.scrollIntoView({ block: 'center' });
+    montrerLeJeuOuLaCeinture(); // seulement maintenant : fermee, la boite ne defile pas
   }
 
   colorerIconeEntrainement(elements.bouton);

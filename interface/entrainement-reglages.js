@@ -32,10 +32,11 @@
 // redessine ; `options` : { lectureSeule, ouvrirListe(cle, valeur, lectureSeule) —
 // promesse de la nouvelle liste, ou null (interface/entrainement-listes.js),
 // ouvrirCeinturesJeux(sorte, listes, jeuxParSerie, lectureSeule) — promesse des listes
-// changees, par grade, ou null (interface/entrainement-ceintures-jeux.js),
+// changees, par grade, et du jeu touche (interface/entrainement-ceintures-jeux.js),
+// choisir({ grade, sorte, nom }) — la ceinture (et le jeu) touches pour les jouer (saab, 2026-12-23),
 // typesDUnJeu(sorte, nom) — les types d'un jeu, pour dire ce qu'une liste impose,
 // confirmer (interface/confirmation.js, demander), faireDeLaPlace (interface/stockage-plein.js, proposerPourUnProfil) }.
-function demarrerReglagesEntrainement(conteneur, surChangement, { lectureSeule = false, ouvrirListe, ouvrirCeinturesJeux, typesDUnJeu, confirmer, faireDeLaPlace } = {}) {
+function demarrerReglagesEntrainement(conteneur, surChangement, { lectureSeule = false, ouvrirListe, ouvrirCeinturesJeux, typesDUnJeu, choisir, confirmer, faireDeLaPlace } = {}) {
   let brouillon = null; // { regles } retouchees pas encore validees, ou null
   let exporte = false; // le profil affiche a deja ete exporte pour KAAH_Test
   const historiqueDesRetouches = creerAnnulerRetablirDesReglages(); // Ctrl+Z, Ctrl+Y
@@ -111,7 +112,11 @@ function demarrerReglagesEntrainement(conteneur, surChangement, { lectureSeule =
 
   // Une liste de jeux, ou celles de toutes les ceintures (interface/entrainement-reglages-champs.js).
   const editerListe = async (bouton) => (await editerUneListeDeReglage(bouton, ouvrirListe, lectureSeule)) && retoucher();
-  const editerLesJeuxDesCeintures = async (sorte) => (await editerLesJeuxDesCeinturesDuTableau(conteneur, sorte, ouvrirCeinturesJeux, lectureSeule)) && retoucher();
+  const editerLesJeuxDesCeintures = async (sorte) => {
+    const { change, choix } = await editerLesJeuxDesCeinturesDuTableau(conteneur, sorte, ouvrirCeinturesJeux, lectureSeule);
+    if (change) retoucher();
+    if (choix) choisir({ ...choix, sorte });
+  };
 
   function exporterPourKAAHTest() {
     if (brouillon) return window.alert('Validez (ou abandonnez) d’abord les retouches en orange : seul un profil validé s’exporte.');
@@ -164,6 +169,8 @@ function demarrerReglagesEntrainement(conteneur, surChangement, { lectureSeule =
     const liste = evenement.target.closest('[data-liste]');
     const mode = evenement.target.closest('[data-basculer-mode]');
     const camp = evenement.target.closest('[data-basculer-camp]');
+    const ceinture = evenement.target.closest('[data-nom-grade]');
+    if (ceinture) return choisir({ grade: Number(ceinture.dataset.nomGrade) });
     if (mode) {
       mode.value = mode.value === 'bonus' ? 'delai' : 'bonus';
       retoucher();

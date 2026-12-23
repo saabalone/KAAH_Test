@@ -6751,7 +6751,7 @@ body:not(.mode-entrainement) .ligne-pause-machine { display: none; }
 .message-fin-entrainement { color: #e4e4e4; font-weight: bold; }
 
 /* Un rond de l'icone Entrainement ne se montre qu'avec une couleur (interface/entrainement.js). */
-#bouton-entrainement .rond-ceinture:not(.rond-visible) { display: none; }
+.rond-ceinture:not(.rond-visible) { display: none; }
 
 /* Le tableau des reglages de l'Entrainement (interface/entrainement-reglages.js) : une
    grande boite, une case par reglage (saab, 2026-10-10 : les valeurs a la largeur de
@@ -6816,8 +6816,10 @@ body:not(.mode-entrainement) .ligne-pause-machine { display: none; }
 .ligne-onglets-entrainement { flex-wrap: wrap; }
 .ligne-propositions > td { background: rgba(217, 182, 43, 0.07); }
 .consigne-entrainement { font-size: 13px; margin: 2px 0 6px; }
-.jeux-proposes { display: flex; flex-wrap: wrap; gap: 4px; }
-.bouton-jeu-propose { font-size: 13px; }
+/* Dix lignes de jeux, et la moitie de la suivante pour montrer qu'il y en a d'autres : les ceintures du dessous restent sous la
+   main (saab, 2026-12-23 : « n'afficher que 10 lignes de jeux avec défilement »). Telephone couche : jamais plus de 60 % de l'ecran. */
+.jeux-proposes { --lignes-de-jeux: 10.5; display: flex; flex-wrap: wrap; gap: 4px; max-height: min(calc(var(--lignes-de-jeux) * (var(--hauteur-commande) + 4px)), 60vh); overflow-y: auto; }
+.jeux-proposes .bouton-jeu-propose { font-size: 13px; margin: 0; }
 .choix-jeu-entrainement { display: flex; align-items: flex-start; gap: 8px; margin-top: 6px; }
 /* Le petit plateau reste sous les yeux pendant qu'on parcourt la liste, mais petit : il ne doit pas la cacher (saab, 2026-12-05). */
 .apercu-entrainement { width: 130px; height: 130px; }
@@ -6945,6 +6947,7 @@ body:not(.version-locale) .bouton-version-locale { display: none; }
 .explications-ceintures-jeux summary { cursor: pointer; }
 .image-ceintures-jeux { position: absolute; right: 26px; bottom: 26px; z-index: 8; width: 210px; padding: 4px; background: #1a1a1a; border: 2px solid #cc6a00; border-radius: 8px; cursor: pointer; text-align: center; }
 .image-ceintures-jeux[hidden] { display: none; }
+.image-ceintures-jeux .bouton-fermer-apercu { position: absolute; top: 4px; right: 4px; margin: 0; }
 .image-ceintures-jeux svg { width: 200px; height: 200px; }
 .titre-type-jeux-ceintures td { border-top: 1px solid #5a5a5a; padding-top: 3px; padding-bottom: 3px; line-height: 1.1; }
 .tableau-ceintures-jeux .titre-type-jeux-ceintures .bouton-liste-reglage { min-height: 18px; margin-bottom: 2px; }
@@ -8738,3 +8741,51 @@ body > .message-export { visibility: visible; }
   background: #1f5130;
   color: #fff;
 }
+
+/* La boite Entrainement / Ceinture sur un petit ecran (saab, 2026-12-23 : « le défilement ne se fait pas, et la X pour fermer
+   la variante est cachée ») : la ligne de la ceinture ouverte n'y est plus figee, elle passait par-dessus la X. */
+.nom-titre-entrainement { color: #d9b62b; }
+.ligne-onglets-entrainement { align-items: center; }
+.options-entrainement > summary { cursor: pointer; line-height: var(--hauteur-ligne-liste); color: #6fcf8f; }
+.ligne-onglets-entrainement:has(.options-entrainement:not([open])) ~ .corps-entrainement .contenu-options-entrainement { display: none; }
+.contenu-options-entrainement .note-reglages { color: #fff; }
+.champ-et-ceinture { display: flex; align-items: center; gap: 8px; padding-right: 10px; }
+.champ-et-ceinture input { flex: 1; min-width: 0; }
+.ceinture-du-nom:not([hidden]) { display: inline-block; vertical-align: middle; }
+.message-choix-entrainement td { color: #e0832a; padding: 6px; }
+.ceinture-touchee { outline: 2px solid #e0832a; outline-offset: -2px; }
+.entete-jeu-entrainement .ceinture { flex-shrink: 0; margin-top: 3px; }
+@media (max-width: 699px), (max-height: 600px) {
+  .ceinture-visee td { position: static; }
+}
+@media (max-height: 500px) {
+  .ligne-propositions .choix-jeu-entrainement { position: static; }
+}
+/* Choisir une ceinture ou un jeu depuis les tableaux des reglages (interface/entrainement-reglages.js, entrainement-ceintures-jeux.js). */
+.tableau-regles-grades [data-nom-grade] { cursor: pointer; }
+.lecture-seule .tableau-ceintures-jeux td input { pointer-events: none; }
+.tableau-ceintures-jeux td.case-jouable, .tableau-ceintures-jeux th.ceinture-a-choisir { cursor: pointer; }
+.jouer-image-ceintures-jeux { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
+.jouer-image-ceintures-jeux .bouton-dialogue { width: auto; margin: 0; padding: 0 5px; }
+/* Les deux facons d'une etape de la Demo (interface/demo.js) : celle de la suite entouree de jaune, comme l'anneau d'une visite. */
+.facons-demo:not([hidden]) { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 6px 14px; }
+.facons-demo .bouton-dialogue { position: relative; width: auto; margin: 0; }
+.facon-entouree::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 4px solid #ffd400;
+  border-radius: 10px;
+  pointer-events: none;
+  animation: clignoter-anneau-visite 0.9s steps(1, end) infinite;
+}
+/* La ceinture qu'on joue, a la place de l'evaluation cachee (interface/ceinture-jouee.js). */
+body:not(.cacher-evaluation) .ceinture-jouee { display: none; }
+.ceinture-jouee-fond { fill: #1f1f1f; stroke: #8a8a8a; stroke-width: 0.3; }
+.ceinture-jouee text { font: bold 5px sans-serif; fill: #ffffff; }
+/* Le pied de la boite Entrainement : ses trois boutons sur une ligne, meme sur un petit telephone. */
+#dialogue-entrainement > .boutons-dialogue-cote-a-cote { gap: 4px; margin-top: 6px; }
+#dialogue-entrainement > .boutons-dialogue-cote-a-cote .bouton-dialogue { width: auto; margin: 0; padding: 0 8px; }
+#dialogue-entrainement > .boutons-dialogue-cote-a-cote #bouton-fermer-entrainement { margin-left: auto; }
+/* « << » a toucher sur le petit plateau de la Demo (interface/demo-plateau.js), entoure comme un bouton d'une visite. */
+.cadre-etiquette-demo { fill: none; stroke: #ffd400; stroke-width: 1.2; }

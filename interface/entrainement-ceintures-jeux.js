@@ -13,7 +13,7 @@
 // Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES, TYPES_DE_PUZZLE, prereglageDesPuzzles (moteur/entrainement.js),
 // TYPES_DE_VARIANTE (moteur/classement.js), lireListeDeJeux, ecrireListeDeJeux, placesImposees (moteur/entrainement-lecture.js),
 // reglagesDeLEntrainement (interface/profils-entrainement.js), SANS_TYPE (interface/entrainement-listes.js),
-// htmlDuTableauCeinturesJeux, montrerOuCacherLImageDuJeu, bornerLesNombresImposes, filtrerLesJeuxDesCeintures,
+// htmlDuTableauCeinturesJeux, htmlDesCeinturesOuJouer, montrerOuCacherLImageDuJeu, bornerLesNombresImposes, filtrerLesJeuxDesCeintures,
 // jeuxDesCeinturesJeux, mettreLesCeinturesJeuxEnLectureSeule (interface/entrainement-ceintures-jeux-tableau.js),
 // lireLesJeuxVus, retenirLeJeuVu, colorerLeJeu (interface/jeux-vus.js), creerColonnesDesCeintures, brancherClicMajusculeDesCeintures
 // (interface/entrainement-ceintures-jeux-colonnes.js) viennent de fichiers charges avant.
@@ -26,7 +26,8 @@ const TITRES_DES_CEINTURES_JEUX = { variantes: 'Ceintures × Variantes', pzl: 'C
 // listes, jeuxParSerie, lectureSeule) — `listes` : par grade, sa liste (« nom|!impose|
 // #type=n », ou undefined : ce que le grade propose de lui-meme) ; `jeuxParSerie` : par
 // grade — : une promesse des listes changees (par grade, la nouvelle liste, ou undefined
-// si elle n'a pas bouge), ou null si on ferme. `confirmer` : interface/confirmation.js, demander.
+// si elle n'a pas bouge), ou null si on ferme ; avec elles, `choix` : { grade, nom }, le jeu qu'on a touche pour le jouer.
+// En somme : { nouvelles, choix }. `confirmer` : interface/confirmation.js, demander.
 function demarrerCeinturesJeux(elements, jeuxDuPlateau, confirmer) {
   let terminer = null;
   let sorte = 'variantes';
@@ -91,9 +92,12 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau, confirmer) {
 
   const filtrer = () => filtrerLesJeuxDesCeintures(elements.corps, elements.recherche.value);
 
+  const ceinturesQuiProposent = (nom) => grades.filter((grade) => caseDe(rangeesDe.get(nom)[0], grade, 'inclus').checked);
   // L'image du jeu touche (interface/entrainement-ceintures-jeux-tableau.js).
   function montrer(nom) {
     montrerOuCacherLImageDuJeu(elements.image, jeux.find((autre) => autre.nom === nom));
+    elements.image.jouer.innerHTML = htmlDesCeinturesOuJouer(ceinturesQuiProposent(nom));
+    elements.image.cadre.title = ceinturesQuiProposent(nom).length > 0 ? 'Toucher : ouvrir ce jeu dans la boîte Ceinture' : 'Toucher pour refermer';
     retenirLeJeuVu(nom);
     colorer();
   }
@@ -103,10 +107,24 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau, confirmer) {
     for (const [nom, rangees] of rangeesDe) for (const rangee of rangees) colorerLeJeu(rangee.querySelector('[data-montrer-jeu]'), nom, regarde, vus);
   }
 
-  function fermer(resultat) {
+  function fermer(nouvelles, choix = null) {
     elements.dialogue.close();
-    terminer?.(resultat);
+    terminer?.({ nouvelles, choix });
     terminer = null;
+  }
+  // Les listes changees ; undefined : celle qui n'a pas bouge.
+  const listesChangees = () => grades.map((grade) => ecrireListeDeJeux(listeDe(grade))).map((nouvelle, grade) => (nouvelle === initiales[grade] ? undefined : nouvelle));
+  // Jouer ce jeu a cette ceinture : des coches changees partent d'abord dans le tableau des reglages, comme avec Valider.
+  // `ou` : { grade }, ou { grades } quand on n'a touche que l'image (interface/entrainement.js choisit parmi elles).
+  function choisir(nom, ou) {
+    const nouvelles = listesChangees();
+    fermer(nouvelles.some((nouvelle) => nouvelle !== undefined) ? nouvelles : null, { nom, ...ou });
+  }
+
+  // Une ceinture touchee en haut du tableau : avec le jeu dont on voit l'image, si elle le propose.
+  function choisirLaCeinture(grade) {
+    const regarde = elements.image.cadre.hidden ? null : elements.image.nom.textContent;
+    choisir(regarde && caseDe(rangeesDe.get(regarde)[0], grade, 'inclus').checked ? regarde : null, { grade });
   }
 
   function ouvrir(nouvelleSorte, listes, nouveauxJeuxParSerie, lectureSeule) {
@@ -171,12 +189,16 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau, confirmer) {
     verifier();
   });
   elements.corps.addEventListener('click', (evenement) => {
+    const jouable = evenement.target.closest('.case-jouable');
+    if (jouable) return choisir(jouable.closest('tr').dataset.nom, { grade: jouable.cellIndex - 1 });
     const colonne = evenement.target.closest('[data-cocher-grade]');
     const duType = evenement.target.closest('[data-cocher-type]');
     const ligne = evenement.target.closest('[data-cocher-jeu]');
     const nom = evenement.target.closest('[data-montrer-jeu]');
     const copie = evenement.target.closest('[data-copier-grade]');
     const collage = evenement.target.closest('[data-coller-grade]');
+    const entete = evenement.target.closest('button') ? null : evenement.target.closest('[data-choisir-grade]');
+    if (entete) return choisirLaCeinture(Number(entete.dataset.choisirGrade));
     if (copie) return colonnes.copier(Number(copie.dataset.copierGrade));
     if (collage) return colonnes.coller(Number(collage.dataset.collerGrade), evenement.shiftKey);
     const affiches = (selecteur) => [...elements.corps.querySelectorAll(`${selecteur}:not([hidden])`)].map((rangee) => rangee.dataset.nom);
@@ -189,16 +211,18 @@ function demarrerCeinturesJeux(elements, jeuxDuPlateau, confirmer) {
     else if (ligne) basculer(grades.map((grade) => [ligne.closest('tr').dataset.nom, grade]));
     else if (nom) montrer(nom.closest('tr').dataset.nom);
   });
-  elements.image.cadre.addEventListener('click', () => {
+  elements.image.cadre.addEventListener('click', (evenement) => {
+    const ceinture = evenement.target.closest('[data-jouer-grade]');
+    const nom = elements.image.nom.textContent;
+    if (ceinture) return choisir(nom, { grade: Number(ceinture.dataset.jouerGrade) });
+    // L'image elle-meme ouvre le jeu ; sa croix la ferme (saab, 2026-12-23). Aucune ceinture ne le propose : rien a ouvrir.
+    if (!evenement.target.closest('[data-fermer-image]') && ceinturesQuiProposent(nom).length > 0) return choisir(nom, { grades: ceinturesQuiProposent(nom) });
     elements.image.cadre.hidden = true;
     colorer();
   });
   elements.recherche.addEventListener('input', filtrer);
   elements.prereglage.addEventListener('click', preregler);
-  elements.valider.addEventListener('click', () => {
-    const nouvelles = grades.map((grade) => ecrireListeDeJeux(listeDe(grade)));
-    fermer(nouvelles.map((nouvelle, grade) => (nouvelle === initiales[grade] ? undefined : nouvelle)));
-  });
+  elements.valider.addEventListener('click', () => fermer(listesChangees()));
   elements.fermer.addEventListener('click', () => fermer(null));
   elements.dialogue.addEventListener('cancel', () => fermer(null));
   return ouvrir;

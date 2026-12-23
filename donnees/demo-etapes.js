@@ -3,10 +3,29 @@
 // - `depart` : la bille touchee la premiere (son anneau, puis les ronds verts de TOUS ses coups, comme en partie) ;
 // - `coup` : le coup Nacre joue ensuite, que le vrai moteur relit et anime (interface/demo.js) — jamais un dessin a part ;
 // - `affichage` : les ronds verts en Nacre, en Nacre etendu, ou les deux (moteur/destinations.js) ; Nacre sans lui.
+// `facons` : deux boutons sous le texte, `entouree` celui de la suite (1 ou 2) ; en toucher un va a ses etapes (interface/demo.js).
+// `preparer` : les touchers des etapes d'avant, refaits sans les montrer : l'etape est juste, meme en revenant en arriere
+// (interface/demo-visite.js). `unToucherParEtape` (d'un theme) : Suivant pose le doigt sur le bouton entoure avant d'avancer.
 // `mot` : ce que l'etape montre, ecrit en vert devant `texte` (saab, 2026-12-16 : « Ecrire en vert ce qu'on montre ») ;
 // deux textes a part, chacun traduit (donnees/traduction-anglais.js, traduction-espagnol.js).
 // Noir est toujours au trait (CLAUDE.md : Noir joue toujours en premier). Chaque coup est verifie par
 // tests/demo-etapes.test.js.
+
+// Les touchers de la demo Ceintures : le premier selecteur trouve (au Grand Abalone, les noms sont autres).
+const ONGLET_VARIANTES = { selecteur: ['.onglet-entrainement[data-sorte="variantes"]'], simuler: 'regarder' };
+const CEINTURE_DE_LA_DEMO = { selecteur: ['#tableau-entrainement [data-ouvrir="3"]'], simuler: 'regarder' };
+const JEU_DE_LA_DEMO = { selecteur: ['#tableau-entrainement [data-jeu="Standard"]', '#tableau-entrainement [data-jeu]'], simuler: 'regarder' };
+const VARIANTE_DU_TABLEAU = { selecteur: ['#corps-ceintures-jeux tr[data-nom="Pyramide"] [data-montrer-jeu]', '#corps-ceintures-jeux [data-montrer-jeu]'], simuler: 'imageDuJeu' };
+const CEINTURE_SOUS_L_IMAGE = { selecteur: ['#jouer-image-ceintures-jeux [data-jouer-grade="4"]', '#jouer-image-ceintures-jeux [data-jouer-grade]'], simuler: 'regarder' };
+
+// Ceux de la demo Abandonner et Nulle, sur le vrai plateau : le drapeau de celui qui a la main (les deux sont gris si la partie
+// est finie : alors celui de Noir).
+const DRAPEAU = { selecteur: ['#plateau .bouton-fin-piste[data-action="abandon"]:not(.bouton-fin-piste-inactif)', '#plateau .bouton-fin-piste[data-action="abandon"][data-camp="noir"]'], simuler: 'demanderLaFin' };
+const SIGNE_EGAL = { selecteur: ['#plateau .bouton-fin-piste[data-action="nulle"][data-camp="noir"]'], simuler: 'demanderLaFin' };
+const SANS_QUESTION = { selecteur: ['#plateau'], simuler: 'cacherLaQuestion' };
+const QUESTION = { selecteur: '#plateau .confirmation-fin' };
+const VALIDER_LA_QUESTION = { selecteur: '#plateau .confirmation-bouton[data-reponse="valider"]' };
+const REFUSER_LA_QUESTION = { selecteur: '#plateau .confirmation-bouton[data-reponse="refuser"]' };
 
 const THEMES_DE_LA_DEMO = [
   {
@@ -109,9 +128,9 @@ const THEMES_DE_LA_DEMO = [
       // La visite fait semblant d'ouvrir la Sequence (interface/demo-simulee.js) ; le panneau est remis comme avant a la fin.
       { toucher: { selecteur: '#bouton-sequence', simuler: 'ouvrirLaSequence' }, cible: '#arbre-panneau', mot: 'Séquence', texte: 'Touchez ce bouton : la liste des coups s’ouvre, avec la barre |<< << ▶ >> >>|.' },
       // `suite` : des coups fictifs joues, puis defaits (interface/demo.js, jouerLaSuite).
-      { position: '0a12345b123456c345_0g567h456789i56789', suite: { coups: ['a1d4', 'i9f6'], retour: 2 }, mot: 'Naviguer', texte: 'Deux coups joués, puis << les défait un par un : le plateau revient, rien n’est perdu (>> les rejoue).' },
+      { position: '0a12345b123456c345_0g567h456789i56789', suite: { coups: ['a1d4', 'i9f6'], retour: 2 }, mot: 'Naviguer', texte: 'Touchez 1, puis 2 : deux coups. Touchez ensuite << deux fois : ils se défont un par un, rien n’est perdu (>> les rejoue).' },
       { cible: '.bouton-annuler-joueur[data-camp="noir"]', mot: 'Annuler', texte: 'À droite du nom de chaque joueur : il supprime son dernier coup, après confirmation.' },
-      { position: '0a12345b123456c345_0g567h456789i56789', suite: { coups: ['a1d4', 'i9f6'], retour: 1, branche: 'i5f5' }, mot: 'Les branches', texte: 'Revenu après le 1er coup, Blanc en joue un autre : une branche se crée, l’ancien coup reste dans la Séquence.' },
+      { position: '0a12345b123456c345_0g567h456789i56789', suite: { coups: ['a1d4', 'i9f6'], retour: 1, branche: 'i5f5' }, mot: 'Les branches', texte: 'Touchez 1, 2, puis << : on revient après le 1er coup. Touchez 3 : Blanc en joue un autre. Une branche se crée, l’ancien coup reste dans la Séquence.' },
     ],
   },
   {
@@ -196,6 +215,47 @@ const THEMES_DE_LA_DEMO = [
       { fenetreSimulee: { id: 'dialogue-direct', parties: ['invitation-direct'] }, cible: '#bouton-direct-inviter', mot: 'Dans la même pièce', texte: 'Même Wi-Fi, sans internet : l’autre photographie votre QR, puis vous scannez le sien.' },
       { fenetreSimulee: { id: 'dialogue-direct', parties: ['invitation-direct'] }, cible: '#bouton-direct-distance', mot: 'À distance', texte: 'Avec internet : un lien à envoyer par message. Il l’ouvre, et la partie commence.' },
       { cible: '#plateau .cadre-pendule-noir', mot: 'Jouer', texte: 'Touchez une pendule : elles partent sur les deux appareils. Chacun ne joue que son camp.' },
+    ],
+  },
+  {
+    // La boite Entrainement / Ceinture (saab, 2026-12-23 : « Faire Démo Ceinture »). Rien n'est lance, aucune ceinture n'est visee.
+    // Un toucher par etape, attendu (saab, 2026-12-23 : « sans rien toucher tout passe trop vite [...] Reprend la démo en faisant
+    // des toucher à chaque étape ») : l'etape suivante montre ce qu'il a change. Un joueur passe par le tableau ne voit plus Viser.
+    titre: 'Ceintures',
+    unToucherParEtape: true,
+    etapes: [
+      { cible: '#bouton-entrainement', mot: 'Les ceintures', texte: 'Des grades contre la machine, comme au judo. Touchez cette icône.' },
+      { ouvrir: 'choixEntrainement', cible: '#bouton-mode-ceinture', mot: 'Ceinture', texte: 'Pour gagner un grade : on réussit une série de jeux, sans Conseils ni Menaces.' },
+      { ouvrir: 'choixEntrainement', cible: '#bouton-mode-entrainement', mot: 'Entraînement', texte: 'Pour s’exercer, rien à perdre. La démo continue dans ce mode : touchez-le.' },
+      { ouvrir: 'entrainement', cible: '#options-entrainement > summary', mot: 'Votre nom', texte: 'Touchez cette ligne pour écrire votre nom ; touchez-la encore pour la replier.' },
+      // Saab, 2026-12-23 : « indique aussi de cocher pour avoir la ceinture du nom ».
+      { ouvrir: 'entrainement', deplier: '#options-entrainement', cible: '#dialogue-entrainement .case-proprietaire', mot: 'Ma ceinture', texte: 'Cochez cette case : l’icône des ceintures prend la couleur de la ceinture de ce nom.' },
+      { ouvrir: 'entrainement', preparer: [], cible: '.onglet-entrainement[data-sorte="variantes"]', mot: 'Variantes ou PZL', texte: 'Des parties entières, ou des puzzles. Chacun a ses ceintures. Touchez Variantes.' },
+      // Saab, 2026-12-23 : « 2 façons de choisir ceinture/jeu, btn façon 1 entouré en jaune, démo 1, puis façon 2 démo 2 ».
+      { ouvrir: 'entrainement', preparer: [ONGLET_VARIANTES], facons: { boutons: ['Façon 1 : la boîte', 'Façon 2 : les tableaux'], entouree: 1 }, mot: '2 façons de choisir', texte: 'La ceinture et le jeu se choisissent dans la boîte, ou dans les tableaux. Touchez la façon 1.' },
+      { ouvrir: 'entrainement', preparer: [ONGLET_VARIANTES], cible: CEINTURE_DE_LA_DEMO.selecteur, mot: 'Choisir la ceinture', texte: 'Faites défiler les ceintures, puis touchez Choisir sur la vôtre.' },
+      { ouvrir: 'entrainement', preparer: [ONGLET_VARIANTES, CEINTURE_DE_LA_DEMO], cible: JEU_DE_LA_DEMO.selecteur, mot: 'Choisir le jeu', texte: 'Les jeux de cette ceinture sont dessous. Touchez-en un.' },
+      { ouvrir: 'entrainement', preparer: [ONGLET_VARIANTES, CEINTURE_DE_LA_DEMO, JEU_DE_LA_DEMO], cible: '#tableau-entrainement [data-sens]:not(:disabled)', mot: 'Jouer', texte: 'Son plateau apparaît. ▶ Noir ou ▶ Blanc lance la partie (pas dans la démo).' },
+      { ouvrir: 'entrainement', facons: { boutons: ['Façon 1 : la boîte', 'Façon 2 : les tableaux'], entouree: 2 }, mot: '2 façons de choisir', texte: 'Les tableaux montrent toutes les ceintures et tous les jeux. Touchez la façon 2.' },
+      { ouvrir: 'entrainement', cible: '#bouton-tableau-entrainement', mot: 'Tableau des réglages', texte: 'Touchez ce bouton, en bas de la boîte.' },
+      { ouvrir: 'tableauEntrainement', cible: '#corps-tableau-entrainement [data-ceintures-jeux="variantes"]', mot: 'Ceintures × Variantes', texte: 'Touchez ce bouton. Ceintures × PZL : pareil pour les puzzles.' },
+      // Saab, 2026-12-23 : « un exemple de changement de jeu et ceinture par clic sur une autre variante et ceinture ».
+      { ouvrir: 'ceinturesVariantes', cible: VARIANTE_DU_TABLEAU.selecteur, mot: 'La variante', texte: 'Touchez le nom d’une variante.' },
+      { ouvrir: 'ceinturesVariantes', preparer: [VARIANTE_DU_TABLEAU], cible: CEINTURE_SOUS_L_IMAGE.selecteur, mot: 'Sa ceinture', texte: 'Son image s’affiche, avec les ceintures qui la proposent. Touchez-en une.' },
+      { ouvrir: 'entrainement', preparer: [CEINTURE_SOUS_L_IMAGE], cible: '#tableau-entrainement [data-sens]:not(:disabled)', mot: 'Prêt à jouer', texte: 'La boîte s’ouvre sur les deux : il reste à toucher ▶ Noir ou ▶ Blanc. En mode Ceinture, elle est visée tout de suite.' },
+    ],
+  },
+  {
+    // Saab, 2026-12-23 : « Ajouter démo Abandonner/Nulle ». Pour de faux : la partie en cours n'est jamais finie.
+    titre: 'Abandonner et Nulle',
+    etapes: [
+      { preparer: [SANS_QUESTION], toucher: DRAPEAU, cible: QUESTION, mot: 'Abandonner', texte: 'Touchez le drapeau, à gauche du compteur d’éjections. Une question verte nomme le joueur.' },
+      { preparer: [DRAPEAU], toucher: { ...REFUSER_LA_QUESTION, simuler: 'cacherLaQuestion' }, cible: DRAPEAU.selecteur, mot: 'Refuser', texte: 'Touché par erreur ? Refuser : la question disparaît, la partie continue.' },
+      { preparer: [DRAPEAU], cible: VALIDER_LA_QUESTION, mot: 'Valider', texte: 'La partie est finie, l’autre joueur gagne (pas dans la démo).' },
+      { preparer: [SANS_QUESTION], cible: '#plateau .bouton-fin-piste-inactif[data-action="abandon"]', mot: 'Chacun son tour', texte: 'On abandonne seulement quand on a la main : l’autre drapeau est pâle.' },
+      { preparer: [SANS_QUESTION], toucher: SIGNE_EGAL, cible: QUESTION, mot: 'Nulle', texte: 'Touchez =, à droite du compteur. La question s’affiche chez l’autre joueur : c’est lui qui répond.' },
+      { preparer: [SIGNE_EGAL], cible: VALIDER_LA_QUESTION, mot: 'Sa réponse', texte: 'Valider : partie nulle, personne ne gagne. Refuser : la partie continue.' },
+      { preparer: [SANS_QUESTION], cible: SIGNE_EGAL.selecteur, mot: 'Contre la machine', texte: 'C’est vous qui répondez à sa place. En direct, la question part sur l’autre appareil.' },
     ],
   },
 ];

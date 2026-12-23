@@ -43,11 +43,13 @@ function completerProfilDAffichage(brut, reglagesDeDepart) {
 }
 
 // L'Aide s'ouvre toujours apres une nouvelle version, coche ou pas (saab : « excepté l'Aide et l'IA défaut si elle est
-// nouvelle qui doit s'afficher à chaque nouvelle version ») ; jamais apres un rechargement fait par KAAH lui-meme.
+// nouvelle qui doit s'afficher à chaque nouvelle version ») ; jamais apres un rechargement fait par KAAH lui-meme, sauf celui
+// qui vient de charger la nouvelle version (`miseAJourChargee`) : lancer un jeu montre le plateau (saab, 2026-12-23 : « le
+// plateau arrive mais Aide vient se remettre dessus »).
 // Mes parties ne s'ouvre que pour une partie en cours (saab : « Mes parties ne s'affiche que si il y a une partie en cours »).
-function fenetresAOuvrir(ouverture, { lanceParLUtilisateur, nouvelleVersion, partieEnCours }) {
+function fenetresAOuvrir(ouverture, { lanceParLUtilisateur, miseAJourChargee = false, nouvelleVersion, partieEnCours }) {
   return {
-    aide: nouvelleVersion || (lanceParLUtilisateur && ouverture.aide),
+    aide: lanceParLUtilisateur ? nouvelleVersion || ouverture.aide : miseAJourChargee && nouvelleVersion,
     nomsDesIcones: ouverture.nomsDesIcones,
     mesParties: partieEnCours && ouverture.mesParties,
   };

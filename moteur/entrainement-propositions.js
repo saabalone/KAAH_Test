@@ -54,3 +54,11 @@ function tirerPropositions(candidats, { imposes = [], quotas = {}, typesDe = () 
   while (retenus.size < nombre && tirer(candidats));
   return enTete(candidats.filter((nom) => retenus.has(nom)));
 }
+
+// Un jeu touche sans dire sa ceinture (saab, 2026-12-23 : « si on clic sur le petit plateau [...] envoyer vers la boite
+// ceinture ») : parmi `grades`, celles qui le proposent, dans l'ordre : la `preferee` (la visee), sinon la premiere au-dessus de
+// l'`acquise`, sinon la plus haute.
+function ceintureDuJeuTouche(grades, preferee, acquise) {
+  if (grades.includes(preferee)) return preferee;
+  return grades.find((grade) => grade > acquise) ?? grades.at(-1);
+}

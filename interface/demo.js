@@ -12,16 +12,17 @@
 
 const DELAI_AVANT_LA_BILLE_TOUCHEE_MS = 700;
 const DELAI_APRES_LE_COUP_MS = 900; // le glissement (300 ms, styles.css .bille) et la sortie d'une bille ejectee
-const DELAI_ENTRE_DEUX_COUPS_MS = 1400; // le temps de voir chaque coup, puis chaque retour
 const AFFICHAGE_PAR_DEFAUT = { nacre: true, etendu: false };
 
 // `elements` : { dialogue, plateau (<svg>), titre, texte, numero, precedent, revoir, suivant, quitter, themes (boutons
-// portant data-theme, le rang du theme) }.
+// portant data-theme, le rang du theme), facons (la place des deux boutons d'une etape `facons`) }.
 function demarrerDemo(elements) {
   let theme = 0;
   let rang = 0;
   let minuteries = [];
-  let attente = null; // { notation, ensuite } : la case que le doigt doit toucher, et ce qui suit
+  let attente = null; // { notation, ensuite } : la case que le doigt doit toucher (sans elle : n'importe ou), et ce qui suit
+  let resteDesGestes = false; // une `suite` pas finie : Suivant n'avance pas, meme pendant qu'une bille glisse
+  let doigtPose = false; // le doigt touche le bouton entoure, juste avant l'etape suivante (`unToucherParEtape`)
   const visite = creerVisite(elements, elements.anneau, elements.doigt); // interface/demo-visite.js
 
   // Le plateau et le moteur dans la forme du theme (Abalone sans forme), le temps de dessiner ou de jouer : jamais
@@ -55,8 +56,14 @@ function demarrerDemo(elements) {
     dansLaFormeDuTheme(ensuite);
   }
 
+  // « Terminer » seulement quand il ne reste rien a toucher.
+  function nommerSuivant() {
+    elements.suivant.textContent = rang === THEMES_DE_LA_DEMO[theme].etapes.length - 1 && !resteDesGestes ? 'Terminer' : 'Suivant ▶';
+  }
+
   function jouerLEtape() {
     arreterLesMinuteries();
+    doigtPose = false;
     attente = null;
     const { titre, etapes } = THEMES_DE_LA_DEMO[theme];
     const etape = etapes[rang];
@@ -68,9 +75,11 @@ function demarrerDemo(elements) {
     const phrase = document.createElement('span');
     phrase.textContent = etape.texte;
     elements.texte.replaceChildren(mot, phrase);
+    montrerLesFacons(etape.facons, etapes);
     elements.numero.textContent = `${rang + 1} / ${etapes.length}`;
     elements.precedent.disabled = rang === 0;
-    elements.suivant.textContent = rang === etapes.length - 1 ? 'Terminer' : 'Suivant ▶';
+    resteDesGestes = false;
+    nommerSuivant();
     const enVisite = !etape.position; // une etape sans position montre de vrais boutons (interface/demo-visite.js)
     elements.revoir.disabled = !etape.depart && !etape.suite && !enVisite;
     // Une etape de visite montre un vrai bouton de KAAH, pas le petit plateau.
@@ -82,6 +91,27 @@ function demarrerDemo(elements) {
     }
     visite.finir();
     dansLaFormeDuTheme(() => jouerSurLePlateau(etape));
+  }
+
+  // Deux facons de faire la meme chose : un bouton chacune, celle de la suite entouree de jaune ; en toucher une va a sa
+  // premiere etape.
+  function montrerLesFacons(facons, etapes) {
+    elements.facons.hidden = !facons;
+    elements.facons.replaceChildren(
+      ...(facons?.boutons ?? []).map((texte, place) => {
+        const bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.className = 'bouton-dialogue';
+        bouton.classList.toggle('facon-entouree', place + 1 === facons.entouree);
+        bouton.textContent = texte;
+        bouton.title = 'Voir cette façon de choisir';
+        bouton.addEventListener('click', () => {
+          rang = etapes.findIndex((etape) => etape.facons?.entouree === place + 1) + 1;
+          jouerLEtape();
+        });
+        return bouton;
+      })
+    );
   }
 
   // `suite` : des coups joues l'un apres l'autre, puis `retour` d'entre eux defaits (« ◀◀ »), puis peut-etre une
@@ -96,23 +126,31 @@ function demarrerDemo(elements) {
       return deplacements;
     });
     const retirerLesCoordonnees = () => elements.plateau.querySelectorAll('.coordonnee-bille').forEach((texte) => texte.remove());
-    let temps = DELAI_AVANT_LA_BILLE_TOUCHEE_MS;
-    for (const deplacements of joues) {
-      plusTard(temps, () => (retirerLesCoordonnees(), animerLeCoupDeLaDemo(elements.plateau, deplacements)));
-      temps += DELAI_ENTRE_DEUX_COUPS_MS;
-    }
-    for (const deplacements of joues.slice(joues.length - retour).reverse()) {
-      plusTard(temps, () => (etiqueterLaDemo(elements.plateau, '◀◀'), defaireLeCoupDeLaDemo(elements.plateau, deplacements)));
-      temps += DELAI_ENTRE_DEUX_COUPS_MS;
-    }
+    const jouerUnCoup = (deplacements) => () => (retirerLesCoordonnees(), etiqueterLaDemo(elements.plateau, null), animerLeCoupDeLaDemo(elements.plateau, deplacements));
+    // Chaque coup et chaque retour attend son toucher (saab, 2026-12-23) : la bille numerotee, ou « << » (tout le petit plateau).
+    const gestes = joues.map((deplacements, place) => ({ notation: coups[place].slice(0, 2), numero: place + 1, faire: jouerUnCoup(deplacements) }));
+    for (const deplacements of joues.slice(joues.length - retour).reverse()) gestes.push({ faire: () => defaireLeCoupDeLaDemo(elements.plateau, deplacements) });
     let fin = etats[etats.length - 1 - retour];
     if (branche) {
       const { etat: apres, deplacements } = jouer(fin, branche);
       fin = apres;
-      plusTard(temps, () => (etiqueterLaDemo(elements.plateau, null), animerLeCoupDeLaDemo(elements.plateau, deplacements)));
-      temps += DELAI_ENTRE_DEUX_COUPS_MS;
+      gestes.push({ notation: branche.slice(0, 2), numero: coups.length + 1, faire: jouerUnCoup(deplacements) });
     }
-    plusTard(temps, () => dessinerLaPositionDeLaDemo(elements.plateau, fin, etape.profil));
+    const passerAuGeste = (place) => {
+      const geste = gestes[place];
+      resteDesGestes = Boolean(geste);
+      nommerSuivant();
+      if (!geste) return dessinerLaPositionDeLaDemo(elements.plateau, fin, etape.profil);
+      etiqueterLaDemo(elements.plateau, geste.notation ? null : '<<');
+      attendre(geste.notation, geste.numero, () => {
+        montrerLeToucher(elements.plateau, null);
+        geste.faire();
+        plusTard(DELAI_APRES_LE_COUP_MS, () => passerAuGeste(place + 1));
+      });
+    };
+    resteDesGestes = true;
+    nommerSuivant();
+    plusTard(DELAI_AVANT_LA_BILLE_TOUCHEE_MS, () => passerAuGeste(0));
   }
 
   function jouerSurLePlateau(etape) {
@@ -180,6 +218,11 @@ function demarrerDemo(elements) {
   }
 
   for (const bouton of elements.themes) bouton.addEventListener('click', () => ouvrir(Number(bouton.dataset.theme)));
+  function avancer() {
+    if (rang === THEMES_DE_LA_DEMO[theme].etapes.length - 1) return quitterLaDemo();
+    rang += 1;
+    jouerLEtape();
+  }
   elements.precedent.addEventListener('click', () => {
     rang = Math.max(0, rang - 1);
     jouerLEtape();
@@ -187,14 +230,17 @@ function demarrerDemo(elements) {
   elements.revoir.addEventListener('click', jouerLEtape);
   elements.suivant.addEventListener('click', () => {
     if (attente) return finirLAttente(); // Suivant joue le toucher attendu
-    if (rang === THEMES_DE_LA_DEMO[theme].etapes.length - 1) return quitterLaDemo();
-    rang += 1;
-    jouerLEtape();
+    if (resteDesGestes) return;
+    const minuteriesDuToucher = visite.faireLeToucherAttendu();
+    if (minuteriesDuToucher) return minuteries.push(...minuteriesDuToucher);
+    if (doigtPose || !THEMES_DE_LA_DEMO[theme].unToucherParEtape) return avancer();
+    doigtPose = true; // Suivant encore : avancer sans l'attendre
+    minuteries.push(setTimeout(avancer, visite.toucherLAnneau()));
   });
   elements.quitter.addEventListener('click', quitterLaDemo);
   // Le doigt sur le petit plateau : seulement la case attendue.
   elements.plateau.addEventListener('click', (evenement) => {
-    if (attente && dansLaFormeDuTheme(() => caseSousLeDoigt(elements.plateau, evenement)) === attente.notation) finirLAttente();
+    if (attente && (!attente.notation || dansLaFormeDuTheme(() => caseSousLeDoigt(elements.plateau, evenement)) === attente.notation)) finirLAttente();
   });
   // Echap. Encore ouverte : c'etait la visite qui se rouvrait devant une fenetre (interface/demo-visite.js).
   elements.dialogue.addEventListener('close', () => {

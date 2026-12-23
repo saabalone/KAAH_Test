@@ -114,6 +114,7 @@ const GROUPES_REGLES_ENTRAINEMENT = [
         [`c${i}pzlBonus`, 'PZL : bonus par coup, en mode Bonus (s)', 'nombre', siDefini(c.pzlPendule.bonusParCoup), true, c.joueur.bonusParCoup],
         [`c${i}pzlBonusEjection`, 'PZL : bonus par éjection, en mode Bonus (s)', 'nombre', siDefini(c.pzlPendule.bonusParEjection), true, c.joueur.bonusParEjection],
         [`c${i}pzlDelai`, 'PZL : délai, en mode Délai (s)', 'nombre', siDefini(c.pzlPendule.delai), true, c.joueur.delai],
+        [`c${i}essais`, 'Essais ratés dans un sens d’un jeu avant de le recommencer à zéro, à cette ceinture (décochée : ceux de la série)', 'nombre', siDefini(c.essais), true, c.essais ?? D_ENTRAINEMENT.serie.essaisAvantReinitialisation],
         [`c${i}reinitialiserTout`, 'Un jeu recommencé à zéro y remet toute la série (décochée : ce jeu seul)', 'case', c.reinitialiserTout || undefined, true],
         [`c${i}annuler`, 'Annuler permis', 'case', c.annuler || undefined, true],
       ],
@@ -133,7 +134,7 @@ const CAMPS_D_UNE_CEINTURE = ['noir', 'blanc'];
 // serait complete tout de suite ; pour « aucun », on decoche) : les temps, niveaux,
 // reflexions, et les comptes de la serie.
 const COMPTES_AU_MOINS_UN = ['victoiresParJeu', 'jeuxParSerie', 'seriesRatees', 'reinitialisations', 'joursSansJouer'];
-const auMoinsUn = (regle) => regle.sorte === 'minutes' || COMPTES_AU_MOINS_UN.includes(regle.cle) || /(niveau|jeux|victoires|Reflexion|Proposees|Proposes)$/.test(regle.cle) || regle.cle.startsWith('reflexion');
+const auMoinsUn = (regle) => regle.sorte === 'minutes' || COMPTES_AU_MOINS_UN.includes(regle.cle) || /(niveau|jeux|victoires|essais|Reflexion|Proposees|Proposes)$/.test(regle.cle) || regle.cle.startsWith('reflexion');
 
 // Une valeur sure pour la regle `cle`, ou undefined (decochee) ; une regle sans
 // case reprend sa valeur de depart.

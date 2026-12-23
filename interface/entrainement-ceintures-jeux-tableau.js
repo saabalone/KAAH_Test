@@ -13,11 +13,12 @@
 
 const echapperCeinturesJeux = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
-// La pastille de la ceinture et, dessous, son Dan (« 1er ») : la colonne reste etroite.
+// La pastille de la ceinture et, dessous, son Dan (« 1er ») : la colonne reste etroite. La toucher choisit cette ceinture (saab,
+// 2026-12-23 : « la ligne du choix des ceintures n'est pas actif »).
 function enteteDeCeintureJeux(ceinture, grade) {
   const dan = ceinture.nom.split(', ')[1]?.replace(' Dan', '') ?? '';
   const nom = echapperCeinturesJeux(ceinture.nom);
-  return `<th title="${nom}"><span class="${classesDeLaCeinture(ceinture)}" style="background:${ceinture.couleur}"></span><br><span class="dan-ceinture">${dan || '&nbsp;'}</span><br><button class="bouton-liste-reglage" type="button" data-cocher-grade="${grade}" title="${nom} : cocher (ou décocher) tous ses jeux affichés">✓</button><br><button class="bouton-liste-reglage" type="button" data-copier-grade="${grade}" title="${nom} : copier cette colonne (coches, 📌, nombres imposés) pour la coller dans d’autres">⧉</button><button class="bouton-liste-reglage" type="button" data-coller-grade="${grade}" title="${nom} : coller ici la colonne copiée ; Maj + clic : dans toutes les colonnes depuis la copiée jusqu’à celle-ci">📋</button></th>`;
+  return `<th class="ceinture-a-choisir" data-choisir-grade="${grade}" title="${nom} — Toucher : choisir cette ceinture"><span class="${classesDeLaCeinture(ceinture)}" style="background:${ceinture.couleur}"></span><br><span class="dan-ceinture">${dan || '&nbsp;'}</span><br><button class="bouton-liste-reglage" type="button" data-cocher-grade="${grade}" title="${nom} : cocher (ou décocher) tous ses jeux affichés">✓</button><br><button class="bouton-liste-reglage" type="button" data-copier-grade="${grade}" title="${nom} : copier cette colonne (coches, 📌, nombres imposés) pour la coller dans d’autres">⧉</button><button class="bouton-liste-reglage" type="button" data-coller-grade="${grade}" title="${nom} : coller ici la colonne copiée ; Maj + clic : dans toutes les colonnes depuis la copiée jusqu’à celle-ci">📋</button></th>`;
 }
 
 // `jeu` : { nom, detail, douteux, grades (ou il est propose de lui-meme) } ; `listes` :
@@ -84,7 +85,7 @@ function filtrerLesJeuxDesCeintures(corps, recherche) {
 }
 
 // L'image du jeu touche (`image` : { cadre, nom, svg }) : celle de `jeu` ; le retoucher,
-// ou toucher l'image, la referme. Extrait d'interface/entrainement-ceintures-jeux.js (regle
+// ou toucher sa croix, la referme. Extrait d'interface/entrainement-ceintures-jeux.js (regle
 // des 200 lignes).
 function montrerOuCacherLImageDuJeu(image, jeu) {
   const montre = jeu && !(jeu.nom === image.nom.textContent && !image.cadre.hidden);
@@ -92,6 +93,13 @@ function montrerOuCacherLImageDuJeu(image, jeu) {
   if (!montre) return;
   image.nom.textContent = jeu.nom;
   dessinerImageDeJeu(image.svg, jeu.position);
+}
+
+// Sous l'image du jeu : les ceintures (`grades`) qui le proposent, a toucher pour le jouer (saab, 2026-12-23 : « choisir la
+// ceinture et le jeu depuis le Tableau de réglages »).
+function htmlDesCeinturesOuJouer(grades) {
+  if (grades.length === 0) return '';
+  return `<span>Jouer en :</span>${grades.map((grade) => `<button class="bouton-dialogue" type="button" data-jouer-grade="${grade}" title="${echapperCeinturesJeux(CEINTURES[grade].nom)}"><span class="${classesDeLaCeinture(CEINTURES[grade])}" style="background:${CEINTURES[grade].couleur}"></span></button>`).join('')}`;
 }
 
 // Un nombre impose ne depasse jamais les jeux coches de son type pour sa ceinture
@@ -121,4 +129,9 @@ function mettreLesCeinturesJeuxEnLectureSeule(elements, lectureSeule, sorte) {
   elements.valider.hidden = lectureSeule;
   elements.prereglage.hidden = lectureSeule || sorte !== 'pzl';
   elements.dialogue.classList.toggle('lecture-seule', lectureSeule);
+  // Une case cochee ne se decoche pas ici : la toucher joue ce jeu a cette ceinture.
+  for (const coche of lectureSeule ? elements.corps.querySelectorAll('[data-inclus]:checked') : []) {
+    coche.closest('td').classList.add('case-jouable');
+    coche.closest('td').title = 'Toucher : jouer ce jeu à cette ceinture';
+  }
 }

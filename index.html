@@ -686,30 +686,43 @@
   <!-- La boite Entrainement / Ceinture (phase 36, interface/entrainement.js) : le nom,
        Variantes ou PZL, le tableau des reglages, l'historique, et les ceintures. -->
   <dialog id="dialogue-entrainement" class="dialogue dialogue-grand">
-    <h2 id="titre-entrainement">Ceinture</h2>
+    <h2><span id="titre-entrainement">Ceinture</span> <span id="nom-titre-entrainement" class="nom-titre-entrainement"></span> <span class="icone-ceinture ceinture-du-nom" hidden></span></h2>
     <!-- Abalone / Grand Abalone (interface/entrainement.js, interface/plateau-des-listes.js). -->
     <div id="plateau-entrainement" class="choix-plateau-listes"></div>
-    <p id="explication-entrainement" class="note-reglages"></p>
-    <input id="champ-joueur-entrainement" type="text" maxlength="30" autocomplete="off" placeholder="Votre nom (obligatoire)" />
-    <div id="noms-connus-entrainement" class="noms-connus" hidden></div>
-    <label class="ligne-reglage case-proprietaire" title="Cochée : l’icône Entraînement montre la ceinture de ce nom. Ses 4 ronds : en haut à gauche, la ceinture en Variantes ; en haut à droite, en PZL ; en bas, les ceintures d’avant."><input id="case-proprietaire-entrainement" type="checkbox" /> Ma ceinture (l'icône montre la ceinture du nom choisi)</label>
-    <label id="ligne-pas-gagnes-entrainement" class="ligne-reglage case-proprietaire" title="En Entraînement : les jeux que vous n'avez encore jamais gagnés (en Entraînement ou en Ceinture) sont proposés avant les autres"><input id="case-pas-gagnes-entrainement" type="checkbox" /> Pas encore gagnés d'abord</label>
-    <p id="message-entrainement" class="note-reglages">Donnez votre nom (pas Joueur_1) : chacun a ses ceintures.</p>
     <div class="ligne-onglets-entrainement">
       <button class="bouton-filtre onglet-entrainement" type="button" data-sorte="variantes" title="Les variantes proposées par l'entraînement">Variantes</button>
       <button class="bouton-filtre onglet-entrainement" type="button" data-sorte="pzl" title="Les puzzles proposés par l'entraînement">PZL</button>
-      <button id="bouton-tableau-entrainement" class="bouton-dialogue" type="button" title="Ouvre le tableau des réglages des grades (profil d'entraînement)">Tableau des réglages</button>
-      <button id="bouton-historique-entrainement" class="bouton-dialogue" type="button" title="Les séries déjà jouées et leurs résultats">Historique</button>
+      <!-- Toujours visible, pour plier et deplier (saab, 2026-12-23) ; ce qu'elle montre defile avec les ceintures, plus bas
+           (styles.css). Repliee des que le nom est connu ; ouverte si la Ceinture attend un nom (interface/entrainement.js, ouvrir). -->
+      <details id="options-entrainement" class="options-entrainement">
+        <summary title="Montre ou cache le nom du joueur, ses options et les explications">Nom, options, explications</summary>
+      </details>
     </div>
-    <!-- Ce que veut dire le hasard d'une machine de ceinture (saab, 2026-12-21 : « Fais le aussi dans d'autres boites si besoin »). -->
-    <p id="note-hasard-entrainement" class="note-reglages">« hasard 60 % » : la machine joue parfois un coup un peu moins bon que son meilleur. Il baisse de ceinture en ceinture ; plus de hasard à partir de la Noire.</p>
-    <!-- Un autre profil que celui de saab est en cours (interface/entrainement-alerte-profil.js). -->
-    <div id="alerte-profil-entrainement" class="seulement-version-de-travail"></div>
-    <!-- La zone qui defile : le tableau des ceintures, et les jeux de la ceinture ouverte. -->
+    <!-- La zone qui defile : tout le reste (saab, 2026-12-23 : « tout ce qui est au dessus de la ceinture choisie prend trop de
+         place » ; fixe, il ne laissait rien a faire defiler sur un petit ecran). -->
     <div class="corps-entrainement">
+      <div class="contenu-options-entrainement">
+        <p id="explication-entrainement" class="note-reglages"></p>
+        <!-- Sa ceinture au bout du champ (saab, 2026-12-23). -->
+        <div class="champ-et-ceinture">
+          <input id="champ-joueur-entrainement" type="text" maxlength="30" autocomplete="off" placeholder="Votre nom (obligatoire)" />
+          <span class="icone-ceinture ceinture-du-nom" hidden></span>
+        </div>
+        <div id="noms-connus-entrainement" class="noms-connus" hidden></div>
+        <label class="ligne-reglage case-proprietaire" title="Cochée : l’icône Entraînement montre la ceinture de ce nom. Ses 4 ronds : en haut à gauche, la ceinture en Variantes ; en haut à droite, en PZL ; en bas, les ceintures d’avant."><input id="case-proprietaire-entrainement" type="checkbox" /> Ma ceinture (l'icône montre la ceinture du nom choisi)</label>
+        <label id="ligne-pas-gagnes-entrainement" class="ligne-reglage case-proprietaire" title="En Entraînement : les jeux que vous n'avez encore jamais gagnés (en Entraînement ou en Ceinture) sont proposés avant les autres"><input id="case-pas-gagnes-entrainement" type="checkbox" /> Pas encore gagnés d'abord</label>
+        <!-- Ce que veut dire le hasard d'une machine de ceinture (saab, 2026-12-21 : « Fais le aussi dans d'autres boites si besoin »). -->
+        <p id="note-hasard-entrainement" class="note-reglages">« hasard 60 % » : la machine joue parfois un coup un peu moins bon que son meilleur. Il baisse de ceinture en ceinture ; plus de hasard à partir de la Noire.</p>
+      </div>
+      <p id="message-entrainement" class="note-reglages">Donnez votre nom (pas Joueur_1) : chacun a ses ceintures.</p>
+      <!-- Un autre profil que celui de saab est en cours (interface/entrainement-alerte-profil.js). -->
+      <div id="alerte-profil-entrainement" class="seulement-version-de-travail"></div>
       <div id="tableau-entrainement"></div>
     </div>
     <div class="boutons-dialogue-cote-a-cote">
+      <!-- Toujours visibles (saab, 2026-12-23 : « les btn Tableau de réglages et Histo sont cachés si j'avais déjà une ceinture Noire »). -->
+      <button id="bouton-tableau-entrainement" class="bouton-dialogue" type="button" title="Ce que demande chaque ceinture ; on y choisit aussi la ceinture et le jeu">Tableau des réglages</button>
+      <button id="bouton-historique-entrainement" class="bouton-dialogue" type="button" title="Les séries déjà jouées et leurs résultats">Historique</button>
       <button id="bouton-fermer-entrainement" class="bouton-dialogue" type="button" title="Ferme cette fenêtre">Fermer</button>
     </div>
   </dialog>
@@ -750,10 +763,13 @@
         ✓ sous une ceinture : tous ses jeux.<br>
         ⧉ copie une colonne, 📋 la colle (Maj + 📋 : dans toutes les colonnes jusqu'à celle-ci).<br>
         Maj + clic sur une case : toutes celles entre la précédente et elle.<br>
-        Le nom d'un jeu : son image.<br>
+        Une ceinture, en haut : vous la choisissez.<br>
+        Le nom d'un jeu : son image, et dessous les ceintures où le jouer.<br>
         Cases pâles (PZL) : un autre grade que celui du PZL.<br>
         Valider reporte dans le tableau des réglages (en orange, à valider là-bas).</span>
-      <span class="seulement-lecture">✓ : le jeu est proposé à cette ceinture.<br>
+      <span class="seulement-lecture">✓ : le jeu est proposé à cette ceinture. Touchez-le : vous le jouez à cette ceinture.<br>
+        Une ceinture, en haut : vous la choisissez.<br>
+        Le nom d'un jeu : son image, et dessous les ceintures où le jouer.<br>
         📌 : imposé (toujours proposé, à réussir dans la série).<br>
         Sous le nom d'un type : le nombre de ses jeux imposés.<br>
         « Imposés / série » : les jeux imposés, sur les jeux de la série.</span>
@@ -767,8 +783,11 @@
     <div id="corps-ceintures-jeux" class="zone-ceintures-jeux"></div>
     <!-- L'image du jeu dont on touche le nom, pour information (saab, 2026-10-14). -->
     <div id="image-ceintures-jeux" class="image-ceintures-jeux" title="Toucher pour refermer" hidden>
+      <button class="bouton-dialogue bouton-fermer-apercu" type="button" data-fermer-image title="Fermer cette image">✕</button>
       <svg id="svg-image-ceintures-jeux"></svg>
       <div id="nom-image-ceintures-jeux" class="note-reglages"></div>
+      <!-- Les ceintures qui proposent ce jeu : en toucher une le choisit (saab, 2026-12-23). -->
+      <div id="jouer-image-ceintures-jeux" class="jouer-image-ceintures-jeux"></div>
     </div>
   </dialog>
 
@@ -1302,6 +1321,8 @@
          jeu normal ») : styles.css, .en-visite. -->
     <div class="cadre-visite-demo"><span>Démo</span></div>
     <p id="texte-demo" class="texte-demo"></p>
+    <!-- Deux facons de faire la meme chose (interface/demo.js, montrerLesFacons). -->
+    <div id="facons-demo" class="facons-demo" hidden></div>
     <div class="boutons-dialogue-cote-a-cote">
       <button id="bouton-precedent-demo" class="bouton-dialogue" type="button" title="L'étape d'avant">◀ Précédent</button>
       <button id="bouton-revoir-demo" class="bouton-dialogue" type="button" title="Rejoue cette étape">↻ Revoir</button>
@@ -1465,6 +1486,7 @@
       <details id="aide-demo-visites" class="aide-point">
         <summary><span>Où toucher dans KAAH</span></summary>
         <p>Un anneau jaune montre les vrais boutons, un par un.<br>
+          Touchez le bouton entouré, ou <b>Suivant</b> : la démo vous attend.<br>
           Rien n'est changé à votre place.</p>
         <div class="boutons-demo">
           <button type="button" class="bouton-dialogue bouton-demo" data-theme="4" title="Démo : les profils KAAWA, Lune, Terre, Soleil et Mars, puis Réglages et vos propres couleurs">Couleurs du plateau</button>
@@ -1474,9 +1496,11 @@
           <button type="button" class="bouton-dialogue bouton-demo" data-theme="9" title="Démo : la liste de vos parties, chercher, exporter, supprimer, les joueurs">Mes parties</button>
           <button type="button" class="bouton-dialogue bouton-demo" data-theme="10" title="Démo : choisir KAI++ pour un camp, son niveau, puis Valider">Jouer contre la machine</button>
           <button type="button" class="bouton-dialogue bouton-demo" data-theme="11" title="Démo : lancer la partie, la pause, le mode de pendule">Pendules et pause</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="16" title="Démo : le drapeau pour abandonner, = pour proposer nulle, sans finir votre partie">Abandonner et Nulle</button>
           <button type="button" class="bouton-dialogue bouton-demo" data-theme="12" title="Démo : choisir un puzzle, les filtres, la vérification par le solveur">Puzzles</button>
           <button type="button" class="bouton-dialogue bouton-demo" data-theme="13" title="Démo : les flèches de Conseils et de Menaces, sur un petit plateau">Conseils et Menaces</button>
           <button type="button" class="bouton-dialogue bouton-demo" data-theme="14" title="Démo : la partie en direct sur deux appareils, sans rien relier">Partie en direct</button>
+          <button type="button" class="bouton-dialogue bouton-demo" data-theme="15" title="Démo : choisir une ceinture et un jeu, à l’Entraînement puis en Ceinture">Ceintures</button>
         </div>
       </details>
     </details>
@@ -1564,6 +1588,7 @@
           Chacun peut proposer nulle.<br>
           Le cadre orange <b>Tr n</b> (tour n) dit à qui de jouer.<br>
           Un nom trop long finit par « … » : survolez-le, ou appuyez longtemps dessus, pour le voir entier.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="16">Abandonner et Nulle</button>.</p>
       </details>
       <details id="aide-tourner-le-plateau" class="aide-point">
         <summary data-icones="plateau:.bouton-tourner-plateau"><span>Tourner le plateau</span></summary>
@@ -2229,7 +2254,8 @@
           – l'Aide ;<br>
           – le nom des icônes (décoché au départ : ☰ les montre) ;<br>
           – Mes parties, s'il y a une partie en cours.<br>
-          L'Aide s'ouvre toujours après une nouvelle version.</p>
+          L'Aide s'ouvre toujours après une nouvelle version.<br>
+          Jamais quand vous lancez un jeu.</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-reglages"><span>Réglages : les profils</span></summary>
@@ -3177,6 +3203,7 @@
           <b>Variantes</b> (des parties) et <b>PZL</b> (des puzzles).</p>
         <p>Touchez la ceinture, sous Puzzles.<br>
           Choisissez le mode : <b>Entraînement</b> ou <b>Ceinture</b>.</p>
+        <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="15">Ceintures</button>.</p>
       </details>
       <details class="aide-point">
         <summary><span><span data-icone="bouton-entrainement">Entraînement</span></span></summary>
@@ -3225,6 +3252,11 @@
       </details>
       <details class="aide-point">
         <summary><span>La boîte</span></summary>
+        <p><b>Nom, options, explications</b> : une ligne à toucher, pour les ouvrir ou les replier.<br>
+          Votre nom et sa ceinture sont écrits en haut, à côté du titre.<br>
+          Sa ceinture est aussi au bout du champ du nom.<br>
+          C'est la même icône que dans la colonne, avec ses ronds.<br>
+          En haut : Variantes à gauche, PZL à droite. En bas, les ceintures d'avant.</p>
         <p><b>Votre nom</b> est obligatoire en Ceinture.<br>
           En Entraînement, il peut attendre la fin du jeu.<br>
           Laissé vide, la date le remplace.</p>
@@ -3233,6 +3265,7 @@
           <b>✕</b> : le retire de la liste.<br>
           Ses parties, son historique et ses ceintures restent.<br>
           <b>Ma ceinture</b> : l'icône montre la ceinture du nom choisi.</p>
+        <p>Pendant la partie, la ceinture que vous jouez est près de votre nom.</p>
         <p><b>Abalone</b> ou <b>Grand Abalone</b>, en haut : chacun a ses ceintures.<br>
           Son tableau des réglages et son historique aussi.<br>
           <b>A</b> ou <b>GA</b> dans l'icône : les ceintures affichées.<br>
@@ -3251,8 +3284,20 @@
         <summary><span>Choisir un jeu</span></summary>
         <p>1) Touchez <b>🎯 visée</b> (ou <b>Choisir</b> en Entraînement).<br>
           2) Les jeux s'affichent sous la ceinture.<br>
+          Plus de dix lignes : la liste défile, les autres ceintures restent dessous.<br>
           3) Touchez un jeu pour le voir.<br>
           4) Lancez <b>Noir</b> ou <b>Blanc</b>.</p>
+        <p><b>Depuis le Tableau des réglages</b> aussi.<br>
+          Touchez le nom d'une ceinture : elle s'ouvre dans la boîte.<br>
+          En mode Ceinture, vous la visez tout de suite.<br>
+          Déjà obtenue : <b>Passer en Entraînement</b> la fait rejouer.<br>
+          Une série commencée ailleurs est gardée.<br>
+          <b>Ceintures × Variantes</b> ou <b>Ceintures × PZL</b> : touchez un ✓, le jeu est choisi à cette ceinture.<br>
+          Ou touchez le nom du jeu, puis son image, ou une ceinture dessous.<br>
+          Son image : la ceinture visée, si elle propose ce jeu ; sinon la suivante.<br>
+          Sa croix <b>✕</b> ferme l'image.<br>
+          Ou touchez seulement une ceinture, en haut du tableau.<br>
+          En Ceinture, seulement un jeu de votre série.</p>
         <p>Le petit plateau reste en bas, avec le nom du jeu.<br>
           Sa croix <b>✕</b> le ferme : la boîte reste ouverte.<br>
           <b>Fermer</b>, tout en bas, ferme toute la boîte.</p>
@@ -3297,7 +3342,7 @@
           Ce qui est gagné reste.</p>
         <p>Après 3 essais ratés dans un même sens (Noir, ou Blanc), ce jeu repart de zéro.<br>
           Un sens gagné : l'autre a de nouveau ses 3 essais.<br>
-          Aux Dans blanche et rouge, toute la série.</p>
+          Du 6e au 10e Dan, c'est toute la série qui repart de zéro, après 6 essais ratés.</p>
         <p>Après 3 jeux repartis de zéro, c'est l'<b>échec</b>.<br>
           La série de la ceinture visée repart de zéro.<br>
           Vous gardez votre ceinture.<br>
@@ -6345,6 +6390,7 @@
   <script src="./interface/entrainement-historique.js"></script>
   <script src="./interface/entrainement-nouveaux.js"></script>
   <script src="./interface/entrainement-boite.js"></script>
+  <script src="./interface/ceinture-jouee.js"></script>
   <script src="./interface/entrainement.js"></script>
   <script src="./interface/fin-entrainement.js"></script>
   <script src="./interface/alerte-ceintures.js"></script>
@@ -6848,6 +6894,7 @@
     afficherNomDesReglages(svg, lireNomProfilActif());
     const pendulesHorizontales = reglages.kaah.horizontal_clocks;
     dessinerPistesEjection(svg, joueurs, campDuHautAutour, pendulesHorizontales);
+    if (!epreuveEnCours) dessinerLaCeintureJouee(svg, entrainementEnCours);
     // Compteur Occ/Ref/Br_Occ/Br_Ref a la verticale, tout a gauche du
     // plateau (phase 18, correctif) — comme dessinerPistesEjection,
     // agrandit le viewBox : doit donc aussi passer AVANT
@@ -6912,6 +6959,12 @@
       if (!rechargementImminent && partieDirecte?.proposerLaSuite()) return;
       rechargementImminent = true;
       signalerRechargementVolontaire();
+      location.reload();
+    }
+    // Une nouvelle version vient d'etre chargee : l'Aide s'ouvrira (interface/aide.js).
+    function rechargerPourLaMiseAJour() {
+      rechargementImminent = true;
+      signalerRechargementVolontaire(RECHARGEMENT_DE_MISE_A_JOUR);
       location.reload();
     }
 
@@ -7525,6 +7578,7 @@
       plateau: document.getElementById('plateau-demo'),
       titre: document.getElementById('titre-demo'),
       texte: document.getElementById('texte-demo'),
+      facons: document.getElementById('facons-demo'),
       numero: document.getElementById('numero-demo'),
       precedent: document.getElementById('bouton-precedent-demo'),
       revoir: document.getElementById('bouton-revoir-demo'),
@@ -9489,6 +9543,9 @@
         plateau: document.getElementById('plateau-entrainement'),
         titre: document.getElementById('titre-entrainement'),
         explication: document.getElementById('explication-entrainement'),
+        nomDuTitre: document.getElementById('nom-titre-entrainement'),
+        ceinturesDuNom: document.querySelectorAll('#dialogue-entrainement .ceinture-du-nom'),
+        options: document.getElementById('options-entrainement'),
         champ: document.getElementById('champ-joueur-entrainement'),
         nomsConnus: document.getElementById('noms-connus-entrainement'),
         proprietaire: document.getElementById('case-proprietaire-entrainement'),
@@ -9547,6 +9604,7 @@
             cadre: document.getElementById('image-ceintures-jeux'),
             svg: document.getElementById('svg-image-ceintures-jeux'),
             nom: document.getElementById('nom-image-ceintures-jeux'),
+            jouer: document.getElementById('jouer-image-ceintures-jeux'),
           },
           valider: document.getElementById('bouton-valider-ceintures-jeux'),
           fermer: document.getElementById('bouton-fermer-ceintures-jeux'),
@@ -10009,7 +10067,7 @@
         `Le site a ${versionSurLeSite}, cet appareil a ${NOM_VERSION_KAAH_TEST} et n'arrive pas à charger la nouvelle version tout seul. Forcer le chargement ? Il faut internet, ${texteTaille}. Vos parties, profils et réglages restent.`,
         () => {
           marquerLaVersionEnCours(CHARGEMENT_DE_VERSION);
-          forcerLeChargement({ signaler: bandeauDeMiseAJour, echouer: direLEchecDuChargement, recharger: () => demarrerRechargement() });
+          forcerLeChargement({ signaler: bandeauDeMiseAJour, echouer: direLEchecDuChargement, recharger: rechargerPourLaMiseAJour });
         },
         'Forcer',
         undefined,
@@ -10103,7 +10161,7 @@
               },
               signaler: bandeauDeMiseAJour,
               echouer: direLEchecDuChargement,
-              recharger: () => demarrerRechargement(),
+              recharger: rechargerPourLaMiseAJour,
             });
             // La verification du lancement : rien de neuf, « À jour ✓ » (sans internet, le bouton n'en sait rien).
             // Le site, lu a la source, doit etre d'accord : un telephone qui ne voit pas la nouvelle version se disait « À jour ».

@@ -115,15 +115,17 @@ function defaireLeCoupDeLaDemo(svg, deplacements) {
   animerLeCoupDeLaDemo(svg, deplacements.map((deplacement) => ({ ...deplacement, depart: deplacement.arrivee, arrivee: deplacement.depart })));
 }
 
-// Une etiquette en haut a gauche du petit plateau (« ◀◀ » pendant qu'on revient) ; `texte` null : la retire.
+// Une etiquette en haut a gauche du petit plateau (« << », a toucher pour revenir), encadree de jaune ; `texte` null : la retire.
 const TAILLE_DE_L_ETIQUETTE_DE_LA_DEMO = 12;
 function etiqueterLaDemo(svg, texte) {
-  svg.querySelector('.etiquette-demo')?.remove();
+  for (const ancienne of svg.querySelectorAll('.etiquette-demo')) ancienne.remove();
   if (!texte) return;
   const [gauche, haut] = svg.getAttribute('viewBox').split(' ').map(Number);
   const etiquette = creerElementSVG('text', { x: gauche + 4, y: haut + TAILLE_DE_L_ETIQUETTE_DE_LA_DEMO + 2, class: 'profil-demo etiquette-demo', 'font-size': TAILLE_DE_L_ETIQUETTE_DE_LA_DEMO });
   etiquette.textContent = texte;
   svg.appendChild(etiquette);
+  const { x, y, width, height } = etiquette.getBBox();
+  svg.appendChild(creerElementSVG('rect', { x: x - 2, y, width: width + 4, height, rx: 2, class: 'etiquette-demo cadre-etiquette-demo' }));
 }
 
 // Les deux pendules autour du petit plateau, DESSINEES seulement (saab, 2026-12-17 : « il faut montrer les pendules

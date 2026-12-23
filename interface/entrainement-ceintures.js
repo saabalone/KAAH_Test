@@ -134,7 +134,7 @@ function consigneDeLaCeinture(vue, grade, parcours, regles) {
 
 // `ligne` : { grade, description, etat, compte, ouverte, propositions (HTML ou '') }.
 function ligneDeCeinture({ grade, description, etat, compte, ouverte, propositions }) {
-  const rangee = `<tr class="${ouverte ? 'ceinture-visee' : ''}"><td class="cellule-nom-ceinture">${nomDeLaCeinture(CEINTURES[grade])}</td><td>${description}</td><td>${compte}</td><td>${etat}</td></tr>`;
+  const rangee = `<tr data-grade="${grade}" class="${ouverte ? 'ceinture-visee' : ''}"><td class="cellule-nom-ceinture">${nomDeLaCeinture(CEINTURES[grade])}</td><td>${description}</td><td>${compte}</td><td>${etat}</td></tr>`;
   return ouverte ? `${rangee}<tr class="ligne-propositions"><td colspan="4">${propositions}</td></tr>` : rangee;
 }
 
@@ -156,11 +156,13 @@ function htmlDesPropositions({ sorte, grade, consigne, jeux, choisi, sens }) {
     : '<svg id="apercu-entrainement" class="apercu-entrainement"></svg>';
   // Le nom du jeu regarde, et sa croix : elle ne ferme que le petit plateau, jamais la boite (saab, 2026-12-05 : « si on clic sur
   // fermer pensant fermer le petit plateau ça ferme la boite »).
-  const entete = `<div class="entete-jeu-entrainement"><span class="nom-jeu-entrainement">${echapperCeinture(choisi)}</span><button class="bouton-dialogue bouton-fermer-apercu" type="button" data-fermer-apercu title="Fermer ce petit plateau (la boîte reste ouverte)">✕</button></div>`;
+  // La pastille de la ceinture : sur telephone, sa ligne defile avec les jeux (styles.css).
+  const ceinture = CEINTURES[grade];
+  const entete = `<div class="entete-jeu-entrainement"><span class="${classesDeLaCeinture(ceinture)}" style="background:${ceinture.couleur}" title="${ceinture.nom}"></span><span class="nom-jeu-entrainement">${echapperCeinture(choisi)}</span><button class="bouton-dialogue bouton-fermer-apercu" type="button" data-fermer-apercu title="Fermer ce petit plateau (la boîte reste ouverte)">✕</button></div>`;
   const lancement = choisi
     ? `<div class="choix-jeu-entrainement">${image}<div class="sens-jeu-entrainement">${entete}${sens
         .map((un) => `<button class="bouton-dialogue${un.fait ? ' jeu-fait' : ''}${un.aJouer ? ' bouton-a-faire' : ''}" type="button" data-ceinture="${grade}" data-sens="${un.sens}" data-nom="${echapperCeinture(choisi)}" ${un.fait || un.interdit ? 'disabled' : ''} ${un.titre ? `title="${un.titre}"` : ''}>${un.fait ? '✓ ' : '▶ '}${LIBELLES_DES_SENS[sorte][un.sens]}</button>`)
         .join('')}</div></div>`
     : '';
-  return `${objectif}<p class="consigne-entrainement">${consigne}</p><div class="jeux-proposes">${boutons.join('')}</div>${lancement}`;
+  return `${objectif}<p class="consigne-entrainement">${consigne}</p><div class="jeux-proposes" data-liste-de="${sorte}|${grade}">${boutons.join('')}</div>${lancement}`;
 }

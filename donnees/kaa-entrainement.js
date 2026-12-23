@@ -3,7 +3,7 @@
 const KAA_ENTRAINEMENT_SAAB = {
   "nom": "Entraînement de KAAH",
   "depuis": "Entraînement de saab (2)_v2",
-  "date": "2612201800",
+  "date": "2612231500",
   "regles": {
     "victoiresParJeu": 1,
     "jeuxParSerie": 1,
@@ -257,6 +257,7 @@ const KAA_ENTRAINEMENT_SAAB = {
     "c11pzlTemps": 120,
     "c11pzlBonus": 2,
     "c11pzlDelai": 2,
+    "c11essais": 6,
     "c11reinitialiserTout": true,
     "c11annuler": true,
     "c12niveau": 9,
@@ -277,6 +278,7 @@ const KAA_ENTRAINEMENT_SAAB = {
     "c12pzlTemps": 120,
     "c12pzlBonus": 2,
     "c12pzlDelai": 2,
+    "c12essais": 6,
     "c12reinitialiserTout": true,
     "c12annuler": true,
     "c13niveau": 9,
@@ -297,6 +299,7 @@ const KAA_ENTRAINEMENT_SAAB = {
     "c13pzlTemps": 120,
     "c13pzlBonus": 2,
     "c13pzlDelai": 2,
+    "c13essais": 6,
     "c13reinitialiserTout": true,
     "c13annuler": true,
     "c14niveau": 10,
@@ -318,6 +321,7 @@ const KAA_ENTRAINEMENT_SAAB = {
     "c14pzlTemps": 90,
     "c14pzlBonus": 2,
     "c14pzlDelai": 2,
+    "c14essais": 6,
     "c14reinitialiserTout": true,
     "c15niveau": 10,
     "c15iaSansLimite": true,
@@ -338,13 +342,14 @@ const KAA_ENTRAINEMENT_SAAB = {
     "c15pzlTemps": 60,
     "c15pzlBonus": 2,
     "c15pzlDelai": 2,
+    "c15essais": 6,
     "c15reinitialiserTout": true
   }
 };
 const KAA_ENTRAINEMENT_GA_SAAB = {
   "nom": "Entraînement GA de KAAH",
   "depuis": "Entraînement GA de saab_v2 (3)",
-  "date": "2612201600",
+  "date": "2612231500",
   "regles": {
     "victoiresParJeu": 1,
     "jeuxParSerie": 1,
@@ -592,6 +597,7 @@ const KAA_ENTRAINEMENT_GA_SAAB = {
     "c11pzlTemps": 120,
     "c11pzlBonus": 2,
     "c11pzlDelai": 2,
+    "c11essais": 6,
     "c11reinitialiserTout": true,
     "c11annuler": true,
     "c12niveau": 9,
@@ -613,6 +619,7 @@ const KAA_ENTRAINEMENT_GA_SAAB = {
     "c12pzlTemps": 120,
     "c12pzlBonus": 2,
     "c12pzlDelai": 2,
+    "c12essais": 6,
     "c12reinitialiserTout": true,
     "c12annuler": true,
     "c13niveau": 10,
@@ -634,6 +641,7 @@ const KAA_ENTRAINEMENT_GA_SAAB = {
     "c13pzlTemps": 120,
     "c13pzlBonus": 2,
     "c13pzlDelai": 2,
+    "c13essais": 6,
     "c13reinitialiserTout": true,
     "c13annuler": true,
     "c14niveau": 10,
@@ -655,6 +663,7 @@ const KAA_ENTRAINEMENT_GA_SAAB = {
     "c14pzlTemps": 90,
     "c14pzlBonus": 2,
     "c14pzlDelai": 2,
+    "c14essais": 6,
     "c14reinitialiserTout": true,
     "c15niveau": 10,
     "c15iaSansLimite": true,
@@ -675,6 +684,7 @@ const KAA_ENTRAINEMENT_GA_SAAB = {
     "c15pzlTemps": 60,
     "c15pzlBonus": 2,
     "c15pzlDelai": 2,
+    "c15essais": 6,
     "c15reinitialiserTout": true
   }
 };

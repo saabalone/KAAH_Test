@@ -61,7 +61,17 @@ function dessinerApercuDeLEntrainement(tableau, jeu) {
   svg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-// Le bouton du tableau des reglages, et sa fermeture. `boite` : { dialogue, corps, fermer } ; `tableauReglages` : ce que
+// Passer en Entrainement sans rien rechoisir (saab, 2026-12-23 : « sinon ça fait encore des clic inutiles »).
+const BOUTON_PASSER_EN_ENTRAINEMENT = '<br><button class="bouton-dialogue bouton-a-faire" type="button" data-en-entrainement title="Ouvrir la même ceinture et le même jeu en mode Entraînement">Passer en Entraînement</button>';
+
+// Ce qu'on dit quand la ceinture ou le jeu touches dans le tableau des reglages ne se jouent pas tout de suite, en Ceinture.
+function messageDuChoixDuTableau({ ouverte, aViser, vientDEtreVisee, jeuAbsent }) {
+  if (!ouverte) return aViser ? 'Pour jouer cette ceinture, touchez d’abord Viser sur sa ligne.' : `En Ceinture, on joue seulement la ceinture visée. Pour rejouer celle-ci : mode Entraînement.${BOUTON_PASSER_EN_ENTRAINEMENT}`;
+  if (jeuAbsent) return `Ce jeu n’est pas proposé dans votre série : prenez-en un de la liste, ou jouez-le en mode Entraînement.${BOUTON_PASSER_EN_ENTRAINEMENT}`;
+  return vientDEtreVisee ? 'Ceinture visée ✓ Touchez un jeu, puis lancez-le. Une série commencée ailleurs est gardée.' : '';
+}
+
+// Le bouton du tableau des reglages, et sa fermeture. Renvoie fermer(ensuite), qui ferme le tableau sans rien oublier. `boite` : { dialogue, corps, fermer } ; `tableauReglages` : ce que
 // renvoie demarrerReglagesEntrainement (interface/entrainement-reglages.js).
 function brancherLeTableauDesReglages(bouton, boite, tableauReglages) {
   bouton.addEventListener('click', () => {
@@ -71,12 +81,17 @@ function brancherLeTableauDesReglages(bouton, boite, tableauReglages) {
     boite.corps.querySelector('[data-profil]').focus();
   });
   // Fermer (ou Echap) : jamais en laissant des retouches pas validees sans le dire.
-  const fermerLeTableau = () => tableauReglages.fermerSansRienOublier(() => boite.dialogue.close());
-  boite.fermer.addEventListener('click', fermerLeTableau);
+  const fermerLeTableau = (ensuite = () => {}) =>
+    tableauReglages.fermerSansRienOublier(() => {
+      boite.dialogue.close();
+      ensuite();
+    });
+  boite.fermer.addEventListener('click', () => fermerLeTableau());
   boite.dialogue.addEventListener('cancel', (evenement) => {
     evenement.preventDefault();
     fermerLeTableau();
   });
+  return fermerLeTableau;
 }
 
 // L'icone ouvre d'abord le choix du mode, avec ce qui les distingue. `choix` : { dialogue, entrainement, ceinture, fermer }.

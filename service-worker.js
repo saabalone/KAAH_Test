@@ -346,6 +346,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/entrainement-historique.js',
   './interface/entrainement-nouveaux.js',
   './interface/entrainement-boite.js',
+  './interface/ceinture-jouee.js',
   './interface/entrainement.js',
   './interface/fin-entrainement.js',
   './interface/alerte-ceintures.js',

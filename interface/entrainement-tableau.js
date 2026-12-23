@@ -24,16 +24,16 @@ const COLONNES_DES_GRADES = {
   variantes: 'Variantes', camp: 'Var.<br>Camp', handicap: 'Var.<br>Handi.', variantesProposees: 'Var.<br>tirées', mode: 'Var.<br>Pendule', temps: 'Var.<br>mn',
   bonus: 'Var.<br>+ coup', bonusEjection: 'Var.<br>+ éj.', delai: 'Var.<br>Délai',
   pzl: 'PZL', pzlAttaqueSeule: 'PZL<br>Attaque<br>seule', pzlProposes: 'PZL<br>tirés', pzlMode: 'PZL<br>pendule', pzlTemps: 'PZL<br>min', pzlBonus: 'PZL<br>+ coup', pzlBonusEjection: 'PZL<br>+ éj.', pzlDelai: 'PZL<br>délai',
-  reinitialiserTout: 'Tout<br>à zéro', annuler: 'Annuler',
+  essais: 'Essais', reinitialiserTout: 'Tout<br>à zéro', annuler: 'Annuler',
 };
 // Un groupe sur deux sur fond gris, pour les reperer : la machine, les variantes et leur
 // pendule, le reste — la serie (Vict., Jeux) et les PZL gardent le fond du tableau.
-const REGLAGES_SUR_FOND_GRIS = ['niveau', 'iaSansLimite', 'ia', 'iaElagage', 'iaHasard', 'iaReflexion', 'variantes', 'camp', 'handicap', 'variantesProposees', 'mode', 'temps', 'bonus', 'bonusEjection', 'delai', 'reinitialiserTout', 'annuler'];
+const REGLAGES_SUR_FOND_GRIS = ['niveau', 'iaSansLimite', 'ia', 'iaElagage', 'iaHasard', 'iaReflexion', 'variantes', 'camp', 'handicap', 'variantesProposees', 'mode', 'temps', 'bonus', 'bonusEjection', 'delai', 'essais', 'reinitialiserTout', 'annuler'];
 // Caches au Grand Abalone (saab, 2026-12-03 : « ok cache ») : un niveau de KAIGA porte deja son elagage.
 const REGLAGES_D_ABALONE_SEUL = ['iaElagage'];
 const classeDeFond = (suffixe) => `${REGLAGES_SUR_FOND_GRIS.includes(suffixe) ? 'fond-gris' : ''}${REGLAGES_D_ABALONE_SEUL.includes(suffixe) ? ' reglage-abalone-seul' : ''}`;
 // Les nombres de jeux (et de victoires, de billes de handicap) tiennent sur « 99 ».
-const REGLAGES_SUR_DEUX_CHIFFRES = ['victoires', 'jeux', 'handicap', 'variantesProposees', 'pzlProposes'];
+const REGLAGES_SUR_DEUX_CHIFFRES = ['victoires', 'jeux', 'essais', 'handicap', 'variantesProposees', 'pzlProposes'];
 // Les reglages qui ne valent que dans un mode de pendule (saab : « ligne Délai inactive
 // si colonne Bonus active ») : { suffixe: [le reglage du mode, le mode ou il vaut] }.
 const MODE_DES_REGLAGES_DE_PENDULE = {
@@ -113,7 +113,7 @@ const titreDeColonne = (suffixe, titre) => `class="${classeDeFond(suffixe)}" tit
 // Une ligne par grade, une colonne par reglage.
 function gradesEnLignes(grades, valeurs, texte) {
   const entete = `<tr><th class="nom-grade">Grade</th>${Object.entries(COLONNES_DES_GRADES).map(([suffixe, titre]) => `<th ${titreDeColonne(suffixe, titre)}</th>`).join('')}</tr>`;
-  const lignes = grades.map(({ ceinture: grade, regles }) => `<tr><td class="nom-grade" data-nom-grade="${grade}">${nomDeLaCeinture(CEINTURES[grade])}</td>${regles.map(([cle]) => celluleDuGrade(cle, grade, valeurs, texte)).join('')}</tr>`);
+  const lignes = grades.map(({ ceinture: grade, regles }) => `<tr><td class="nom-grade" data-nom-grade="${grade}" title="Toucher : choisir cette ceinture">${nomDeLaCeinture(CEINTURES[grade])}</td>${regles.map(([cle]) => celluleDuGrade(cle, grade, valeurs, texte)).join('')}</tr>`);
   return `<table class="tableau-historique tableau-regles-grades">${entete}${lignes.join('')}</table>`;
 }
 
@@ -125,7 +125,7 @@ function gradesEnColonnes(grades, valeurs, texte) {
     const [couleur, dan] = ceinture.nom.replace(' et ', '<br>et ').split(', ');
     // Le nom (et le Dan) au-dessus, la couleur en derniere ligne (saab, 2026-10-11 :
     // « pour avoir les couleurs alignées sur la dernière ligne »).
-    return `<th class="grade-en-colonne" data-nom-grade="${grade}">${couleur}${dan ? `<br><span class="dan-ceinture">${dan}</span>` : ''}<br><span class="${classesDeLaCeinture(ceinture)}" style="background:${ceinture.couleur}"></span></th>`;
+    return `<th class="grade-en-colonne" data-nom-grade="${grade}" title="Toucher : choisir cette ceinture">${couleur}${dan ? `<br><span class="dan-ceinture">${dan}</span>` : ''}<br><span class="${classesDeLaCeinture(ceinture)}" style="background:${ceinture.couleur}"></span></th>`;
   });
   const lignes = Object.entries(COLONNES_DES_GRADES).map(
     ([suffixe, titre]) => `<tr><td ${titreDeColonne(suffixe, titre.replace('<br>', ' ')).replace('class="', 'class="nom-grade ')}</td>${grades.map(({ ceinture: grade }) => celluleDuGrade(`c${grade}${suffixe}`, grade, valeurs, texte)).join('')}</tr>`

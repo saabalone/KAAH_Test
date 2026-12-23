@@ -34,6 +34,8 @@ const JEUX_PROPOSES = 3;
 // A partir du 6e Dan (la serie sur 2, puis 3 variantes), une reinitialisation remet
 // toute la serie a zero (saab : « par ex pour les ceintures élevées »).
 const DAN_DE_LA_SERIE_ENTIERE = 6;
+// Tout perdre est plus dur qu'un seul jeu : deux fois plus d'essais avant (saab, 2026-12-23 : « sinon ça risque d'être trop dur »).
+const ESSAIS_AVANT_LA_SERIE_ENTIERE = 6;
 
 // Par grade : [mode, minutes du joueur, niveau de la machine, jeux par serie (null :
 // ceux de la serie), handicap, minutes par PZL (null : sans limite), Annuler,
@@ -48,6 +50,7 @@ const GRADES_DE_DEPART = [
 
 function gradeDeDepart([mode, minutes, niveau, jeuxParSerie = null, handicap = 0, minutesPzl = null, annuler = true, reflexion = REFLEXION_DE_LA_MACHINE_S], grade) {
   const dan = Boolean(CEINTURES[grade].dan);
+  const serieEntiere = (CEINTURES[grade].dan ?? 0) >= DAN_DE_LA_SERIE_ENTIERE;
   return {
     niveau,
     ia: { tempsInitial: TEMPS_DE_LA_MACHINE_S, sansLimite: dan, elagage: dan ? 0 : niveau + ELAGAGE_EN_PLUS_DU_NIVEAU, hasard: 0, reflexion },
@@ -60,7 +63,8 @@ function gradeDeDepart([mode, minutes, niveau, jeuxParSerie = null, handicap = 0
     pzlTemps: minutesPzl === null ? null : minutesPzl * SECONDES_PAR_MINUTE,
     pzlPendule: { mode: 'bonus', bonusParCoup: 0, bonusParEjection: 0, delai: 0 },
     annuler,
-    reinitialiserTout: (CEINTURES[grade].dan ?? 0) >= DAN_DE_LA_SERIE_ENTIERE,
+    essais: serieEntiere ? ESSAIS_AVANT_LA_SERIE_ENTIERE : null, // null : ceux de la serie
+    reinitialiserTout: serieEntiere,
     variantes: null,
     variantesProposees: JEUX_PROPOSES,
     pzl: null,
