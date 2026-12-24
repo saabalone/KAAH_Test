@@ -30,7 +30,7 @@ const GROUPES_REGLES_ENTRAINEMENT = [
       // redescend » (la cle garde son ancien nom : les versions deja validees la relisent).
       ['seriesRatees', 'Essais ratés dans un sens d’un jeu (Noir, ou Blanc) avant de le recommencer à zéro (décochée : jamais)', 'nombre', D_ENTRAINEMENT.serie.essaisAvantReinitialisation, true],
       // Saab, 2026-11-06 : « Oui, ECHEC suffit » — on ne redescend plus (moteur/entrainement-serie.js, reinitialiser).
-      ['reinitialisations', 'Jeux recommencés à zéro avant l’échec de la ceinture visée : sa série repart de zéro, on garde sa ceinture (décochée : jamais)', 'nombre', D_ENTRAINEMENT.serie.reinitialisationsAvantLEchec, true],
+      ['reinitialisations', 'Ceintures « Tout à zéro » : séries recommencées avant l’échec de la ceinture visée, on garde sa ceinture (décochée : jamais)', 'nombre', D_ENTRAINEMENT.serie.reinitialisationsAvantLEchec, true],
       // Saab, 2026-11-06 : une pause trop longue, et l'on redescend d'une ceinture, une seule fois (90 jours, 30 avant).
       // Saab, 2026-10-15 : « on ajoutera une partie en fin de tentatives ... si c'est encore
       // Nulle c'est réussi » (moteur/entrainement-serie.js, suiteDUnEssai).

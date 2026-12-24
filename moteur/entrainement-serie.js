@@ -13,10 +13,10 @@
 //     l'autre ne compte pas ; un jeu est REUSSI a `victoiresParJeu` victoires, et le reste (« on garde v1 comme réussie ») ; la serie est complete
 //     a `jeuxParSerie` jeux reussis ;
 //   - une defaite est un ESSAI RATE sur ce jeu, le reste est garde ; au bout de
-//     `essaisAvantReinitialisation`, le jeu repart de zero (ou toute la serie,
-//     `reinitialiserTousLesJeux`) ; au bout de `reinitialisationsAvantLEchec`
-//     reinitialisations, c'est l'ECHEC de la ceinture visee : sa serie repart de zero, on
-//     garde sa ceinture (saab, 2026-11-06 : « Oui, ECHEC suffit » ; avant, on redescendait) ;
+//     `essaisAvantReinitialisation`, ce jeu repart de zero, les jeux reussis restent acquis (saab, 2026-12-24 : 14 jeux
+//     sur 15 perdus a la Marron) ; ou, du 6e au 10e Dan (`reinitialiserTousLesJeux`), toute la serie, et la, au bout de
+//     `reinitialisationsAvantLEchec` fois, c'est l'ECHEC de la ceinture visee : on garde sa ceinture (saab, 2026-11-06 :
+//     « Oui, ECHEC suffit ») ;
 //   - puis la CONFIRMATION : une victoire sur chaque ceinture sautee (saab : « il faut
 //     valider toutes les ceintures sautées »), ou, sans saut, sur celle d'en dessous ;
 //     une ceinture a confirmer qui a des jeux imposes (sautee, ou celle d'en dessous) se
@@ -68,8 +68,8 @@ const MS_PAR_JOUR = 24 * 60 * 60 * 1000;
 const SENS_DU_JEU = ['aller', 'revanche'];
 // `aConfirmerCeintures` : les ceintures a confirmer, fixees quand la serie est complete ;
 // `aFaireEnConfirmation` : { ceinture a confirmer : les jeux imposes a y gagner } (voir
-// plus haut), fixes eux aussi ; `jeuxConfirmes` : { ceinture : ceux deja gagnes }.
-const SERIE_A_ZERO = Object.freeze({ enCours: {}, valides: [], reinitialisations: 0, aConfirmer: false, confirmees: [], enConfirmation: {}, aConfirmerCeintures: [], aFaireEnConfirmation: {}, jeuxConfirmes: {} });
+// plus haut), fixes eux aussi ; `jeuxConfirmes` : { ceinture : ceux deja gagnes }. `serieRepartie` : elle est repartie de zero.
+const SERIE_A_ZERO = Object.freeze({ enCours: {}, valides: [], reinitialisations: 0, aConfirmer: false, confirmees: [], enConfirmation: {}, aConfirmerCeintures: [], aFaireEnConfirmation: {}, jeuxConfirmes: {}, serieRepartie: false });
 
 // Pas encore de ceinture (au depart) : la blanche est la premiere a viser.
 const SANS_CEINTURE = -1;
@@ -141,13 +141,16 @@ function ceintureObtenue(parcours, gagnes, confirmee) {
   };
 }
 
-// Un essai rate de trop : le jeu (ou toute la serie) repart de zero ; trop de fois, c'est l'ECHEC de la ceinture
-// visee (saab, 2026-11-06 : « ce n'est pas vraiment une régression c'est juste un ECHEC car je dois juste retenter
-// la Noire 4 ») : sa serie repart de zero, la ceinture acquise reste.
+// Un essai rate de trop : le jeu (ou toute la serie) repart de zero ; toute la serie trop de fois, c'est l'ECHEC de la
+// ceinture visee (saab, 2026-11-06 : « ce n'est pas vraiment une régression c'est juste un ECHEC car je dois juste retenter
+// la Noire 4 ») : la ceinture acquise reste. `regles.echecSurUnJeu` : l'echec aussi pour un seul
+// jeu recommence trop de fois — le passage de ceintures d'une IA doit s'arreter (interface/banc-essais-ceintures-passage.js).
 function reinitialiser(parcours, garde, regles) {
   const reinitialisations = parcours.reinitialisations + 1;
-  if (reinitialisations >= regles.reinitialisationsAvantLEchec) return { parcours: { ...parcours, ...SERIE_A_ZERO }, evenement: 'echec' };
-  const suite = regles.reinitialiserTousLesJeux ? { ...parcours, ...SERIE_A_ZERO } : { ...parcours, ...garde };
+  const toute = regles.reinitialiserTousLesJeux;
+  const serieRepartie = { ...parcours, ...SERIE_A_ZERO, serieRepartie: true };
+  if ((toute || regles.echecSurUnJeu) && reinitialisations >= regles.reinitialisationsAvantLEchec) return { parcours: serieRepartie, evenement: 'echec' };
+  const suite = toute ? serieRepartie : { ...parcours, ...garde };
   return { parcours: { ...suite, reinitialisations }, evenement: 'jeu reinitialise' };
 }
 
@@ -184,6 +187,11 @@ function resultatDeSerie(parcours, nom, sens, gagne, regles) {
   }
   const suite = { ...parcours, gagnes, enCours: sansCle(parcours.enCours, nom), valides: [...parcours.valides, nom] };
   if (suite.valides.length < regles.jeuxParSerie) return { parcours: suite, evenement: 'jeu reussi' };
+  return serieComplete(suite, gagnes, regles);
+}
+
+// La serie complete : les ceintures a confirmer, ou la ceinture obtenue tout de suite s'il n'y en a pas.
+function serieComplete(suite, gagnes, regles) {
   const aConfirmer = regles.confirmation === false ? [] : ceinturesSauteesOuDessous(suite);
   if (aConfirmer.length === 0) return ceintureObtenue(suite, gagnes, false);
   const aFaireEnConfirmation = jeuxDesCeinturesAConfirmer(suite, aConfirmer, gagnes, regles);

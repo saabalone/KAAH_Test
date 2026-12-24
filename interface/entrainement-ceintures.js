@@ -60,7 +60,7 @@ function etatEnModeCeinture(parcours, grade, regles, aConfirmer) {
   if (aConfirmer.includes(grade)) return `<button class="bouton-dialogue bouton-visee" type="button" data-ouvrir="${grade}" title="${parcours.aFaireEnConfirmation?.[grade] ? 'Ses jeux imposés pas gagnés à la ceinture visée confirment la série : touchez pour les voir' : 'Une victoire ici confirme la série : touchez pour choisir le jeu'}">À confirmer</button>`;
   if (grade === parcours.cible) {
     if (parcours.aConfirmer) return 'série réussie : confirmez';
-    return `<button class="bouton-dialogue bouton-visee" type="button" data-ouvrir="${grade}" title="La ceinture que vous visez : touchez pour choisir un jeu">🎯 visée : ${victoiresDeLaSerie(parcours, regles)}/${victoiresAttendues(regles)}</button>`;
+    return `<button class="bouton-dialogue bouton-visee" type="button" data-ouvrir="${grade}" title="La ceinture que vous visez : touchez pour choisir un jeu">🎯 visée<br>série : ${victoiresDeLaSerie(parcours, regles)}/${victoiresAttendues(regles)}</button>${parcours.serieRepartie ? `<br><span class="note-reglages">repartie de zéro : ${regles.essaisAvantReinitialisation} essais ratés sur un jeu</span>` : ''}`;
   }
   return `<button class="bouton-dialogue" type="button" data-viser="${grade}" title="Viser cette ceinture (on peut sauter des ceintures, il faudra les confirmer toutes)">Viser</button>`;
 }

@@ -17,7 +17,7 @@
 // demarrerReglagesEntrainement (interface/entrainement-reglages.js), htmlDeLAlerteDuProfil (interface/entrainement-alerte-profil.js),
 // choisirProfilEntrainementActif, profilEntrainementIntegre (interface/profils-entrainement.js),
 // reglagesDeLEntrainement (interface/profils-entrainement.js), parcoursDuJoueur,
-// enregistrerParcours, propositionsDeLaCeinture, reprendreLesJeuxDuDessus (moteur/entrainement-reprise.js)
+// enregistrerParcours, propositionsDeLaCeinture, reprendreLesJeuxDuDessus, rendreLesJeuxPerdus (moteur/entrainement-reprise.js)
 // (interface/entrainement-partie.js), bilanDeLaCeinture, jeuxDejaGagnes
 // (interface/entrainement-historique.js), ligneDeCeinture, descriptionDuGrade,
 // etatEnModeCeinture, htmlDesPropositions, etatsDesJeux, sensDuJeuChoisi,
@@ -48,6 +48,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
   let choisi = null; // le jeu touche, montre en image
   let touchee = null; // { grade, nom, vientDEtreVisee } : la ceinture (et le jeu) touches dans un tableau, montres jusqu'au toucher suivant
   let aLOuverture = false;
+  let rendus = null; // { nom, sorte, grade, nombre } : les jeux perdus a un ancien echec, rendus a cette ouverture
   let tirages = new Map(); // mode Entrainement : les propositions, tirees a l'ouverture
   brancherSaisieNomJoueur(elements.champ);
   const plateau = creerChoixDuPlateau(elements.plateau, () => {
@@ -117,6 +118,24 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     if (fini) choisi = [...jeux.slice(rang + 1), ...jeux.slice(0, Math.max(rang, 0))].find((jeu) => jeu.etat === 'libre')?.nom ?? null;
   }
 
+  // Les jeux perdus a un ancien echec (moteur/entrainement-reprise.js) : rendus des que la boite les montre, et dits tant
+  // qu'elle reste ouverte.
+  function rendreSesJeux(nom) {
+    const reglages = reglagesDeLEntrainement();
+    const avant = parcoursDuJoueur(nom, sorte);
+    if (avant.cible === null) return;
+    const regles = reglesDeSerieDuGrade(reglages, avant.cible, sorte, typesDe, (grade) => candidatsDe(grade, reglages));
+    const { parcours, rendus: nombre } = rendreLesJeuxPerdus(avant, regles, candidatsDe(avant.cible, reglages));
+    if (nombre === 0) return;
+    enregistrerParcours(nom, sorte, parcours);
+    rendus = { nom, sorte, grade: avant.cible, nombre };
+  }
+  function direLesJeuxRendus(nom) {
+    if (rendus?.nom !== nom || rendus.sorte !== sorte) return;
+    const ligne = elements.tableau.querySelector(`tr[data-grade="${rendus.grade}"]`);
+    ligne.insertAdjacentHTML('afterend', `<tr class="message-choix-entrainement"><td colspan="4">Jeux réussis rendus : ${rendus.nombre}. Un jeu raté ne fait plus perdre les autres.</td></tr>`);
+  }
+
   function afficherTableau(nom) {
     const reglages = reglagesDeLEntrainement();
     const parcours = parcoursDuJoueur(nom, sorte);
@@ -126,7 +145,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     const echapperSignal = (texte) => String(texte).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
     const lignes = CEINTURES.map((_, grade) => {
       const bilan = bilanDeLaCeinture(nom, mode, sorte, grade);
-      const compte = mode === 'ceinture' ? (parcours.gagnes[grade]?.length ? `${parcours.gagnes[grade].length} gagné(s)` : '') : bilan.reussis + bilan.rates ? `<span class="resultat-reussi">${bilan.reussis} ✓</span> <span class="resultat-rate">${bilan.rates} ✗</span>` : '';
+      const compte = mode === 'ceinture' ? (parcours.gagnes[grade]?.length ? `<span title="Les jeux déjà gagnés à cette ceinture, toutes séries confondues">${parcours.gagnes[grade].length} déjà gagné(s)</span>` : '') : bilan.reussis + bilan.rates ? `<span class="resultat-reussi">${bilan.reussis} ✓</span> <span class="resultat-rate">${bilan.rates} ✗</span>` : '';
       // Sous une ceinture acquise : quand, dans quelle version, contre quelle machine (interface/entrainement-historique.js).
       const obtention = mode === 'ceinture' && grade <= parcours.ceinture ? texteDeLObtention(obtentionDeLaCeinture(nom, sorte, grade)) : '';
       const etat = mode === 'ceinture' ? etatEnModeCeinture(parcours, grade, regles, aConfirmer) + obtention : `<button class="bouton-dialogue${grade === ouverte ? ' bouton-actif' : ''}" type="button" data-ouvrir="${grade}">Choisir</button>`;
@@ -153,6 +172,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     elements.explication.textContent = explication;
     for (const onglet of elements.onglets) onglet.classList.toggle('actif', onglet.dataset.sorte === sorte);
     const nom = joueur();
+    if (nom && mode === 'ceinture') rendreSesJeux(nom);
     elements.nomDuTitre.textContent = nom ?? '';
     // Sa ceinture a cote de son nom, tout de suite (saab, 2026-12-23).
     for (const place of elements.ceinturesDuNom) montrerLaCeintureDuNom(elements.bouton, place, nom);
@@ -170,6 +190,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     elements.tableau.hidden = !nom && !sansNomPermis();
     if (elements.tableau.hidden) return;
     afficherTableau(nom ?? JOUEUR_SANS_NOM);
+    if (mode === 'ceinture') direLesJeuxRendus(nom);
     if (touchee) montrerLaCeintureTouchee();
   }
 
@@ -328,7 +349,7 @@ function demarrerEntrainement(elements, jeuxDuPlateau, lancer, historique, ouvri
     afficherNomsConnus(elements.nomsConnus, elements.champ);
     // Le nom et les options sont replies, sauf si la Ceinture attend un nom.
     elements.options.open = !joueur() && !sansNomPermis();
-    touchee = null;
+    touchee = rendus = null;
     aLOuverture = true;
     afficher();
     aLOuverture = false;

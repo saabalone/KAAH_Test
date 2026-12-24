@@ -6517,6 +6517,8 @@ body:not(.version-de-travail) .aide-ajouts {
 .ligne-onglets-entrainement { display: flex; gap: 6px; margin: 6px 0; }
 .ceinture { display: inline-block; width: 26px; height: 10px; border-radius: 3px; border: 1px solid #777; vertical-align: middle; }
 .tableau-ceintures td { text-align: left; }
+/* « Marron » entier, meme colonne serree (telephone). */
+.tableau-ceintures td.cellule-nom-ceinture { overflow-wrap: normal; }
 .ceinture-visee td { background: rgba(217, 182, 43, 0.12); }
 .boutons-jeu { white-space: nowrap; }
 .boutons-jeu .bouton-dialogue { margin-left: 4px; }
@@ -6850,7 +6852,7 @@ body:not(.mode-entrainement) .ligne-pause-machine { display: none; }
 /* L'onglet de l'Entrainement en cours : orange, comme tout ce qui est actif (saab). */
 .onglet-entrainement.actif { background: #cc6a00; color: #fff; border-color: #cc6a00; }
 #champ-nom-joueur { border: 2px solid var(--vert-demande); }
-.bouton-visee { min-height: var(--hauteur-commande); }
+.bouton-visee { min-height: var(--hauteur-commande); white-space: nowrap; }
 
 /* L'Aide : le titre du chapitre qu'on lit reste en haut (saab, 2026-10-09 : « figer
    la rubrique qu'on lit pour éviter de scroller si on veut sortir »). */

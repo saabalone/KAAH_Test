@@ -61,7 +61,8 @@ function joueurDesCeintures(candidat, sorte, jeux, kai, controle, suivi, renfort
     }
     return tirages.get(grade);
   };
-  const reglesDu = (parcours) => reglesDeSerieDuGrade(reglages, parcours.cible ?? parcours.ceinture, sorte, typesDe, proposablesDe);
+  // `echecSurUnJeu` : le passage d'une IA s'arrete, elle ne rejoue pas sans fin (moteur/entrainement-serie.js, reinitialiser).
+  const reglesDu = (parcours) => ({ ...reglesDeSerieDuGrade(reglages, parcours.cible ?? parcours.ceinture, sorte, typesDe, proposablesDe), echecSurUnJeu: true });
   // Un jeu sur `machine`, suivi par `suiviDuJeu` : son resultat, et le numero de sa partie
   // (interface/banc-essais-ceintures-page.js) ; null : arrete.
   async function jouerUnJeu(jeu, hasard, machine, suiviDuJeu) {

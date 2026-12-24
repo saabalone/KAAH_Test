@@ -77,7 +77,8 @@ function messageDEntrainement({ evenement, parcours, avant, regles }, jeu) {
     case 'rattrapage':
       return `Essais finis sur ${jeu.nom}, mais avec une nulle : une partie de plus. Une nulle (ou une victoire) la réussit ; perdue, ce jeu repart de zéro.`;
     case 'jeu reinitialise':
-      return `Perdu : ${pluriel(regles.essaisAvantReinitialisation, 'essai')} raté(s), ${avant.aConfirmer ? 'les confirmations repartent' : `${jeu.nom} repart`} de zéro${regles.reinitialiserTousLesJeux ? ' (toute la série aussi)' : ''}. Remis à zéro : ${parcours.reinitialisations} sur ${regles.reinitialisationsAvantLEchec} avant l'échec de la ceinture ${nomDeCeinture(parcours.cible)}.`;
+      if (!regles.reinitialiserTousLesJeux) return `Perdu : ${pluriel(regles.essaisAvantReinitialisation, 'essai')} raté(s), ${avant.aConfirmer ? 'les confirmations repartent de zéro. Votre série reste acquise.' : `${jeu.nom} repart de zéro. Vos jeux réussis restent acquis.`}`;
+      return `Perdu : ${pluriel(regles.essaisAvantReinitialisation, 'essai')} raté(s), ${avant.aConfirmer ? 'les confirmations repartent' : `${jeu.nom} repart`} de zéro (toute la série aussi). Remis à zéro : ${parcours.reinitialisations} sur ${regles.reinitialisationsAvantLEchec} avant l'échec de la ceinture ${nomDeCeinture(parcours.cible)}.`;
     case 'echec':
       // Saab, 2026-11-06 : « Oui, ECHEC suffit » — la ceinture acquise reste, la visee se retente.
       return `Échec sur la ceinture ${nomDeCeinture(parcours.cible)} : trop de jeux recommencés, sa série repart de zéro.${parcours.ceinture >= 0 ? ` Vous gardez la ${nomDeCeinture(parcours.ceinture)}.` : ''} Retentez-la quand vous voulez.`;
