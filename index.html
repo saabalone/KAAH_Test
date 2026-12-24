@@ -3418,7 +3418,8 @@
           Sauf si « Aussi les PZL à plusieurs solutions » est cochée.<br>
           Les PZL douteux (⚠) ne sont jamais proposés d'eux-mêmes.</p>
         <p><b>La machine joue toujours la solution</b>, quel que soit son niveau.<br>
-          En attaque comme en défense : la solution enregistrée, sinon le solveur.</p>
+          En attaque comme en défense : la solution enregistrée, sinon le solveur.<br>
+          Si vous vous trompez en attaquant, elle cherche le coup qui vous empêche de gagner à temps.</p>
       </details>
       <details class="aide-point">
         <summary><span>Pendant un jeu</span></summary>
@@ -9752,7 +9753,7 @@
       // Sans coup garde, le SOLVEUR joue la machine, dans TOUT PZL (saab, 2026-12-18 : « il faut tjs jouer la solution pas un coup
       // dépendant du niveau de l'IA ») ; d'abord en ceinture seulement (saab, 2026-11-10 : « en ceinture il faut que se soit tjs le solver
       // qui joue » — KAI++ ne jouait pas toujours la meilleure defense) : sa suite depuis le depart du PZL, apres les coups
-      // joues (solveur/kaah-solveur.cpp, kaah_sequence : la defense la plus resistante, ou le gain le plus court). Cree au
+      // joues (solveur/kaah-solveur.cpp, kaah_sequence : un coup qui tient si l'attaquant s'est trompe, sinon la defense la plus resistante, ou le gain le plus court). Cree au
       // premier coup de la machine, garde ensuite (sa table reste chaude). Son coup est relu par sa position (le texte Nacre
       // peut etre ambigu) ; rien dans la limite : KAI++ cherche (interface/ia.js).
       // Le depart et les coups dans la MEME orientation, celle affichee (coupsAffiches) : avec les coups depermutes, il ne les
@@ -9762,7 +9763,7 @@
         solveurDeLaCeinture ??= creerSolveur({ limiteDepart: LIMITE_DU_SOLVEUR_EN_CEINTURE_S, limiteParCoup: LIMITE_DU_SOLVEUR_EN_CEINTURE_S });
         const { reponse } = await solveurDeLaCeinture.sequence({ position: ecrirePosition(arbre.racine.etat), noirGagne: puzzleEnCours.campGagnant === 'noir', toursMaximum: puzzleEnCours.toursMaximum, coups: coupsAffiches(arbre) });
         const lue = lireSequenceDuSolveur(reponse);
-        if (lue.verdict !== 'valide' || lue.coups.length === 0) return null;
+        if (!['valide', 'tient'].includes(lue.verdict) || lue.coups.length === 0) return null;
         const etat = etatCourant(arbre);
         const coup = coupsDesPositions(etat, [lue.coups[0].position])[0];
         if (!coup) return null;

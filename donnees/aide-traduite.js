@@ -396,6 +396,7 @@ const AIDE_TRADUITE = [
   ["La partie en cours reste dans Mes parties.","The current game stays in My games.","La partida en curso queda en Mis partidas."],
   ["La toute première fois, sur un appareil neuf : rien en orange.","The very first time, on a new device: nothing in orange.","La primera vez, en un dispositivo nuevo: nada en naranja."],
   ["<b>La machine joue toujours la solution</b>, quel que soit son niveau.","<b>The machine always plays the solution</b>, whatever its level.","<b>La máquina juega siempre la solución</b>, sea cual sea su nivel."],
+  ["Si vous vous trompez en attaquant, elle cherche le coup qui vous empêche de gagner à temps.","If you go wrong when attacking, it looks for the move that stops you winning in time.","Si te equivocas al atacar, busca la jugada que te impide ganar a tiempo."],
   ["En attaque comme en défense : la solution enregistrée, sinon le solveur.","In attack as in defence: the stored solution, otherwise the solver.","En ataque y en defensa: la solución guardada o, si no, el solucionador."],
   ["<b>Avec Chrome ou Edge</b> : dans un dossier à vous, si vous en choisissez un.","<b>With Chrome or Edge</b>: in a folder of your own, if you choose one.","<b>Con Chrome o Edge</b>: en una carpeta tuya, si eliges una."],
   ["KAAH le demande une fois, au premier export.","KAAH asks once, at the first export.","KAAH lo pregunta una vez, en la primera exportación."],

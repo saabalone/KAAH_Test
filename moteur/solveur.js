@@ -27,7 +27,8 @@ function lireReponseSolveur(texte) {
 }
 
 // Une reponse de kaah_sequence (solveur/kaah-solveur.cpp ; saab, 2026-11-06 : « Ok ajoute ») : "SEQUENCE <demi-coups>"
-// puis une ligne "<nacre> <position apres le coup>" par coup | "AUCUNE" (pas de gain) | "INDETERMINE" | "ERREUR ...".
+// puis une ligne "<nacre> <position apres le coup>" par coup | "TIENT" puis la ligne du
+// coup du perdant qui ne laisse plus aucun gain | "AUCUNE" (pas de gain) | "INDETERMINE" | "ERREUR ...".
 // Renvoie { verdict, demiCoups, coups: [{ nacre, position }] }.
 function lireSequenceDuSolveur(texte) {
   const [entete, ...lignes] = String(texte).trim().split('\n');
@@ -35,12 +36,12 @@ function lireSequenceDuSolveur(texte) {
   const vide = { demiCoups: null, coups: [] };
   if (mot === 'AUCUNE') return { verdict: 'invalide', ...vide };
   if (mot === 'INDETERMINE') return { verdict: 'indetermine', ...vide };
-  if (mot !== 'SEQUENCE') return { verdict: 'erreur', ...vide };
+  if (mot !== 'SEQUENCE' && mot !== 'TIENT') return { verdict: 'erreur', ...vide };
   const coups = lignes.map((ligne) => {
     const [nacre, position] = ligne.trim().split(/\s+/);
     return { nacre, position };
   });
-  return { verdict: 'valide', demiCoups: Number(demiCoups), coups };
+  return mot === 'TIENT' ? { verdict: 'tient', demiCoups: null, coups } : { verdict: 'valide', demiCoups: Number(demiCoups), coups };
 }
 
 // _sol_branch_to_compact : les coups joues (gagnant et perdant alternes, Noir
