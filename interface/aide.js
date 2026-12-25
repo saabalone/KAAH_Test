@@ -175,6 +175,7 @@ function preparerLEnteteQuiSeReplie(dialogue, lignesGardees, bouton) {
 // texte (donc a ses traductions, interface/aide-traduction.js) ; « plateau:<selecteur> » copie un bouton dessine sur le
 // plateau (Tourner, Inverser les camps, Abandonner, Nulle).
 function illustrerLesIcones(corps) {
+  corps.querySelectorAll('[data-exemples-de-dan]').forEach(montrerLesExemplesDeDan); // interface/entrainement-icone.js
   for (const nom of corps.querySelectorAll('[data-icone]')) {
     const icone = document.getElementById(nom.dataset.icone);
     if (icone) nom.before(dessinDeLIcone(icone));

@@ -11,16 +11,16 @@
 const LIMITE_DU_SOLVEUR_GA_QUI_JOUE_S = 60;
 
 // Une machine, avec son solveur, cree a la premiere question et garde (sa table reste chaude). `forme` : celle du PZL.
-// Renvoie { chercher(puzzle, depart, coups) -> promesse du coup en Nacre, ou null ; arreter() }.
+// Renvoie { chercher(puzzle, depart, coups, limiteSecondes) -> promesse du coup en Nacre, ou null ; arreter() }.
 function creerMachineDuPuzzleKaiga(forme) {
   let solveur = null;
   const dansSaForme = (faire) => avecLaForme(forme, faire);
 
-  async function chercher(puzzle, depart, coups) {
+  async function chercher(puzzle, depart, coups, limiteSecondes = LIMITE_DU_SOLVEUR_GA_QUI_JOUE_S) {
     const deMemoire = dansSaForme(() => coupDeMemoireDuPuzzleKaiga(puzzle, depart, coups));
     if (deMemoire) return deMemoire;
     solveur ??= creerSolveurGa();
-    const { position } = await solveur.jouer({ ...dansSaForme(() => questionDeLaMachineDuPuzzleKaiga(puzzle, depart, coups)), limiteSecondes: LIMITE_DU_SOLVEUR_GA_QUI_JOUE_S });
+    const { position } = await solveur.jouer({ ...dansSaForme(() => questionDeLaMachineDuPuzzleKaiga(puzzle, depart, coups)), limiteSecondes });
     if (!position) return null;
     return dansSaForme(() => {
       const etat = etatsDeLaLigneKaiga(depart, coups).at(-1);

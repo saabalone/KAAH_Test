@@ -6782,6 +6782,13 @@ body:not(.mode-entrainement) .ligne-pause-machine { display: none; }
 .rond-ceinture:not(.rond-visible) { display: none; }
 /* Le numero du Dan dans son rond (interface/entrainement-icone.js) ; il deborde un peu de l'icone, donc pas coupe. */
 .icone-ceinture svg { overflow: visible; }
+/* La blanche et rouge : son trait blanc en tirets, pour ne pas la confondre avec la rouge (saab, 2026-12-25). */
+.ceinture-a-tirets .icone-ceinture svg > :is(rect, path):not([opacity], .moitie-du-rond),
+.icone-ceinture.ceinture-a-tirets svg > :is(rect, path):not([opacity], .moitie-du-rond) {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  stroke-dasharray: 2.4 2;
+}
 .moitie-du-rond { fill: #f2f2f2; }
 .dan-du-rond {
   font: bold 7.5px Arial, sans-serif;
@@ -7377,6 +7384,9 @@ body:not(.version-de-travail) .seulement-version-de-travail { display: none; }
 /* L'infobulle au doigt (interface/infobulle-tactile.js) : au-dessus de tout. */
 .infobulle-tactile {
   position: fixed;
+  inset: auto; /* sinon le navigateur centre un popover */
+  margin: 0;
+  border: none;
   z-index: 100;
   max-width: min(90vw, 360px);
   padding: 6px 8px;
@@ -7504,9 +7514,19 @@ label[title] {
 .aide-entete .bouton-nouvelle-version[hidden] { display: none; }
 /* En cours (recherche, chargement, installation ; index.html, marquerLaVersionEnCours) : orange, le signal « actif ». */
 /* Une nouvelle version attend : il clignote tant que l'Aide est ouverte ; il s'arrete des qu'on l'a touche (bouton-en-cours). */
-#bouton-nouvelle-version.bouton-qui-clignote:not(.bouton-en-cours) { animation: clignoter-fin 1.2s ease-in-out infinite; }
+/* Entoure de jaune comme dans la Demo (saab, 2026-12-25) : l'anneau clignote, le texte reste lisible. */
+#bouton-nouvelle-version.bouton-qui-clignote { position: relative; }
+#bouton-nouvelle-version.bouton-qui-clignote:not(.bouton-en-cours)::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 4px solid #ffd400;
+  border-radius: 8px;
+  pointer-events: none;
+  animation: clignoter-anneau-visite 0.9s steps(1, end) infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  #bouton-nouvelle-version.bouton-qui-clignote { animation: none; }
+  #bouton-nouvelle-version.bouton-qui-clignote::after { animation: none; }
 }
 #bouton-nouvelle-version.bouton-en-cours { background: #cc6a00; border-color: #cc6a00; color: #ffffff; }
 .choix-langue { display: flex; gap: 6px; }
@@ -8765,7 +8785,8 @@ html[lang="fr"] .mot-demo::after {
 /* « Enregistré dans KAAH / Parties » (interface/dossier-exports.js) : au milieu, devant toute boite ouverte. `visible` :
    meme avant l'arrivee du plateau, ou tout le reste est cache (saab, 2026-12-18 : « rien ne le dit et on ne sait pas si c'est parti »).
    Un toucher le traverse. */
-body > .message-export { visibility: visible; }
+body > .message-export,
+body > .infobulle-tactile { visibility: visible; }
 .message-export {
   pointer-events: none;
   inset: 35vh 0 auto;
@@ -8863,3 +8884,9 @@ body:has(#plateau .cadre-pendule):not(:has(#plateau .bille)) #bouton-nouvelle-pa
   .nom-joueur.resultat-fin.attend-choix-fin .nom-tour-cadre,
   body:has(#plateau .cadre-pendule):not(:has(#plateau .bille)) #bouton-nouvelle-partie::after { animation: none; }
 }
+
+/* Les exemples de ronds de Dan dans l'Aide (interface/entrainement-icone.js, montrerLesExemplesDeDan). */
+/* En grand (saab, 2026-12-25 : « tu grossis ces icones de Aide ce sera plus facile »). */
+.exemples-de-dan { display: flex; flex-wrap: wrap; gap: 24px; margin: 8px 0; padding: 12px; }
+.exemples-de-dan .icone-ceinture,
+.exemples-de-dan .icone-ceinture svg { width: 72px; height: 72px; }

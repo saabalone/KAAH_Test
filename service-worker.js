@@ -158,6 +158,7 @@ const FICHIERS_ESSENTIELS = [
   './moteur/noms-connus.js',
   './moteur/solveur.js',
   './moteur/solveur-en-fin.js',
+  './moteur/memoire-solveur.js',
   './moteur/nulle.js',
   './moteur/revanche.js',
   './moteur/inversion-camps.js',
@@ -372,6 +373,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/solveur.js',
   './interface/solveur-ga.js',
   './interface/machine-puzzle-kaiga.js',
+  './interface/solutions-du-solveur.js',
   './interface/verification-puzzle-kaiga.js',
   './solveur/kai-plus.js',
   './solveur/kaiga.js',
@@ -548,8 +550,57 @@ const FICHIERS_SECONDAIRES = [
 // et une nouvelle version s'installait alors avec des fichiers de la
 // precedente (saab : "si on est passe a v6 alors que j'etais a v4, je
 // recharge en v5 puis en v6").
-function demandesFraiches(fichiers) {
-  return fichiers.map((fichier) => new Request(fichier, { cache: 'reload' }));
+const demandeFraiche = (fichier) => new Request(fichier, { cache: 'reload' });
+
+// Un fichier qui echoue se redemande seul (saab, 2026-12-25 : « Je l'ai parfois sur tél ») : `cache.addAll` les demandait tous
+// ensemble, pres de 500, et un seul rate (une 4G qui hesite, le site qui refuse un instant) annulait tout le chargement.
+const ESSAIS_PAR_FICHIER = 4;
+const ATTENTE_ENTRE_ESSAIS_MS = 1000; // puis le double, puis le triple
+const DELAI_PAR_FICHIER_MS = 60 * 1000; // une connexion perdue en route (du wifi a la 4G) ne repond plus jamais
+const FICHIERS_EN_MEME_TEMPS = 20;
+
+async function telechargerUneFois(fichier) {
+  const arret = new AbortController();
+  const minuteur = setTimeout(() => arret.abort(), DELAI_PAR_FICHIER_MS);
+  try {
+    const reponse = await fetch(demandeFraiche(fichier), { signal: arret.signal });
+    if (!reponse.ok) throw new Error(`${fichier} : ${reponse.status}`);
+    return new Response(await reponse.blob(), { headers: { 'Content-Type': reponse.headers.get('Content-Type') ?? 'application/octet-stream' } }); // lu en entier : une coupure en route compte aussi
+  } finally {
+    clearTimeout(minuteur);
+  }
+}
+
+async function telecharger(fichier) {
+  for (let essai = 1; ; essai += 1) {
+    try {
+      return await telechargerUneFois(fichier);
+    } catch (erreur) {
+      if (essai === ESSAIS_PAR_FICHIER) throw erreur;
+      await new Promise((resoudre) => setTimeout(resoudre, ATTENTE_ENTRE_ESSAIS_MS * essai));
+    }
+  }
+}
+
+// Rien n'est range avant que tout soit la : le chargement force remplit le cache EN SERVICE (interface/mise-a-jour.js), qui
+// ne doit jamais melanger deux versions.
+async function mettreEnCache(cache, fichiers) {
+  const reponses = new Map();
+  const aFaire = [...fichiers];
+  let abandon = false; // l'un a echoue pour de bon : inutile de charger les autres
+  const suivant = async () => {
+    while (aFaire.length > 0 && !abandon) {
+      const fichier = aFaire.shift();
+      try {
+        reponses.set(fichier, await telecharger(fichier));
+      } catch (erreur) {
+        abandon = true;
+        throw erreur;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: FICHIERS_EN_MEME_TEMPS }, suivant));
+  await Promise.all([...reponses].map(([fichier, reponse]) => cache.put(fichier, reponse)));
 }
 
 // MISES A JOUR SUR ACCORD (saab, 2026-10-01 : « une fois l'appli chargee par
@@ -572,11 +623,11 @@ const MARQUEUR_CACHE_COMPLET = 'kaah-cache-complet'; // pas un fichier du site :
 
 async function remplirLeCache() {
   const cache = await caches.open(NOM_CACHE);
-  await cache.addAll(demandesFraiches(FICHIERS_ESSENTIELS));
+  await mettreEnCache(cache, FICHIERS_ESSENTIELS);
   // Les secondaires ne doivent jamais faire echouer l'installation : une erreur
   // ici (reseau coupe en cours de route, par exemple) est avalee, l'appli reste
   // installee et jouable hors ligne sans eux.
-  await cache.addAll(demandesFraiches(FICHIERS_SECONDAIRES)).catch(() => {});
+  await mettreEnCache(cache, FICHIERS_SECONDAIRES).catch(() => {});
   await cache.put(MARQUEUR_CACHE_COMPLET, new Response(NOM_VERSION_KAAH_TEST));
 }
 

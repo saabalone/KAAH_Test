@@ -54,6 +54,7 @@ function brancherLaPauseDeLIA(caseCochee, champ) {
 const MESSAGES_DE_LA_PAUSE = {
   possible: ["L'IA réfléchit.", 'Touchez sa pendule pour la mettre en pause : elle cherche, mais ne joue pas.'],
   demandee: ["L'IA est en pause : elle cherche, mais ne jouera pas sans vous.", 'Touchez sa pendule orange pour annuler la pause.'],
+  solveur: ['Le solveur cherche la bonne réponse du PZL. Le temps est arrêté.', "Attendez : 10 minutes au plus. Au-delà, l'IA joue à son niveau."],
   trouve: ["L'IA a trouvé son coup. Le temps est arrêté.", 'Touchez sa pendule verte pour jouer son coup et reprendre.'],
 };
 

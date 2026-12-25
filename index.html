@@ -1558,7 +1558,8 @@
         <p><b>Entouré de jaune</b> : ce qu'il faut toucher maintenant.<br>
           Une pendule, pour démarrer, reprendre ou faire jouer le coup de l'IA.<br>
           <b>Gagné Options</b> ou <b>Perdu Options</b>, à la fin, pour continuer si vous voulez.<br>
-          <span data-icone="bouton-nouvelle-partie">Nouvelle partie</span>, si le plateau est vide.</p>
+          <span data-icone="bouton-nouvelle-partie">Nouvelle partie</span>, si le plateau est vide.<br>
+          <b>Nouvelle version !</b>, en haut de l'Aide, quand il y en a une.</p>
         <p>En pause, un hexagone vert cache le plateau ; les noms et les pendules restent visibles.<br>
           Touchez-le n'importe où pour reprendre.<br>
           Il porte le numéro de la pause.<br>
@@ -3411,6 +3412,10 @@
           Ce temps se règle dans <span data-icone="bouton-mode-pendules">Pendule</span>.<br>
           Vous pouvez vous éloigner : votre temps ne part pas sans vous.<br>
           Un message près du plateau dit quoi toucher.</p>
+        <p><b>Dans un PZL</b>, si le calcul est long, le temps s'arrête.<br>
+          Le solveur finit alors de chercher la bonne réponse.<br>
+          10 minutes au plus : au-delà, l'IA joue à son niveau.<br>
+          Sa réponse est enregistrée : la fois suivante, elle vient tout de suite.</p>
         <p>C'est sans limite.<br>
           Touchée encore en orange, la demande s'annule.<br>
           <b>Votre pendule</b>, elle, met la partie en pause.</p>
@@ -3514,7 +3519,13 @@
         <p>Un chiffre dans un rond : le numéro du Dan, de 1 à 10.<br>
           Rond noir : 1er au 5e Dan.<br>
           Rond blanc et rouge : 6e au 8e Dan.<br>
-          Rond rouge : 9e et 10e Dan.</p>
+          Rond rouge : 9e et 10e Dan.<br>
+          Ceinture rouge à tirets blancs : la Blanche et rouge.</p>
+        <p>Trop petit sur le bouton ? Survolez l'icône, ou appuyez longtemps au doigt.<br>
+          Tout est écrit en toutes lettres.</p>
+        <p>Des exemples, en grand :</p>
+        <!-- 1er et 5e Dan, 6e et 8e, 9e et 10e (interface/entrainement-icone.js, montrerLesExemplesDeDan). -->
+        <div class="exemples-de-dan" data-exemples-de-dan="6,10 11,13 14,15"></div>
       </details>
     </details>
 
@@ -4254,13 +4265,14 @@
         <summary><span>Nouvelle version</span></summary>
         <p>Les boutons sont en haut de cette Aide.<br>
           Avec internet, KAAH vérifie tout seul (quelques Ko).</p>
-        <p><b>Vert</b> et clignotant, « Nouvelle version ! » : il y en a une.<br>
+        <p><b>Vert</b>, entouré de jaune, « Nouvelle version ! » : il y en a une.<br>
           <b>« À jour ✓ »</b> : rien de nouveau.<br>
           Aide fermée : les boutons Aide et ☰ sont entourés de jaune tant qu'une nouvelle version attend.<br>
           <b>« Installer KAAH »</b> : il n'est pas encore installé.</p>
         <p>Touchez-le : KAAH demande s'il faut la <b>charger</b> (quelques Mo).<br>
           Non : la version actuelle reste, hors ligne comme avant.<br>
           <b>Orange</b>, « Recherche… » ou « Chargement… » : KAAH travaille, attendez sa réponse.<br>
+          <b>Parfois, elle ne se charge pas</b> : touchez de nouveau <b>Nouvelle version</b>, avec internet.<br>
           Un lien de partie trop récent pour votre KAAH ? Il propose <b>Nouvelle version</b> : chargez-la, puis retouchez le lien.<br>
           L'Aide s'ouvre à chaque lancement : on le voit tout de suite.</p>
       </details>
@@ -6227,6 +6239,7 @@
   <script src="./moteur/noms-connus.js"></script>
   <script src="./moteur/solveur.js"></script>
   <script src="./moteur/solveur-en-fin.js"></script>
+  <script src="./moteur/memoire-solveur.js"></script>
   <script src="./moteur/revanche.js"></script>
   <script src="./moteur/inversion-camps.js"></script>
   <script src="./moteur/classement.js"></script>
@@ -6442,6 +6455,7 @@
   <script src="./solveur/kaa-solveur-ga.js"></script>
   <script src="./interface/solveur-ga.js"></script>
   <script src="./interface/machine-puzzle-kaiga.js"></script>
+  <script src="./interface/solutions-du-solveur.js"></script>
   <script src="./interface/verification-puzzle-kaiga.js"></script>
   <script src="./solveur/kai-plus.js"></script>
   <script src="./solveur/kaiga.js"></script>
@@ -9778,9 +9792,9 @@
       // Le depart et les coups dans la MEME orientation, celle affichee (coupsAffiches) : avec les coups depermutes, il ne les
       // trouvait pas sur un plateau tourne, et la machine jouait a son niveau (saab, 2026-12-18).
       let solveurDeLaCeinture = null;
-      const coupDuSolveur = async (arbre) => {
+      const coupDuSolveur = async (arbre, limite) => {
         solveurDeLaCeinture ??= creerSolveur({ limiteDepart: LIMITE_DU_SOLVEUR_EN_CEINTURE_S, limiteParCoup: LIMITE_DU_SOLVEUR_EN_CEINTURE_S });
-        const { reponse } = await solveurDeLaCeinture.sequence({ position: ecrirePosition(arbre.racine.etat), noirGagne: puzzleEnCours.campGagnant === 'noir', toursMaximum: puzzleEnCours.toursMaximum, coups: coupsAffiches(arbre) });
+        const { reponse } = await solveurDeLaCeinture.sequence({ position: ecrirePosition(arbre.racine.etat), noirGagne: puzzleEnCours.campGagnant === 'noir', toursMaximum: puzzleEnCours.toursMaximum, coups: coupsAffiches(arbre), limite });
         const lue = lireSequenceDuSolveur(reponse);
         if (!['valide', 'tient'].includes(lue.verdict) || lue.coups.length === 0) return null;
         const etat = etatCourant(arbre);
@@ -9790,19 +9804,37 @@
       };
       // Au Grand Abalone, son solveur a lui (interface/machine-puzzle-kaiga.js).
       const machineDuPuzzleKaiga = puzzleEnCours && formeDuPlateau() !== FORME_ABALONE ? creerMachineDuPuzzleKaiga(formeDuPlateau()) : null;
-      const coupDuSolveurGa = async (arbre) => {
-        const coup = await machineDuPuzzleKaiga.chercher(puzzleEnCours, arbre.racine.etat, coupsAffiches(arbre));
+      // Un calcul de plusieurs minutes ne doit pas retenir la question suivante (une autre position, Arret) : le prochain en cree un neuf.
+      const arreterLeSolveurDuPuzzle = () => {
+        solveurDeLaCeinture?.arreter();
+        solveurDeLaCeinture = null;
+      };
+      const coupDuSolveurGa = async (arbre, limite) => {
+        const coup = await machineDuPuzzleKaiga.chercher(puzzleEnCours, arbre.racine.etat, coupsAffiches(arbre), limite);
         return coup && { coup, sequence: [coup] };
+      };
+      // Ses reponses longues sont gardees dans l'appareil (saab, 2026-12-25 : « penser à enregistrer la réponse pour éviter de rechercher la
+      // fois suivante ») : l'orientation d'origine, quelle que soit celle affichee.
+      const cleDuSolveur = (arbre, joues) => {
+        const position = indexPermutationActivePuzzle === PERMUTATION_PAR_DEFAUT ? ecrirePosition(arbre.racine.etat) : toutesLesPermutations(puzzleOriginal.texteBrut)[PERMUTATION_PAR_DEFAUT].normale;
+        return cleDeLaReponseDuSolveur({ position, campGagnant: puzzleEnCours.campGagnant, toursMaximum: puzzleEnCours.toursMaximum }, joues);
+      };
+      const demanderEtRetenir = async (arbre, joues, limite) => {
+        const debut = performance.now();
+        const trouve = await (machineDuPuzzleKaiga ? coupDuSolveurGa : coupDuSolveur)(arbre, limite);
+        if (trouve) retenirLaReponseDuSolveur(cleDuSolveur(arbre, joues), permuterCoupNacreInverse(trouve.coup, indexPermutationActivePuzzle), (performance.now() - debut) / MILLISECONDES_PAR_SECONDE);
+        return trouve;
       };
       const aideDuPuzzle = (arbre, camp) => {
         if (!puzzleEnCours) return null;
         const joues = coupsJoues(arbre).map((coup) => coup.toLowerCase());
         const machineGagnante = camp === puzzleEnCours.campGagnant;
-        const garde = (machineGagnante ? coupDuGagnantEnCache : reponseDuPerdantEnCache)(solutionEnCacheDuPuzzle(puzzleEnCours.nom, solutionDuFichierPuzzle), joues, puzzleEnCours.campGagnant);
+        const garde = (machineGagnante ? coupDuGagnantEnCache : reponseDuPerdantEnCache)(solutionEnCacheDuPuzzle(puzzleEnCours.nom, solutionDuFichierPuzzle), joues, puzzleEnCours.campGagnant)
+          ?? lireLesReponsesDuSolveur()[cleDuSolveur(arbre, joues)];
         const affiche = garde && permuterCoupNacre(garde, indexPermutationActivePuzzle);
         const etat = etatCourant(arbre);
         const lisible = affiche && lireCoupNacre(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, affiche);
-        return { coup: lisible ? affiche : null, plis: plisUtilesDuPuzzle(puzzleEnCours.toursMaximum, toursFinisDuGagnant(joues.length, puzzleEnCours.campGagnant), machineGagnante), ...(!lisible ? (machineDuPuzzleKaiga ? { solveur: () => coupDuSolveurGa(arbre), arreterLeSolveur: machineDuPuzzleKaiga.arreter } : { solveur: () => coupDuSolveur(arbre) }) : {}) };
+        return { coup: lisible ? affiche : null, plis: plisUtilesDuPuzzle(puzzleEnCours.toursMaximum, toursFinisDuGagnant(joues.length, puzzleEnCours.campGagnant), machineGagnante), ...(!lisible ? { solveur: (limite) => demanderEtRetenir(arbre, joues, limite), arreterLeSolveur: machineDuPuzzleKaiga?.arreter ?? arreterLeSolveurDuPuzzle } : {}) };
       };
       brancherLaPauseDeLIA(document.getElementById('case-pause-de-l-ia'), document.getElementById('secondes-pause-de-l-ia'));
       const commandeMachines = demarrerMachines({
@@ -10031,9 +10063,9 @@
       // Traduite avant : c'est elle qu'on retrouve dans le message traduit pour la mettre en couleur.
       const laTaille = traduire(`(${texteTaille})`) ?? `(${texteTaille})`;
       confirmation.demander(
-        // Ses mises a la ligne (saab, 2026-10-16) : styles.css, #message-confirmation ; une ligne vide avant « Plus tard » et avant
+        // Ses mises a la ligne (saab, 2026-10-16) : styles.css, #message-confirmation ; un point devant chaque reponse a la question (saab, 2026-12-25), une ligne vide avant « Plus tard » et avant
         // Aide (saab, 2026-12-18 : « sinon c'est trop dense on n'a pas envie de lire tout »).
-        `Installer KAAH sur cet appareil :\n(${NOM_VERSION_KAAH_TEST}),\npour y jouer ensuite même sans internet ?\n\n« Installer » : KAAH télécharge ses fichiers,\nune seule fois ${laTaille}.\n\n« Plus tard » : KAAH marche quand même,\navec internet, sans rien installer.\n\nAide > Installer KAAH pour le faire ensuite.`,
+        `Installer KAAH sur cet appareil :\n(${NOM_VERSION_KAAH_TEST}),\npour y jouer ensuite même sans internet ?\n\u00a0\u00a0• « Installer » : KAAH télécharge ses fichiers,\n\u00a0\u00a0\u00a0\u00a0\u00a0une seule fois ${laTaille}.\n\n\u00a0\u00a0• « Plus tard » : KAAH marche quand même,\n\u00a0\u00a0\u00a0\u00a0\u00a0avec internet, sans rien installer.\n\nAide > Installer KAAH pour le faire ensuite.`,
         () => {
           marquerLaVersionEnCours(CHARGEMENT_DE_VERSION);
           installerLeServiceWorker();
@@ -10045,7 +10077,7 @@
     }
     function proposerLaMiseAJour({ version, tailleMo, charger }) {
       confirmation.demander(
-        `Une nouvelle version de KAAH est disponible :\n${version}\n(vous avez ${NOM_VERSION_KAAH_TEST}).\n\nLa charger maintenant ? Il faut internet, ${tailleMo ? `${tailleMo} Mo` : 'quelques Mo'}.\n\nSinon, Aide > Nouvelle version la proposera de nouveau.`,
+        `Une nouvelle version de KAAH est disponible :\n${version}\n(vous avez ${NOM_VERSION_KAAH_TEST}).\n\nLa charger maintenant ? Il faut internet, ${tailleMo ? `${tailleMo} Mo` : 'quelques Mo'}.\n\nSinon, Aide > Nouvelle version la proposera de nouveau.\nParfois, elle ne se charge pas : touchez de nouveau Nouvelle version.`,
         () => {
           marquerLaVersionEnCours(CHARGEMENT_DE_VERSION);
           charger();

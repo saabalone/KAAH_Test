@@ -12,6 +12,7 @@ const ZONES_DU_STOCKAGE = [
   { cle: 'kaah-corbeille', nom: 'Corbeille' },
   { cle: 'kaah-recherches-ia', nom: 'Recherches gardées' },
   { cle: 'kaah-puzzles-sol-starts', nom: 'Solutions des puzzles' },
+  { cle: 'kaah-reponses-du-solveur', nom: 'Réponses du solveur' },
 ];
 const NOM_DU_RESTE = 'Le reste';
 const CARACTERES_PAR_MO = 1e6;
@@ -45,7 +46,7 @@ const SUJETS_DU_STOCKAGE = [
   { nom: 'Corbeille', cles: ['kaah-corbeille'], endroit: 'corbeille', conseil: 'Ce que vous avez supprimé. La place se libère quand vous la videz.' },
   { nom: 'Recherches gardées', cles: ['kaah-recherches-ia'], endroit: 'recherches', conseil: 'Les recherches de KAI++ et KAIGA par 1er coup. Exportez, puis videz.' },
   { nom: 'Tournois', cles: ['kaah-tournoi', 'kaah-tournois', 'kaah-tournois-prepares'], endroit: 'tournois', conseil: 'Exportez, puis supprimez les anciens.' },
-  { nom: 'Solutions des PZL', cles: ['kaah-puzzles-sol-starts'], endroit: null, conseil: 'À garder : évite de les recalculer.' },
+  { nom: 'Solutions des PZL', cles: ['kaah-puzzles-sol-starts', 'kaah-reponses-du-solveur'], endroit: null, conseil: 'À garder : évite de les recalculer.' },
   { nom: 'Variantes et PZL My', cles: ['kaah-variantes-my', 'kaah-puzzles-my'], endroit: null, conseil: 'À garder : vos créations.' },
   { nom: 'Ceintures et historique', cles: ['kaah-entrainement', 'kaah-entrainement-ga', 'kaah-entrainement-historique', 'kaah-entrainement-historique-ga', 'kaah-historique-joueurs'], endroit: null, conseil: 'À garder : vos ceintures et vos résultats.' },
   { nom: 'Profils IA et Entraînement', cles: ['kaah-profils-ia', 'kaah-profils-kaiga', 'kaah-profils-entrainement', 'kaah-profils-entrainement-ga'], endroit: null, conseil: 'À garder : vos profils.' },

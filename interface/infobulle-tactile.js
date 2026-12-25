@@ -31,6 +31,8 @@ function demarrerInfobullesTactiles() {
   const bulle = document.createElement('div');
   bulle.className = 'infobulle-tactile';
   bulle.hidden = true;
+  // En « popover » : sinon une boite ouverte (l'Aide) passe devant la bulle, invisible dessous. Un vieux navigateur l'ignore.
+  bulle.popover = 'manual';
   document.body.append(bulle);
   let attente = null;
   let disparition = null;
@@ -39,12 +41,16 @@ function demarrerInfobullesTactiles() {
 
   const cacher = () => {
     bulle.hidden = true;
+    if (bulle.classList.contains('montree')) bulle.hidePopover?.();
+    bulle.classList.remove('montree');
     clearTimeout(disparition);
   };
 
   function montrer(texte, x, y) {
     bulle.textContent = texte;
     bulle.hidden = false;
+    bulle.classList.add('montree');
+    bulle.showPopover?.();
     const { width, height } = bulle.getBoundingClientRect();
     // Au-dessus du doigt (il cacherait la bulle), dans l'ecran.
     bulle.style.left = `${Math.max(MARGE_INFOBULLE_PX, Math.min(x - width / 2, window.innerWidth - width - MARGE_INFOBULLE_PX))}px`;

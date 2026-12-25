@@ -97,7 +97,7 @@ function surveillerLesMisesAJour(enregistrement, { proposer, signaler, echouer, 
     signaler('Chargement de la nouvelle version…');
     // Celui d'a present : entre la question et la reponse, une version plus recente a pu prendre la place.
     const reponse = (await demanderAuServiceWorker(enregistrement.waiting ?? enregistrement.active, 'charger', DELAI_DE_CHARGEMENT_MS)) ?? { erreur: 'pas de réponse' };
-    if (reponse.erreur) return echouer(`Chargement impossible (${reponse.erreur}) : la version actuelle reste en place.`);
+    if (reponse.erreur) return echouer(`Chargement impossible (${reponse.erreur}) : la version actuelle reste en place. Touchez de nouveau Aide > Nouvelle version.`);
     recharger();
   }
 

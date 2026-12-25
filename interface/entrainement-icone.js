@@ -32,19 +32,18 @@ function ecrireLeDan(cercle, { dan, motif }) {
   cercle.after(...moitieBlanche, numero);
 }
 
-// `nom` : le proprietaire de l'appareil pour l'icone de la colonne ; le joueur de la boite, a cote de son nom.
-function colorerIconeEntrainement(bouton, nom = proprietaireDeLAppareil()) {
-  bouton.querySelector('.plateau-de-l-icone').textContent = entrainementAuGrandAbalone() ? 'GA' : 'A';
+// `parcours` : { variantes, pzl }, chacun { ceinture, precedente } (indices de CEINTURES), ou null (verte, sans ronds).
+function colorerLesRonds(bouton, parcours) {
   for (const ajout of bouton.querySelectorAll('.dan-du-rond, .moitie-du-rond')) ajout.remove();
   for (const [propriete, , , rond] of RONDS_DE_L_ICONE) {
     bouton.style.removeProperty(propriete);
     bouton.querySelector(rond)?.classList.remove('rond-visible');
   }
-  if (!nom) {
+  bouton.classList.remove('ceinture-a-tirets');
+  if (!parcours) {
     bouton.style.removeProperty('--couleur-ceinture');
     return;
   }
-  const parcours = { variantes: parcoursDuJoueur(nom, 'variantes'), pzl: parcoursDuJoueur(nom, 'pzl') };
   for (const [propriete, sorte, cle, rond] of RONDS_DE_L_ICONE) {
     const ceinture = CEINTURES[parcours[sorte][cle] ?? -1];
     if (!ceinture) continue;
@@ -54,13 +53,30 @@ function colorerIconeEntrainement(bouton, nom = proprietaireDeLAppareil()) {
     cercle.classList.add('rond-visible');
     ecrireLeDan(cercle, ceinture);
   }
-  const libelle = (sorte) => {
-    const ceinture = CEINTURES[parcours[sorte].ceinture];
+  const laPlusBasse = ceintureDuGrade(Math.min(parcours.variantes.ceinture, parcours.pzl.ceinture));
+  bouton.style.setProperty('--couleur-ceinture', laPlusBasse.couleur);
+  bouton.classList.toggle('ceinture-a-tirets', laPlusBasse.motif === 'blanche-rouge');
+}
+
+// Les ronds en toutes lettres, pour l'infobulle (saab, 2026-12-25 : « le survole qui indique ce qu'il y a d'écrit si on ne le voit
+// pas bien ») : ceux du haut, et entre parentheses ceux du bas.
+function direLesRonds(parcours) {
+  const nomDe = (rang) => {
+    const ceinture = CEINTURES[rang];
     if (!ceinture) return 'sans ceinture'; // pas encore la blanche (moteur/entrainement-serie.js)
     return ceinture.dan ? ceinture.nom : `ceinture ${ceinture.nom.toLowerCase()}`;
   };
-  bouton.style.setProperty('--couleur-ceinture', ceintureDuGrade(Math.min(parcours.variantes.ceinture, parcours.pzl.ceinture)).couleur);
-  bouton.title = `Entraînement / Ceinture${entrainementAuGrandAbalone() ? ' (Grand Abalone)' : ''} — ${nom} : ${libelle('variantes')} en Variantes, ${libelle('pzl')} en PZL`;
+  const libelle = ({ ceinture, precedente }) => (CEINTURES[precedente ?? -1] ? `${nomDe(ceinture)} (avant : ${nomDe(precedente)})` : nomDe(ceinture));
+  return `${libelle(parcours.variantes)} en Variantes, ${libelle(parcours.pzl)} en PZL`;
+}
+
+// `nom` : le proprietaire de l'appareil pour l'icone de la colonne ; le joueur de la boite, a cote de son nom.
+function colorerIconeEntrainement(bouton, nom = proprietaireDeLAppareil()) {
+  bouton.querySelector('.plateau-de-l-icone').textContent = entrainementAuGrandAbalone() ? 'GA' : 'A';
+  const parcours = nom ? { variantes: parcoursDuJoueur(nom, 'variantes'), pzl: parcoursDuJoueur(nom, 'pzl') } : null;
+  colorerLesRonds(bouton, parcours);
+  if (!nom) return;
+  bouton.title = `Entraînement / Ceinture${entrainementAuGrandAbalone() ? ' (Grand Abalone)' : ''} — ${nom} : ${direLesRonds(parcours)}`;
 }
 
 // La meme icone, avec ses ronds, a cote du nom d'un joueur (saab, 2026-12-23 : « mettre l'icone existant de la ceinture càd avec
@@ -70,4 +86,20 @@ function montrerLaCeintureDuNom(bouton, place, nom) {
   if (!nom) return;
   if (!place.firstChild) place.append(bouton.querySelector('.icone-ceinture svg').cloneNode(true));
   colorerIconeEntrainement(place, nom);
+}
+
+// Des exemples dans l'Aide (saab, 2026-12-25 : « il faut déjà réussir le Dan et sur tél c'est lent ») : la vraie icone, pour chaque
+// paire « Variantes,PZL » de `data-exemples-de-dan` (indices de CEINTURES).
+function montrerLesExemplesDeDan(place) {
+  const icone = document.querySelector('#bouton-entrainement .icone-ceinture');
+  const exemples = place.dataset.exemplesDeDan.split(' ').map((paire) => {
+    const [variantes, pzl] = paire.split(',').map(Number);
+    const exemple = icone.cloneNode(true);
+    exemple.querySelector('.plateau-de-l-icone').textContent = 'A';
+    const parcours = { variantes: { ceinture: variantes, precedente: variantes - 1 }, pzl: { ceinture: pzl, precedente: pzl - 1 } };
+    colorerLesRonds(exemple, parcours);
+    exemple.title = `Exemple : ${direLesRonds(parcours)}`;
+    return exemple;
+  });
+  place.replaceChildren(...exemples);
 }

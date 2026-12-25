@@ -25,6 +25,9 @@ const LIMITE_PAR_COUP_S = 60;
 // Quand il joue la machine d'un PZL en ceinture (index.html, coupDuSolveur) : au-dela, KAI++ joue, pour que le joueur
 // n'attende jamais longtemps son coup.
 const LIMITE_DU_SOLVEUR_EN_CEINTURE_S = 30;
+// Quand la machine peut se mettre en pause (interface/ia.js), le temps s'arrete et il finit : KAI++ ou KAIGA a sa place peuvent
+// mal repondre et fausser le PZL (saab, 2026-12-25 : « on pourrait aussi lui mettre la pause pour qu'il finisse sa réflexion »).
+const LIMITE_DU_SOLVEUR_EN_PAUSE_S = 600;
 // L'ajout So (moteur/solveur-en-fin.js) : de meme en fin de partie, au-dela KAI++ cherche.
 const LIMITE_DU_SOLVEUR_EN_FIN_S = 30;
 // « Vérifier sans limite » d'un PZL reste indecis (interface/verification-puzzle.js) : 0, pour le solveur, veut dire sans limite.
@@ -86,7 +89,7 @@ function creerSolveur({ limiteDepart = LIMITE_RECHERCHE_DEPART_S, limiteParCoup 
     return worker;
   }
 
-  function demander(commande, { position, noirGagne, toursMaximum, coups }) {
+  function demander(commande, { position, noirGagne, toursMaximum, coups, limite = limiteParCoup }) {
     if (arrete) return Promise.resolve({ reponse: 'ERREUR ARRETE', duree: 0 });
     return new Promise((resoudre) => {
       const numero = prochainNumero++;
@@ -100,7 +103,7 @@ function creerSolveur({ limiteDepart = LIMITE_RECHERCHE_DEPART_S, limiteParCoup 
           toursMaximum,
           coups,
           limiteDepart,
-          limiteParCoup,
+          limiteParCoup: limite,
         });
       } catch {
         toutAbandonner('SOLVEUR_INDISPONIBLE');
@@ -109,7 +112,7 @@ function creerSolveur({ limiteDepart = LIMITE_RECHERCHE_DEPART_S, limiteParCoup 
   }
   const verifier = (demande) => demander('verifier', demande);
   // La sequence d'une solution apres `coups` (kaah_sequence, moteur/solveur.js : lireSequenceDuSolveur), dans la
-  // limite par coup ; meme worker, donc meme table, que les verifications.
+  // limite par coup (ou `limite`, celle de cette demande) ; meme worker, donc meme table, que les verifications.
   const sequence = (demande) => demander('sequence', demande);
 
   // Le bouton Arreter du Solveur (interface/solveur-position.js) : un calcul ne s'interrompt pas de l'exterieur, le
