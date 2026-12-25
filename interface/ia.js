@@ -39,13 +39,14 @@
 // le coup que l'humain joue ensuite — celui-la ou un autre — recoit la
 // suggestion en commentaire.
 //
-// La PAUSE DE LA MACHINE (Entrainement et Ceinture ; saab, 2026-10-18 : « pas de nombre de
+// La PAUSE DE LA MACHINE (Entrainement et Ceinture ; ailleurs, la case de Pendule, interface/message-pause-machine.js ; saab, 2026-10-18 : « pas de nombre de
 // pauses limité ni le gros bouton vert, ce n'est pas comme la pause du joueur, c'est juste
 // pour éviter d'attendre que l'IA réponde ; l'IA continue de réfléchir ; sa pause en orange
 // tant qu'elle réfléchit, en vert quand elle a fini, et on clique sa pause pour continuer ») :
 // toucher sa pendule la passe en orange (un second toucher l'annule), elle cherche toujours ;
 // son coup trouve n'est pas joue : le temps s'arrete, sa pendule passe au vert ; la toucher
 // joue le coup et la partie reprend. Sa pendule ne met jamais la partie en pause.
+// Apres un temps de reflexion reglable (30 s), elle se met en orange toute seule (saab, 2026-12-25 ; interface/message-pause-machine.js).
 //
 // Surveillance par un simple coup d'oeil regulier (VERIFICATION_MS) plutot
 // qu'un branchement sur chaque evenement : un coup, une navigation, une pause
@@ -97,7 +98,7 @@ const poidsDesColonnesDeLaRecherche = (machine) => (machine.moteur === MOTEUR_DU
 // `aideDuPuzzle(arbre, camp)` (un PZL, index.html) : { coup, plis } — la reponse gardee
 // de la defense, jouee sans chercher, et la profondeur utile (les tours qui restent) —
 // ou null. `sansBerserk` : en direct, il changerait les pendules d'un seul appareil.
-function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evaluations, toujoursEnvisager = false, aideDuPuzzle = () => null, pauseDeLaMachine = false, sansBerserk = false }) {
+function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evaluations, toujoursEnvisager = false, aideDuPuzzle = () => null, pauseDeLaMachine = () => false, messageDeLaPause = null, sansBerserk = false }) {
   const enMarche = { noir: true, blanc: true };
   let pauseDemandee = null; // le camp de la machine dont la pause est demandee (orange)
   let coupEnAttente = null; // { etat, camp, machine, jouerLeCoup } : il attend le clic sur sa pendule (vert)
@@ -122,10 +123,24 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
   const estSuspendue = () => debutSuspension !== null;
 
   const pendule = (camp) => svg.querySelector(`#bouton-pendule-${camp}`);
-  // `pauseDeLaMachine` : voir l'en-tete.
+  // `pauseDeLaMachine` : voir l'en-tete. Une machine contre un humain seulement : entre deux machines, personne n'attend.
+  const pausePossible = () => pauseDeLaMachine() && Boolean(machines.noir) !== Boolean(machines.blanc);
   function demanderLaPause(camp) {
     pauseDemandee = pauseDemandee === camp ? null : camp;
     for (const unCamp of ['noir', 'blanc']) pendule(unCamp)?.classList.toggle('pause-machine-demandee', unCamp === pauseDemandee);
+  }
+  // La pause toute seule d'une longue reflexion, une fois par coup : annulee par le joueur, elle ne revient pas.
+  function surveillerLaPause() {
+    if (!pausePossible() && pauseDemandee) demanderLaPause(pauseDemandee); // la case vient d'etre decochee
+    const enJeu = pausePossible() && reflexionEnCours?.genre === 'jeu' ? reflexionEnCours : null;
+    const duree = enJeu ? (maintenant() - enJeu.debut) / MILLISECONDES_PAR_SECONDE : 0;
+    if (enJeu && !enJeu.pauseDecidee && duree >= pauseDeLaMachineApresS()) {
+      enJeu.pauseDecidee = true;
+      if (pauseDemandee !== enJeu.camp) demanderLaPause(enJeu.camp);
+    }
+    // Demandee aussi pendant le tour du joueur, pour le prochain coup de la machine.
+    const sansCoupTrouve = pauseDemandee ? 'demandee' : duree >= MESSAGE_DE_LA_PAUSE_APRES_S ? 'possible' : null;
+    montrerLaPauseDeLaMachine(messageDeLaPause, coupEnAttente ? 'trouve' : sansCoupTrouve);
   }
   function lacherLeCoupEnAttente(leJouer) {
     const coup = coupEnAttente;
@@ -142,9 +157,13 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       relance = null;
       return true;
     }
-    if (!pauseDeLaMachine || enPause || !machines[camp]) return false;
+    if (enPause || !machines[camp]) return false;
     if (coupEnAttente?.camp === camp) lacherLeCoupEnAttente(true);
-    else demanderLaPause(camp);
+    else if (!pausePossible()) return false;
+    else {
+      if (reflexionEnCours) reflexionEnCours.pauseDecidee = true;
+      demanderLaPause(camp);
+    }
     return true;
   });
   evaluations.definirMachines(machines);
@@ -455,6 +474,7 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
 
   setInterval(() => {
     if (estSuspendue()) return;
+    surveillerLaPause();
     const arbre = partie.obtenirArbre();
     if (arbre !== arbreAffiche) {
       arbreAffiche = arbre;

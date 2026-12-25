@@ -2130,6 +2130,32 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
 .but-du-puzzle { font-size: 16px; font-weight: bold; }
 .tours-restants-du-puzzle { font-size: 18px; font-weight: bold; color: #ffb454; }
 
+/* En portrait, sous le plateau : sur une ligne, pour que le message de la pause se voie aussi dans une fenetre basse. */
+#colonne-principale > #bandeau-puzzle:not([hidden], .bandeau-puzzle-final) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+}
+
+/* La pause de la machine (interface/message-pause-machine.js) : orange, elle cherche ; vert, un toucher est attendu. */
+#message-pause-machine {
+  box-sizing: border-box;
+  min-width: 0;
+  contain: inline-size;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #3a3a3a;
+  color: #ffffff;
+  font: bold 14px Arial, sans-serif;
+}
+#secondes-pause-de-l-ia { width: 3.6em; min-width: 0; flex: none; }
+.ligne-pause-de-l-ia input[type="checkbox"] { flex: none; }
+#message-pause-machine[hidden] { display: none; }
+#message-pause-machine[data-etape="demandee"] { background: #9a5a00; }
+#message-pause-machine[data-etape="trouve"] { background: #1f7a3a; }
+
 #bandeau-puzzle[hidden] {
   display: none;
 }
@@ -6754,6 +6780,18 @@ body:not(.mode-entrainement) .ligne-pause-machine { display: none; }
 
 /* Un rond de l'icone Entrainement ne se montre qu'avec une couleur (interface/entrainement.js). */
 .rond-ceinture:not(.rond-visible) { display: none; }
+/* Le numero du Dan dans son rond (interface/entrainement-icone.js) ; il deborde un peu de l'icone, donc pas coupe. */
+.icone-ceinture svg { overflow: visible; }
+.moitie-du-rond { fill: #f2f2f2; }
+.dan-du-rond {
+  font: bold 7.5px Arial, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #ffffff;
+  letter-spacing: -0.4px;
+}
+/* Sur la moitie blanche, un chiffre blanc a besoin d'un contour ; sur le noir ou le rouge, il cacherait la couleur. */
+.moitie-du-rond + .dan-du-rond { stroke: #000000; stroke-width: 1.1; paint-order: stroke; }
 
 /* Le tableau des reglages de l'Entrainement (interface/entrainement-reglages.js) : une
    grande boite, une case par reglage (saab, 2026-10-10 : les valeurs a la largeur de
@@ -8791,3 +8829,37 @@ body:not(.cacher-evaluation) .ceinture-jouee { display: none; }
 #dialogue-entrainement > .boutons-dialogue-cote-a-cote #bouton-fermer-entrainement { margin-left: auto; }
 /* « << » a toucher sur le petit plateau de la Demo (interface/demo-plateau.js), entoure comme un bouton d'une visite. */
 .cadre-etiquette-demo { fill: none; stroke: #ffd400; stroke-width: 1.2; }
+
+/* Ce qu'il faut toucher maintenant, entoure de jaune comme dans la Demo (saab, 2026-12-25 : « on pourrait le faire aussi sur le
+   plateau par ex. les pendules pour démarrer la partie, ou aussi Nouvelle partie ») : quelques battements, puis un trait fixe.
+   Le plateau dessine mais sans une bille (jamais reproduit) : Nouvelle partie aussi, c'est elle qui debloque. */
+.bouton-pendule:is(.pendule-a-toucher, .coup-en-attente) .cadre-pendule {
+  stroke: #ffd400;
+  stroke-width: 1.2;
+  animation: battre-cadre-a-toucher 0.9s steps(1, end) 10;
+}
+/* A la fin, « Gagné/Perdu Options », pour continuer si on veut (saab, 2026-12-25). */
+.nom-joueur.resultat-fin.attend-choix-fin .nom-tour-cadre {
+  stroke: #ffd400;
+  stroke-width: 1;
+  animation: battre-cadre-a-toucher 0.9s steps(1, end) 10;
+}
+@keyframes battre-cadre-a-toucher {
+  0% { stroke: #ffd400; }
+  60% { stroke: #000000; }
+}
+body:has(#plateau .cadre-pendule):not(:has(#plateau .bille)) #bouton-nouvelle-partie { position: relative; }
+body:has(#plateau .cadre-pendule):not(:has(#plateau .bille)) #bouton-nouvelle-partie::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid #ffd400;
+  border-radius: 8px;
+  pointer-events: none;
+  animation: clignoter-anneau-visite 0.9s steps(1, end) 10;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bouton-pendule:is(.pendule-a-toucher, .coup-en-attente) .cadre-pendule,
+  .nom-joueur.resultat-fin.attend-choix-fin .nom-tour-cadre,
+  body:has(#plateau .cadre-pendule):not(:has(#plateau .bille)) #bouton-nouvelle-partie::after { animation: none; }
+}

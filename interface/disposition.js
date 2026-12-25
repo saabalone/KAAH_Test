@@ -73,7 +73,10 @@ function replacerNavigation() {
 // de la machine — toujours en tete de la colonne des tableaux (sous le titre sur
 // ordinateur, sous le plateau sur telephone), jamais au-dessus du plateau : en
 // paysage etroit, il lui volait de la hauteur.
-function demarrerDispositionNavigation(navigation, barreAnnuler, colonnePrincipale, arbrePanneau, enteteJeu, reflexionIA, colonneDroite, messageDemarrage) {
+// Cinquieme voyageur (saab, 2026-12-25 : « En PZL portrait mettre l'info du PZL au dessus du bandeau ») : `bandeauPuzzle`,
+// l'objectif du PZL. En portrait, juste sous le plateau, avant le rappel ; dans la colonne, sous les tableaux, il sortait de l'ecran.
+// `messagePause` (interface/message-pause-machine.js) le suit partout, pour la meme raison.
+function demarrerDispositionNavigation(navigation, barreAnnuler, colonnePrincipale, arbrePanneau, enteteJeu, reflexionIA, colonneDroite, messageDemarrage, bandeauPuzzle, messagePause) {
   // Sur ordinateur, la barre du plateau elle-meme vit dans la colonne des
   // tableaux, en bas par defaut, deplacable (interface/navigation-colonne.js ;
   // saab, 2026-10-06 : une seule barre, « ca fait doublon ») : celle de
@@ -81,8 +84,10 @@ function demarrerDispositionNavigation(navigation, barreAnnuler, colonnePrincipa
   // avant : la barre au bas de la Sequence, celle de Reflexion IA dans la
   // colonne. Sur telephone non plus, celle de Reflexion IA ne sert plus (saab, 2026-12-21).
   const navigationReflexion = reflexionIA.querySelector('.navigation-reflexion-ia');
+  const suivantDesMessages = messagePause.nextElementSibling; // leur place dans la colonne de droite (index.html)
   function placer() {
     if (SEUIL_ORDINATEUR.matches) {
+      suivantDesMessages.before(bandeauPuzzle, messagePause);
       if (document.body.classList.contains('face-a-face')) {
         colonneDroite.append(navigationReflexion);
         arbrePanneau.appendChild(navigation);
@@ -135,7 +140,7 @@ function demarrerDispositionNavigation(navigation, barreAnnuler, colonnePrincipa
       // souvent fermee (saab, 2026-12-07 : « qd Reflexion est replié, la barre de navig ne s'affiche pas sur tél »).
       reflexionIA.after(navigationReflexion);
       colonnePrincipale.appendChild(barreAnnuler);
-      barreAnnuler.after(messageDemarrage);
+      barreAnnuler.after(bandeauPuzzle, messagePause, messageDemarrage);
       // Sous le plateau, au-dessus des tableaux : la aussi quand aucun n'est ouvert (saab, 2026-12-21 : « remets la, je ne vois
       // pourquoi la cacher »).
       colonneDroite.prepend(navigation);

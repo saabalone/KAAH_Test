@@ -7,7 +7,7 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES, ceintureDuGrade (moteur/entrainement.js),
 // proprietaireDeLAppareil (interface/noms-connus.js), entrainementAuGrandAbalone (interface/profils-entrainement.js), parcoursDuJoueur
-// (interface/entrainement-partie.js) viennent de fichiers charges avant celui-ci.
+// (interface/entrainement-partie.js), creerElementSVG (rendu/plateau-svg.js) viennent de fichiers charges avant celui-ci.
 
 const RONDS_DE_L_ICONE = [
   ['--rond-variantes', 'variantes', 'ceinture', '.rond-variantes'],
@@ -16,9 +16,26 @@ const RONDS_DE_L_ICONE = [
   ['--rond-pzl-precedente', 'pzl', 'precedente', '.rond-pzl-precedente'],
 ];
 
+// Un rond avec un Dan (saab, 2026-12-25) : plus grand, son numero dedans, et la moitie gauche blanche pour une blanche et rouge —
+// la couleur seule ne distinguait ni les 5 noires, ni le 6e du 10e Dan.
+const RAYON_DU_ROND = 3.4;
+const RAYON_DU_ROND_DE_DAN = 4.2;
+
+function ecrireLeDan(cercle, { dan, motif }) {
+  cercle.setAttribute('r', dan ? RAYON_DU_ROND_DE_DAN : RAYON_DU_ROND);
+  if (!dan) return;
+  const [x, y] = ['cx', 'cy'].map((nom) => Number(cercle.getAttribute(nom)));
+  const numero = creerElementSVG('text', { class: 'dan-du-rond', x, y });
+  numero.textContent = dan;
+  const r = RAYON_DU_ROND_DE_DAN;
+  const moitieBlanche = motif === 'blanche-rouge' ? [creerElementSVG('path', { class: 'moitie-du-rond', d: `M${x} ${y - r} A${r} ${r} 0 0 0 ${x} ${y + r} Z` })] : [];
+  cercle.after(...moitieBlanche, numero);
+}
+
 // `nom` : le proprietaire de l'appareil pour l'icone de la colonne ; le joueur de la boite, a cote de son nom.
 function colorerIconeEntrainement(bouton, nom = proprietaireDeLAppareil()) {
   bouton.querySelector('.plateau-de-l-icone').textContent = entrainementAuGrandAbalone() ? 'GA' : 'A';
+  for (const ajout of bouton.querySelectorAll('.dan-du-rond, .moitie-du-rond')) ajout.remove();
   for (const [propriete, , , rond] of RONDS_DE_L_ICONE) {
     bouton.style.removeProperty(propriete);
     bouton.querySelector(rond)?.classList.remove('rond-visible');
@@ -32,7 +49,10 @@ function colorerIconeEntrainement(bouton, nom = proprietaireDeLAppareil()) {
     const ceinture = CEINTURES[parcours[sorte][cle] ?? -1];
     if (!ceinture) continue;
     bouton.style.setProperty(propriete, ceinture.couleur);
-    bouton.querySelector(rond)?.classList.add('rond-visible');
+    const cercle = bouton.querySelector(rond);
+    if (!cercle) continue;
+    cercle.classList.add('rond-visible');
+    ecrireLeDan(cercle, ceinture);
   }
   const libelle = (sorte) => {
     const ceinture = CEINTURES[parcours[sorte].ceinture];

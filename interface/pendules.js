@@ -278,6 +278,8 @@ function demarrerPendules(reglagesPendules, elementsAffichage, surDefaite, temps
     for (const element of [elementsAffichage.noir, elementsAffichage.blanc]) {
       const bouton = element.closest('.bouton-pendule');
       bouton?.classList.toggle('pendule-en-attente', enAttente);
+      // Entouree de jaune comme dans la Demo (saab, 2026-12-25), sauf une pause d'analyse : la, rien ne presse.
+      bouton?.classList.toggle('pendule-a-toucher', enAttente && horloge === 'partie');
       bouton?.classList.toggle('pendule-en-marche', cliquable && !enAttente);
     }
     // Phase 27 : le rappel, seulement pour la partie (pas une pause d'analyse).

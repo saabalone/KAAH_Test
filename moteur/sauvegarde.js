@@ -153,16 +153,17 @@ function noeudVersDonnees(noeud, chemin, metadonnees) {
 // Les reglages de pendule relus dans `Timer` (le format de KAAWA) : ceux de Noir
 // (p1_), et ceux de Blanc (p2_) a part — phase 36, chacun les siens. Le mode
 // choisi n'est pas dans le fichier, meme chez KAAWA : Bonus pour une pendule ; une
-// partie en Chrono reste en Chrono (saab, 2026-11-03 : elle s'affichait Bonus).
+// partie en Chrono reste en Chrono (saab, 2026-11-03 : elle s'affichait Bonus) ; un Delai a son champ, `delais`.
 function reglagesPendulesDuFichier(timer) {
   const s = timer.settings;
   return {
     mode: timer.mode,
-    modeChoisi: timer.mode === 'chrono' ? 'chrono' : 'bonus',
+    modeChoisi: timer.mode === 'chrono' ? 'chrono' : timer.delais ? 'delai' : 'bonus',
+    delai: timer.delais?.noir ?? 0,
     tempsInitial: s.p1_initial,
     bonusParCoup: s.p1_bonus,
     bonusParEjection: s.p1_bonus_eject,
-    camps: { blanc: { tempsInitial: s.p2_initial ?? s.p1_initial, bonusParCoup: s.p2_bonus ?? s.p1_bonus, bonusParEjection: s.p2_bonus_eject ?? s.p1_bonus_eject } },
+    camps: { blanc: { tempsInitial: s.p2_initial ?? s.p1_initial, bonusParCoup: s.p2_bonus ?? s.p1_bonus, bonusParEjection: s.p2_bonus_eject ?? s.p1_bonus_eject, ...(timer.delais ? { delai: timer.delais.blanc } : {}) } },
   };
 }
 
@@ -205,6 +206,8 @@ function arbreVersDonnees(arbre, metadonnees) {
         p1_bonus_eject: noir.bonusParEjection,
         p2_bonus_eject: blanc.bonusParEjection,
       },
+      // Champ propre a KAAH (KAAWA n'a pas de Delai et l'ignore), ecrit seulement en Pendule (Delai).
+      ...(metadonnees.reglagesPendules.modeChoisi === 'delai' ? { delais: { noir: noir.delai, blanc: blanc.delai } } : {}),
     },
     Chrono: { total_p1_remaining: pendulesActuelles.tempsNoir, total_p2_remaining: pendulesActuelles.tempsBlanc },
     NullesRefusees: arbre.nullesRefusees,

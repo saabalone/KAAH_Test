@@ -252,6 +252,7 @@ const FICHIERS_ESSENTIELS = [
   './interface/pendules-mode.js',
   './interface/type-de-partie.js',
   './interface/nouvelle-partie.js',
+  './interface/message-pause-machine.js',
   './interface/ia.js',
   './interface/creation-partie.js',
   './interface/sequence.js',

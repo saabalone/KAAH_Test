@@ -243,10 +243,10 @@
               <!-- 4 ronds (saab, 2026-10-09) : en haut a gauche la ceinture en Variantes,
                    a droite en PZL ; en bas les ceintures d'avant (« pour savoir si on est
                    passé par ex de blanc à noir ») — chacun visible s'il a une couleur. -->
-              <circle class="rond-ceinture rond-variantes" cx="4.2" cy="4.2" r="3.4" style="fill: var(--rond-variantes, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <circle class="rond-ceinture rond-pzl" cx="25.8" cy="4.2" r="3.4" style="fill: var(--rond-pzl, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <circle class="rond-ceinture rond-variantes-precedente" cx="4.2" cy="25.8" r="3.4" style="fill: var(--rond-variantes-precedente, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
-              <circle class="rond-ceinture rond-pzl-precedente" cx="25.8" cy="25.8" r="3.4" style="fill: var(--rond-pzl-precedente, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <circle class="rond-ceinture rond-variantes" cx="3.5" cy="4.2" r="3.4" style="fill: var(--rond-variantes, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <circle class="rond-ceinture rond-pzl" cx="26.5" cy="4.2" r="3.4" style="fill: var(--rond-pzl, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <circle class="rond-ceinture rond-variantes-precedente" cx="3.5" cy="25.8" r="3.4" style="fill: var(--rond-variantes-precedente, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
+              <circle class="rond-ceinture rond-pzl-precedente" cx="26.5" cy="25.8" r="3.4" style="fill: var(--rond-pzl-precedente, transparent)" stroke="#c8c8c8" stroke-width="0.9"/>
               <!-- A ou GA (saab, 2026-12-03 : « un petit A ou GA dans l'icone des ceintures pour savoir ») : le plateau de ces
                    ceintures (interface/entrainement-icone.js). -->
               <text class="plateau-de-l-icone" x="15" y="6.4"></text>
@@ -1555,6 +1555,10 @@
         <p>Rien ne démarre tout seul.<br>
           Touchez une pendule (cadre vert) pour lancer la partie.<br>
           Touchez-la encore pour mettre en pause.</p>
+        <p><b>Entouré de jaune</b> : ce qu'il faut toucher maintenant.<br>
+          Une pendule, pour démarrer, reprendre ou faire jouer le coup de l'IA.<br>
+          <b>Gagné Options</b> ou <b>Perdu Options</b>, à la fin, pour continuer si vous voulez.<br>
+          <span data-icone="bouton-nouvelle-partie">Nouvelle partie</span>, si le plateau est vide.</p>
         <p>En pause, un hexagone vert cache le plateau ; les noms et les pendules restent visibles.<br>
           Touchez-le n'importe où pour reprendre.<br>
           Il porte le numéro de la pause.<br>
@@ -1563,6 +1567,11 @@
           Les pendules passent au vert.<br>
           Le plateau reste visible, pour étudier.<br>
           La pause marche aussi quand les machines rejouent une position (Relancer).</p>
+        <p><b>L'IA réfléchit longtemps ?</b> Dans <span data-icone="bouton-mode-pendules">Pendule</span>, « L'IA attend avant de jouer » est coché au départ.<br>
+          Après 30 secondes (réglable), ou si vous touchez sa pendule, son coup vous attend.<br>
+          Le temps est arrêté : touchez sa pendule verte pour jouer son coup.<br>
+          En Entraînement et en Ceinture, c'est toujours ainsi.<br>
+          Pour mettre la partie en pause, touchez <b>votre</b> pendule.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="11">Pendules et pause</button>.</p>
       </details>
       <details class="aide-point">
@@ -3305,8 +3314,9 @@
           Au-dessus, l'<b>Objectif</b> : ce qu'on apprend à cette ceinture.</p>
         <p>En PZL aussi, Noir joue le premier.<br>
           Vous cherchez vous-même le 1er bon coup.<br>
+          Le but et les tours qui restent : sous le plateau en portrait, à droite en paysage.<br>
           Les billes du camp qui doit perdre sont petites.<br>
-          <b>Billes à leur taille</b> (sous le bandeau) les remet.<br>
+          <b>Billes à leur taille</b> (près du plateau) les remet.<br>
           Pour les PZL suivants aussi.</p>
         <p><b>⚠ nouveaux PZL à valider</b> : une ceinture acquise a de nouveaux PZL.<br>
           C'est affiché sur la plus haute réussie.<br>
@@ -3397,6 +3407,10 @@
           2) Elle a trouvé : sa pendule passe au <b>vert</b>.<br>
           Son coup attend, le temps est arrêté.<br>
           3) Touchez-la pour jouer son coup et reprendre.</p>
+        <p><b>Après 30 secondes</b>, sa pendule passe en orange toute seule.<br>
+          Ce temps se règle dans <span data-icone="bouton-mode-pendules">Pendule</span>.<br>
+          Vous pouvez vous éloigner : votre temps ne part pas sans vous.<br>
+          Un message près du plateau dit quoi toucher.</p>
         <p>C'est sans limite.<br>
           Touchée encore en orange, la demande s'annule.<br>
           <b>Votre pendule</b>, elle, met la partie en pause.</p>
@@ -3497,6 +3511,10 @@
           – en haut à gauche, votre ceinture en Variantes ;<br>
           – en haut à droite, celle en PZL ;<br>
           – en bas, les ceintures d'avant.</p>
+        <p>Un chiffre dans un rond : le numéro du Dan, de 1 à 10.<br>
+          Rond noir : 1er au 5e Dan.<br>
+          Rond blanc et rouge : 6e au 8e Dan.<br>
+          Rond rouge : 9e et 10e Dan.</p>
       </details>
     </details>
 
@@ -5344,6 +5362,7 @@
     <!-- Saab, 2026-10-23 : le reglage de Reglages > Affichage, ici aussi (interface/pendules-mode.js) ;
            hors de la section des temps, pour etre la aussi en Chrono (saab, 2026-12-15). -->
     <label class="ligne-reglage" title="Comme dans Réglages &gt; Affichage : le plateau se redessine (la page se recharge) une fois la boîte fermée, et la partie reprend. Gardé par cet appareil jusqu'à ce que vous le changiez ; le profil du plateau (Terre...) ne change pas"><input id="case-pendules-horizontales-mode" type="checkbox" /> Pendules et Occ à l'horizontale</label>
+    <label class="ligne-reglage ligne-pause-de-l-ia" title="Contre une IA, hors Entraînement et Ceinture (où c'est toujours ainsi) : toucher sa pendule la met en pause, et elle s'y met toute seule après ce temps de réflexion (qui vaut aussi en Entraînement et en Ceinture). Elle cherche, mais son coup attend votre toucher et le temps est arrêté. Votre pendule, elle, met la partie en pause. Gardé par cet appareil"><input id="case-pause-de-l-ia" type="checkbox" /> L'IA attend avant de jouer après <input id="secondes-pause-de-l-ia" type="number" min="5" max="600" step="5" title="Secondes de réflexion de l'IA avant que son coup attende (5 à 600)" /> s</label>
     <div id="section-temps-pendule" class="section-mode-pendule" hidden>
       <!-- Noir et Blanc differents (saab, 2026-10-09) : la case ouvre la colonne de
            Blanc (interface/pendules-mode.js). -->
@@ -5812,7 +5831,7 @@
            en jaune. -->
       <span class="ligne-rappel ligne-hamburger">Touchez<span class="dessin-icone dessin-icone-vert" data-bouton-cite="bouton-etendre-colonne" aria-hidden="true">☰</span>pour voir le nom des icônes.</span>
       <!-- Saab, 2026-12-21 : recopier dans les boites ce qui n etait que dans l Aide (« ok, tous et Ma ceinture »). -->
-      <span class="ligne-rappel ligne-pause-machine">Ne pas attendre la machine : touchez sa pendule (orange) ; verte, touchez-la pour jouer son coup.</span>
+      <span class="ligne-rappel ligne-pause-machine">Ne pas attendre la machine : touchez sa pendule (orange, toute seule si elle réfléchit longtemps) ; verte, touchez-la pour jouer son coup.</span>
       <span class="ligne-rappel ligne-appui-long">Sur téléphone, un appui long sur un bouton dit ce qu'il fait.</span>
     </p>
     <svg id="plateau" role="img" aria-label="Plateau d'Abalone"></svg>
@@ -5879,8 +5898,10 @@
          verdict des que la partie bascule. Masque en permanence hors
          puzzle — une partie ordinaire n'en voit jamais rien. Ici, dans la
          colonne de droite, pour ne pas prendre de hauteur au plateau (voir
-         #etat-sauvegarde, meme raison). -->
+         #etat-sauvegarde, meme raison) ; en portrait, sous le plateau (interface/disposition.js). -->
     <div id="bandeau-puzzle" hidden></div>
+    <!-- En Entrainement et en Ceinture : la pause de la machine, et quoi toucher (interface/message-pause-machine.js). -->
+    <div id="message-pause-machine" hidden></div>
     <!-- Un PZL gagne que le solveur n'a pas tranche dans sa limite : le reverifier sans limite, ou l'arreter (saab, 2026-11-29 :
          « On pourrait demander en option si on veut augmenter le temps du solver qd il n'a pas trouvé » ; interface/verification-puzzle.js). -->
     <button id="bouton-verifier-sans-limite" class="bouton-dialogue" type="button" hidden></button>
@@ -6299,6 +6320,7 @@
   <script src="./interface/pendules-mode.js"></script>
   <script src="./interface/type-de-partie.js"></script>
   <script src="./interface/nouvelle-partie.js"></script>
+  <script src="./interface/message-pause-machine.js"></script>
   <script src="./interface/ia.js"></script>
   <script src="./interface/creation-partie.js"></script>
   <script src="./interface/sequence.js"></script>
@@ -6640,13 +6662,8 @@
       const joueurs = donneesReprises
         ? { noir: donneesReprises.Players.P1_black, blanc: donneesReprises.Players.P2_white }
         : { ...(positionChoisie?.joueurs ?? NOMS_PAR_DEFAUT) }; // une COPIE : la saisie d'un nom (interface/noms-joueurs.js) modifie cet objet, jamais la constante
-      // `time_mode` (Bonus/Delai) n'existe PAS dans le format de sauvegarde,
-      // meme chez KAAWA (verifie dans kaa_engine_ClO_Co.py : seul le SAVE
-      // l'ecrit, rien ne le RELIT — une partie reprise y redemarre donc
-      // toujours en Bonus, y compris dans KAAWA lui-meme). KAAH fait
-      // pareil, plutot que d'inventer un champ que KAAWA ignorerait : une
-      // partie Delai reprise affiche Bonus avec ses reglages Bonus a zero,
-      // exactement le defaut KAAWA.
+      // Reprise : les reglages du fichier, le Delai compris (moteur/sauvegarde.js, `delais` ; avant le 2026-12-25, une partie
+      // Delai reprise passait en Bonus a zero, comme dans KAAWA : le joueur perdait son delai).
       const reglagesPendules = donneesReprises
         ? reglagesPendulesDuFichier(donneesReprises.Timer) // chaque camp les siens (phase 36)
         : positionChoisie?.reglagesPendules ?? REGLAGES_PENDULES_PAR_DEFAUT; // Revanche / Same gardent les reglages de la partie precedente
@@ -8293,7 +8310,9 @@
       document.getElementById('entete-partie'),
       document.getElementById('reflexion-ia'),
       document.getElementById('colonne-droite'),
-      document.getElementById('message-demarrage-pendules')
+      document.getElementById('message-demarrage-pendules'),
+      document.getElementById('bandeau-puzzle'),
+      document.getElementById('message-pause-machine')
     );
     brancherDeplacementNavigation(
       document.getElementById('navigation'),
@@ -9785,12 +9804,14 @@
         const lisible = affiche && lireCoupNacre(couleursDuPlateau(etat.plateau), etat.joueurAuTrait, affiche);
         return { coup: lisible ? affiche : null, plis: plisUtilesDuPuzzle(puzzleEnCours.toursMaximum, toursFinisDuGagnant(joues.length, puzzleEnCours.campGagnant), machineGagnante), ...(!lisible ? (machineDuPuzzleKaiga ? { solveur: () => coupDuSolveurGa(arbre), arreterLeSolveur: machineDuPuzzleKaiga.arreter } : { solveur: () => coupDuSolveur(arbre) }) : {}) };
       };
+      brancherLaPauseDeLIA(document.getElementById('case-pause-de-l-ia'), document.getElementById('secondes-pause-de-l-ia'));
       const commandeMachines = demarrerMachines({
         partie,
         machines,
         aideDuPuzzle,
         // L'Entrainement : la pause de la machine (toucher sa pendule, interface/ia.js).
-        pauseDeLaMachine: Boolean(entrainementEnCours),
+        pauseDeLaMachine: () => Boolean(entrainementEnCours) || (pauseDeLIAVoulue && !directActif),
+        messageDeLaPause: document.getElementById('message-pause-machine'),
         sansBerserk: Boolean(directActif),
         toujoursEnvisager: essai,
         obtenirBase: baseDuPlateau,
