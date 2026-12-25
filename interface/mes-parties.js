@@ -142,6 +142,7 @@ function demarrerListeParties(elements, demarrerRechargement, demanderConfirmati
     // Le filtre et son panneau ne survivent pas non plus a la fermeture,
     // meme raison que la selection.
     filtre.reinitialiser();
+    filtre.replier();
     elements.panneauFiltre.hidden = true;
     elements.boutonFiltre.textContent = 'Rechercher ▶';
     afficherMessage(null);

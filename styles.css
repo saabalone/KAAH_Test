@@ -1383,6 +1383,37 @@ button > .dessin-icone {
   color: #e8a33d;
 }
 
+/* Rechercher ouvert : la place va aux parties trouvees (saab, 2026-12-25 : « hors fenêtre et je ne peux pas les voir, pas de
+   défilement non plus »). Les reglages de la boite se cachent, les criteres defilent a part, et la liste garde toujours
+   quelques lignes ; sur un ecran trop bas pour tout, c'est la boite entiere qui defile. */
+.filtre-parties-commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+}
+.filtre-parties-commandes .bouton-dialogue {
+  width: auto;
+  min-height: var(--hauteur-commande);
+  margin-top: 0;
+}
+.filtre-parties-criteres {
+  max-height: 35vh;
+  max-height: 35dvh;
+  overflow-y: auto;
+}
+#dialogue-mes-parties[open]:has(#panneau-filtre-selection-parties:not([hidden])) {
+  overflow-y: auto;
+}
+#dialogue-mes-parties:has(#panneau-filtre-selection-parties:not([hidden])) #liste-parties {
+  min-height: 150px;
+}
+#dialogue-mes-parties:has(#panneau-filtre-selection-parties:not([hidden])) :is(.ligne-seuil-jauge, #place-stockage-parties, .ligne-dossier-exports) {
+  display: none;
+}
+
 .filtre-parties-aide {
   margin: 4px 0;
   color: var(--couleur-note);
