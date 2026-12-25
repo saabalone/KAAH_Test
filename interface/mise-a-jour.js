@@ -109,7 +109,10 @@ function surveillerLesMisesAJour(enregistrement, { proposer, signaler, echouer, 
     const etat = await demanderAuServiceWorker(candidat, 'etat', DELAI_DE_SON_ETAT_MS);
     if (!etat) return;
     const { version, complet, tailleMo = null } = etat;
-    const aCharger = estPlusRecente(version) && (enregistrement.waiting ? true : !complet);
+    // La version de cette page, venue du site alors que la copie hors ligne est restee plus ancienne : a charger aussi, sinon
+    // KAAH revient a l'ancienne au lancement suivant.
+    const copieEnRetard = version === NOM_VERSION_KAAH_TEST && !complet;
+    const aCharger = copieEnRetard || (estPlusRecente(version) && (enregistrement.waiting ? true : !complet));
     if (!aCharger || dejaProposee === version) return;
     dejaProposee = version;
     proposer(version, tailleMo, charger);

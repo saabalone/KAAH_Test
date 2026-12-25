@@ -641,9 +641,21 @@ async function oublierLesAutresCaches() {
   await Promise.all(noms.filter((nom) => nom !== NOM_CACHE).map((nom) => caches.delete(nom)));
 }
 
+// Une copie peut etre dite complete et manquer de fichiers : chargee par le service worker D'AVANT, elle n'a que les fichiers de SA
+// liste, pas ceux que la nouvelle version ajoute. Ceux-la venaient alors du site a chaque ouverture — puis du site d'une version
+// plus recente encore : deux versions melangees, un plateau vide dont aucun bouton ne repond (saab, 2026-12-25, son Opera).
+async function copieEntiere(nom) {
+  const cache = await caches.open(nom);
+  const page = await (await cache.match('./index.html'))?.text();
+  if (!page) return false;
+  const scripts = [...page.matchAll(/<script src="([^"?]+)"/g)].map(([, chemin]) => chemin);
+  const presents = await Promise.all(scripts.map((chemin) => cache.match(chemin)));
+  return presents.every(Boolean);
+}
+
 // Le bouton Nouvelle version peut recharger tous les fichiers du site par le service worker D'AVANT (interface/mise-a-jour.js,
 // forcerLeChargement) : ceux de cette version-ci sont alors ranges sous l'ancien nom, et l'Aide annoncait « autre version en
-// cache » pour rien (saab, 2026-12-19). Ce cache-la est recopie sous le bon nom, sans internet. Vrai s'il n'y a plus rien a charger.
+// cache » pour rien (saab, 2026-12-19). Ce cache-la est recopie sous le bon nom ; seuls les fichiers ajoutes depuis sont demandes au site. Vrai s'il n'y a plus rien a charger.
 async function adopterLeCacheMalNomme() {
   if (await estComplet(NOM_CACHE)) return true;
   for (const nom of await caches.keys()) {
@@ -654,6 +666,13 @@ async function adopterLeCacheMalNomme() {
     const nouveau = await caches.open(NOM_CACHE);
     const demandes = (await ancien.keys()).filter((demande) => !demande.url.endsWith(MARQUEUR_CACHE_COMPLET));
     await Promise.all(demandes.map(async (demande) => nouveau.put(demande, await ancien.match(demande))));
+    // Les fichiers que l'ancienne liste n'avait pas ; un echec laisse la copie incomplete, a charger.
+    const absents = async (fichiers) => {
+      const trouves = await Promise.all(fichiers.map((fichier) => nouveau.match(fichier)));
+      return fichiers.filter((_, rang) => !trouves[rang]);
+    };
+    await mettreEnCache(nouveau, await absents(FICHIERS_ESSENTIELS));
+    await mettreEnCache(nouveau, await absents(FICHIERS_SECONDAIRES)).catch(() => {});
     await nouveau.put(MARQUEUR_CACHE_COMPLET, new Response(NOM_VERSION_KAAH_TEST)); // en dernier : le cache est complet
     await oublierLesAutresCaches();
     return true;
@@ -661,9 +680,10 @@ async function adopterLeCacheMalNomme() {
   return false;
 }
 
-// Une version deja installee selon ce fonctionnement (un cache complet) ?
+// Une version deja installee selon ce fonctionnement (un cache complet) ? Une copie a qui il manque des fichiers ne compte pas : la
+// nouvelle version se charge alors sans demander, c'est une reparation.
 async function installeeSurAccord() {
-  for (const nom of await caches.keys()) if (nom.startsWith('kaah-') && (await estComplet(nom))) return true;
+  for (const nom of await caches.keys()) if (nom.startsWith('kaah-') && (await estComplet(nom)) && (await copieEntiere(nom))) return true;
   return false;
 }
 

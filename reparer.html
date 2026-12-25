@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- La page de secours (saab, 2026-12-25 : son Opera restait sur une vieille copie au plateau vide, dont aucun bouton ne repondait).
+     Elle n'est PAS dans les listes de service-worker.js, et ses deux scripts sont demandes avec « ?reparer » : une vieille copie
+     hors ligne ne peut donc jamais les servir a leur place, ils viennent toujours du site. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Réparer KAAH</title>
+  <style>
+    body { max-width: 480px; margin: 24px auto; padding: 0 12px; background: #1d1d22; color: #fff; font: 16px/1.5 sans-serif; }
+    button { min-height: 40px; padding: 4px 24px; border: 1px solid #35b66a; border-radius: 6px; background: #1f7a3a; color: #fff; font: inherit; }
+    button:disabled { background: #a85a00; border-color: #ffa94d; }
+    #etat { min-height: 3em; overflow-wrap: anywhere; }
+  </style>
+  <script src="./version.js?reparer"></script>
+  <script src="./interface/mise-a-jour.js?reparer"></script>
+</head>
+<body>
+  <h1 id="titre"></h1>
+  <p id="explication"></p>
+  <p><button id="reparer" type="button"></button></p>
+  <p id="etat" role="status"></p>
+  <script>
+    const TEXTES = {
+      fr: ['Réparer KAAH', 'Le plateau reste vide, ou la nouvelle version ne se charge pas ? Ce bouton recharge tous les fichiers de KAAH ({version}). Il faut internet. Vos parties, ceintures et réglages restent.', 'Réparer', 'Recharge tous les fichiers de KAAH, sans toucher à vos parties', 'Chargement… (une minute environ, ne fermez pas la page)', 'Pas réussi. Touchez de nouveau Réparer, avec internet.'],
+      en: ['Repair KAAH', 'The board stays empty, or the new version does not load? This button reloads all the KAAH files ({version}). Internet is needed. Your games, belts and settings stay.', 'Repair', 'Reloads all the KAAH files, without touching your games', 'Loading… (about a minute, do not close the page)', 'It did not work. Touch Repair again, with internet.'],
+      es: ['Reparar KAAH', '¿El tablero sigue vacío o la nueva versión no se carga? Este botón vuelve a cargar todos los archivos de KAAH ({version}). Hace falta internet. Tus partidas, cinturones y ajustes se conservan.', 'Reparar', 'Vuelve a cargar todos los archivos de KAAH, sin tocar tus partidas', 'Cargando… (un minuto más o menos, no cierres la página)', 'No ha funcionado. Toca otra vez Reparar, con internet.'],
+    };
+    let langue = null;
+    try {
+      langue = localStorage.getItem('kaah-langue'); // la cle de interface/langue.js
+    } catch {}
+    const [titre, explication, reparer, aide, chargement, echec] = TEXTES[langue] ?? TEXTES.fr;
+    const bouton = document.getElementById('reparer');
+    const etat = document.getElementById('etat');
+    document.getElementById('titre').textContent = titre;
+    document.getElementById('explication').textContent = explication.replace('{version}', NOM_VERSION_KAAH_TEST);
+    bouton.textContent = reparer;
+    bouton.title = aide;
+
+    const ouvrirKaah = () => location.replace('./index.html');
+    function direLEchec(texte) {
+      etat.textContent = `${echec} (${texte})`;
+      bouton.disabled = false;
+    }
+    bouton.addEventListener('click', async () => {
+      bouton.disabled = true;
+      etat.textContent = chargement;
+      try {
+        await navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' });
+      } catch (erreur) {
+        return direLEchec(erreur?.message ?? erreur);
+      }
+      await forcerLeChargement({ signaler() {}, echouer: direLEchec, recharger: ouvrirKaah });
+    });
+  </script>
+</body>
+</html>

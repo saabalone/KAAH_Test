@@ -272,6 +272,8 @@ function demarrerAide(elements) {
     }
   }
 
+  // La verification du lancement peut renommer la copie hors ligne, l'Aide deja ouverte.
+  document.addEventListener('version-verifiee', () => elements.dialogue.open && afficherVersion());
   elements.bouton.addEventListener('click', ouvrir);
   for (const bouton of elements.fermer) bouton.addEventListener('click', () => elements.dialogue.close());
   // Par-dessus les boites du demarrage (reprise de partie...), une fois la
