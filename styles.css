@@ -2184,7 +2184,9 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
 #secondes-pause-de-l-ia { width: 3.6em; min-width: 0; flex: none; }
 .ligne-pause-de-l-ia input[type="checkbox"] { flex: none; }
 #message-pause-machine[hidden] { display: none; }
-#message-pause-machine[data-etape="demandee"] { background: #9a5a00; }
+#message-pause-machine[data-etape="demandee"],
+#message-pause-machine[data-etape="question"] { background: #9a5a00; }
+#message-pause-machine .bouton-dialogue { width: auto; min-height: var(--hauteur-commande); margin: 4px 8px 0 0; }
 #message-pause-machine[data-etape="trouve"] { background: #1f7a3a; }
 
 #bandeau-puzzle[hidden] {

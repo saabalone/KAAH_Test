@@ -54,12 +54,14 @@ function brancherLaPauseDeLIA(caseCochee, champ) {
 const MESSAGES_DE_LA_PAUSE = {
   possible: ["L'IA réfléchit.", 'Touchez sa pendule pour la mettre en pause : elle cherche, mais ne joue pas.'],
   demandee: ["L'IA est en pause : elle cherche, mais ne jouera pas sans vous.", 'Touchez sa pendule orange pour annuler la pause.'],
-  solveur: ['Le solveur cherche la bonne réponse du PZL. Le temps est arrêté.', "Attendez : 10 minutes au plus. Au-delà, l'IA joue à son niveau."],
+  solveur: ['Le solveur cherche la bonne réponse du PZL. Le temps est arrêté.', 'Attendez : toutes les 10 minutes, KAAH demande s’il faut continuer.'],
+  question: ["Le solveur n'a pas encore trouvé. Il continue pendant cette question ; le temps est arrêté.", "Si vous l'arrêtez, l'IA joue à son niveau : sa réponse peut être moins bonne."],
   trouve: ["L'IA a trouvé son coup. Le temps est arrêté.", 'Touchez sa pendule verte pour jouer son coup et reprendre.'],
 };
 
 // `etape` : une cle de MESSAGES_DE_LA_PAUSE, ou null (rien a dire). Appelee 4 fois par seconde : n'ecrit que si elle change.
-function montrerLaPauseDeLaMachine(element, etape) {
+// `boutons` : [{ texte, titre, vert, action }...], sous le message.
+function montrerLaPauseDeLaMachine(element, etape, boutons = []) {
   if (!element || (element.dataset.etape ?? null) === etape) return;
   element.hidden = etape === null;
   if (etape === null) {
@@ -67,5 +69,13 @@ function montrerLaPauseDeLaMachine(element, etape) {
     return;
   }
   element.dataset.etape = etape;
-  element.replaceChildren(...MESSAGES_DE_LA_PAUSE[etape].map((texte) => Object.assign(document.createElement('div'), { textContent: texte })));
+  element.replaceChildren(
+    ...MESSAGES_DE_LA_PAUSE[etape].map((texte) => Object.assign(document.createElement('div'), { textContent: texte })),
+    ...boutons.map(({ texte, titre, vert, action }) => {
+      const bouton = Object.assign(document.createElement('button'), { type: 'button', textContent: texte, title: titre, className: 'bouton-dialogue' });
+      bouton.classList.toggle('bouton-a-faire', Boolean(vert)); // vert : sans danger
+      bouton.addEventListener('click', action);
+      return bouton;
+    })
+  );
 }

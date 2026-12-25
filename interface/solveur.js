@@ -27,7 +27,9 @@ const LIMITE_PAR_COUP_S = 60;
 const LIMITE_DU_SOLVEUR_EN_CEINTURE_S = 30;
 // Quand la machine peut se mettre en pause (interface/ia.js), le temps s'arrete et il finit : KAI++ ou KAIGA a sa place peuvent
 // mal repondre et fausser le PZL (saab, 2026-12-25 : « on pourrait aussi lui mettre la pause pour qu'il finisse sa réflexion »).
-const LIMITE_DU_SOLVEUR_EN_PAUSE_S = 600;
+// Il cherche alors sans limite, et KAAH demande de temps en temps s'il faut continuer (saab, 2026-12-25 : « demander si on veut
+// continuer la recherche encore 10mn s'il n'a pas trouvé, et encore ») : sans l'arreter, son calcul serait a refaire.
+const QUESTION_DU_SOLVEUR_TOUTES_LES_S = 600;
 // L'ajout So (moteur/solveur-en-fin.js) : de meme en fin de partie, au-dela KAI++ cherche.
 const LIMITE_DU_SOLVEUR_EN_FIN_S = 30;
 // « Vérifier sans limite » d'un PZL reste indecis (interface/verification-puzzle.js) : 0, pour le solveur, veut dire sans limite.

@@ -102,7 +102,7 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
   const enMarche = { noir: true, blanc: true };
   let pauseDemandee = null; // le camp de la machine dont la pause est demandee (orange)
   let coupEnAttente = null; // { etat, camp, machine, jouerLeCoup } : il attend le clic sur sa pendule (vert)
-  // { etat, camp, coupsJoues, suivi, debut, hypothese, arreterTout?, abandonner?, parLeSolveur? }, ou null
+  // { etat, camp, coupsJoues, suivi, debut, hypothese, arreterTout?, abandonner?, parLeSolveur?, prochaineQuestion? }, ou null
   let reflexionEnCours = null;
   let kaiPlus = null; // le worker de KAI++, cree a sa premiere reflexion
   let kaiga = null; // celui de KAIGA (phase 37, le Grand Abalone), de meme
@@ -134,9 +134,16 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
     if (arrete || tempsArretePourLeSolveur) partie.suspendreLeTemps(arrete);
     tempsArretePourLeSolveur = arrete;
   }
+  // Le solveur d'un PZL cherche sans limite : la question revient a chaque « Continuer » ; sans reponse, il continue.
+  const reporterLaQuestionDuSolveur = (enJeu) => (enJeu.prochaineQuestion = performance.now() + QUESTION_DU_SOLVEUR_TOUTES_LES_S * MILLISECONDES_PAR_SECONDE);
+  const boutonsDeLaQuestion = (enJeu) => [
+    { texte: 'Continuer 10 minutes', titre: 'Le solveur cherche encore la bonne réponse ; KAAH redemandera dans 10 minutes', vert: true, action: () => reporterLaQuestionDuSolveur(enJeu) },
+    { texte: 'Arrêter la recherche', titre: "Le solveur s'arrête, et l'IA joue à son niveau", action: () => enJeu.arreterTout?.() },
+  ];
   // La pause toute seule d'une longue reflexion, une fois par coup : annulee par le joueur, elle ne revient pas.
   function surveillerLaPause() {
     if (!pausePossible() && pauseDemandee) demanderLaPause(pauseDemandee); // la case vient d'etre decochee
+    if (!pausePossible() && reflexionEnCours?.parLeSolveur) reflexionEnCours.arreterTout?.(); // le temps repartirait, sur un calcul sans limite
     const enJeu = pausePossible() && reflexionEnCours?.genre === 'jeu' ? reflexionEnCours : null;
     const duree = enJeu ? (maintenant() - enJeu.debut) / MILLISECONDES_PAR_SECONDE : 0;
     if (enJeu && !enJeu.pauseDecidee && duree >= pauseDeLaMachineApresS()) {
@@ -147,6 +154,7 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
     tempsDuSolveur(Boolean(enJeu?.parLeSolveur) && duree >= Math.min(pauseDeLaMachineApresS(), LIMITE_DU_SOLVEUR_EN_CEINTURE_S));
     // Demandee aussi pendant le tour du joueur, pour le prochain coup de la machine.
     const sansCoupTrouve = pauseDemandee ? 'demandee' : duree >= MESSAGE_DE_LA_PAUSE_APRES_S ? 'possible' : null;
+    if (tempsArretePourLeSolveur && performance.now() >= enJeu.prochaineQuestion) return montrerLaPauseDeLaMachine(messageDeLaPause, 'question', boutonsDeLaQuestion(enJeu));
     montrerLaPauseDeLaMachine(messageDeLaPause, coupEnAttente ? 'trouve' : tempsArretePourLeSolveur ? 'solveur' : sansCoupTrouve);
   }
   function lacherLeCoupEnAttente(leJouer) {
@@ -371,7 +379,8 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       // La partie quittee ou le coup change : son calcul s'arrete, sinon la question suivante l'attendrait.
       if (aide.arreterLeSolveur) reflexionEnCours.abandonner = reflexionEnCours.arreterTout = aide.arreterLeSolveur;
       reflexionEnCours.parLeSolveur = pausePossible();
-      aide.solveur(reflexionEnCours.parLeSolveur ? LIMITE_DU_SOLVEUR_EN_PAUSE_S : undefined).then((trouve) => {
+      reporterLaQuestionDuSolveur(reflexionEnCours);
+      aide.solveur(reflexionEnCours.parLeSolveur ? SANS_LIMITE_DU_SOLVEUR_S : undefined).then((trouve) => {
         if (!positionInchangee(etat, genre)) return finir();
         if (trouve) return jouer({ texte: trouve.coup, source: 'solveur', profondeur: trouve.sequence.length, evaluation: 0, noeuds: 0, sequence: trouve.sequence });
         reflexionEnCours.parLeSolveur = false; // le temps repart
