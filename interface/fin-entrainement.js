@@ -30,6 +30,7 @@ function jeuSuivantDEntrainement(enCours, evenement, parcours, regles) {
     case 'victoire':
       return { ...enCours, sens: premierSens };
     case 'essai rate':
+    case 'nulle a rejouer':
     case 'rattrapage':
     case 'rate':
       return { ...enCours, rejouer: true };
@@ -74,6 +75,8 @@ function messageDEntrainement({ evenement, parcours, avant, regles }, jeu) {
       const siens = avant.aConfirmer ? parcours.enConfirmation[`${jeu.ceinture}|${jeu.nom}`] : parcours.enCours[jeu.nom];
       return `${regles.rattrapageSurNulle && siens?.nulles ? 'Nulle ou perdu' : 'Perdu'} : essai raté sur ${jeu.nom}, ${LIBELLES_DES_SENS[jeu.sorte][jeu.sens]} (${siens?.echecs ?? 1} sur ${regles.essaisAvantReinitialisation}). Ce qui est gagné reste ; au bout, ce jeu repart de zéro.`;
     }
+    case 'nulle a rejouer':
+      return `Nulle sans bille sortie sur ${jeu.nom}, ${LIBELLES_DES_SENS[jeu.sorte][jeu.sens]} : cette 1re ne compte pas, ni réussie ni ratée. Rejouez-le : une 2e nulle, ou une victoire, le réussit.`;
     case 'rattrapage':
       return `Essais finis sur ${jeu.nom}, mais avec une nulle : une partie de plus. Une nulle (ou une victoire) la réussit ; perdue, ce jeu repart de zéro.`;
     case 'jeu reinitialise':

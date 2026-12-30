@@ -60,6 +60,7 @@ ${htmlDuDepart()}`;
   }
   boite.variantes = variantesDuTournoi(forme);
   boite.forme = forme;
+  champ.value = nomActuelDeLaVariante(champ.value); // un tournoi garde d'avant (moteur/noms-des-variantes.js)
   // Une variante de l'autre plateau ne se garde pas.
   if (champ.value && !boite.variantes.some((variante) => variante.variant_name === champ.value)) oublierLaVariante(champ, '');
   montrerLaVarianteChoisie(champ, boite);

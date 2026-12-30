@@ -89,3 +89,22 @@ function sonOccurrence(occurrencesAvant, occurrencesMaintenant, seuil = SEUIL_NU
   if (occurrencesMaintenant === occurrencesAvant || occurrencesMaintenant <= 1) return null;
   return occurrencesMaintenant >= seuil ? 'occ_draw' : 'occ_change';
 }
+
+// LA NULLE SANS BILLE SORTIE (saab, 2026-12-28 : « en bloc rien ne se passe et l'humain peut juste perdre au tps », « au lieu d'arrêter
+// automatiquement à 300cp, il faudrait proposer la Nulle ») : la meme idee que les 50 coups des echecs. Dans les parties humaines
+// d'AO et d'ULA gagnees, 16 sur 1385 seulement ont passe 50 tours sans bille ; on propose donc, sans jamais arreter.
+const TOURS_SANS_BILLE_AVANT_LA_NULLE = 50;
+// Un joueur mene en Entrainement ne doit pas pouvoir juste attendre en bloc : pour lui, la partie entiere doit etre longue.
+const TOURS_D_UN_JOUEUR_MENE_AVANT_LA_NULLE = 150;
+const TOURS_AVANT_DE_REPROPOSER_LA_NULLE = 25;
+
+// `ejections` : le nombre de billes sorties (les deux camps) a chaque position, du depart a la position regardee INCLUSE ;
+// `coupsDUnTour` : 2 en Abalone, 4 au Grand Abalone. Renvoie { tours, sansBille } (le compte a dire : depuis la derniere bille,
+// ou depuis le debut pour un joueur mene), ou null s'il n'y a rien a proposer sur cette position.
+function nulleSansBille(ejections, coupsDUnTour, mene = false) {
+  const depuis = mene ? 0 : ejections.indexOf(ejections[ejections.length - 1]);
+  const tours = (ejections.length - 1 - depuis) / coupsDUnTour;
+  const seuil = mene ? TOURS_D_UN_JOUEUR_MENE_AVANT_LA_NULLE : TOURS_SANS_BILLE_AVANT_LA_NULLE;
+  if (tours < seuil || (tours - seuil) % TOURS_AVANT_DE_REPROPOSER_LA_NULLE !== 0) return null;
+  return { tours, sansBille: !mene };
+}

@@ -23,8 +23,8 @@
 // identiques ») : une case ouvre une seconde colonne de champs, ceux de Blanc
 // (moteur/pendules.js, `camps`) ; le mode reste commun.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : reglagesDuCamp
-// (moteur/pendules.js) vient d'un fichier charge avant celui-ci ; lireReglagesActifs
+// Pas d'import ni d'export (voir moteur/plateau.js) : reglagesDuCamp, estUnTempsSansLimite, SECONDES_SANS_LIMITE
+// (moteur/pendules.js, entrainement-reglages.js) viennent de fichiers charges avant celui-ci ; lireReglagesActifs
 // (interface/reglages-profils.js) ne sert qu'une fois la page chargee.
 
 // Valeur par defaut d'un champ numerique laisse vide ou invalide : jamais
@@ -38,6 +38,7 @@ function nombrePositifOuDefaut(valeurBrute, valeurParDefaut) {
 // KAAWA) : servent ici a la fois de pre-remplissage (un champ jamais
 // renseigne pour ce mode) et de repli (un champ vide ou invalide).
 const TEMPS_INITIAL_PAR_DEFAUT = 300;
+const SIGNE_SANS_LIMITE = '∞';
 const BONUS_PAR_COUP_PAR_DEFAUT = 2;
 const BONUS_PAR_EJECTION_PAR_DEFAUT = 0;
 const DELAI_PAR_COUP_PAR_DEFAUT = 5;
@@ -145,7 +146,8 @@ function demarrerChoixModePendules(elements, choixJoueurs, changerLesPendulesHor
   // Les reglages d'un camp, lus dans ses champs (`champs` : ceux de Noir, ou
   // `elements.blanc`).
   function reglagesDesChamps(champs) {
-    const tempsInitial = nombrePositifOuDefaut(champs.tempsInitial.value, TEMPS_INITIAL_PAR_DEFAUT);
+    const resteSansLimite = champs.tempsInitial.value === '' && champs.tempsInitial.placeholder === SIGNE_SANS_LIMITE;
+    const tempsInitial = resteSansLimite ? SECONDES_SANS_LIMITE : nombrePositifOuDefaut(champs.tempsInitial.value, TEMPS_INITIAL_PAR_DEFAUT);
     if (modeChoisi === 'delai') return { tempsInitial, bonusParCoup: 0, bonusParEjection: 0, delai: nombrePositifOuDefaut(champs.delaiParCoup.value, DELAI_PAR_COUP_PAR_DEFAUT) };
     return {
       tempsInitial,
@@ -166,7 +168,10 @@ function demarrerChoixModePendules(elements, choixJoueurs, changerLesPendulesHor
   function appliquerValeurs(valeurs) {
     choisirMode(valeurs.modeChoisi ?? 'bonus');
     const remplir = (champs, camp) => {
-      champs.tempsInitial.value = camp.tempsInitial || TEMPS_INITIAL_PAR_DEFAUT;
+      // Une machine sans limite : ∞ dans le champ vide, pas 86400.
+      const sansLimite = estUnTempsSansLimite(camp.tempsInitial);
+      champs.tempsInitial.placeholder = sansLimite ? SIGNE_SANS_LIMITE : '';
+      champs.tempsInitial.value = sansLimite ? '' : camp.tempsInitial || TEMPS_INITIAL_PAR_DEFAUT;
       champs.bonusParCoup.value = camp.bonusParCoup ?? BONUS_PAR_COUP_PAR_DEFAUT;
       champs.bonusParEjection.value = camp.bonusParEjection ?? BONUS_PAR_EJECTION_PAR_DEFAUT;
       champs.delaiParCoup.value = camp.delai || DELAI_PAR_COUP_PAR_DEFAUT;

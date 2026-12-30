@@ -36,6 +36,9 @@ function commentaireDeReflexion(nomMachine, { source, profondeur, evaluation, no
   } else if (source === 'solution') {
     morceaux.push('fin déjà vue');
     morceaux.push(`éval. ${phaseDite ? `${phaseDite} ` : ''}${libelleEvaluation(evaluation)}`);
+  } else if (source === 'memoire') {
+    // Deja cherche par la meme machine sur cette ouverture (moteur/memoire-ouvertures.js).
+    morceaux.push(`déjà cherché (prof. ${profondeur})`, `éval. ${phaseDite ? `${phaseDite} ` : ''}${libelleEvaluation(evaluation)}`);
   } else if (source === 'varie') {
     // Un premier coup tire parmi les meilleurs du livre (moteur/coups-varies.js) ; avant le 16/11, parmi les bons a la profondeur du tirage.
     morceaux.push(profondeur ? `coup varié (prof. ${profondeur})` : 'coup varié du livre');

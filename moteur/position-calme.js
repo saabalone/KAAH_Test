@@ -9,6 +9,9 @@
 // couleursDuPlateau (moteur/partie.js) viennent de fichiers charges avant celui-ci.
 
 const REFLEXION_EN_POSITION_CALME_S = 5;
+// En ceinture, une machine sans limite de reflexion prend plus de temps, pas tout le sien (saab, 2026-12-27 : « Plutôt que de l'enlever
+// on peut l'augmenter car souvent il n'y a rien de bien à jouer »).
+const REFLEXION_CALME_EN_CEINTURE_S = 30;
 const CAMPS_DE_LA_POSITION = ['noir', 'blanc'];
 
 // Regle d'Abalone : une poussee (sumito) deplace des billes adverses ; sans elle, aucune
@@ -19,5 +22,5 @@ function positionCalme(etat) {
 }
 
 // La reflexion de la machine sur `etat` : la sienne (`reflexionMax`, en secondes), au plus
-// REFLEXION_EN_POSITION_CALME_S en position calme.
-const reflexionDeLaPosition = (etat, reflexionMax) => (positionCalme(etat) ? Math.min(reflexionMax, REFLEXION_EN_POSITION_CALME_S) : reflexionMax);
+// `reflexionCalme` (secondes) en position calme.
+const reflexionDeLaPosition = (etat, reflexionMax, reflexionCalme = REFLEXION_EN_POSITION_CALME_S) => (positionCalme(etat) ? Math.min(reflexionMax, reflexionCalme) : reflexionMax);

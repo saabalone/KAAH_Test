@@ -70,13 +70,18 @@ function etatCourant(arbre) {
 
 // Reconstruit l'arbre en appliquant `transformation` au noeud designe par
 // `chemin`, sans jamais modifier `noeud` ni ses descendants hors chemin.
+// Une boucle : une partie de centaines de tours ferait deborder une fonction qui
+// s'appelle elle-meme a chaque coup (tests/partie-tres-longue.test.js).
 function remplacerNoeud(noeud, chemin, transformation) {
-  if (chemin.length === 0) return transformation(noeud);
-  const [index, ...reste] = chemin;
-  const enfants = noeud.enfants.map((enfant, i) =>
-    i === index ? remplacerNoeud(enfant, reste, transformation) : enfant
-  );
-  return { ...noeud, enfants };
+  const lignee = [noeud];
+  for (const index of chemin) lignee.push(lignee[lignee.length - 1].enfants[index]);
+  let remplacant = transformation(lignee[chemin.length]);
+  for (let profondeur = chemin.length - 1; profondeur >= 0; profondeur--) {
+    const enfants = [...lignee[profondeur].enfants];
+    enfants[chemin[profondeur]] = remplacant;
+    remplacant = { ...lignee[profondeur], enfants };
+  }
+  return remplacant;
 }
 
 // Rejoue `coup` (deja applique par appliquerCoup, donnant `nouvelEtat`)

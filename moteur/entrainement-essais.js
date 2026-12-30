@@ -1,8 +1,8 @@
 // Un ESSAI sur un jeu de la serie : gagne, rate (par sens), la partie de rattrapage d'une nulle, le hasard de la machine aux
 // essais suivants (extrait de moteur/entrainement-serie.js, regle des 200 lignes ; LA REGLE y est ecrite en entier). Pur.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : RESULTAT_NULLE (moteur/entrainement-serie.js) vient d'un fichier
-// charge avant celui-ci.
+// Pas d'import ni d'export (voir moteur/plateau.js) : RESULTAT_NULLE, RESULTAT_NULLE_SANS_BILLE (moteur/entrainement-serie.js)
+// ne servent qu'une fois la page chargee.
 
 // La suite d'un essai sur un jeu (saab, 2026-10-15 : « quand on fait Nulle, on ajoutera
 // une partie en fin de tentatives si on n'a pas réussi ; si c'est encore Nulle c'est
@@ -11,8 +11,14 @@
 // gagnee ou nulle, ce sens est reussi ; perdue, le jeu repart de zero. Avec `nulleReussie`,
 // une nulle vaut une victoire, et le rattrapage n'a plus lieu d'etre. Les essais se comptent par `sens` (saab, 2026-12-05 :
 // « 3 essais par sens » ; « oui ecris le sens ») : `rates` = { aller, revanche }, et `echecs` / `sensRate` disent ceux du
-// dernier sens rate. Renvoie { jeu, issue : 'gagne' | 'essai rate' | 'rattrapage' | 'reinitialiser' }.
-function suiteDUnEssai(jeu, gagne, regles, sens) {
+// dernier sens rate. Renvoie { jeu, issue : 'gagne' | 'essai rate' | 'nulle a rejouer' | 'rattrapage' | 'reinitialiser' }.
+// Une nulle SANS BILLE SORTIE (saab, 2026-12-28 : « la partie serait Nulle mais ne compte pas en ceinture et une autre [...] ferait
+// Nulle donc gagné ») : la 1re d'un sens n'est ni reussie ni ratee, la 2e reussit — sinon il suffirait d'attendre en bloc une fois.
+const ISSUES_A_REJOUER = ['essai rate', 'nulle a rejouer', 'rattrapage'];
+function suiteDUnEssai(jeu, resultat, regles, sens) {
+  const sansBille = resultat === RESULTAT_NULLE_SANS_BILLE;
+  if (sansBille && regles.nulleReussie && !jeu.nullesSansBille?.[sens]) return { jeu: { ...jeu, nullesSansBille: { ...jeu.nullesSansBille, [sens]: 1 } }, issue: 'nulle a rejouer' };
+  const gagne = sansBille ? RESULTAT_NULLE : resultat;
   if (regles.nulleReussie && gagne === RESULTAT_NULLE) return { jeu, issue: 'gagne' };
   const nulle = gagne === RESULTAT_NULLE;
   if (jeu.rattrapage === 'accorde') return gagne === true || nulle ? { jeu: { ...jeu, rattrapage: 'joue' }, issue: 'gagne' } : { jeu, issue: 'reinitialiser' };
@@ -28,11 +34,11 @@ function suiteDUnEssai(jeu, gagne, regles, sens) {
 }
 
 // Le hasard de la machine pour un essai sur le jeu `nom` (saab, 2026-12-03 : « mettre le hasard sur les 2 parties suivantes
-// d'une variante, pas sur la 1ère ») : au premier essai, elle joue son meilleur coup ; apres un essai rate, elle varie ses coups
+// d'une variante, pas sur la 1ère ») : au premier essai, elle joue son meilleur coup ; apres un essai rate ou une nulle a rejouer, elle varie ses coups
 // (moteur/hasard.js), pour que l'on ne puisse pas rejouer la meme partie. En % d'une bille ejectee ; 0 sans hasard.
 function hasardDeLEssai(parcours, nom, regles) {
-  const echecs = parcours?.enCours?.[nom]?.echecs ?? 0;
-  return regles.hasardDesEssais > 0 && echecs > 0 ? regles.hasardDesEssais : 0;
+  const { echecs = 0, nullesSansBille = {} } = parcours?.enCours?.[nom] ?? {};
+  return regles.hasardDesEssais > 0 && (echecs > 0 || Object.keys(nullesSansBille).length > 0) ? regles.hasardDesEssais : 0;
 }
 
 const MANCHE_NEUVE = Object.freeze({ aller: false, revanche: false, victoires: 0, echecs: 0 });
@@ -40,8 +46,9 @@ const MANCHE_NEUVE = Object.freeze({ aller: false, revanche: false, victoires: 0
 // Un sens gagne : ses essais rates s'oublient, l'autre garde les siens (saab, 2026-12-05 : « 3 essais par sens » — la revanche
 // n'avait plus que ce que l'aller avait laisse). Sans les nulles ni la partie de rattrapage (suiteDUnEssai).
 function sensGagne(jeu, sens) {
-  const { nulles, rattrapage, rates = {}, sensRate, ...reste } = jeu;
+  const { nulles, rattrapage, rates = {}, sensRate, nullesSansBille = {}, ...garde } = jeu;
   const autre = sens === 'aller' ? 'revanche' : 'aller';
+  const reste = nullesSansBille[autre] ? { ...garde, nullesSansBille: { [autre]: nullesSansBille[autre] } } : garde;
   if (!rates[autre]) return { ...reste, [sens]: true, echecs: 0 };
   return { ...reste, [sens]: true, rates: { [autre]: rates[autre] }, echecs: rates[autre], sensRate: autre };
 }

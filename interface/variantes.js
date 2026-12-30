@@ -35,7 +35,7 @@ const NOM_STANDARD = 'Standard';
 function listerVariantesFavorites() {
   try {
     const texte = window.localStorage.getItem(CLE_FAVORIS_VARIANTES);
-    return texte ? JSON.parse(texte) : [];
+    return texte ? JSON.parse(texte).map(nomActuelDeLaVariante) : []; // moteur/noms-des-variantes.js
   } catch {
     return [];
   }

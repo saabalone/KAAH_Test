@@ -6,7 +6,8 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : CEINTURES, puzzlesProposablesDuGrade (moteur/entrainement.js),
 // quotasManquants (moteur/entrainement-serie.js) viennent de fichiers charges avant
-// celui-ci ; valeursProfilEntrainement (moteur/entrainement-profil.js, charge apres)
+// celui-ci ; nomActuelDuJeu (moteur/entrainement-noms.js),
+// valeursProfilEntrainement (moteur/entrainement-profil.js, charge apres)
 // n'est appele qu'a l'usage.
 
 // Une liste de jeux : « Standard|!mBelg|Alien|#eclate=1 » — un ! devant un jeu impose,
@@ -27,7 +28,7 @@ function lireListeDeJeux(texte) {
       continue;
     }
     const impose = brut.startsWith(MARQUE_IMPOSE);
-    const nom = brut.replace(MARQUE_IMPOSE, '').trim();
+    const nom = nomActuelDuJeu(brut.replace(MARQUE_IMPOSE, '').trim());
     if (!nom || nom.startsWith(MARQUE_QUOTA) || candidats.includes(nom)) continue;
     candidats.push(nom);
     if (impose) imposes.push(nom);

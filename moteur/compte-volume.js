@@ -3,7 +3,7 @@
 // parties, Variantes, Puzzles, Corbeille. Pur : l'interface donne les
 // entrees, ce fichier ne sait rien du stockage.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js).
+// Pas d'import ni d'export (voir moteur/plateau.js) : texteJson (moteur/json-profond.js) vient d'un fichier charge avant celui-ci.
 
 const OCTETS_PAR_K = 1000;
 const K_PAR_M = 1000;
@@ -24,5 +24,5 @@ function libelleNombreEtVolume(nombre, octets) {
 
 // Le volume d'une donnee telle qu'elle est rangee : son texte JSON, en UTF-8.
 function volumeEnOctets(donnee) {
-  return new TextEncoder().encode(JSON.stringify(donnee)).length;
+  return new TextEncoder().encode(texteJson(donnee)).length;
 }

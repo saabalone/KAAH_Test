@@ -72,6 +72,11 @@ function creerLignesDuHasard(apres, lire, changer) {
   const libelleHasard = element('label', { title: 'Cochée : votre Hasard à la place de celui de la ceinture ; la machine garde l’élagage de son profil' }, caseHasard, ' Hasard au choix (%)');
   apres.after(element('div', { className: 'ligne-choix-machine reglage-kai' }, libelleCeinture, marches), detail, element('div', { className: 'ligne-choix-machine reglage-kai' }, libelleHasard, champHasard));
 
+  // Saab, 2026-12-30 : « Avertir que les niveaux [...] de ceinture est plus faible que KAI avec ceinture et hasard décoché » (deux
+  // parties perdues contre AbaPro au niveau 6_h10). Jamais a partir du niveau 7 : la case n'y change rien.
+  const alerte = element('p', { className: 'note-reglages reglage-kai alerte-niveau-ceinture', textContent: '⚠ Plus faible que le même niveau avec ces deux cases décochées : décochez-les pour sa vraie force.' });
+  caseHasard.closest('div').after(alerte);
+
   let dernierHasard = HASARD_AU_CHOIX_PROPOSE;
   const poserLeHasard = (hasard) => changer({ niveauCeinture: false, hasard });
   caseCeinture.addEventListener('change', () => changer({ niveauCeinture: caseCeinture.checked, marche: 0, hasard: null, reflexionMax: null }));
@@ -95,6 +100,7 @@ function creerLignesDuHasard(apres, lire, changer) {
     if (choix.hasard !== null) dernierHasard = choix.hasard;
     caseHasard.checked = !choix.niveauCeinture && choix.hasard !== null;
     champHasard.value = dernierHasard;
+    alerte.hidden = !ceinture && !(caseHasard.checked && choix.hasard > 0);
     // Le reglage qui joue, encadre en orange (saab, 2026-12-20 : « encadrer 1_h50 si coché, ou encadrer 30 si Hasard choix coché »).
     champHasard.classList.toggle('reglage-en-cours', caseHasard.checked);
   };

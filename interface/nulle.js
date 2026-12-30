@@ -87,3 +87,29 @@ function repetitionAProposer(arbre) {
   if (!etat.proposable) return null; // seul Occ compte ici, voir moteur/nulle.js
   return { occurrences: etat.occurrences, position: positionCourante };
 }
+
+// La nulle SANS BILLE SORTIE (moteur/nulle.js, nulleSansBille), apres un coup REEL seulement, comme la repetition. `campMene` : le
+// joueur d'Entrainement s'il est mene, il attend plus longtemps. Rien a retenir : elle ne tombe que tous les 25 tours.
+function nulleSansBilleAProposer(arbre, campDuJoueur) {
+  if (finDeLaPartie(arbre) !== null) return null; // une analyse, apres la partie
+  const etats = [arbre.racine.etat];
+  let noeud = arbre.racine;
+  for (const index of arbre.chemin) {
+    noeud = noeud.enfants[index];
+    etats.push(noeud.etat);
+  }
+  const { billesEjecteesNoires, billesEjecteesBlanches } = noeud.etat;
+  const mene = campDuJoueur === 'noir' ? billesEjecteesNoires > billesEjecteesBlanches : campDuJoueur === 'blanc' && billesEjecteesBlanches > billesEjecteesNoires;
+  return nulleSansBille(etats.map((etat) => etat.billesEjecteesNoires + etat.billesEjecteesBlanches), 2 * formeDuPlateau().coupsParTour, mene);
+}
+
+// Une nulle acceptee : par repetition, ou faute de bille sortie ? Le fichier d'une partie ne dit que « D ».
+function estUneNulleParRepetition(arbre) {
+  const positions = positionsDepuisLaRacine(arbre, arbre.chemin);
+  return compterOccurrences(positions, positions[positions.length - 1]) >= SEUIL_NULLE_PAR_DEFAUT;
+}
+
+function questionDeLaNulleSansBille({ tours, sansBille }, enCeinture) {
+  const question = sansBille ? `Aucune bille sortie depuis ${tours} tours : déclarer la partie nulle ?` : `Déjà ${tours} tours joués : déclarer la partie nulle ?`;
+  return enCeinture ? `${question} En ceinture, la 1re nulle de ce genre ne compte pas, ce jeu se rejoue ; la 2e le réussit.` : question;
+}

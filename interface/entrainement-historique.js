@@ -36,7 +36,7 @@ function historiqueDEntrainement(joueur) {
 // Les jeux de `sorte` que `joueur` a deja gagnes, en Entrainement comme en Ceinture (`gagnes` : ceux de son parcours, gardes
 // meme au-dela des lignes de l'historique) — pour « Pas encore gagnés d'abord » (interface/entrainement.js).
 function jeuxDejaGagnes(joueur, sorte, gagnes) {
-  const dansLHistorique = historiqueDEntrainement(joueur).filter((ligne) => ligne.sorte === sorte && ligne.reussi === true).map((ligne) => ligne.nom);
+  const dansLHistorique = historiqueDEntrainement(joueur).filter((ligne) => ligne.sorte === sorte && ligne.reussi === true).map((ligne) => nomActuelDuJeu(ligne.nom));
   return new Set([...Object.values(gagnes ?? {}).flat(), ...dansLHistorique]);
 }
 

@@ -69,10 +69,15 @@ function detailEnTextes(etat, { profondeur, detail }) {
 // (NIVEAUX_IA), atteinte bien plus souvent dans le temps imparti. `enCours` (la reflexion en cours, interface/
 // ia.js) recoit arreterTout() et abandonner() ; `kaiPlus` : le worker.
 // `phases` : celles de l'ajout Pc, apres les poids (moteur/ia-phase.js, phasesPourKaiPlus) ; '' sans lui.
+// `empreinte` : celle de la machine, si ce coup d'ouverture se retient (interface/ouvertures-retenues.js) ; null sinon.
 // `margeHasard` : le hasard (moteur/hasard.js, margeDuHasard ; 0 : sans).
-function reflechirAvecKaiPlus({ etat, machine, phases = '', margeHasard = 0, suivi, historique, livre, kaiPlus, enCours, jouer, finir }) {
+function reflechirAvecKaiPlus({ etat, machine, phases = '', margeHasard = 0, suivi, historique, livre, kaiPlus, enCours, jouer, finir, empreinte = null }) {
   const duLivre = coupDuLivre(livre, etat, Math.random);
   if (duLivre) return jouer({ texte: duLivre.texte, source: 'livre', profondeur: 0, evaluation: null, noeuds: 0, sequence: [duLivre.texte] });
+  const position = ecrirePosition(etat);
+  const dejaCherche = empreinte ? coupDejaCherche(empreinte, position, etat.joueurAuTrait) : null;
+  if (dejaCherche) return jouer({ ...dejaCherche, source: 'memoire', noeuds: 0, sequence: [dejaCherche.texte] });
+  const debut = performance.now();
   let derniere = null; // la derniere profondeur annoncee
   let abandonnee = false;
   enCours.arreterTout = () => {
@@ -82,20 +87,25 @@ function reflechirAvecKaiPlus({ etat, machine, phases = '', margeHasard = 0, sui
     abandonnee = true;
     kaiPlus.interrompre();
   };
+  // Interrompue avec la page (batterie vide, page fermee par le telephone), elle continue (interface/reprise-reflexion.js).
+  const { demande, surReprise } = demandeQuiReprend(
+    {
+      position,
+      joueurNoir: etat.joueurAuTrait === 'noir',
+      profondeur: NIVEAUX_IA[machine.niveau].profondeur,
+      poids: poidsEnTexte(machine.poids) + phases,
+      version: machine.version,
+      graine: Math.floor(Math.random() * GRAINE_MAXIMUM),
+      dureeMs: machine.reflexionMax * MILLISECONDES_PAR_SECONDE,
+      historique: historique.join('\n'),
+      elagage: machine.elagage,
+      margeHasard,
+    },
+    enCours.genre
+  );
   kaiPlus
     .chercher(
-      {
-        position: ecrirePosition(etat),
-        joueurNoir: etat.joueurAuTrait === 'noir',
-        profondeur: NIVEAUX_IA[machine.niveau].profondeur,
-        poids: poidsEnTexte(machine.poids) + phases,
-        version: machine.version,
-        graine: Math.floor(Math.random() * GRAINE_MAXIMUM),
-        dureeMs: machine.reflexionMax * MILLISECONDES_PAR_SECONDE,
-        historique: historique.join('\n'),
-        elagage: machine.elagage,
-        margeHasard,
-      },
+      demande,
       (texte) => {
         const reponse = lireReponseKaiPlus(texte);
         if (!reponse) return;
@@ -103,12 +113,15 @@ function reflechirAvecKaiPlus({ etat, machine, phases = '', margeHasard = 0, sui
         Object.assign(suivi, { profondeur: reponse.profondeur, evaluation: reponse.evaluation, noeuds: reponse.noeuds, sequence: coupsDesPositions(etat, reponse.positions) });
         if (reponse.detail) suivi.details = [...(suivi.details ?? []), detailEnTextes(etat, reponse)];
         if (suivi.arreter) kaiPlus.interrompre();
-      }
+      },
+      surReprise
     )
     .then((texte) => {
       const reponse = lireReponseKaiPlus(texte) ?? derniere;
       if (abandonnee || !reponse) return finir();
       const textes = textesDeLaSequence(etat, coupsDesPositions(etat, reponse.positions));
+      // Arretee par le joueur (« Joue ») : pas le coup de son niveau.
+      if (empreinte && !suivi.arreter && reponse.positions.length > 0) retenirLOuverture(empreinte, position, etat.joueurAuTrait, { texte: textes[0], profondeur: reponse.profondeur, evaluation: reponse.evaluation }, (performance.now() - debut) / MILLISECONDES_PAR_SECONDE);
       jouer({ texte: textes[0], source: 'recherche', profondeur: reponse.profondeur, evaluation: reponse.evaluation, noeuds: reponse.noeuds, sequence: textes, meilleurSansHasard: margeHasard > 0 ? coupSansLeHasard(etat, reponse) : null });
     });
 }

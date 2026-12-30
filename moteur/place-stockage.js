@@ -4,7 +4,7 @@
 // seule zone trop grosse, et plus rien ne s'enregistre. Pur : les tailles viennent de
 // interface/sauvegarde.js (taillesDuStockage), en caracteres (un caractere, environ un octet ici).
 //
-// Pas d'import ni d'export (voir moteur/plateau.js).
+// Pas d'import ni d'export (voir moteur/plateau.js) : texteJson (moteur/json-profond.js) vient d'un fichier charge avant celui-ci.
 
 // Les zones qui peuvent grossir, et ce qu'on y fait pour liberer de la place.
 const ZONES_DU_STOCKAGE = [
@@ -13,6 +13,7 @@ const ZONES_DU_STOCKAGE = [
   { cle: 'kaah-recherches-ia', nom: 'Recherches gardées' },
   { cle: 'kaah-puzzles-sol-starts', nom: 'Solutions des puzzles' },
   { cle: 'kaah-reponses-du-solveur', nom: 'Réponses du solveur' },
+  { cle: 'kaah-ouvertures-ia', nom: "Ouvertures de l'IA" },
 ];
 const NOM_DU_RESTE = 'Le reste';
 const CARACTERES_PAR_MO = 1e6;
@@ -66,7 +67,7 @@ function lignesDeLaPlace(tailles) {
 // La boite Corbeille ne montre qu'un genre a la fois : celui ou vider libere le plus. Vide : les parties.
 function genreLePlusLourd(corbeille) {
   const poids = { parties: 0 };
-  for (const entree of corbeille) poids[entree.genre] = (poids[entree.genre] ?? 0) + JSON.stringify(entree).length;
+  for (const entree of corbeille) poids[entree.genre] = (poids[entree.genre] ?? 0) + texteJson(entree).length;
   return Object.keys(poids).reduce((meilleur, genre) => (poids[genre] > poids[meilleur] ? genre : meilleur), 'parties');
 }
 

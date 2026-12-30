@@ -39,7 +39,7 @@ function listerCorbeille() {
 
 function ecrireCorbeille(corbeille) {
   try {
-    window.localStorage.setItem(CLE_CORBEILLE, JSON.stringify(corbeille));
+    window.localStorage.setItem(CLE_CORBEILLE, texteJson(corbeille));
     return true;
   } catch {
     return false;

@@ -2,7 +2,8 @@
 // Variantes au niveau de la ceinture ; en PZL SANS elagage (la meilleure defense, ou la meilleure attaque quand le joueur
 // defend), assez profond pour voir la fin du puzzle. En Abalone, l'IA par defaut ; au Grand Abalone, KAIGA.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : machineDuProfil (moteur/profils-ia.js), avecLElagageForce
+// Pas d'import ni d'export (voir moteur/plateau.js) : REFLEXION_SANS_LIMITE_S (moteur/ia.js), REFLEXION_CALME_EN_CEINTURE_S
+// (moteur/position-calme.js), machineDuProfil (moteur/profils-ia.js), avecLElagageForce
 // (interface/choix-joueurs.js), nomDuProfilIAParDefaut (interface/profils-ia.js), profilDuChoix (interface/liste-profils-choix.js),
 // machineDuProfilKaiga, NOM_PROFIL_KAIGA_PAR_DEFAUT (moteur/profils-kaiga.js), trouverProfilKaiga (interface/profils-kaiga.js),
 // niveauKaigaDuRang (moteur/niveaux-kaiga.js), entrainementAuGrandAbalone (interface/profils-entrainement.js),
@@ -29,7 +30,10 @@ function machineDesCeinturesKaiga({ tours, elagage, reflexionMax }) {
 // En Variantes, la machine d'un `grade` (moteur/entrainement-lecture.js, ceintures). Au Grand Abalone, son niveau est le rang de
 // l'echelle de KAIGA, 1 a 10 (moteur/niveaux-kaiga.js), qui porte deja son elagage.
 function machineDUnGrade(grade) {
-  if (!entrainementAuGrandAbalone()) return machineDesCeintures({ niveau: grade.niveau, reflexionMax: grade.ia.reflexion, elagage: grade.ia.elagage, livre: true });
+  if (!entrainementAuGrandAbalone()) {
+    const machine = machineDesCeintures({ niveau: grade.niveau, reflexionMax: grade.ia.reflexion, elagage: grade.ia.elagage, livre: true });
+    return grade.ia.reflexion === REFLEXION_SANS_LIMITE_S ? { ...machine, reflexionCalme: REFLEXION_CALME_EN_CEINTURE_S } : machine;
+  }
   const { tours, elagage } = niveauKaigaDuRang(grade.niveau);
   return machineDesCeinturesKaiga({ tours, elagage, reflexionMax: grade.ia.reflexion });
 }

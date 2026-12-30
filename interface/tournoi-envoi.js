@@ -28,7 +28,7 @@ function resultatsJouesDeLaRencontre(resume, garder = () => true) {
 }
 
 function fichiersAPartager(fichiers, extension) {
-  return fichiers.map(({ donnees, nom }) => new File([JSON.stringify(donnees)], `${nom}${extension}`, { type: extension ? 'text/plain' : 'application/json' }));
+  return fichiers.map(({ donnees, nom }) => new File([texteJson(donnees)], `${nom}${extension}`, { type: extension ? 'text/plain' : 'application/json' }));
 }
 
 // `surMessage(texte)` : ce qu'il faut dire au joueur quand le partage n'a pas pu s'ouvrir.

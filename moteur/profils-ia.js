@@ -97,10 +97,12 @@ const POIDS_NORMAL_V5EL_V8 = { ...POIDS_NORMAL_V5EL_V7, cohesion: 15, gainFibona
 // (du 20 au 22/10).
 // Normal v5ElP16Ph2 depuis le 2026-11-26 (saab : « on publie qd même P16 tel quel », « P16 par defaut + Agr et def ») : il bat AP8 dans
 // les deux couleurs (2611261953, 2611262006) et AP6 en Noir (2611262111) ; nulle en Blanc contre AP6 (2611262031).
-const NOM_PROFIL_IA_PAR_DEFAUT_DE_TRAVAIL = 'Normal v5el_v27';
+// Normal v5ElP17Ph2 depuis le 2026-12-30 (saab : « oui adopte ») : le P16 avec Ab 20. Contre le P16 au niveau 6, 120 parties, memes
+// ouvertures que le P16 contre lui-meme : mieux 23 fois, moins bien jamais (il gagne la ou le P16 tournait en rond et faisait nulle).
+const NOM_PROFIL_IA_PAR_DEFAUT_DE_TRAVAIL = 'Normal v5el_v28';
 // Les profils de travail publies pour les testeurs (saab, 2026-11-05 : « On pourra publier aussi Agr et Def, de toutes façons on est tjs en test donc autant
 // faire tester ») : l'IA par defaut, son Agressif et son Defensif ; les autres restent dans la version de travail.
-const NOMS_PROFILS_IA_PUBLIES = [NOM_PROFIL_IA_PAR_DEFAUT_DE_TRAVAIL, 'Agressif v5el_v19', 'Défensif v5el_v18'];
+const NOMS_PROFILS_IA_PUBLIES = [NOM_PROFIL_IA_PAR_DEFAUT_DE_TRAVAIL, 'Agressif v5el_v20', 'Défensif v5el_v19'];
 
 // Le profil HOMOLOGUE de `nom` dans le style `style` (saab, 2026-11-10 : « qd on est sur le profil IA par défaut, et qu'on veut
 // changer Nor en Agr ou Def, le profil de l'IA se mets sur le 1er de la liste des profil, ce n'est pas pratique, il faut qu'il
@@ -374,6 +376,13 @@ function profilDuP16DesStyles(nom, style, description) {
   return { ...avecLesAjouts(p11), milieu: avecLesAjouts(p11.milieu), fin: avecLesAjouts(p11.fin), finEnAvance: avecLesAjouts(p11.finEnAvance) };
 }
 
+// Le P17 (saab, 2026-12-30 : « oui adopte ») : le P16 de chaque style avec Ab a toutes les phases, comme dans les essais 132 et 133.
+function profilDuP17(nom, style, description) {
+  const p16 = (style === 'normal' ? profilDuP16 : profilDuP16DesStyles)(nom, style, description);
+  const quiAttaque = (copie) => ({ ...copie, poids: { ...copie.poids, attaqueDuBloc: ATTAQUE_DU_BLOC_PROPOSEE } });
+  return { ...quiAttaque(p16), milieu: quiAttaque(p16.milieu), fin: quiAttaque(p16.fin), finEnAvance: quiAttaque(p16.finEnAvance) };
+}
+
 const PROFILS_IA_DE_TRAVAIL = [
   {
     nom: 'Normal v5el_v4',
@@ -563,11 +572,17 @@ const PROFILS_IA_DE_TRAVAIL = [
     'normal',
     "Le P15_k2 (2026-11-26), à essayer contre AP8 : le P15 avec Am 2 — Ar ne compte qu'à partir de 2 billes d'avance. Avec Am 1, contre AP8, KAI changeait de coup dès la 1re bille d'avance et quittait deux parties qu'il avait gagnées ou presque. Avec Am 2, 2611252013 ne change qu'au tour 88 (4-2), par e8e7, le coup de la branche gagnante ; mais contre AP6 (2611252318, 3-2), Ar ne jouerait plus."
   ),
-  // Le P16 (saab, 2026-11-26 : « ok ») : a jouer contre AP8, dans la version de travail seulement.
+  // Le P16 (saab, 2026-11-26 : « ok ») : l'IA par defaut du 26/11 au 30/12.
   profilDuP16(
     'Normal v5el_v27',
     'normal',
-    "L'IA par défaut depuis le 26/11/2026 : le P13_k3 (menace d'éjection à 10) avec Ar — un aller-retour coûte 50 quand la machine mène de 2 billes ou plus (Am 2), sauf à la dernière bille adverse (Ad). Contre AbaPro au niveau 6, sans livre : bat AP8 en Noir (6-3 en 30 tours) et en Blanc (6-3 en 102 tours), bat AP6 en Noir (6-2), nulle en Blanc contre AP6 (4-4)."
+    "L'IA par défaut du 26/11 au 30/12/2026 : le P13_k3 (menace d'éjection à 10) avec Ar — un aller-retour coûte 50 quand la machine mène de 2 billes ou plus (Am 2), sauf à la dernière bille adverse (Ad). Contre AbaPro au niveau 6, sans livre : bat AP8 en Noir (6-3 en 30 tours) et en Blanc (6-3 en 102 tours), bat AP6 en Noir (6-2), nulle en Blanc contre AP6 (4-4)."
+  ),
+  // Le P17 (saab, 2026-12-30 : « oui adopte »).
+  profilDuP17(
+    'Normal v5el_v28',
+    'normal',
+    "L'IA par défaut depuis le 30/12/2026 : le P16 avec Ab 20 — quand elle mène et qu'aucune bille n'est sortie depuis 10 tours, elle va pousser le bloc adverse au lieu de tourner autour. Contre le P16 au niveau 6 (essais 132 et 133, 120 parties depuis la Marguerite Belge) : 66 gagnées, 24 perdues, 30 nulles. Contre AbaPro au niveau 6, sans livre, elle bat AP8 (6-3 en Noir, 6-4 en Blanc) et AP6 (6-2 en Noir, 6-3 en Blanc)."
   ),
   // Son Agressif (saab, 2026-10-19 : « Ok, 1 et 2 » ; « Agr plus fort que Nor, on peut la mettre
   // mais pas en défaut ») : plus de pression (menace, sumitos, bord adverse), mais le gain garde
@@ -660,7 +675,13 @@ const PROFILS_IA_DE_TRAVAIL = [
   profilDuP16DesStyles(
     'Agressif v5el_v19',
     'agressif',
-    "L'Agressif de l'IA par défaut (2026-11-26) : l'Agressif v5ElP11Ph2 avec les ajouts du P16 — Pl (le piège ne compte pas plus de billes qu'il n'en manque pour gagner), Ar 50 (un aller-retour coûte 50) quand il mène de 2 billes ou plus, sauf à la dernière bille adverse (Am 2, Ad). Pas encore essayé au banc ni contre AbaPro."
+    "L'Agressif de l'IA par défaut du 26/11 au 30/12/2026 : l'Agressif v5ElP11Ph2 avec les ajouts du P16 — Pl (le piège ne compte pas plus de billes qu'il n'en manque pour gagner), Ar 50 (un aller-retour coûte 50) quand il mène de 2 billes ou plus, sauf à la dernière bille adverse (Am 2, Ad). Pas encore essayé au banc ni contre AbaPro."
+  ),
+  // L'Agressif du P17 (saab, 2026-12-30 : « oui adopte »).
+  profilDuP17(
+    'Agressif v5el_v20',
+    'agressif',
+    "L'Agressif de l'IA par défaut (2026-12-30) : l'Agressif v5ElP16Ph2 avec Ab 20 — quand il mène et qu'aucune bille n'est sortie depuis 10 tours, il va pousser le bloc adverse. Pas encore essayé au banc."
   ),
   // Son Defensif (saab, 2026-10-19 : « Ok, 1 et 2 ») : partir de l'IA par defaut et serrer le
   // bloc battait les rapports des styles (essais/outils-banc) — au niveau 8 sans limite, le
@@ -745,7 +766,13 @@ const PROFILS_IA_DE_TRAVAIL = [
   profilDuP16DesStyles(
     'Défensif v5el_v18',
     'defensif',
-    "Le Défensif de l'IA par défaut (2026-11-26) : le Défensif v5ElP11Ph2 avec les ajouts du P16 — Pl (le piège ne compte pas plus de billes qu'il n'en manque pour gagner), Ar 50 (un aller-retour coûte 50) quand il mène de 2 billes ou plus, sauf à la dernière bille adverse (Am 2, Ad). Pas encore essayé au banc ni contre AbaPro."
+    "Le Défensif de l'IA par défaut du 26/11 au 30/12/2026 : le Défensif v5ElP11Ph2 avec les ajouts du P16 — Pl (le piège ne compte pas plus de billes qu'il n'en manque pour gagner), Ar 50 (un aller-retour coûte 50) quand il mène de 2 billes ou plus, sauf à la dernière bille adverse (Am 2, Ad). Pas encore essayé au banc ni contre AbaPro."
+  ),
+  // Le Defensif du P17 (saab, 2026-12-30 : « oui adopte »).
+  profilDuP17(
+    'Défensif v5el_v19',
+    'defensif',
+    "Le Défensif de l'IA par défaut (2026-12-30) : le Défensif v5ElP16Ph2 avec Ab 20 — quand il mène et qu'aucune bille n'est sortie depuis 10 tours, il va pousser le bloc adverse. Pas encore essayé au banc."
   ),
 ];
 

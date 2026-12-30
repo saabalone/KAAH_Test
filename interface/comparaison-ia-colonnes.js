@@ -79,6 +79,8 @@ const ABREVIATIONS_COLONNES_COMPARAISON_IA = {
   retourDesBilles: 'Ar',
   retourEnMenant: 'Am',
   retourSaufDerniereBille: 'Ad',
+  nulleEnMenant: 'Nm',
+  attaqueDuBloc: 'Ab',
   repetitionsGardees: 'Nr',
   gainFibonacci: 'Gf',
   perteFibonacci: 'Pf',

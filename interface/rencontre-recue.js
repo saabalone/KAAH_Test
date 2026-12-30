@@ -54,7 +54,7 @@ function lireLesVariantesRecues() {
   }
 }
 function retenirLaVarianteRecue({ nom, position, plateau }) {
-  const cle = `${plateau}|${nom}`;
+  const cle = `${plateau}|${nomEntierDuQr(nom, plateau)}`; // interface/qr-lien.js
   const { [cle]: ancienne, ...autres } = lireLesVariantesRecues(); // recue a nouveau : elle redevient la derniere
   try {
     window.localStorage.setItem(CLE_VARIANTES_RECUES, JSON.stringify({ ...autres, [cle]: position }));
@@ -62,7 +62,7 @@ function retenirLaVarianteRecue({ nom, position, plateau }) {
     // Stockage plein ou interdit : le QR de la table devra porter la position.
   }
 }
-// Les positions recues pour `nomDeBase`, la derniere recue d'abord : des billes enlevees changent le nom (« _1_X _0(13_14) »),
-// la variante reste celle de X (moteur/handicap.js, nomSansLesHandicaps).
+// Les positions recues pour `nomDeBase`, la derniere recue d'abord : des billes enlevees changent le nom (« _1_X (13_14) _0 »),
+// la variante reste celle de X (moteur/noms-des-variantes.js, nomSansLesHandicaps).
 const positionsDesVariantesRecues = (plateau, nomDeBase) =>
   Object.entries(lireLesVariantesRecues()).filter(([cle]) => cle.startsWith(`${plateau}|`) && nomSansLesHandicaps(cle.slice(plateau.length + 1)) === nomDeBase).map(([, position]) => position).reverse();

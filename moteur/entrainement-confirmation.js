@@ -65,7 +65,7 @@ function resultatDeConfirmation(parcours, ceinture, nom, sens, gagne, regles) {
   if (aFaire && !resteAConfirmer(parcours, ceinture).includes(nom)) return null;
   if (avecRevanche && avant[sens]) return null;
   const { jeu, issue } = suiteDUnEssai(avant, gagne, regles, sens);
-  if (issue === 'essai rate' || issue === 'rattrapage') return { parcours: { ...parcours, enConfirmation: { ...parcours.enConfirmation, [cle]: jeu } }, evenement: issue };
+  if (ISSUES_A_REJOUER.includes(issue)) return { parcours: { ...parcours, enConfirmation: { ...parcours.enConfirmation, [cle]: jeu } }, evenement: issue };
   if (issue === 'reinitialiser') return reinitialiser(parcours, { confirmees: confirmeesDOffice(parcours.aFaireEnConfirmation), enConfirmation: {}, jeuxConfirmes: {} }, regles);
   const manche = sensGagne(jeu, sens);
   if (avecRevanche && !(manche.aller && manche.revanche)) return { parcours: { ...parcours, enConfirmation: { ...parcours.enConfirmation, [cle]: manche } }, evenement: 'reste la revanche' };

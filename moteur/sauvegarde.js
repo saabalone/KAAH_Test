@@ -100,12 +100,29 @@ function dureeArrondie(secondes) {
   return Math.round(secondes * DIXIEMES_PAR_SECONDE) / DIXIEMES_PAR_SECONDE;
 }
 
-function noeudVersDonnees(noeud, chemin, metadonnees) {
+// Une boucle : voir remplacerNoeud (moteur/arbre.js).
+function noeudVersDonnees(racine, chemin, metadonnees) {
+  const donneesRacine = donneesDuNoeud(racine, chemin, metadonnees);
+  const aRemplir = [{ noeud: racine, chemin, donnees: donneesRacine }];
+  while (aRemplir.length > 0) {
+    const parent = aRemplir.pop();
+    parent.noeud.enfants.forEach((noeud, index) => {
+      const cheminEnfant = [...parent.chemin, index];
+      const donnees = donneesDuNoeud(noeud, cheminEnfant, metadonnees);
+      parent.donnees.children.push(donnees);
+      aRemplir.push({ noeud, chemin: cheminEnfant, donnees });
+    });
+  }
+  return donneesRacine;
+}
+
+// Un seul noeud, `children` encore vide.
+function donneesDuNoeud(noeud, chemin, metadonnees) {
   const estRacine = chemin.length === 0;
   const donnees = {
     nacre: estRacine ? 'START' : noeud.coup,
     index: chemin.length,
-    children: noeud.enfants.map((enfant, index) => noeudVersDonnees(enfant, [...chemin, index], metadonnees)),
+    children: [],
     // La racine est toujours is_origin (elle represente la position de
     // depart, jamais un coup joue) — verifie sur un vrai fichier KAAWA,
     // dont la racine porte toujours "is_origin":true elle aussi.

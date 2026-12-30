@@ -103,7 +103,7 @@
 // mettreEnEvidenceSelection (rendu/selection.js), demarrerPendules,
 // demarrerAffichageSequence, forcerReaffichagePlateau,
 // demarrerAffichageCommentaires, demarrerAffichageOccurrences,
-// optionsDeFinDisponibles, rangDansLeDemiTour (moteur/arbre.js), repetitionAProposer (interface/nulle.js), refuserNulle (moteur/arbre.js),
+// optionsDeFinDisponibles, rangDansLeDemiTour (moteur/arbre.js), repetitionAProposer, nulleSansBilleAProposer, questionDeLaNulleSansBille (interface/nulle.js), refuserNulle (moteur/arbre.js),
 // demarrerAbandonNulle (interface/abandon-nulle.js),
 // estStatutDefinitif, finDeLaPartie (moteur/arbre.js), couleurAdverse (moteur/regles.js),
 // perdantsDeLaSequence, tempsCumules (moteur/bilan-sequence.js),
@@ -644,6 +644,23 @@ function demarrerPartie(
   // Entre deux machines (phase 32, interface/ia.js), la nulle par repetition
   // est acceptee sans poser la question (saab) ; entre humains, jamais.
   let nulleAutomatique = () => false;
+  // La nulle faute de bille sortie (interface/nulle.js) : null, ou { campDuJoueur, enCeinture } si elle peut se proposer ici, et de
+  // quoi arreter la machine et le temps pendant la question (index.html).
+  let reglesDeLaNulleSansBille = () => null;
+  let suspendrePourUneQuestion = () => {};
+  function poserLaQuestionSansBille(proposee, enCeinture) {
+    suspendrePourUneQuestion(true);
+    demanderConfirmation(
+      questionDeLaNulleSansBille(proposee, enCeinture),
+      () => {
+        terminerPartie('D');
+        suspendrePourUneQuestion(false);
+      },
+      'Accepter',
+      { texte: 'Continuer la partie', titre: 'La partie continue ; KAAH redemandera dans 25 tours si aucune bille ne sort', surRefus: () => suspendrePourUneQuestion(false) },
+      { neutre: true, boutonObligatoire: true, titreConfirmer: 'La partie finit sans gagnant' }
+    );
+  }
   function peutAnnuler() {
     if (annulationDemandee) return annulationDemandee.possible();
     if (suppressionsInterdites || !peutSupprimerNoeud(arbre, arbre.chemin)) return false;
@@ -838,6 +855,8 @@ function demarrerPartie(
     // tout de suite ; la question n'est posee qu'une fois l'affichage a jour.
     const repetition = repetitionAProposer(arbre);
     if (repetition) arbre = refuserNulle(arbre, repetition.position);
+    const reglesSansBille = repetition ? null : reglesDeLaNulleSansBille();
+    const sansBille = reglesSansBille && nulleSansBilleAProposer(arbre, reglesSansBille.campDuJoueur);
     deselectionner();
     actualiserAffichagePartie();
     actualiserBoutonsNavigation();
@@ -854,6 +873,8 @@ function demarrerPartie(
         () => terminerPartie('D'),
         'Accepter'
       );
+    } else if (sansBille) {
+      poserLaQuestionSansBille(sansBille, reglesSansBille.enCeinture);
     }
   }
 
@@ -1256,6 +1277,10 @@ function demarrerPartie(
     },
     // Apres la fin d'un jeu d'Entrainement : les boutons se rouvrent.
     actualiserNavigation: () => actualiserBoutonsNavigation(),
+    definirNulleSansBille: (regles, suspendre) => {
+      reglesDeLaNulleSansBille = regles;
+      suspendrePourUneQuestion = suspendre;
+    },
     definirNulleAutomatique: (predicat) => {
       nulleAutomatique = predicat;
     },

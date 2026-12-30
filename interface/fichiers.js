@@ -12,7 +12,7 @@
 // `automatique` : personne n'a touche de bouton, donc aucune question. Renvoient la promesse de « exporté » : faux si
 // on a ferme la question sans choisir.
 function telechargerPartie(donnees, nomFichier, sousDossier = SOUS_DOSSIERS_DES_EXPORTS.parties) {
-  return telechargerTexte(JSON.stringify(donnees), nomFichier.endsWith('.json') ? nomFichier : `${nomFichier}.json`, 'application/json', sousDossier);
+  return telechargerTexte(texteJson(donnees), nomFichier.endsWith('.json') ? nomFichier : `${nomFichier}.json`, 'application/json', sousDossier);
 }
 
 // Format SPARSE de KAAWA (ecrireReglagesJSON, moteur/reglages.js). Nom EXACT demande par saab : `settings_kaah_<date KAAWA>`.

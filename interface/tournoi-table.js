@@ -13,7 +13,7 @@ function departDeLaRonde(tournoi, numeroRonde, numeroPartie = 1) {
   const { variante: nomDeLaVariante, depart } = varianteDeLaRonde(tournoi, numeroRonde, numeroPartie);
   if (depart?.position) return { position: depart.position, nom: depart.nom };
   const variantes = variantesDuTournoi(formeNommee(plateauDeLaRonde(tournoi, numeroRonde, numeroPartie)));
-  const variante = variantes.find((autre) => autre.variant_name === (nomDeLaVariante || NOM_MARGUERITE_BELGE)) ?? variantes[0];
+  const variante = variantes.find((autre) => autre.variant_name === nomActuelDeLaVariante(nomDeLaVariante || NOM_MARGUERITE_BELGE)) ?? variantes[0];
   return { position: variante.pos, nom: variante.variant_name };
 }
 

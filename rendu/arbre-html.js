@@ -58,7 +58,14 @@
 function dessinerArbre(conteneur, arbre, cheminsReplies, datesParChemin, rappels, options = {}) {
   const grille = document.createElement('div');
   grille.className = 'arbre-lignes';
-  dessinerTour(grille, arbre.racine.enfants, arbre.racine.etat, [], 1, arbre, cheminsReplies, datesParChemin, rappels, options);
+  // Le tour en cours de dessin est au bout ; il rend la main (yield) quand sa suite doit se dessiner avant le reste de ses branches.
+  // Une partie de centaines de tours ferait deborder une fonction qui s'appelle elle-meme a chaque tour.
+  const toursEnCours = [dessinerTour(grille, arbre.racine.enfants, arbre.racine.etat, [], 1, arbre, cheminsReplies, datesParChemin, rappels, options)];
+  while (toursEnCours.length > 0) {
+    const { value: suite, done: fini } = toursEnCours.at(-1).next();
+    if (fini) toursEnCours.pop();
+    else toursEnCours.push(suite);
+  }
   conteneur.replaceChildren(grille);
 }
 
@@ -123,14 +130,14 @@ function ajouterNomsDesMachines(conteneur, arbre, coups) {
 // Dessine un tour complet : chaque demi-tour NOIR partant de `enfantsNoirs`
 // (plusieurs s'il y a une branche a ce point), avec, pour chacun, son ou ses
 // demi-tours BLANCS sur la meme ligne (ou une ligne chacun s'il y en a
-// plusieurs). Recurse ensuite au tour suivant. Un demi-tour : les coups d'un
+// plusieurs). Rend ensuite le tour suivant a dessiner. Un demi-tour : les coups d'un
 // camp dans un tour (rendu/arbre-demi-tours.js) — un seul en Abalone, ou la
 // Sequence reste donc celle d'avant ; 2 au Grand Abalone.
 // `etatParentDesNoirs` sert a detecter une ejection sur le coup noir
 // lui-meme (voir rendu/arbre-ligne.js, suffixeEjection). En resume, une
 // ligne sans rien a garder n'est pas dessinee, mais sa suite l'est ; un coup
 // replie l'est toujours (son triangle reste a portee).
-function dessinerTour(conteneur, enfantsNoirs, etatParentDesNoirs, cheminParent, numeroTour, arbre, cheminsReplies, datesParChemin, rappels, options) {
+function* dessinerTour(conteneur, enfantsNoirs, etatParentDesNoirs, cheminParent, numeroTour, arbre, cheminsReplies, datesParChemin, rappels, options) {
   // Commentes seulement (options.commentes, saab 2026-12-09) : un coup du demi-tour a un commentaire, ou c'est le coup regarde.
   const commente = (demiTour, chemin) => demiTour.some(({ noeud }) => noeud.commentaire?.trim()) || cheminsEgaux(chemin, arbre.chemin);
   const garde = (demiTour, freres, chemin, replie) =>
@@ -168,9 +175,9 @@ function dessinerTour(conteneur, enfantsNoirs, etatParentDesNoirs, cheminParent,
     }
 
     const blancsMontres = new Set();
-    demiToursDepuis(enfantsBlancs, cheminNoir, noeudNoir.etat).forEach((demiTourBlanc, indexBlanc) => {
+    for (const [indexBlanc, demiTourBlanc] of demiToursDepuis(enfantsBlancs, cheminNoir, noeudNoir.etat).entries()) {
       const { noeud: noeudBlanc, chemin: cheminBlanc, freres } = demiTourBlanc.at(-1);
-      if (options.masquerBrDeBr && estUneBrancheDeBranche(cheminBlanc)) return;
+      if (options.masquerBrDeBr && estUneBrancheDeBranche(cheminBlanc)) continue;
       const replieeBlanc = noeudBlanc.enfants.length > 0 && cheminsReplies.has(cheminBlanc.join('.'));
       const noirSurLaLigne = indexBlanc === 0;
 
@@ -200,8 +207,8 @@ function dessinerTour(conteneur, enfantsNoirs, etatParentDesNoirs, cheminParent,
       }
 
       if (!replieeBlanc && noeudBlanc.enfants.length > 0) {
-        dessinerTour(conteneur, noeudBlanc.enfants, noeudBlanc.etat, cheminBlanc, numeroTour + 1, arbre, cheminsReplies, datesParChemin, rappels, options);
+        yield dessinerTour(conteneur, noeudBlanc.enfants, noeudBlanc.etat, cheminBlanc, numeroTour + 1, arbre, cheminsReplies, datesParChemin, rappels, options);
       }
-    });
+    }
   }
 }

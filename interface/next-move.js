@@ -78,7 +78,8 @@
 // second clic sur la meme ligne) : a l'appelant de jouer ce coup (voir
 // index.html, qui sait traduire un texte Nacre en coup reel).
 // `surApercu(coup)` : un coup mis en avant (saab, 2026-10-16 : le voir dans les 4 groupes).
-function demarrerConseils(svg, elements, obtenirBase, obtenirEtatActuel, surCoupChoisi, surApercu = () => {}) {
+// `sansPartie()` : les conseils quand la base n'en a aucun (interface/conseils-des-machines.js).
+function demarrerConseils(svg, elements, obtenirBase, obtenirEtatActuel, surCoupChoisi, surApercu = () => {}, sansPartie = () => []) {
   let previsualise = null;
   let conseilsActuels = [];
   // Voir l'en-tete du fichier : deux drapeaux independants, jamais un
@@ -147,6 +148,7 @@ function demarrerConseils(svg, elements, obtenirBase, obtenirEtatActuel, surCoup
     elements.panneau.hidden = false;
     elements.bouton.classList.add('bouton-actif');
     conseilsActuels = conseilsDuCampAuTrait(obtenirBase(), position, joueurAuTrait);
+    if (conseilsActuels.length === 0) conseilsActuels = sansPartie();
     rafraichirListe();
     rafraichirFleches();
   }
@@ -159,6 +161,7 @@ function demarrerConseils(svg, elements, obtenirBase, obtenirEtatActuel, surCoup
       elements.liste.appendChild(vide);
       return;
     }
+    if (conseilsActuels[0].dans) elements.liste.appendChild(noteDesConseilsDesMachines());
     for (const conseil of conseilsActuels) {
       elements.liste.appendChild(creerLigne(conseil));
     }

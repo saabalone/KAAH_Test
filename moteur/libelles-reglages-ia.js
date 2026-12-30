@@ -86,6 +86,8 @@ const LIBELLES_REGLAGES_IA = {
   retourDesBilles: 'Aller-retour (Ar)',
   retourEnMenant: 'Aller-retour en menant de : billes (Am)',
   retourSaufDerniereBille: 'Aller-retour, pas à la dernière bille (Ad)',
+  nulleEnMenant: 'Nulle en menant (Nm)',
+  attaqueDuBloc: 'Attaquer le bloc (Ab)',
   repetitionsGardees: 'Répétitions gardées (Nr)',
   cohesion: 'Cohésion',
   compacite: 'Compacité',

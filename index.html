@@ -2036,6 +2036,11 @@
       <details id="aide-variantes-et-puzzles" class="aide-point">
         <summary><span><span data-icone="bouton-variantes">Variantes</span> et <span data-icone="bouton-puzzles">Puzzles</span></span></summary>
         <p><b>Variantes</b> : les positions de départ de KAAWA.<br>
+          Un chiffre devant le nom : des billes sont déjà sorties au départ.<br>
+          Un nombre entre parenthèses : les billes sur le plateau, quand ce n'est pas 14.<br>
+          <b>(12)</b> : 12 par camp ; <b>(12_14)</b> : 12 noires, 14 blanches.<br>
+          <b>_2_Serment (12) _2</b> : 2 billes sorties par camp, il en reste 4 à sortir.<br>
+          Serment et Atomouche n'ont que 12 billes : les ceintures prennent celles à 2-2.<br>
           <b>Puzzles</b> (PZL) : gagner en un nombre de tours.<br>
           Son but s’affiche en grand à côté du plateau (Noir gagne en 3 tours), avec les tours qui restent.<br>
           En Pause, le but est aussi écrit sur le vert ; contre une machine, le plateau reste visible.<br>
@@ -2078,6 +2083,12 @@
         <p>Deux coups symétriques ont la même stat.<br>
           C'est la somme des deux.<br>
           Exemple : a1d4 et i9f6 depuis la Marguerite Belge.</p>
+        <p><b>Aucune partie connue ?</b><br>
+          Les premiers coups des variantes peu jouées sont alors en <b>violet</b>.<br>
+          C'est ce que KAI++ joue dans les ceintures, du 1er au 10e Dan.<br>
+          <b>Dan 10, 7</b> : KAI++ joue ce coup au 10e et au 7e Dan.<br>
+          Le coup du Dan le plus fort est en tête.<br>
+          Ce sont ses choix, pas des coups gagnants prouvés.</p>
         <p>Toucher un coup le montre aussi dans le Graphique.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="13">Conseils et Menaces</button>.</p>
       </details>
@@ -2471,12 +2482,15 @@
       </details>
       <details id="aide-quelle-force" class="aide-point">
         <summary><span>Quelle force ?</span></summary>
-        <p>L'IA par défaut est <b>Normal v5ElP16Ph2</b>.<br>
-          C'est la première IA de KAAH à battre <b>AbaPro niveau 8</b> dans les 2 camps.<br>
-          6-3 en Noir et 6-3 en Blanc, en KAI++ niveau 6, sans livre.<br>
-          Contre <b>AbaPro niveau 6</b> : 6-2 en Noir, 4-4 en Blanc.</p>
-        <p>Elle compte moins la menace d'éjection que la précédente (P11).<br>
-          Elle ne tourne plus en rond quand elle mène.<br>
+        <p>L'IA par défaut est <b>Normal v5ElP17Ph2</b>.<br>
+          Contre la précédente (P16), au niveau 6, sur 120 parties : 66 gagnées, 24 perdues, 30 nulles.</p>
+        <p>C'est la première IA de KAAH à battre <b>AbaPro niveau 6 et niveau 8</b> dans les 2 camps.<br>
+          Niveau 8 : 6-3 en Noir, 6-4 en Blanc.<br>
+          Niveau 6 : 6-2 en Noir, 6-3 en Blanc.<br>
+          En KAI++ niveau 6, sans livre, case <b>Niveau ceinture</b> décochée.</p>
+        <p><b>Nouveau : elle attaque quand elle mène.</b><br>
+          Si aucune bille ne sort pendant 10 tours, elle va pousser le bloc adverse.</p>
+        <p>Comme la P16, elle évite de tourner en rond.<br>
           Avec 2 billes d'avance, un aller-retour lui coûte.<br>
           C'est remettre ses billes où elles étaient dans ses 10 derniers tours.<br>
           Sauf face à la dernière bille adverse : il faut savoir revenir.</p>
@@ -2585,6 +2599,11 @@
           Du niveau 1 au niveau 6, il joue comme la machine de la ceinture.<br>
           Même élagage, même Hasard : plus facile pour un débutant.<br>
           À partir du niveau 7, rien ne change.</p>
+        <p><b>⚠ Du niveau 1 au niveau 6, il est donc plus faible.</b><br>
+          Pour sa vraie force, décochez <b>Niveau ceinture</b> et <b>Hasard au choix</b>.<br>
+          Un message orange le rappelle dans la boîte.</p>
+        <p>En mode Ceinture, la Noire et le 2e Dan sont aussi un peu plus faibles.<br>
+          Ils gardent 8, puis 9 coups par position, au lieu de 10.</p>
         <p><b>+</b> le rend un peu plus fort, sans changer de niveau.<br>
           <b>1_h60</b>, puis <b>1_h50</b>, <b>1_h40</b>... : 10 % de Hasard en moins à chaque fois, jusqu'à 0.<br>
           <b>−</b> revient vers la ceinture.<br>
@@ -2668,6 +2687,18 @@
           Elle ne fait la 3e répétition que si tout autre coup est pire.<br>
           Entre deux machines, la nulle est alors acceptée toute seule.</p>
       </details>
+      <details id="aide-nulle-sans-bille" class="aide-point">
+        <summary><span>Plus aucune bille ne sort</span></summary>
+        <p>Après 50 tours sans bille sortie, KAAH propose la nulle.<br>
+          <b>Accepter</b> : la partie finit sans gagnant.<br>
+          <b>Continuer la partie</b> : KAAH redemande 25 tours plus tard.<br>
+          Pendant la question, les pendules et la machine attendent.</p>
+        <p>En Ceinture, la 1re nulle de ce genre ne compte pas.<br>
+          Le jeu se rejoue, du même côté.<br>
+          La 2e réussit le jeu.<br>
+          Si vous êtes mené, KAAH ne la propose qu'après 150 tours en tout.</p>
+        <p>Jamais dans un PZL, ni à distance, ni entre deux machines.</p>
+      </details>
       <details class="aide-point">
         <summary><span>« Gagne en n », « Perd en n »</span></summary>
         <p>La machine voit la fin de la partie.<br>
@@ -2681,12 +2712,23 @@
           Rien ne dit alors qu'elle est forcée.</p>
       </details>
       <details class="aide-point">
+        <summary><span>L'IA répond aussitôt à l'ouverture</span></summary>
+        <p>À partir du niveau 6, l'IA retient ses coups d'ouverture.<br>
+          Même position, même niveau : elle rejoue le même coup, sans chercher.<br>
+          Elle ne joue pas mieux : vous attendez moins.</p>
+        <p>Pas avec du hasard, ni après la première bille sortie, ni après 10 tours.<br>
+          Le tableau de l'IA dit alors « déjà cherché ».</p>
+        <p>Pour partager ces coups : ⚙ Réglages &gt; Sauvegarde complète.<br>
+          Touchez <b>Exporter les ouvertures de l'IA</b>, puis envoyez le fichier à l'auteur de KAAH.</p>
+      </details>
+      <details class="aide-point">
         <summary><span>Position calme</span></summary>
         <p>Personne ne peut pousser, hors du livre.<br>
           Par exemple un bloc contre un bloc.</p>
         <p>La machine réfléchit alors 5 s au plus.<br>
           Elle joue le meilleur coup trouvé.<br>
           L'attaque y est rarement gagnante.<br>
+          À partir de la ceinture Noire : 30 s au plus.<br>
           Sauf dans un PZL : elle prend tout son temps.</p>
       </details>
       <details class="aide-point">
@@ -3286,7 +3328,7 @@
           Il donne la machine et les pendules de chaque grade, ou ses PZL.</p>
         <p>En Variantes, de la Blanche à la Marron, la machine ne joue pas toujours son meilleur coup.<br>
           C'est son <b>Hasard</b> : plus il est grand, plus elle est faible.<br>
-          60 % en Blanche, 50 % jusqu'à la Verte, 40 % en Bleue, 30 % en Marron.<br>
+          60 % en Blanche, puis 10 % de moins à chaque ceinture, jusqu'à 10 % en Marron.<br>
           À partir de la Noire, plus de Hasard au 1er essai ; au Grand Abalone non plus.<br>
           Il est dans le Tableau des réglages, ligne <b>IA Hasard</b>.</p>
       </details>
@@ -3350,6 +3392,7 @@
         <summary><span>Rater</span></summary>
         <p>Une défaite est un essai raté sur ce jeu.<br>
           Une nulle réussit le jeu, comme une victoire.<br>
+          Sauf la 1re nulle faute de bille sortie : le jeu se rejoue (<button type="button" class="lien-aide" data-point="aide-nulle-sans-bille">Plus aucune bille ne sort</button>).<br>
           C'est la règle de départ du tableau des réglages.<br>
           Ce qui est gagné reste.</p>
         <p>Après 3 essais ratés dans un même sens (Noir, ou Blanc), ce jeu repart de zéro.<br>
@@ -3391,10 +3434,12 @@
           – elle joue au niveau du grade (1 à 6) ;<br>
           – elle ne cherche que ses meilleurs coups (le niveau + 1) ;<br>
           – elle a 5:00, sans bonus ;<br>
-          – vous avez de 15:00 (Bonus +2 s, +2 s par éjection) à 7:00 (Délai 2 s).</p>
+          – vous avez 15:00, avec un bonus, puis un délai.</p>
         <p><b>Aux Dans</b> :<br>
-          – elle joue au niveau 8, sans limite de temps ni élagage ;<br>
-          – votre temps baisse de 5:00 à 2:30.</p>
+          – elle joue aux niveaux 7 à 10, sans perdre au temps ;<br>
+          – à Abalone, elle finit toujours son niveau, même si c'est long ;<br>
+          – si personne ne peut pousser, elle s'arrête à 30 s ;<br>
+          – votre temps baisse de 15:00 à 10:00.</p>
         <p><b>Aux ceintures rouges</b> :<br>
           vous partez avec 1, puis 2 billes éjectées.</p>
         <p>La machine perd au temps ?<br>
@@ -3402,7 +3447,8 @@
       </details>
       <details class="aide-point">
         <summary><span>Ne pas attendre la machine</span></summary>
-        <p>Aux Dans, elle peut réfléchir longtemps.</p>
+        <p>Aux Dans, elle peut réfléchir longtemps : plusieurs minutes parfois, surtout sur téléphone.<br>
+          L'appareil s'éteint ou KAAH se ferme ? Rouvrez-le : à Abalone, elle continue sa recherche.</p>
         <p>1) Touchez <b>sa pendule</b> : elle passe en <b>orange</b>.<br>
           La machine continue de chercher.<br>
           2) Elle a trouvé : sa pendule passe au <b>vert</b>.<br>
@@ -4847,6 +4893,10 @@
         <label class="ligne-couleur poids-ajout" title="Ajout Am (KAI++) : Ar ne compte que quand la machine mène au score d'au moins Am billes. Ar à toutes les phases changeait les coups dès le 4e tour des parties gagnées contre AP8 ; en fin seulement, il ne jouait pas quand KAI menait 3-2 au milieu et tournait en rond 79 tours (2611252318). 0 : Ar compte toujours">Aller-retour en menant de : billes (Am) <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="poids-ia-retourEnMenant" class="nombre-reglage" type="number" step="1" min="0" max="5" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
         <!-- Saab, 2026-11-26 : « ok » — l'ajout Ad (solveur/kai-plus.cpp, malus_du_retour). -->
         <label class="ligne-couleur poids-ajout" title="Ajout Ad (KAI++) : Ar ne compte plus quand l'adversaire n'a plus qu'une bille à perdre — l'attaque finale revient souvent sur ses pas. Dans 2611261044, à 5-1, Ar écartait le coup qui gagnait de force 4 tours plus tard. 1 : mis ; 0 : Ar compte jusqu'au bout">Aller-retour, pas à la dernière bille (Ad) <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-1" aria-label="Moins">−</button><input id="poids-ia-retourSaufDerniereBille" class="nombre-reglage" type="number" step="1" min="0" max="1" /><button class="bouton-pas" type="button" data-pas="1" aria-label="Plus">+</button></span></label>
+        <!-- Saab, 2026-12-27 : « éviter qu'il joue une Occ s'il domine » — l'ajout Nm (solveur/kai-plus.cpp, valeur_de_la_nulle). -->
+        <label class="ligne-couleur poids-ajout" title="Ajout Nm (KAI++) : quand la machine mène au score, une nulle par répétition lui coûte Nm. Sans lui, une nulle vaut 0 : elle la prend dès qu'elle juge sa position un peu moins bonne, même avec une bille d'avance. 300 : une bille éjectée ; 0 : comme avant">Nulle en menant (Nm) <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-10" aria-label="Moins">−</button><input id="poids-ia-nulleEnMenant" class="nombre-reglage" type="number" step="10" min="0" max="1000" /><button class="bouton-pas" type="button" data-pas="10" aria-label="Plus">+</button></span></label>
+        <!-- Saab, 2026-12-28 : « ajout qui pousse l'IA » a attaquer un bloc — l'ajout Ab (solveur/kai-plus.cpp, terme_de_l_attaque). -->
+        <label class="ligne-couleur poids-ajout" title="Ajout Ab (KAI++) : quand la machine mène au score et qu'aucune bille n'est sortie depuis 10 tours, chaque poussée qu'elle peut faire lui rapporte Ab ; 2 fois Ab après 20 tours, 3 fois après 30. Elle va chercher un adversaire en bloc au lieu de tourner autour. 0 : comme avant">Attaquer le bloc (Ab) <span class="nombre-avec-boutons"><button class="bouton-pas" type="button" data-pas="-5" aria-label="Moins">−</button><input id="poids-ia-attaqueDuBloc" class="nombre-reglage" type="number" step="5" min="0" max="500" /><button class="bouton-pas" type="button" data-pas="5" aria-label="Plus">+</button></span></label>
         <!-- Saab, 2026-09-30 : une retouche reste en orange jusqu'a Valider
              (vert : derniere validation, jaune : plus ancienne) ; l'historique
              des versions, comme les branches de la Sequence
@@ -4956,6 +5006,9 @@
           Décochée : KAAH le dit seulement.</p>
         <p class="note-reglages">De même, quand les recherches de KAI++ gardées sont pleines : elles partent toutes dans <b>KAAH_recherches_</b>&lt;date&gt;.html, puis se vident, sans arrêter la partie.<br>
           Décochée : les plus anciennes s'effacent.</p>
+        <!-- Les coups d'ouverture deja cherches (interface/ouvertures-retenues.js), a envoyer a l'auteur. -->
+        <button id="bouton-exporter-ouvertures" class="bouton-dialogue" type="button" title="Enregistre dans un fichier les coups d'ouverture que l'IA a déjà cherchés sur cet appareil : envoyés à l'auteur de KAAH, ils serviront à tous">Exporter les ouvertures de l'IA</button>
+        <p id="note-exporter-ouvertures" class="note-reglages"></p>
       </details>
       <!-- Ce que KAAH garde dans le navigateur, et quoi supprimer (interface/tableau-stockage.js). -->
       <details class="rubrique-reglages" data-rubrique="place-utilisee">
@@ -6128,6 +6181,7 @@
   <script src="./interface/aide-traduction.js"></script>
   <script src="./interface/traducteur.js"></script>
   <script src="./interface/langue.js"></script>
+  <script src="./moteur/json-profond.js"></script>
   <script src="./moteur/plateau.js"></script>
   <script src="./moteur/regles.js"></script>
   <script src="./moteur/destinations.js"></script>
@@ -6230,6 +6284,8 @@
   <script src="./donnees/codes-des-variantes.js"></script>
   <script src="./moteur/entrainement-serie.js"></script>
   <script src="./moteur/entrainement-nouveaux.js"></script>
+  <script src="./moteur/noms-des-variantes.js"></script>
+  <script src="./moteur/entrainement-noms.js"></script>
   <script src="./moteur/entrainement-essais.js"></script>
   <script src="./moteur/entrainement-confirmation.js"></script>
   <script src="./moteur/entrainement-propositions.js"></script>
@@ -6245,6 +6301,7 @@
   <script src="./moteur/solveur.js"></script>
   <script src="./moteur/solveur-en-fin.js"></script>
   <script src="./moteur/memoire-solveur.js"></script>
+  <script src="./moteur/memoire-ouvertures.js"></script>
   <script src="./moteur/revanche.js"></script>
   <script src="./moteur/inversion-camps.js"></script>
   <script src="./moteur/classement.js"></script>
@@ -6267,6 +6324,7 @@
   <script src="./donnees/kaa-variantes.js"></script>
   <script src="./donnees/kaa-next-move.js"></script>
   <script src="./donnees/kaa-next-move-ga.js"></script>
+  <script src="./donnees/kaa-livre-niveaux.js"></script>
   <script src="./donnees/kaa-puzzles.js"></script>
   <script src="./donnees/kaa-puzzles-machine.js"></script>
   <script src="./donnees/kaa-puzzles-mort-subite.js"></script>
@@ -6451,6 +6509,7 @@
   <script src="./interface/variantes.js"></script>
   <script src="./interface/next-move-lignes.js"></script>
   <script src="./interface/next-move.js"></script>
+  <script src="./interface/conseils-des-machines.js"></script>
   <script src="./interface/puzzles-permutations.js"></script>
   <script src="./interface/puzzles-bandeau.js"></script>
   <script src="./interface/puzzles-ligne.js"></script>
@@ -6603,6 +6662,8 @@
   <script src="./interface/export-recherches.js"></script>
   <script src="./interface/reflexion-ia.js"></script>
   <script src="./interface/hasard.js"></script>
+  <script src="./interface/reprise-reflexion.js"></script>
+  <script src="./interface/ouvertures-retenues.js"></script>
   <script src="./interface/ia-reflexion.js"></script>
   <script src="./interface/evaluations.js"></script>
   <script src="./interface/lecture-sequence.js"></script>
@@ -7449,7 +7510,8 @@
       // `ouvrir` renvoie toujours des reglages (jamais `null`, voir
       // interface/pendules-mode.js) : les reappliquer ici est un non-evenement
       // si rien n'a change (memes valeurs qu'avant l'ouverture).
-      const reglages = await choixModePendules.ouvrir(partie.obtenirPendulesActuelles());
+      // Le temps de depart de chaque camp vient des reglages : les pendules ne le portent pas (la boite ecrivait 5:00 partout).
+      const reglages = await choixModePendules.ouvrir(reglagesDesPendulesEnCours(reglagesPendules, partie.obtenirPendulesActuelles()));
       partie.changerModePendule(reglages);
       if (correspondanceActive) return;
       const type = typeDePartie.lire();
@@ -8242,7 +8304,7 @@
       // Une nulle (comptee comme une defaite) peut valoir une partie de plus
       // (moteur/entrainement-serie.js, suiteDUnEssai).
       const proposablesDe = (grade) => nomsProposablesDuGrade(reglages, grade, enCours.sorte, jeuxDeLaSorte, KAA_PZL_SOLUTIONS);
-      const resultat = noterResultatDEntrainement(enCours, donnees.Term === STATUT_NULLE ? RESULTAT_NULLE : reussi, typesDe, proposablesDe, reglages);
+      const resultat = noterResultatDEntrainement(enCours, donnees.Term === STATUT_NULLE ? (estUneNulleParRepetition(arbre) ? RESULTAT_NULLE : RESULTAT_NULLE_SANS_BILLE) : reussi, typesDe, proposablesDe, reglages);
       // Saab, 2026-10-10 : « le titre de la partie, le tps et réussi/échoué ».
       noterDansLHistoriqueDEntrainement(enCours, reussi, nomDeFichierKAAWA(donnees), tempsCumules(arbre)[enCours.campDuJoueur]);
       const suivant = jeuSuivantDEntrainement(enCours, resultat.evenement, resultat.parcours, resultat.regles);
@@ -9137,7 +9199,7 @@
     if (lienRecu?.cle === 'variante') {
       const variante = varianteDuQr(lienRecu.donnees);
       retenirLaVarianteRecue(variante);
-      window.alert(`Variante « ${variante.nom} » retenue : photographiez maintenant le QR de votre table.`);
+      window.alert(`Variante « ${nomEntierDuQr(variante.nom, variante.plateau)} » retenue : photographiez maintenant le QR de votre table.`);
     }
     function noterLeResultatRecu(donnees) {
       let tournoi = lireLeTournoi();
@@ -9552,6 +9614,7 @@
       total: document.getElementById('total-place-utilisee'),
       corps: document.getElementById('corps-place-utilisee'),
     });
+    demarrerExportDesOuvertures(document.getElementById('bouton-exporter-ouvertures'), document.getElementById('note-exporter-ouvertures'));
     // La sauvegarde complete (interface/sauvegarde-complete.js).
     demarrerSauvegardeComplete(
       {
@@ -9731,7 +9794,8 @@
       },
       (coupTexte) => partie.jouerCoupTexte(coupTexte),
       // Le coup mis en avant, dans les 4 groupes s'ils sont ouverts (interface/graphique-groupes.js).
-      (coup) => graphiqueDesGroupes?.montrerUneSequence(etatCourant(partie.obtenirArbre()), [coup], `Conseil ${coup}`, false)
+      (coup) => graphiqueDesGroupes?.montrerUneSequence(etatCourant(partie.obtenirArbre()), [coup], `Conseil ${coup}`, false),
+      () => conseilsDesMachinesDesCeintures(partie.obtenirArbre())
     );
 
     // Contre la machine (phases 29 et 32, interface/ia.js) : chacune joue des que
@@ -9876,6 +9940,11 @@
         evaluations,
       });
       commandeDesMachines = commandeMachines;
+      // Ni dans un PZL (ses tours sont comptes), ni a distance (l'autre joueur doit repondre), ni entre deux machines (personne ne repond).
+      partie.definirNulleSansBille(
+        () => (puzzleEnCours || epreuveEnCours || correspondanceActive || directActif || (commandeMachines.estMachine('noir') && commandeMachines.estMachine('blanc')) ? null : { campDuJoueur: entrainementEnCours?.campDuJoueur ?? null, enCeinture: entrainementEnCours?.mode === 'ceinture' }),
+        commandeMachines.suspendre
+      );
       // En direct, l'autre joueur sait qu'on a demande un coup a la machine.
       const suggerer = (machine) => {
         partieDirecte.signalerUneAide('suggestion');

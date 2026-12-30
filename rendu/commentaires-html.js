@@ -54,13 +54,20 @@ function dessinerCommentaires(conteneur, arbre, etat, rappels) {
   const liste = document.createElement('div');
   liste.className = 'commentaires-lignes';
   // `false` : la racine ("Depart") n'a jamais de freres.
-  marcherNoeud(liste, arbre.racine, [], false, arbre, etat, rappels);
+  // Le prochain coup a ecrire est au bout ; une boucle, car une partie de centaines de tours ferait deborder une fonction qui
+  // s'appelle elle-meme a chaque coup.
+  const aEcrire = [{ noeud: arbre.racine, chemin: [], aDesFreres: false }];
+  while (aEcrire.length > 0) {
+    const { noeud, chemin, aDesFreres } = aEcrire.pop();
+    aEcrire.push(...ecrireLeCoup(liste, noeud, chemin, aDesFreres, arbre, etat, rappels).reverse());
+  }
   conteneur.replaceChildren(liste);
 }
 
-function marcherNoeud(conteneur, noeud, chemin, aDesFreres, arbre, etat, rappels) {
+// Renvoie les coups a ecrire ensuite, dans l'ordre : ses enfants, ou aucun.
+function ecrireLeCoup(conteneur, noeud, chemin, aDesFreres, arbre, etat, rappels) {
   // Les branches de branche masquees, comme dans la Sequence (moteur/resume-sequence.js, estUneBrancheDeBranche).
-  if (etat.masquerBrDeBr && estUneBrancheDeBranche(chemin)) return;
+  if (etat.masquerBrDeBr && estUneBrancheDeBranche(chemin)) return [];
   const cle = chemin.join('.');
   const parties = etat.etiquettesOccurrences.get(cle) ?? []; // [{ texte, seuilAtteint }], voir interface/commentaires.js
   const commentaire = noeud.commentaire ?? '';
@@ -85,15 +92,13 @@ function marcherNoeud(conteneur, noeud, chemin, aDesFreres, arbre, etat, rappels
     conteneur.appendChild(creerLigneCommentaire(noeud, chemin, cle, aDesFreres, parties, arbre, etat, rappels));
   }
 
-  if (etat.cheminsReplies.has(cle)) return; // branche repliee : rien de plus a afficher
+  if (etat.cheminsReplies.has(cle)) return []; // branche repliee : rien de plus a afficher
 
   // Le marqueur de branche (●/○, voir rendu/arbre-ligne.js) d'un ENFANT
   // depend du nombre de freres qu'IL a, donc du nombre d'enfants qu'A CE
   // NOEUD-CI — jamais du sien propre.
   const enfantsOntDesFreres = noeud.enfants.length > 1;
-  noeud.enfants.forEach((enfant, index) => {
-    marcherNoeud(conteneur, enfant, [...chemin, index], enfantsOntDesFreres, arbre, etat, rappels);
-  });
+  return noeud.enfants.map((enfant, index) => ({ noeud: enfant, chemin: [...chemin, index], aDesFreres: enfantsOntDesFreres }));
 }
 
 function creerLigneCommentaire(noeud, chemin, cle, aDesFreres, parties, arbre, etat, rappels) {

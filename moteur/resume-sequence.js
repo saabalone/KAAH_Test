@@ -54,15 +54,13 @@ function issueDeLaFin(feuille, camp) {
 // fins de ligne finies disent la meme chose, 'mixte' sinon, null si aucune n'est finie.
 function resultatDeLaMachine(noeud, camp) {
   const issues = new Set();
-  const parcourir = (ici) => {
-    if (ici.enfants.length === 0) {
-      const issue = issueDeLaFin(ici, camp);
-      if (issue) issues.add(issue);
-      return;
-    }
-    for (const enfant of ici.enfants) parcourir(enfant);
-  };
-  parcourir(noeud);
+  const aParcourir = [noeud];
+  while (aParcourir.length > 0) {
+    const ici = aParcourir.pop();
+    aParcourir.push(...ici.enfants);
+    const issue = ici.enfants.length === 0 ? issueDeLaFin(ici, camp) : null;
+    if (issue) issues.add(issue);
+  }
   if (issues.size === 0) return null;
   return issues.size === 1 ? [...issues][0] : 'mixte';
 }

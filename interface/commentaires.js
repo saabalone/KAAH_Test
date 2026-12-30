@@ -86,7 +86,7 @@ function demarrerAffichageCommentaires(elements, rappels, affichage = { cheminsR
     if (touteReplie && dernierArbre) {
       // Replie chaque noeud qui a des enfants, sauf ceux sur le chemin
       // REGARDE (sinon le coup courant disparaitrait de la vue).
-      marquerReplisSaufChemin(dernierArbre.racine, [], dernierArbre.chemin, cheminsReplies);
+      marquerReplisSaufChemin(dernierArbre.racine, dernierArbre.chemin, cheminsReplies);
     }
     if (dernierArbre) rafraichir(dernierArbre);
     rappels.surAffichageChange?.();
@@ -142,15 +142,19 @@ function demarrerAffichageCommentaires(elements, rappels, affichage = { cheminsR
   function copierEnBloc() {
     if (!dernierArbre) return;
     const lignes = [];
-    marcherPourCopie(dernierArbre.racine, [], 0, lignes);
+    const aCopier = [{ noeud: dernierArbre.racine, chemin: [] }];
+    while (aCopier.length > 0) {
+      const { noeud, chemin } = aCopier.pop();
+      lignes.push(ligneACopier(noeud, chemin));
+      aCopier.push(...noeud.enfants.map((enfant, index) => ({ noeud: enfant, chemin: [...chemin, index] })).reverse());
+    }
     navigator.clipboard?.writeText(lignes.join('\n')).then(() => confirmerCopie(), () => {});
   }
 
-  function marcherPourCopie(noeud, chemin, profondeur, lignes) {
-    const indentation = '  '.repeat(profondeur);
+  function ligneACopier(noeud, chemin) {
+    const indentation = '  '.repeat(chemin.length);
     const prefixe = chemin.length === 0 ? 'Départ' : `${numeroDeTour(chemin.length)}. ${noeud.coup}`;
-    lignes.push(noeud.commentaire ? `${indentation}${prefixe} | ${noeud.commentaire}` : `${indentation}${prefixe}`);
-    noeud.enfants.forEach((enfant, index) => marcherPourCopie(enfant, [...chemin, index], profondeur + 1, lignes));
+    return noeud.commentaire ? `${indentation}${prefixe} | ${noeud.commentaire}` : `${indentation}${prefixe}`;
   }
 
   function confirmerCopie() {
@@ -168,12 +172,14 @@ function demarrerAffichageCommentaires(elements, rappels, affichage = { cheminsR
 // "Tout replier" ne doit jamais faire disparaitre le coup qu'on est en
 // train de regarder lui-meme. Ni la racine ("Depart") : la Sequence n'a pas de
 // ligne pour elle, les deux doivent rester repliees pareil (saab, 2026-11-11).
-function marquerReplisSaufChemin(noeud, chemin, cheminActuel, cheminsReplies) {
-  const estAncetreDuChemin = chemin.length < cheminActuel.length && chemin.every((v, i) => v === cheminActuel[i]);
-  if (noeud.enfants.length > 0 && !estAncetreDuChemin && chemin.length > 0) {
-    cheminsReplies.add(chemin.join('.'));
+function marquerReplisSaufChemin(racine, cheminActuel, cheminsReplies) {
+  const aVoir = [{ noeud: racine, chemin: [] }];
+  while (aVoir.length > 0) {
+    const { noeud, chemin } = aVoir.pop();
+    const estAncetreDuChemin = chemin.length < cheminActuel.length && chemin.every((v, i) => v === cheminActuel[i]);
+    if (noeud.enfants.length > 0 && !estAncetreDuChemin && chemin.length > 0) cheminsReplies.add(chemin.join('.'));
+    noeud.enfants.forEach((enfant, index) => aVoir.push({ noeud: enfant, chemin: [...chemin, index] }));
   }
-  noeud.enfants.forEach((enfant, index) => marquerReplisSaufChemin(enfant, [...chemin, index], cheminActuel, cheminsReplies));
 }
 
 // Les tags "Occ pN oM" / "Ref pN oM" (voir l'en-tete du fichier) pour

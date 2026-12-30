@@ -1092,6 +1092,12 @@ button > .dessin-icone {
   font-size: 13px;
 }
 
+/* Choix d'une machine : la case Niveau ceinture ou Hasard au choix l'affaiblit (interface/choix-niveau-ceinture.js). */
+.note-reglages.alerte-niveau-ceinture {
+  color: #e0a040;
+  font-weight: bold;
+}
+
 .note-reglages {
   margin: 2px 0 0;
   font-size: var(--taille-note);
@@ -2052,6 +2058,10 @@ button > .dessin-icone {
 body.grand-abalone .entete-resultat { display: none; }
 body.grand-abalone .entete-jouee { display: inline; }
 body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
+/* Les Dan des machines qui jouent ce coup, a la place des 3 resultats (interface/conseils-des-machines.js). */
+.ligne-conseil.ligne-conseil-machines { grid-template-columns: 6ch 1fr; }
+.ligne-conseil-machines .valeur-jouee { text-align: left; }
+#panneau-conseils:has(.ligne-conseil-machines) .entete-resultat { display: none; }
 
 /* Memes couleurs que les fleches de Conseils, reglables avec elles
    (saab, 2026-09-27 : le tableau et les fleches doivent dire la meme chose). */
@@ -7684,6 +7694,8 @@ body.apercu-kaah-test .note-apercu-test { display: block; }
 #dialogue-nom-joueur[data-camp] { border: 2px solid var(--vert-demande); }
 #dialogue-nom-joueur[data-camp="blanc"] { background: #e8e8e8; color: #111111; }
 #dialogue-nom-joueur[data-camp="blanc"] .note-reglages { color: #333333; }
+/* Sur le fond clair du camp Blanc, un orange plus fonce. */
+:is(.choix-joueur, #dialogue-nom-joueur)[data-camp="blanc"] .note-reglages.alerte-niveau-ceinture { color: #9a4a00; }
 /* Le temps estime sur ce fond clair (saab, 2026-12-06 : « le violet sur le Blanc est trop pâle ») : les memes couleurs, foncees. */
 .choix-joueur[data-camp="blanc"] .conseil-temps-niveau,
 #dialogue-nom-joueur[data-camp="blanc"] .conseil-temps-niveau { color: #5b1aa8; }

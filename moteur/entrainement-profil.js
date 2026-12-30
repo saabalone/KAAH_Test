@@ -134,7 +134,10 @@ const CAMPS_D_UNE_CEINTURE = ['noir', 'blanc'];
 // serait complete tout de suite ; pour « aucun », on decoche) : les temps, niveaux,
 // reflexions, et les comptes de la serie.
 const COMPTES_AU_MOINS_UN = ['victoiresParJeu', 'jeuxParSerie', 'seriesRatees', 'reinitialisations', 'joursSansJouer'];
-const auMoinsUn = (regle) => regle.sorte === 'minutes' || COMPTES_AU_MOINS_UN.includes(regle.cle) || /(niveau|jeux|victoires|essais|Reflexion|Proposees|Proposes)$/.test(regle.cle) || regle.cle.startsWith('reflexion');
+// La reflexion d'un grade peut valoir 0, sans limite (moteur/ia.js, REFLEXION_SANS_LIMITE_S ; saab, 2026-12-27 : « Je préfère que l'IA
+// donne le coup de son niveau, même si c'est long »).
+const REFLEXION_D_UN_GRADE = /^c\d+iaReflexion$/;
+const auMoinsUn = (regle) => !REFLEXION_D_UN_GRADE.test(regle.cle) && (regle.sorte === 'minutes' || COMPTES_AU_MOINS_UN.includes(regle.cle) || /(niveau|jeux|victoires|essais|Reflexion|Proposees|Proposes)$/.test(regle.cle) || regle.cle.startsWith('reflexion'));
 
 // Une valeur sure pour la regle `cle`, ou undefined (decochee) ; une regle sans
 // case reprend sa valeur de depart.

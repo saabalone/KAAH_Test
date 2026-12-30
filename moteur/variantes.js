@@ -81,7 +81,8 @@ function lireVariantes(donnees, estMy = false) {
     const erreur = erreurDePosition(entree.pos);
     if (erreur) throw new Error(`Variante "${entree.variant_name}" invalide : ${erreur}`);
     return {
-      nom: entree.variant_name,
+      // Une variante My d'avant garde son ancien nom dans son entree (moteur/noms-des-variantes.js).
+      nom: estMy ? nomActuelDeLaVariante(entree.variant_name) : entree.variant_name,
       // Le plateau de la variante (phase 37) : absent pour Abalone.
       ...(entree.plateau ? { plateau: entree.plateau } : {}),
       position: lirePosition(entree.pos),

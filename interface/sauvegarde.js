@@ -61,7 +61,7 @@ function listerPartiesEnregistrees() {
 
 function ecrirePartiesEnregistrees(liste) {
   try {
-    window.localStorage.setItem(CLE_MES_PARTIES, JSON.stringify(liste));
+    window.localStorage.setItem(CLE_MES_PARTIES, texteJson(liste));
     return true;
   } catch {
     return false;

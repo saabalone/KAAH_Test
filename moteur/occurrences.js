@@ -15,11 +15,12 @@
 // pour chaque noeud, dans l'ordre d'un parcours en profondeur.
 function noeudsDeLArbre(arbre) {
   const resultat = [];
-  function marcher(noeud, chemin) {
+  const aVisiter = [{ noeud: arbre.racine, chemin: [] }];
+  while (aVisiter.length > 0) {
+    const { noeud, chemin } = aVisiter.pop();
     resultat.push({ chemin, position: ecrirePosition(noeud.etat) });
-    noeud.enfants.forEach((enfant, index) => marcher(enfant, [...chemin, index]));
+    for (let index = noeud.enfants.length - 1; index >= 0; index--) aVisiter.push({ noeud: noeud.enfants[index], chemin: [...chemin, index] });
   }
-  marcher(arbre.racine, []);
   return resultat;
 }
 

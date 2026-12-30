@@ -74,14 +74,17 @@ function lireCoupDuFichier(etatParent, texte, positionEnregistree) {
   return coupsDesignesPar(plateau, etatParent.joueurAuTrait, texte).find(donneLaPosition) ?? coup;
 }
 
-// Rejoue recursivement les enfants de `donneesNoeud` (donnees KAAWA)
-// depuis `chemin` (deja positionne sur son parent dans `arbre`) : chaque
+// Rejoue tous les coups d'un fichier (`enfantsDonnees`, donnees KAAWA) depuis
+// la racine, dans l'ordre ou une branche finit avant la suivante : chaque
 // coup passe par le moteur (lireCoupNacre + appliquerCoup), exactement
 // comme le ferait un vrai joueur — jamais de position ou de compteur
 // d'ejection lus directement dans le fichier, pour ne jamais dupliquer de
 // regle de jeu (voir CLAUDE.md).
-function rejouerEnfants(arbre, chemin, enfantsDonnees) {
-  for (const enfantDonnees of enfantsDonnees) {
+function rejouerEnfants(arbre, enfantsDonnees) {
+  // Le prochain coup a rejouer est au bout.
+  const aRejouer = enfantsDonnees.map((enfantDonnees) => ({ chemin: [], enfantDonnees })).reverse();
+  while (aRejouer.length > 0) {
+    const { chemin, enfantDonnees } = aRejouer.pop();
     arbre = { ...arbre, chemin };
     const etatParent = etatCourant(arbre);
     const coup = lireCoupDuFichier(etatParent, enfantDonnees.nacre, enfantDonnees.pos);
@@ -92,15 +95,18 @@ function rejouerEnfants(arbre, chemin, enfantsDonnees) {
     arbre = jouerDansArbre(arbre, texte, resultat.etat);
     const cheminEnfant = arbre.chemin;
 
-    arbre = fixerOrigine(arbre, cheminEnfant, Boolean(enfantDonnees.is_origin));
+    // Ses marques se posent sur lui seul, puis il reprend sa place en une fois : refaire toute la lignee a chaque marque prenait de
+    // longues secondes sur une partie de centaines de tours.
+    let seul = { racine: noeudA(arbre, cheminEnfant) };
+    seul = fixerOrigine(seul, [], Boolean(enfantDonnees.is_origin));
     // Phase 19bis : jamais lue dans le fichier, voir l'en-tete du fichier.
-    arbre = marquerFlecheDernierCoup(arbre, cheminEnfant, informationFlecheDernierCoup(coup));
+    seul = marquerFlecheDernierCoup(seul, [], informationFlecheDernierCoup(coup));
 
     if (typeof enfantDonnees.p1_time === 'number') {
       // Voir l'en-tete du fichier pour un vrai fichier KAAWA (sans clock_mode ni time).
       const mode = enfantDonnees.clock_mode ?? (enfantDonnees.is_origin ? 'pendule' : 'chrono');
       const tempsDuJoueur = etatParent.joueurAuTrait === 'noir' ? enfantDonnees.p1_time : enfantDonnees.p2_time;
-      arbre = marquerPendulesSnapshot(arbre, cheminEnfant, {
+      seul = marquerPendulesSnapshot(seul, [], {
         tempsNoir: enfantDonnees.p1_time,
         tempsBlanc: enfantDonnees.p2_time,
         mode,
@@ -112,23 +118,21 @@ function rejouerEnfants(arbre, chemin, enfantsDonnees) {
     // noeud par une chaine vide qui ne veut rien dire de plus que son
     // absence (meme discipline que term_status juste en dessous).
     if (enfantDonnees.comment) {
-      arbre = marquerCommentaire(arbre, cheminEnfant, enfantDonnees.comment);
+      seul = marquerCommentaire(seul, [], enfantDonnees.comment);
     }
     if (enfantDonnees.ia && typeof enfantDonnees.ia === 'object') {
-      arbre = marquerReflexionIA(arbre, cheminEnfant, enfantDonnees.ia);
+      seul = marquerReflexionIA(seul, [], enfantDonnees.ia);
     }
 
     if (enfantDonnees.term_status) {
-      arbre = marquerStatutFin(arbre, cheminEnfant, enfantDonnees.term_status);
+      seul = marquerStatutFin(seul, [], enfantDonnees.term_status);
       // Voir ecrireVainqueur : conserve le nom tel quel, pour un statut
       // ("R", abandon...) que KAAH ne sait pas re-deriver lui-meme.
-      arbre = {
-        ...arbre,
-        racine: remplacerNoeud(arbre.racine, cheminEnfant, (n) => ({ ...n, vainqueurConnu: enfantDonnees.winner ?? 'None' })),
-      };
+      seul = { racine: { ...seul.racine, vainqueurConnu: enfantDonnees.winner ?? 'None' } };
     }
+    arbre = { ...arbre, racine: remplacerNoeud(arbre.racine, cheminEnfant, () => seul.racine) };
 
-    arbre = rejouerEnfants(arbre, cheminEnfant, enfantDonnees.children ?? []);
+    for (const suivant of [...(enfantDonnees.children ?? [])].reverse()) aRejouer.push({ chemin: cheminEnfant, enfantDonnees: suivant });
   }
   return arbre;
 }
@@ -173,7 +177,7 @@ function arbreDuFichier(donnees) {
     arbre = marquerStatutFin(arbre, [], donnees.Tree.term_status);
   }
 
-  arbre = rejouerEnfants(arbre, [], donnees.Tree.children ?? []);
+  arbre = rejouerEnfants(arbre, donnees.Tree.children ?? []);
   // KAAWA saute au bout de l'origine en chargeant un fichier
   // (_get_last_origin_node), pas a la racine : meme comportement ici — sauf
   // une partie d'essai, qui reprend la position regardee (arbreVersDonnees).

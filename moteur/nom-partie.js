@@ -25,7 +25,14 @@
 // la ligne reellement jouee) — n'importe ou, pas seulement au premier
 // niveau. KAAWA en deduit son prefixe "Br_" (voir nomDeFichierKAAWA).
 function possedeUneBranche(noeudDonnees) {
-  return (noeudDonnees.children ?? []).some((enfant) => enfant.is_origin === false || possedeUneBranche(enfant));
+  const aRegarder = [noeudDonnees];
+  while (aRegarder.length > 0) {
+    for (const enfant of aRegarder.pop().children ?? []) {
+      if (enfant.is_origin === false) return true;
+      aRegarder.push(enfant);
+    }
+  }
+  return false;
 }
 
 // Meme nettoyage que KAAWA sur un nom de joueur avant de l'inserer dans

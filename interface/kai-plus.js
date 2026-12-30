@@ -18,11 +18,12 @@ const CODE_DU_WORKER_KAI_PLUS = `
   self.onmessage = (evenement) => {
     const d = evenement.data;
     kai.surProgres((texte) => self.postMessage({ numero: d.numero, type: 'progres', texte }));
+    kai.surReprise((texte) => self.postMessage({ numero: d.numero, type: 'reprise', texte }));
     let texte;
     try {
       texte = d.type === 'piege'
         ? kai.piege(d.position, d.joueurNoir ? 1 : 0, d.notation, d.coupsMax, d.limite)
-        : kai.chercher(d.position, d.joueurNoir ? 1 : 0, d.profondeur, d.poids, d.version, d.graine, d.dureeMs, d.historique, d.elagage ?? 0, d.margeHasard ?? 0);
+        : kai.chercher(d.position, d.joueurNoir ? 1 : 0, d.profondeur, d.poids, d.version, d.graine, d.dureeMs, d.historique, d.elagage ?? 0, d.margeHasard ?? 0, d.reprise ?? '');
     } catch (erreur) {
       texte = 'ERREUR ' + erreur;
     }
@@ -30,7 +31,8 @@ const CODE_DU_WORKER_KAI_PLUS = `
   };
 `;
 
-// Renvoie { chercher(demande, surProgres) -> Promise<texte>, interrompre() }.
+// Renvoie { chercher(demande, surProgres, surReprise) -> Promise<texte>, interrompre() }.
+// `surReprise` : l'avancement d'une longue recherche ; rendu dans `demande.reprise`, elle continue (interface/reprise-reflexion.js).
 // `demande` : { position, joueurNoir, profondeur, poids (texte, moteur/ia.js,
 // poidsEnTexte), version, graine, dureeMs, historique (positions, une par
 // ligne), elagage (0 : aucun) } ; ou le PIEGE d'une bille (saab, 2026-10-04,
@@ -57,6 +59,7 @@ function creerKaiPlus() {
     worker.onmessage = ({ data }) => {
       if (!enCours || data.numero !== enCours.numero) return;
       if (data.type === 'progres') enCours.surProgres(data.texte);
+      else if (data.type === 'reprise') enCours.surReprise?.(data.texte);
       else finir(data.texte);
     };
     worker.onerror = (evenement) => {
@@ -66,9 +69,9 @@ function creerKaiPlus() {
     return worker;
   }
 
-  function chercher(demande, surProgres) {
+  function chercher(demande, surProgres, surReprise) {
     return new Promise((resoudre) => {
-      enCours = { numero: prochainNumero++, resoudre, surProgres };
+      enCours = { numero: prochainNumero++, resoudre, surProgres, surReprise };
       try {
         obtenirWorker().postMessage({ ...demande, numero: enCours.numero });
       } catch {

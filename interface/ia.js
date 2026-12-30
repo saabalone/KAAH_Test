@@ -474,11 +474,16 @@ function demarrerMachines({ partie, machines, obtenirBase, svg, reflexion, evalu
       reflexionEnCours.bascule = bascule; // le cadre de son evaluation le dit pendant qu'elle cherche
       const jouee = aide ? machine : reglageDeLaPhase(machine, etat, demiCoupsJoues);
       const sansLimite = { ...jouee, reflexionMax: reflexionPourChercher(machine.reflexionMax), ...(aide ? { poids: poidsPourUnPuzzle(machine.poids) } : {}) };
-      const pourChercher = aide?.plis ? { ...sansLimite, niveau: Math.min(machine.niveau, aide.plis) } : aide ? sansLimite : { ...sansLimite, reflexionMax: reflexionDeLaPosition(etat, sansLimite.reflexionMax) };
+      const pourChercher = aide?.plis ? { ...sansLimite, niveau: Math.min(machine.niveau, aide.plis) } : aide ? sansLimite : { ...sansLimite, reflexionMax: reflexionDeLaPosition(etat, sansLimite.reflexionMax, machine.reflexionCalme) };
 
       // L'ajout Pc (moteur/ia-phase.js) : les poids des phases, jamais dans un PZL.
       const recherche = { etat, machine: pourChercher, phases: aide ? '' : phasesPourKaiPlus(machine, etat, demiCoupsJoues), margeHasard, suivi, historique, livre, jouer, finir };
       if (machine.moteur === 'kai++') {
+        // Deja cherche par la meme machine : le meme coup, tout de suite (interface/ouvertures-retenues.js). Ni dans un PZL, ni avec
+        // du hasard : elle tire alors un autre coup a chaque fois.
+        if (genre === 'jeu' && !aide && margeHasard === 0 && machine.niveau >= NIVEAU_MIN_DE_LA_MEMOIRE && dansLOuverture(historique)) {
+          recherche.empreinte = empreinteDeLaReflexion(machine, pourChercher, recherche.phases);
+        }
         kaiPlus ??= creerKaiPlus();
         // Ses premiers coups tires parmi les meilleurs du livre (moteur/coups-varies.js) : en partie seulement, jamais dans un PZL ;
         // hors du livre, elle cherche.

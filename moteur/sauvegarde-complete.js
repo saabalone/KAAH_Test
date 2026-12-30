@@ -40,7 +40,7 @@ function stockageAvecLaPartie(stockage, cleMesParties, id, donnees) {
   }
   const entree = { id, donnees };
   const avecElle = parties.some((autre) => autre.id === id) ? parties.map((autre) => (autre.id === id ? entree : autre)) : [...parties, entree];
-  return { ...stockage, [cleMesParties]: JSON.stringify(avecElle) };
+  return { ...stockage, [cleMesParties]: texteJson(avecElle) };
 }
 
 // IMPORTER DES PARTIES d'une sauvegarde complete (saab, 2026-10-31 : « je voudrais voir si je peux facilement choisir
@@ -63,10 +63,10 @@ function partiesDeLaSauvegarde(donnees, cleMesParties) {
 // copie d'une partie plus haut dans le fichier, null sinon — celles-la seules s'importent.
 function partiesAImporter(existantes, partiesDuFichier) {
   const ids = new Set(existantes.map((entree) => entree.id));
-  const contenus = new Set(existantes.map((entree) => JSON.stringify(entree.donnees)));
+  const contenus = new Set(existantes.map((entree) => texteJson(entree.donnees)));
   const vus = new Set();
   return partiesDuFichier.map(({ id, donnees }) => {
-    const contenu = JSON.stringify(donnees);
+    const contenu = texteJson(donnees);
     const dejaLa = ids.has(id) || contenus.has(contenu) ? 'mes-parties' : vus.has(contenu) ? 'fichier' : null;
     vus.add(contenu);
     return { id, donnees, dejaLa };
@@ -88,10 +88,10 @@ function corbeilleDeLaSauvegarde(donnees, cleCorbeille) {
 // Chaque entree de la Corbeille du fichier ({ entree, dejaLa }) : 'corbeille' si la Corbeille d'ici (`existante`) a la
 // meme, 'fichier' si c'est la copie d'une entree plus haut dans le fichier, null sinon — celles-la seules s'importent.
 function corbeilleAImporter(existante, duFichier) {
-  const ici = new Set(existante.map((entree) => JSON.stringify(entree)));
+  const ici = new Set(existante.map((entree) => texteJson(entree)));
   const vues = new Set();
   return duFichier.map((entree) => {
-    const contenu = JSON.stringify(entree);
+    const contenu = texteJson(entree);
     const dejaLa = ici.has(contenu) ? 'corbeille' : vues.has(contenu) ? 'fichier' : null;
     vues.add(contenu);
     return { entree, dejaLa };
@@ -113,7 +113,7 @@ function dernieresPartiesGardees(parties, { nombre, taille }) {
   let place = taille;
   let premiere = parties.length;
   while (premiere > 0 && parties.length - premiere < nombre) {
-    place -= JSON.stringify(parties[premiere - 1]).length;
+    place -= texteJson(parties[premiere - 1]).length;
     if (place < 0) break;
     premiere--;
   }
@@ -132,7 +132,7 @@ function videDuStockagePlein(stockage, cleMesParties, idEnCours, clesAVider, lim
   const dernieres = new Set(dernieresPartiesGardees(parties.filter((entree) => !estEnCours(entree)), limites));
   const gardees = parties.filter((entree) => estEnCours(entree) || dernieres.has(entree));
   return {
-    ecrire: { [cleMesParties]: JSON.stringify(gardees) },
+    ecrire: { [cleMesParties]: texteJson(gardees) },
     retirer: clesAVider.filter((cle) => cle in stockage),
     partiesRetirees: parties.length - gardees.length,
     partiesGardees: gardees.length,

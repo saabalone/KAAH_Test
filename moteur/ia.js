@@ -203,6 +203,8 @@ function lireMachine(brut) {
     // Le hasard d'une machine d'Entrainement (interface/entrainement-partie.js), 0 compris : le bouton Hasard n'y change rien.
     // Aussi celui choisi pour une partie ordinaire (interface/choix-niveau-ceinture.js).
     ...(Number.isFinite(brut.hasard) && brut.hasard >= 0 ? { hasard: brut.hasard } : {}),
+    // Son temps en position calme, si ce n'est pas celui de tous (interface/entrainement-machines.js).
+    ...(Number.isFinite(brut.reflexionCalme) && brut.reflexionCalme > 0 ? { reflexionCalme: brut.reflexionCalme } : {}),
     // L'indice de son profil (moteur/profils-ia.js), s'il en a un.
     ...(Number.isInteger(brut.indiceProfil) && brut.indiceProfil > 0 ? { indiceProfil: brut.indiceProfil } : {}),
     // La version de son profil (moteur/historique-profil-ia.js), au-dela de la 1re.
@@ -351,8 +353,13 @@ function libelleEvaluation(valeur) {
 // KAI++ (phase 33bis, solveur/kai-plus.cpp) : ses poids en texte (CSV, dans
 // l'ordre des cles ; 0 pour ceux des versions 2 a 5 absents — ceux de la 5 a
 // la fin, pour que les anciens restent a leur place)...
+// Les ajouts d'apres le livre des niveaux (Ab, 2026-12-28) ne s'ecrivent que s'ils servent (KAI++ lit 0 sans eux) : le livre reconnait
+// une machine a ce texte (moteur/memoire-ouvertures.js, empreinteDeLaMachine), qui changerait sinon a chaque ajout nouveau.
+const POIDS_TOUJOURS_ECRITS = 83;
 function poidsEnTexte(poids) {
-  return [...CLES_POIDS_IA, ...CLES_POIDS_IA_V2, ...CLES_POIDS_IA_V3, ...CLES_POIDS_IA_V4, ...CLES_POIDS_IA_V5, ...CLES_OPTIONS_KAI_PLUS].map((cle) => poids[cle] ?? 0).join(',');
+  const valeurs = [...CLES_POIDS_IA, ...CLES_POIDS_IA_V2, ...CLES_POIDS_IA_V3, ...CLES_POIDS_IA_V4, ...CLES_POIDS_IA_V5, ...CLES_OPTIONS_KAI_PLUS].map((cle) => poids[cle] ?? 0);
+  while (valeurs.length > POIDS_TOUJOURS_ECRITS && Number(valeurs.at(-1)) === 0) valeurs.pop();
+  return valeurs.join(',');
 }
 
 // ... sa reponse relue — « profondeur, evaluation, positions examinees, puis la

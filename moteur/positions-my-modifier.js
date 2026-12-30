@@ -23,10 +23,7 @@ const SEPARATEURS_EN_BORDURE = /^[\s,_]+|[\s,_]+$/g;
 // l'empilerait une seconde fois, comme dans KAAWA. Une variante nommee par sa
 // seule date n'avait pas de nom : elle redonne un champ vide.
 function nomLibreDeVariante(entree) {
-  const nom = entree.variant_name
-    .replace(/^_\d+_/, '') // `_<ej. N>_` (handi score)
-    .replace(/\(\d+_\d+\)$/, '') // `(<N posees>_<B posees>)` (handi billes)
-    .replace(/ _\d+$/, ''); // ` _<ej. B>` (handi score)
+  const nom = nomSansLesHandicaps(entree.variant_name); // moteur/noms-des-variantes.js
   return nom === entree.date ? '' : nom;
 }
 

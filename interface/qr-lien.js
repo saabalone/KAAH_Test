@@ -66,14 +66,20 @@ function montrerLeQrCode(dialogue, titre, lien, explication, tropLong = TROP_LON
 }
 
 // Ce que portent les QR : moteur/qr-tournoi.js. Les variantes y passent par leur code (donnees/codes-des-variantes.js).
-// La position d'une variante (`nom` : court ou entier), d'apres la liste des variantes de son plateau (celle que tout
+// Leur nom y passe au format de la v119 (moteur/noms-des-variantes.js), compte sur le plateau de la partie.
+const nomCourtDuQr = (nom, plateau = FORME_ABALONE.nom) => avecLaForme(formeNommee(plateau), () => nomCourtDeLaVariante(nom, CODES_DES_VARIANTES));
+const nomEntierDuQr = (nom, plateau = FORME_ABALONE.nom) => avecLaForme(formeNommee(plateau), () => nomEntierDeLaVariante(nom, CODES_DES_VARIANTES));
+// La position d'une variante (`nomRecu` : son nom dans le QR), d'apres la liste des variantes de son plateau (celle que tout
 // telephone a), un depart a handicap aussi (moteur/handicap.js) ; aussi celles recues par leur QR a
 // part (interface/rencontre-recue.js), ou `recues(plateau, nomDeBase)` ; null si ce telephone ne la connait pas. La 1re
 // variante qui redonne ce nom, celles de la liste d'abord : l'organisateur et le joueur cherchent dans le meme ordre.
 const positionDeLaVarianteDuPlateau = (recues = positionsDesVariantesRecues) => (nomRecu, plateau = FORME_ABALONE.nom) => {
-  const nom = nomEntierDeLaVariante(nomRecu, CODES_DES_VARIANTES);
+  const nom = nomEntierDuQr(nomRecu, plateau);
   const nomDeBase = nomSansLesHandicaps(nom);
-  const connue = variantesDuTournoi(formeNommee(plateau)).find(({ variant_name }) => variant_name === nomDeBase)?.pos;
+  // Un telephone reste en v119 ne refait pas la position d'une variante qui n'a pas ses 14 billes : sans variante recue
+  // (AUCUNE_RECUE, le QR qu'on ecrit), elle passe pour inconnue, et le QR la porte.
+  const convient = (nomDeListe) => (recues === AUCUNE_RECUE ? nomDeListe === nomDeBase : !nomDeListe.startsWith('_') && nomSansLesHandicaps(nomDeListe) === nomDeBase);
+  const connue = variantesDuTournoi(formeNommee(plateau)).find(({ variant_name }) => convient(variant_name))?.pos;
   return avecLaForme(formeNommee(plateau), () => {
     for (const position of [...(connue ? [connue] : []), ...recues(plateau, nomDeBase)]) {
       const trouvee = positionDuNomAvecLesHandicaps(position, nomDeBase, nom);
@@ -84,20 +90,20 @@ const positionDeLaVarianteDuPlateau = (recues = positionsDesVariantesRecues) => 
 };
 const AUCUNE_RECUE = () => [];
 // Le depart du tournoi (`depart` : { nom, position }) est-il une variante que tout telephone connait ?
-const varianteConnueDePartout = (depart, plateau) => !depart || positionDeLaVarianteDuPlateau(AUCUNE_RECUE)(depart.nom, plateau) === depart.position;
+const varianteConnueDePartout = (depart, plateau) => !depart || positionDeLaVarianteDuPlateau(AUCUNE_RECUE)(nomCourtDuQr(depart.nom, plateau), plateau) === depart.position;
 // Les parties d'un QR de table, chaque machine refaite d'apres son choix, pour le plateau de la partie
 // (interface/tournoi-machines.js).
 const partiesDuQrDeTable = (d) =>
   partiesDeLaRencontreRecue(d, positionDeLaVarianteDuPlateau(), nomDuChoixRecu).map(({ choixDesMachines, nom, ...partie }) => ({
     ...partie,
-    nom: nomEntierDeLaVariante(nom, CODES_DES_VARIANTES),
+    nom: nomEntierDuQr(nom, partie.plateau),
     machines: choixDesMachines && { noir: choixDesMachines.noir && machineDuChoixRecu(choixPourLePlateau(choixDesMachines.noir, partie.plateau)), blanc: choixDesMachines.blanc && machineDuChoixRecu(choixPourLePlateau(choixDesMachines.blanc, partie.plateau)) },
   }));
 // Le lien du QR d'une table : { lien, sansLaVariante }. Trop long avec la position d'une variante faite pour le tournoi
 // (`departsInconnus` : [{ nom, position, plateau }]), il ne porte que son nom : le telephone doit d'abord photographier le
 // QR de la variante (sansLaVariante).
 function lienDuQrDeTable(parties, choixDesMachines, departsInconnus) {
-  const courtes = parties.map((partie) => ({ ...partie, nom: nomCourtDeLaVariante(partie.nom, CODES_DES_VARIANTES) }));
+  const courtes = parties.map((partie) => ({ ...partie, nom: nomCourtDuQr(partie.nom, partie.plateau) }));
   const lienAvec = (positionDeLaVariante) => lienDeKaah('table', donneesDeLaRencontre(courtes, choixDesMachines ?? {}, positionDeLaVariante, nomDuChoixRecu));
   const lien = lienAvec(positionDeLaVarianteDuPlateau(AUCUNE_RECUE));
   if (versionPourOctets(lien.length) || !departsInconnus.length) return { lien, sansLaVariante: false };
@@ -105,7 +111,7 @@ function lienDuQrDeTable(parties, choixDesMachines, departsInconnus) {
     departsInconnus.filter((inconnu) => inconnu.plateau === plateau && nomSansLesHandicaps(inconnu.nom) === nomDeBase).map(({ position }) => position));
   return { lien: lienAvec(avecLaVariante), sansLaVariante: true };
 }
-const lienDuQrDeLaVariante = (depart) => lienDeKaah('variante', donneesDeLaVariante(depart));
+const lienDuQrDeLaVariante = (depart) => lienDeKaah('variante', donneesDeLaVariante({ ...depart, nom: nomCourtDuQr(depart.nom, depart.plateau) }));
 // Les variantes faites pour le tournoi que ces parties jouent, chacune une fois : [{ nom, position, plateau }].
 function departsInconnusDesParties(tournoi, parties) {
   const departs = parties.map(({ ronde, plateau, numeroPartie }) => ({ ...varianteDeLaRonde(tournoi, ronde, numeroPartie).depart, plateau })); // moteur/tournoi-marathon.js

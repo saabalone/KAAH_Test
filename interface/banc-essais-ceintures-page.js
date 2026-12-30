@@ -60,6 +60,7 @@ const SUITES_DU_PASSAGE = {
   'ceinture confirmee': { texte: 'ceinture confirmée', classe: 'suite-reussie' },
   ceinture: { texte: 'CEINTURE', classe: 'suite-ceinture' },
   'essai rate': { texte: 'essai raté', classe: 'suite-ratee' },
+  'nulle a rejouer': { texte: 'nulle à rejouer', classe: 'suite-ratee' },
   rattrapage: { texte: 'rattrapage', classe: 'suite-ratee' },
   'jeu reinitialise': { texte: 'jeu réinitialisé', classe: 'suite-reinitialisee' },
   echec: { texte: 'ÉCHEC', classe: 'suite-regression' },

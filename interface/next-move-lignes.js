@@ -34,8 +34,14 @@ function ligneDeConseil(conseil, previsualise, surClic) {
   texte.textContent = conseil.coup;
   ligne.appendChild(texte);
 
+  // Ce que joueraient les machines (interface/conseils-des-machines.js) : leurs Dan, a la place des resultats.
+  if (conseil.dans) {
+    ligne.classList.add('ligne-conseil-machines');
+    ligne.title = `Joué par ${conseil.machines.map((machine, rang) => `${machine} (Dan ${conseil.dans[rang]})`).join(', ')}`;
+    ligne.appendChild(creerValeur(`Dan ${conseil.dans.join(', ')}`, 'valeur-jouee'));
+  }
   // Sans resultat (le livre du Grand Abalone) : combien de fois il a ete joue, a la place de Gagne, Nul, Perdu.
-  if (conseil.jouees !== undefined) ligne.appendChild(creerValeur(conseil.jouees, 'valeur-jouee'));
+  else if (conseil.jouees !== undefined) ligne.appendChild(creerValeur(conseil.jouees, 'valeur-jouee'));
   else {
     ligne.appendChild(creerValeur(conseil.victoires, 'valeur-gagne'));
     ligne.appendChild(creerValeur(conseil.nulles, 'valeur-nul'));
@@ -44,6 +50,14 @@ function ligneDeConseil(conseil, previsualise, surClic) {
 
   ligne.addEventListener('click', surClic);
   return ligne;
+}
+
+// Sans elle, on les prendrait pour des coups gagnants.
+function noteDesConseilsDesMachines() {
+  const note = document.createElement('p');
+  note.className = 'note-reglages';
+  note.textContent = 'Aucune partie connue : ce que joue KAI++ à chaque Dan.';
+  return note;
 }
 
 function creerValeur(nombre, classe) {

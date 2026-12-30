@@ -91,7 +91,7 @@ function groupeDeRegle(regle, valeur, points = '', texte = texteRegleEntrainemen
 // inf, est-ce que IA Réfl. s = 30 arrêtera l'IA ? Mettre l'explication dans l'infobulle »).
 const EXPLICATIONS_DES_REGLAGES_DE_GRADE = {
   iaSansLimite: ' : sa pendule ne tombe jamais. Elle réfléchit quand même au plus « IA Réfl. s » par coup, puis joue le meilleur coup trouvé',
-  iaReflexion: ' : passé ce temps, la machine joue le meilleur coup trouvé, même avec « IA ∞ » (∞ ne concerne que sa pendule)',
+  iaReflexion: ' : passé ce temps, la machine joue le meilleur coup trouvé, même avec « IA ∞ » (∞ ne concerne que sa pendule). 0 : sans limite, elle finit son niveau, même si c’est long',
 };
 const libelleExplique = (cle, suffixe) => `${REGLE_ENTRAINEMENT[cle].libelle}${EXPLICATIONS_DES_REGLAGES_DE_GRADE[suffixe] ?? ''}`;
 

@@ -3,7 +3,7 @@
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : joueursDeLaPartie, noterResultat, FIN_NULLE (moteur/tournoi-suisse.js)
 // viennent d'un fichier charge avant celui-ci ; joueToutesLesVariantes, plateauDeLaRonde, varianteDeLaRonde
-// (moteur/tournoi-marathon.js), nomSansLesHandicaps (moteur/handicap.js) ne servent qu'a l'appel.
+// (moteur/tournoi-marathon.js), nomSansLesHandicaps, nomActuelDeLaVariante (moteur/noms-des-variantes.js) ne servent qu'a l'appel.
 
 // Comment une partie a fini (saab : « il peut y avoir des parties qui se terminent manque de tps, abandon etc. donc le
 // noter ») : toutes les billes, abandon, temps ecoule, ou forfait (absent). Une partie exportee le dit par son statut
@@ -40,7 +40,7 @@ function convenanceDeLaCase(tournoi, numeroRonde, numeroPartie, resume) {
   if (plateauDeLaRonde(tournoi, numeroRonde, numeroPartie) !== (resume.plateau ?? FORME_ABALONE.nom)) return null;
   const { variante } = varianteDeLaRonde(tournoi, numeroRonde, numeroPartie);
   if (!variante) return 1; // la position habituelle : son nom n'est pas note
-  return resume.variante && nomComparable(nomSansLesHandicaps(resume.variante)) === nomComparable(variante) ? 2 : 0;
+  return resume.variante && nomComparable(nomSansLesHandicaps(resume.variante)) === nomComparable(nomSansLesHandicaps(nomActuelDeLaVariante(variante))) ? 2 : 0;
 }
 
 function placerLeResultatDUnePartie(tournoi, resume) {

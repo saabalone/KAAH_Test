@@ -23,5 +23,5 @@ const paquetDesParties = (fichiers) => ({ [CLE_DU_PAQUET_DE_PARTIES]: fichiers.m
 function fichiersDuPaquet(objet) {
   const parties = objet?.[CLE_DU_PAQUET_DE_PARTIES];
   if (!Array.isArray(parties)) return null;
-  return parties.map(({ nom, partie }) => ({ nom, texte: JSON.stringify(partie) }));
+  return parties.map(({ nom, partie }) => ({ nom, texte: texteJson(partie) }));
 }

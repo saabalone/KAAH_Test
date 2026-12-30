@@ -70,8 +70,9 @@ function ajouterSupplementDeLaMachine(joueur, camp, secondes) {
 // Un parcours enregistre avant le 2026-10-10 recoit les champs qui lui manquent (saab :
 // la boite ne s'ouvrait plus avec ses parcours d'essai).
 function parcoursDuJoueur(joueur, sorte) {
+  // Un jeu remplace depuis garde ses essais et ses reussites (moteur/entrainement-noms.js).
   // Un parcours d'avant le 2026-10-22 encore a la blanche donnee repart sans ceinture (parcoursAJour).
-  const lu = parcoursAJour({ ...parcoursNeuf(), ...lireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), {})[joueur]?.[sorte] });
+  const lu = parcoursAJour(avecLesNomsActuels({ ...parcoursNeuf(), ...lireStockageEntrainement(cleEntrainementDuPlateau(CLE_PARCOURS_ENTRAINEMENT), {})[joueur]?.[sorte] }));
   // Trop de jours sans jouer a son grade ou plus haut : il redescend d'une ceinture, une seule fois pour cette pause
   // (moteur/entrainement-serie.js, regressionApresUnePause), et c'est retenu des qu'on le lit.
   const apresLaPause = regressionApresUnePause(lu, derniereDateAuGrade(joueur, sorte, lu.ceinture), Date.now(), reglagesDeLEntrainement().serie.joursAvantRegression);
@@ -93,7 +94,7 @@ function propositionsDeLaCeinture(joueur, sorte, ceinture, candidats, obligation
   const imposes = obligations.imposes ?? [];
   const tous = lireStockageEntrainement(cleEntrainementDuPlateau(CLE_PROPOSITIONS_CEINTURE), {});
   const cle = `${sorte}|${ceinture}`;
-  const deja = tous[joueur]?.[cle];
+  const deja = avecLesNomsActuels(tous[joueur]?.[cle]);
   const valables = deja && deja.every((nom) => candidats.includes(nom)) && imposes.every((nom) => !candidats.includes(nom) || deja.includes(nom));
   if (valables) return deja;
   const tires = tirerPropositions(candidats, obligations, nombre);
@@ -208,18 +209,18 @@ function oublierJeuDEntrainement(enCours) {
 // en mode Entrainement, l'evenement est 'reussi' ou 'rate', sans parcours.
 // `typesDe(nom)` : les types d'un jeu (pour les quotas par type) ; `proposablesDe(grade)` : les jeux
 // que l'appareil peut proposer (un impose absent est ignore, moteur/entrainement-lecture.js).
-// `resultat` : vrai (reussi), faux, ou RESULTAT_NULLE (moteur/entrainement-serie.js).
+// `resultat` : vrai (reussi), faux, RESULTAT_NULLE ou RESULTAT_NULLE_SANS_BILLE (moteur/entrainement-serie.js).
 // `reglages` : ceux du profil actif, lus une fois par l'appelant (les relire coute cher).
 function noterResultatDEntrainement(enCours, resultat, typesDe, proposablesDe = null, reglages = reglagesDeLEntrainement()) {
   ecrireStockageEntrainement(CLE_ENTRAINEMENT_EN_COURS, { ...enCours, date: 'fini' });
   // Un nouveau PZL gagne est valide (interface/entrainement-nouveaux.js).
   if (resultat === true) validerUnNouveauPzl(enCours.joueur, enCours.sorte, enCours.nom);
   // Une nulle reussit aussi en Entrainement si la serie le dit (moteur/entrainement-serie.js, nulleReussie).
-  const nulleReussie = resultat === RESULTAT_NULLE && reglages.serie.nulleReussie;
+  const nulleReussie = [RESULTAT_NULLE, RESULTAT_NULLE_SANS_BILLE].includes(resultat) && reglages.serie.nulleReussie;
   if (enCours.mode === 'entrainement') return { evenement: resultat === true || nulleReussie ? 'reussi' : 'rate', parcours: null, avant: null, regles: null };
   const avant = parcoursDuJoueur(enCours.joueur, enCours.sorte);
   const regles = reglesDeSerieDuGrade(reglages, avant.cible ?? enCours.ceinture, enCours.sorte, typesDe, proposablesDe);
-  const { parcours, evenement } = apresUnResultat(avant, enCours.ceinture, enCours.nom, enCours.sens, resultat, regles);
+  const { parcours, evenement } = apresUnResultat(avant, enCours.ceinture, nomActuelDuJeu(enCours.nom), enCours.sens, resultat, regles);
   enregistrerParcours(enCours.joueur, enCours.sorte, parcours);
   return { evenement, parcours, avant, regles };
 }

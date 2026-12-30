@@ -133,7 +133,7 @@ function aMoinsDeBillesQuUnJeuComplet(position) {
 // ejectee ; « billes » si posees + ejectees ne font pas 14 dans un camp — une
 // variante a handicap garde ses 14 billes posees, elle compte donc aussi comme
 // « handi billes » (vrai nom de saab : `_5_Marguerite Belge -5-5 _5(14_14)`).
-// Le nom decrit ces handicaps : `_<ej. N>_<nom> _<ej. B>`, puis `(<N posees>_<B posees>)`.
+// Le nom decrit ces handicaps : moteur/noms-des-variantes.js.
 // `source` : l'original quand on « Modifie » (jamais touche, voir PLAN.md) ;
 // equilibre et handicaps restent vrais s'ils l'etaient.
 function handicapsDeLaPosition(position) {
@@ -143,15 +143,6 @@ function handicapsDeLaPosition(position) {
   const handiBilles =
     noiresPosees + ejectionsNoires !== formeDuPlateau().billesParCamp || blanchesPosees + ejectionsBlanches !== formeDuPlateau().billesParCamp;
   return { ...billes, handiScore, handiBilles };
-}
-
-// `nom` decore des handicaps de `position`, comme KAAWA les ecrit (le handicap de la boite du nom aussi : moteur/handicap.js).
-function nomAvecLesHandicaps(nom, position) {
-  const { noiresPosees, blanchesPosees, ejectionsNoires, ejectionsBlanches, handiScore, handiBilles } = handicapsDeLaPosition(position);
-  let decore = nom;
-  if (handiScore) decore = `_${ejectionsNoires}_${decore} _${ejectionsBlanches}`;
-  if (handiBilles) decore += `(${noiresPosees}_${blanchesPosees})`;
-  return decore;
 }
 
 function entreeVarianteMy({ nomSaisi, createur, date, position, types, source }) {

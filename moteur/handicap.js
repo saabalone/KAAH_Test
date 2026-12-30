@@ -1,25 +1,16 @@
 // Le HANDICAP choisi dans la boite du nom (saab, 2026-12-08 : « ajouter des btn Handicap pour Noir et Blanc, on met un compteur
 // de billes éjectées qui seront mis au départ de la partie pour les camps (0 par défaut, max 5), comme d'habitude ce handicap
-// sera dans le nom de la variante de la partie, par ex. _4_Marguerite Belge _0(14_14) »). Comme les variantes a handicap de
+// sera dans le nom de la variante de la partie, par ex. _4_Marguerite Belge _0(14_14) » ; sans (14_14) depuis le 2026-12-28). Comme les variantes a handicap de
 // KAAWA : le compteur d'ejection d'un camp ne part pas de 0, la victoire se lit toujours sur ce compteur (CLAUDE.md, « Faits
 // etablis »). Pur, sans DOM : la boite est interface/handicap-nom.js.
 //
-// Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition, ecrirePosition (moteur/notation.js), nomAvecLesHandicaps
-// (moteur/positions-my.js), NOMBRE_DE_PERMUTATIONS, permuterCase (moteur/permutations.js) viennent de fichiers charges avant celui-ci
+// Pas d'import ni d'export (voir moteur/plateau.js) : lirePosition, ecrirePosition (moteur/notation.js), nomAvecLesHandicaps,
+// nomSansLesHandicaps (moteur/noms-des-variantes.js), NOMBRE_DE_PERMUTATIONS, permuterCase (moteur/permutations.js) viennent de fichiers charges avant celui-ci
 // ou ne servent qu'a l'usage.
 
 // Au plus 5 billes deja ejectees au depart, comme les handicaps de KAAWA (3, 4 ou 5).
 const HANDICAP_MAX = 5;
 const CHAMP_DES_EJECTIONS = { noir: 'billesEjecteesNoires', blanc: 'billesEjecteesBlanches' };
-
-// La decoration que KAAWA ajoute au nom (moteur/positions-my.js, nomAvecLesHandicaps) : « _N_<nom> _B », puis « (posees) ».
-const NOM_AVEC_SCORE = /^_\d+_(.*) _\d+(?:\(\d+_\d+\))?$/;
-const SUFFIXE_DES_BILLES = /\(\d+_\d+\)$/;
-
-function nomSansLesHandicaps(nom) {
-  const avecScore = NOM_AVEC_SCORE.exec(nom);
-  return avecScore ? avecScore[1] : nom.replace(SUFFIXE_DES_BILLES, '');
-}
 
 function handicapDuCamp(position, camp) {
   return lirePosition(position)[CHAMP_DES_EJECTIONS[camp]];
@@ -34,7 +25,7 @@ function avecLeHandicap(position, nom, camp, billes) {
 }
 
 // Le depart sans les billes des `cases` (saab, 2026-12-08 : « un autre btn qui permet d'enlever des billes du plateau ») : le nom
-// de la variante dit alors ses billes posees, comme KAAWA (« Marguerite Belge(12_14) »). Une case vide ou inconnue : rien.
+// de la variante dit alors ses billes posees, « Marguerite Belge (12_14) ». Une case vide ou inconnue : rien.
 // `ejectees` : chaque camp les ajoute a son compteur, jusqu'a HANDICAP_MAX (saab, meme jour : « mettre une coche par défaut pour
 // éjecter en m tps qu'on enlève »).
 function sansLesBilles(position, nom, cases, { ejectees = false } = {}) {
@@ -63,7 +54,7 @@ function symetrieQuiEchangeLesCamps(position) {
   return null;
 }
 
-// La position d'un depart a handicap d'apres son nom (« _3_Marguerite Belge _0(14_14) ») et celle de sa variante : le QR
+// La position d'un depart a handicap d'apres son nom (« _3_Marguerite Belge _0 ») et celle de sa variante : le QR
 // d'une table n'envoie que le nom (moteur/qr-tournoi.js ; saab, 2026-12-11 : « laissera de la place pour envoyer sans pb
 // Handicap »). Chaque compteur de 0 a HANDICAP_MAX est essaye ; null si aucun ne redonne ce nom.
 function positionDuNomAvecLesHandicaps(position, nomDeLaVariante, nom) {
@@ -75,16 +66,4 @@ function positionDuNomAvecLesHandicaps(position, nomDeLaVariante, nom) {
     }
   }
   return null;
-}
-
-// Le nom d'une variante raccourci pour un QR (saab, 2026-12-11 : « _3_Marguerite Belge _0 » = « _3_MBelg _0 ») : son
-// code (donnees/codes-des-variantes.js) a la place de son nom, le handicap garde. Sans code : tel quel.
-function nomCourtDeLaVariante(nom, codes) {
-  const nomDeBase = nomSansLesHandicaps(nom);
-  return codes[nomDeBase] ? nom.replace(nomDeBase, codes[nomDeBase]) : nom;
-}
-function nomEntierDeLaVariante(nomCourt, codes) {
-  const code = nomSansLesHandicaps(nomCourt);
-  const nomDeBase = Object.keys(codes).find((nom) => codes[nom] === code);
-  return nomDeBase ? nomCourt.replace(code, nomDeBase) : nomCourt;
 }

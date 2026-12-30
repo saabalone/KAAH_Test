@@ -53,6 +53,8 @@ const NUMEROS_FIXES_DES_AJOUTS = Object.freeze({
   // Le P15_k2 avec Ad a toutes les phases, sans Dg ni Dn (2026-11-26 : « ok », « comme Dg est à 0, ce n'est pas la peine de le
   // publier ») : l'IA par defaut, son Agressif et son Defensif.
   SvEpEfFnGfPfPpaPpmPgaPgmBpBmpBpbAtHpHePlArAmAdPhMsSo: 16,
+  // Le P16 avec Ab 20 a toutes les phases (2026-12-30 : « oui adopte ») : l'IA par defaut, son Agressif et son Defensif.
+  SvEpEfFnGfPfPpaPpmPgaPgmBpBmpBpbAtHpHePlArAmAdAbPhMsSo: 17,
 });
 
 // Un jeu d'ajouts A SOI (saab, 2026-10-31 : « On pourrait faire comme v et k pour P, càd si je modifie Pn il devient

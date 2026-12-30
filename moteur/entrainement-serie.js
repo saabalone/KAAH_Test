@@ -44,6 +44,8 @@
 // Le resultat d'une nulle, a cote de vrai (gagne) et faux (perdu) : un essai rate, qui
 // peut valoir une partie de plus (rattrapageSurNulle, voir suiteDUnEssai).
 const RESULTAT_NULLE = 'nulle';
+// Une nulle faute de bille sortie (moteur/nulle.js, nulleSansBille) : la 1re d'un sens ne compte pas (suiteDUnEssai).
+const RESULTAT_NULLE_SANS_BILLE = 'nulle sans bille';
 
 const REGLES_DE_SERIE_PAR_DEFAUT = Object.freeze({
   victoiresParJeu: 1,
@@ -176,7 +178,7 @@ function resultatDeSerie(parcours, nom, sens, gagne, regles) {
   if (unSeulSens && sens !== regles.sensSeul) return null;
   if (!placePourUnJeu(parcours, nom, regles) || (regles.revanche && !unSeulSens && avant[sens])) return null;
   const { jeu, issue } = suiteDUnEssai(avant, gagne, regles, sens);
-  if (issue === 'essai rate' || issue === 'rattrapage') return { parcours: { ...parcours, enCours: { ...parcours.enCours, [nom]: jeu } }, evenement: issue };
+  if (ISSUES_A_REJOUER.includes(issue)) return { parcours: { ...parcours, enCours: { ...parcours.enCours, [nom]: jeu } }, evenement: issue };
   if (issue === 'reinitialiser') return reinitialiser(parcours, { enCours: sansCle(parcours.enCours, nom) }, regles);
   const manche = sensGagne(jeu, sens);
   if (regles.revanche && !unSeulSens && !(manche.aller && manche.revanche)) return { parcours: { ...parcours, enCours: { ...parcours.enCours, [nom]: manche } }, evenement: 'reste la revanche' };
@@ -204,8 +206,8 @@ function serieComplete(suite, gagnes, regles) {
 // 'aller' ou 'revanche') : { parcours, evenement } — evenement : 'refuse' (ce jeu
 // ne compte pas maintenant), 'reste la revanche' (ou l'aller), 'victoire', 'jeu
 // reussi', 'confirmation' (place aux confirmations), 'ceinture confirmee', 'ceinture'
-// (obtenue), 'essai rate', 'rattrapage' (une partie de plus, suiteDUnEssai), 'jeu
-// reinitialise', 'echec' (la serie visee repart de zero). `gagne` : vrai, faux, ou RESULTAT_NULLE.
+// (obtenue), 'essai rate', 'nulle a rejouer', 'rattrapage' (une partie de plus, suiteDUnEssai), 'jeu
+// reinitialise', 'echec' (la serie visee repart de zero). `gagne` : vrai, faux, RESULTAT_NULLE ou RESULTAT_NULLE_SANS_BILLE.
 function apresUnResultat(parcours, ceinture, nom, sens, gagne, regles = REGLES_DE_SERIE_PAR_DEFAUT) {
   const refuse = { parcours, evenement: 'refuse' };
   if (!ceinturesJouables(parcours).includes(ceinture) || !SENS_DU_JEU.includes(sens)) return refuse;
