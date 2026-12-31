@@ -640,6 +640,9 @@ button > .dessin-icone {
   overflow-y: auto;
 }
 
+/* Ses 200 px prevus : la regle ci-dessus les annulait, il restait 2 lignes pour ecrire. Il retrecit si l'ecran est trop bas. */
+.dialogue-grand .champ-notes-perso { flex-basis: 200px; }
+
 .dialogue::backdrop {
   background: rgba(0, 0, 0, 0.6);
 }
@@ -2471,13 +2474,16 @@ body.grand-abalone .ligne-conseil { grid-template-columns: 7ch 6ch; }
       grid-template-rows: minmax(0, 1fr);
     }
 
-    /* Les tableaux a droite ont toute la hauteur : la barre peut prendre 2 lignes, avec de plus grands boutons. */
-    body:not(.face-a-face):has(#colonne-droite > div[id]:not([hidden], #navigation), #reflexion-ia[open]) #colonne-droite > #navigation {
-      flex-wrap: wrap;
-    }
-    body:not(.face-a-face):has(#colonne-droite > div[id]:not([hidden], #navigation), #reflexion-ia[open]) #colonne-droite > #navigation button {
-      flex: 0 0 auto;
-      min-width: 36px;
+    /* Les tableaux a droite ont toute la hauteur : la barre peut prendre 2 lignes, avec de plus grands boutons. Pas sur un
+       telephone couche, ou la hauteur manque (saab, 2026-12-31). */
+    @media (min-height: 501px) {
+      body:not(.face-a-face):has(#colonne-droite > div[id]:not([hidden], #navigation), #reflexion-ia[open]) #colonne-droite > #navigation {
+        flex-wrap: wrap;
+      }
+      body:not(.face-a-face):has(#colonne-droite > div[id]:not([hidden], #navigation), #reflexion-ia[open]) #colonne-droite > #navigation button {
+        flex: 0 0 auto;
+        min-width: 36px;
+      }
     }
   }
 
@@ -8917,6 +8923,32 @@ body > .infobulle-tactile { visibility: visible; }
 }
 @media (max-height: 500px) {
   .ligne-propositions .choix-jeu-entrainement { position: static; }
+}
+/* Telephone couche (saab, 2026-12-31 : « on ne voit que 2 lignes et la barre de navigation prend trop de place avec du vide ») : la
+   hauteur manque. La barre tient sur une ligne, et Conseils, Solveur, Occurrences vont jusqu'a elle au lieu de la moitie de l'ecran. */
+@media (max-height: 500px) and (orientation: landscape) {
+  body:not(.face-a-face) #colonne-droite > #navigation { flex-wrap: nowrap; gap: 2px; margin: 2px 0; }
+  body:not(.face-a-face) #colonne-droite > #navigation button { flex: 1 1 0; min-width: 0; max-width: 60px; padding: 0; }
+  body:not(.face-a-face) #colonne-droite > :is(#panneau-conseils, #panneau-solveur-position, #panneau-occurrences),
+  body:not(.face-a-face) #colonne-droite > #panneau-conseils > .liste-dialogue { max-height: none; }
+}
+/* Les grandes boites, sur un telephone couche (saab, 2026-12-31 : « vérifie s'il y a d'autres pb du même genre ») : leur zone a lire
+   n'avait plus qu'une ligne (Aide, Reglages), ou les boutons du bas sortaient de l'ecran (Variantes, PZL). Elle garde jusqu'a 70 % de la
+   hauteur, et c'est la boite entiere qui defile ; ses boutons du bas restent en vue. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dialogue-grand[open] { overflow-y: auto; max-height: 100vh; max-height: 100dvh; }
+  .dialogue-grand[open] > :is(.liste-dialogue, .aide-corps, .options-fin, #liste-sons, [class^='corps-']) {
+    flex: 0 0 auto;
+    max-height: 70vh;
+    max-height: 70dvh;
+  }
+  .dialogue-grand[open] > :is(.pied-reglages, .boutons-dialogue-cote-a-cote:last-of-type, .bouton-fermer-aide) {
+    position: sticky;
+    bottom: -8px;
+    z-index: 1;
+    background: #1a1a1a;
+  }
+  .dialogue-grand[open] > .bouton-fermer-aide { background: var(--vert-demande); }
 }
 /* Choisir une ceinture ou un jeu depuis les tableaux des reglages (interface/entrainement-reglages.js, entrainement-ceintures-jeux.js). */
 .tableau-regles-grades [data-nom-grade] { cursor: pointer; }
