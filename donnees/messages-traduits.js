@@ -9,6 +9,9 @@
 // Pas d'import ni d'export (voir moteur/plateau.js).
 
 const MESSAGES_TRADUITS = [
+  // Les ceintures de deux appareils (interface/import-ceintures.js) : en tete, un message plus general les prendrait.
+  ["– {1}, {2}, {3} : ici {4}, fichier {5} (fichier pris)", "– {1}, {2}, {3}: here {4}, file {5} (file taken)", "– {1}, {2}, {3}: aquí {4}, archivo {5} (se toma el archivo)"],
+  ["– {1}, {2}, {3} : ici {4}, fichier {5} (ici gardé)", "– {1}, {2}, {3}: here {4}, file {5} (kept from here)", "– {1}, {2}, {3}: aquí {4}, archivo {5} (se queda el de aquí)"],
   // Installation, versions, hors ligne (index.html, interface/aide.js, interface/mise-a-jour.js)
   ["Installer KAAH sur cet appareil :\n({1}),\npour y jouer ensuite même sans internet ?\n\u00a0\u00a0• « Installer » : KAAH télécharge ses fichiers,\n\u00a0\u00a0\u00a0\u00a0\u00a0une seule fois {2}.\n\n\u00a0\u00a0• « Plus tard » : KAAH marche quand même,\n\u00a0\u00a0\u00a0\u00a0\u00a0avec internet, sans rien installer.\n\nAide > Installer KAAH pour le faire ensuite.","Install KAAH on this device:\n({1}),\nto play it afterwards even without internet?\n\u00a0\u00a0• \"Install\": KAAH downloads its files,\n\u00a0\u00a0\u00a0\u00a0\u00a0only once {2}.\n\n\u00a0\u00a0• \"Later\": KAAH still works,\n\u00a0\u00a0\u00a0\u00a0\u00a0with internet, without installing anything.\n\nHelp > Install KAAH to do it later.","¿Instalar KAAH en este dispositivo:\n({1}),\npara jugar después incluso sin internet?\n\u00a0\u00a0• «Instalar»: KAAH descarga sus archivos,\n\u00a0\u00a0\u00a0\u00a0\u00a0una sola vez {2}.\n\n\u00a0\u00a0• «Más tarde»: KAAH funciona igualmente,\n\u00a0\u00a0\u00a0\u00a0\u00a0con internet, sin instalar nada.\n\nAyuda > Instalar KAAH para hacerlo después."],
   ["Une nouvelle version de KAAH est disponible :\n{1}\n(vous avez {2}).\n\nLa charger maintenant ? Il faut internet, {3}.\n\nSinon, Aide > Nouvelle version la proposera de nouveau.\nParfois, elle ne se charge pas : touchez de nouveau Nouvelle version.","A new version of KAAH is available:\n{1}\n(you have {2}).\n\nLoad it now? Internet is needed, {3}.\n\nOtherwise, Help > New version will offer it again.\nSometimes it does not load: touch New version again.","Hay una nueva versión de KAAH:\n{1}\n(tienes {2}).\n\n¿Cargarla ahora? Hace falta internet, {3}.\n\nSi no, Ayuda > Nueva versión la propondrá de nuevo.\nA veces no se carga: toca otra vez Nueva versión."],
@@ -1534,6 +1537,23 @@ const MESSAGES_TRADUITS = [
   ["Supprimer le profil d'affichage « {1} » ? Ses réglages Abalone et Grand Abalone restent ; « {2} » est repris.", "Delete the display profile \"{1}\"? Its Abalone and Grand Abalone settings remain; \"{2}\" is used again.", "¿Eliminar el perfil de visualización «{1}»? Sus ajustes de Abalone y Grand Abalone se conservan; se vuelve a «{2}»."],
   ["Aucune partie connue : ce que joue KAI++ à chaque Dan.", "No known game: what KAI++ plays at each Dan.", "Ninguna partida conocida: lo que juega KAI++ en cada Dan."],
   ["Joué par {1}", "Played by {1}", "Jugada por {1}"],
+  ["Ajouter les ceintures du fichier à celles de cet appareil ?", "Add the belts in the file to those on this device?", "¿Añadir los cinturones del archivo a los de este dispositivo?"],
+  ["La plus avancée est gardée, et les historiques sont réunis.", "The most advanced one is kept, and the histories are merged.", "Se conserva el más avanzado y se reúnen los historiales."],
+  ["Rien d’autre ne change.", "Nothing else changes.", "Nada más cambia."],
+  ["Aucune ceinture dans ce fichier.", "No belt in this file.", "Ningún cinturón en este archivo."],
+  ["Exporter les ceintures", "Export the belts", "Exportar los cinturones"],
+  ["Ajoute les ceintures d'un fichier à celles de cet appareil : la plus avancée est gardée, rien d'autre ne change", "Adds the belts from a file to those on this device: the most advanced one is kept, nothing else changes", "Añade los cinturones de un archivo a los de este dispositivo: se conserva el más avanzado, nada más cambia"],
+  ["Enregistre dans un fichier les ceintures de tous les joueurs de cet appareil, et leur historique", "Saves to a file the belts of all the players on this device, and their history", "Guarda en un archivo los cinturones de todos los jugadores de este dispositivo, y su historial"],
+  ["Importer tout remplace tout ce qui est là-bas.", "Import all replaces everything that is there.", "Importar todo sustituye todo lo que hay allí."],
+  ["Les ceintures seulement : elles s'ajoutent à celles déjà là, rien d'autre ne change.", "The belts only: they are added to those already there, nothing else changes.", "Solo los cinturones: se añaden a los que ya están, nada más cambia."],
+  ["Aucune ceinture à exporter sur cet appareil.", "No belt to export on this device.", "Ningún cinturón que exportar en este dispositivo."],
+  ["Ceintures exportées dans {1}. Dans l’autre navigateur ou appareil : Importer les ceintures.", "Belts exported to {1}. In the other browser or device: Import the belts.", "Cinturones exportados en {1}. En el otro navegador o dispositivo: Importar los cinturones."],
+  ["Ce fichier ne contient que des ceintures : touchez « Importer les ceintures ».", "This file contains only belts: touch \"Import the belts\".", "Este archivo solo contiene cinturones: toca «Importar los cinturones»."],
+  ["Ce fichier ne contient pas de ceintures de KAAH.", "This file does not contain KAAH belts.", "Este archivo no contiene cinturones de KAAH."],
+  ["Importer les ceintures", "Import the belts", "Importar los cinturones"],
+  ["Ouvre l'Aide sur ce sujet ; la fermer ramène ici", "Opens the Help on this subject; closing it brings you back here", "Abre la Ayuda en este tema; al cerrarla vuelves aquí"],
+  ["Ouvre Réglages et montre ce bouton ; fermer Réglages ramène ici", "Opens Settings and shows this button; closing Settings brings you back here", "Abre Ajustes y muestra este botón; al cerrar Ajustes vuelves aquí"],
+  ["Ferme l'Aide et montre cette icône", "Closes the Help and shows this icon", "Cierra la Ayuda y muestra este icono"],
   // En dernier : sinon « Tour suivant (2 à noter) » se lirait « Turno suivant... ».
   ["Ronde {1}", "Round {1}", "Ronda {1}"],
   ["Tour {1}", "Turn {1}", "Turno {1}"],

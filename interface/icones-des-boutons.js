@@ -14,11 +14,11 @@ const BOUTONS_AVEC_ICONE = {
   'bouton-fermer-kaah': ['#bouton-direct-quitter'],
   'bouton-exporter': [
     '#bouton-exporter-parties', '#bouton-exporter-tournoi', '#bouton-exporter-tournoi-sans-parties', '#bouton-tables-tournoi', '#bouton-exporter-tournois', '.exporter-tournois-prepares',
-    '#bouton-exporter-variantes-my', '#bouton-exporter-puzzles-my', '#bouton-exporter-tout', '#bouton-exporter-reglages', '#bouton-exporter-profil-ia', '#bouton-exporter-profil-kaiga',
+    '#bouton-exporter-variantes-my', '#bouton-exporter-puzzles-my', '#bouton-exporter-tout', '#bouton-exporter-ceintures', '#bouton-exporter-reglages', '#bouton-exporter-profil-ia', '#bouton-exporter-profil-kaiga',
   ],
   'bouton-importer': [
     '#bouton-importer-cochees', '#bouton-importer-tournoi', '#bouton-resultats-tournoi', '#bouton-importer-tournois', '.importer-tournois-prepares', '#bouton-importer-variantes-cochees',
-    '#bouton-importer-variantes-my', '#bouton-importer-puzzles-my', '#bouton-importer-tout', '#bouton-importer-reglages', '#bouton-importer-profil-ia', '#bouton-importer-profil-kaiga', '#bouton-importer-base-coups',
+    '#bouton-importer-variantes-my', '#bouton-importer-puzzles-my', '#bouton-importer-tout', '#bouton-importer-ceintures', '#bouton-importer-reglages', '#bouton-importer-profil-ia', '#bouton-importer-profil-kaiga', '#bouton-importer-base-coups',
   ],
 };
 

@@ -76,8 +76,8 @@ function demarrerInfosCase(svg, obtenirEtat, poidsPour, casesDuSurvol = {}, coup
   const boutonFermer = boutonDePanneau('Fermer', 'Fermer le panneau');
   const boutonFermerComparaison = boutonDePanneau('Fermer', 'Fermer la comparaison');
   for (const bouton of [boutonFermer, boutonFermerComparaison]) bouton.classList.add('bouton-fermer-panneau');
-  const comparaison = creerPanneauFlottant([boutonFermerComparaison]);
-  const principal = creerPanneauFlottant([boutonAire, boutonPlateau, boutonChoix, boutonFermer], () => {
+  const comparaison = creerPanneauFlottant([boutonVersLAide(() => SUJET_D_UNE_AIRE), boutonFermerComparaison]);
+  const principal = creerPanneauFlottant([boutonAire, boutonPlateau, boutonChoix, boutonVersLAide(() => (montre?.cases ? SUJET_D_UNE_AIRE : SUJET_D_UNE_BILLE)), boutonFermer], () => {
     if (!comparaison.element.hidden) comparaison.collerA(principal);
   });
 

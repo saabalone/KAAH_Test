@@ -27,6 +27,21 @@ function lireSauvegardeComplete(brut) {
   return Object.fromEntries(Object.entries(brut.donnees).filter(([cle, valeur]) => estUneDonneeKAAH(cle, valeur)));
 }
 
+// Les CEINTURES seules (saab, 2026-12-31 : « exporter que les ceintures au lieu de tout, ça éviterai de se tromper si on importe tout »).
+// Un format a part : Importer tout, qui remplace tout, refuse ce fichier — les versions d'avant aussi. `cles` : celles des ceintures
+// (interface/import-ceintures.js).
+const FORMAT_SAUVEGARDE_DES_CEINTURES = 'KAAH_ceintures_1';
+
+function sauvegardeDesCeintures(stockage, cles, date) {
+  const siennes = Object.fromEntries(Object.entries(stockage).filter(([cle]) => cles.includes(cle)));
+  return { ...sauvegardeComplete(siennes, date), format: FORMAT_SAUVEGARDE_DES_CEINTURES };
+}
+
+const estUneSauvegardeDesCeintures = (brut) => brut?.format === FORMAT_SAUVEGARDE_DES_CEINTURES;
+
+// Les donnees d'un fichier ou prendre des ceintures (les ceintures seules, ou une sauvegarde complete), ou null.
+const lireCeinturesDuFichier = (brut) => lireSauvegardeComplete(estUneSauvegardeDesCeintures(brut) ? { ...brut, format: FORMAT_SAUVEGARDE_COMPLETE } : brut);
+
 // Le stockage plein (saab, 2026-10-31 : « exporter automatiquement les parties ou autres fichiers en mémoire qui sature
 // le navigateur pour être sûr de ne rien perdre ») : la partie en cours n'a pas pu s'ecrire dans Mes parties
 // (`cleMesParties`, un tableau de { id, donnees } en texte) ; elle y prend sa place — la sienne si elle en a une, au bout

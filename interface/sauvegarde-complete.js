@@ -5,7 +5,7 @@
 // KAAH de cet appareil, puis recharge la page.
 //
 // Pas d'import ni d'export (voir moteur/plateau.js) : sauvegardeComplete,
-// lireSauvegardeComplete, stockageAvecLaPartie, PREFIXE_DES_DONNEES_KAAH (moteur/sauvegarde-complete.js),
+// lireSauvegardeComplete, estUneSauvegardeDesCeintures, stockageAvecLaPartie, PREFIXE_DES_DONNEES_KAAH (moteur/sauvegarde-complete.js),
 // telechargerTexte, demarrerImportation (interface/fichiers.js), formaterDateKAAWA, obtenirIdPartieActive,
 // CLE_MES_PARTIES (interface/sauvegarde.js) viennent d'autres fichiers du jeu, appeles seulement a l'usage.
 
@@ -39,7 +39,7 @@ function demarrerSauvegardeComplete(elements, confirmer, recharger) {
       (brut) => {
         const donnees = lireSauvegardeComplete(brut);
         if (!donnees) {
-          elements.note.textContent = 'Ce fichier n’est pas une sauvegarde complète de KAAH.';
+          elements.note.textContent = estUneSauvegardeDesCeintures(brut) ? 'Ce fichier ne contient que des ceintures : touchez « Importer les ceintures ».' : 'Ce fichier n’est pas une sauvegarde complète de KAAH.';
           return;
         }
         confirmer(`Remplacer toutes les données de KAAH de cet appareil par celles du fichier (${brut.date ?? 'date inconnue'}) ?`, () => {

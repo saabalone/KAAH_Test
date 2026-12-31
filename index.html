@@ -1624,7 +1624,7 @@
           Choisissez de nouveau : la partie vide est oubliée.<br>
           Le premier coup d'une machine ne compte pas.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-nom-des-joueurs" class="aide-point">
         <summary><span>Le nom des joueurs</span></summary>
         <p>Touchez le cadre d'un joueur pour changer son nom.<br>
           Seulement des lettres sans accent, des chiffres et « _ ».<br>
@@ -1652,11 +1652,11 @@
           Retenu sur cet appareil pour chaque nom : après Inverser les camps, chacun garde le sien.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="1">Nacre et Nacre étendu</button>.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-fond-du-plateau" class="aide-point">
         <summary><span>Le fond : Orion ou votre image</span></summary>
         <p>Le plateau arrive de l'espace, devant la constellation d'Orion.<br>
           Touchez le fond pour le faire venir ; deux fois, il arrive tout de suite.<br>
-          <span data-icone="bouton-reglages">Réglages</span> &gt; Plateau : la case <b>Orion</b> et la durée de l'arrivée.</p>
+          <button type="button" class="lien-aide" data-rubrique-citee="plateau"><span data-icone="bouton-reglages">Réglages</span> &gt; Plateau</button> : la case <b>Orion</b> et la durée de l'arrivée.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="8">Faire venir le plateau</button>.</p>
         <p><b>Importer une image</b> : une photo ou un dessin à la place d'Orion.<br>
           Toute taille convient : KAAH la réduit lui-même (quelques centaines de Ko).<br>
@@ -1894,7 +1894,7 @@
         <p>Sous ☰, en petit : la version de KAAH (v106 par exemple).<br>
           On la lit aussi sur une photo de l'écran.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-ranger-les-icones" class="aide-point">
         <summary data-icones="bouton-reglages"><span>Choisir et ranger les icônes</span></summary>
         <p>Tout est dans Réglages.</p>
         <p><b>Réorganiser les groupes</b> : chaque groupe reçoit ▲ et ▼.<br>
@@ -1914,7 +1914,7 @@
         <p>L'infobulle d'une icône dit lesquelles de son groupe sont cachées.<br>
           Sur téléphone : un appui long.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-nouvelle-partie" class="aide-point">
         <summary><span><span data-icone="bouton-nouvelle-partie">Nouvelle partie</span></span></summary>
         <p>La partie en cours reste dans Mes parties.</p>
         <p>La boîte propose les pendules de la partie d'avant.<br>
@@ -1938,7 +1938,7 @@
           Pour essayer seul les deux camps, prenez deux navigateurs différents.<br>
           L'appli installée et son navigateur partagent la même mémoire.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-mes-parties" class="aide-point">
         <summary><span><span data-icone="bouton-mes-parties">Mes parties</span></span></summary>
         <p>Vos parties s'enregistrent toutes seules.<br>
           Un premier toucher montre un aperçu.<br>
@@ -1999,7 +1999,7 @@
           Le ▶ est orange tant qu'un filtre cache des parties.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="9">Mes parties</button>.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-historique-des-joueurs" class="aide-point">
         <summary data-icones="bouton-mes-parties"><span>Mes parties : l'historique des joueurs</span></summary>
         <p>Touchez <b>Histo joueurs</b>.<br>
           Humains et machines (🤖) y sont.<br>
@@ -2208,7 +2208,7 @@
         <p>Deux joueurs de chaque côté d'un téléphone posé à plat.<br>
           Voir le chapitre <button type="button" class="lien-aide" data-point="aide-chapitre-face-a-face">Mode Face-à-face</button>.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-sons" class="aide-point">
         <summary><span><span data-icone="bouton-sons">Sons</span></span></summary>
         <p>Un interrupteur par son, et un curseur de volume.</p>
         <p><b>Clic (ordinateur)</b> : un petit clic à chaque appui.<br>
@@ -2225,7 +2225,7 @@
         <p>Quelques textes de recherche (LabAlone, ajouts) restent en français.<br>
           Dites-moi lesquels vous gênent le plus.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-reglages" class="aide-point">
         <summary><span><span data-icone="bouton-reglages">Réglages</span></span></summary>
         <p>Des rubriques qui se déplient.<br>
           Billes, Plateau, Coordonnées, Sélection, Flèches, Chevron, Affichage…<br>
@@ -2261,7 +2261,7 @@
           Même après avoir fermé puis rouvert Réglages.<br>
           Tant qu'on garde le même profil.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-reglages-profil-d-affichage" class="aide-point">
         <summary data-icones="bouton-reglages"><span>Réglages : le profil d'affichage</span></summary>
         <p>La première ligne de Réglages.<br>
           Il retient le profil d'Abalone et celui du Grand Abalone.<br>
@@ -2296,7 +2296,7 @@
           Dans les listes de profils IA, <b>Défaut</b> choisit l'IA par défaut.</p>
         <p>Voir la démo : <button type="button" class="lien-aide bouton-demo" data-theme="4">Couleurs du plateau</button>.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-reglages-comparer" class="aide-point">
         <summary data-icones="bouton-reglages"><span>Réglages : comparer les profils</span></summary>
         <p><b>Comparer</b> montre tous les profils côte à côte.<br>
           Une ligne par réglage, les couleurs en pastille.<br>
@@ -2334,7 +2334,7 @@
           Ses parties se regroupent.</p>
         <p>On peut choisir en même temps sa page de recherches 1er coup.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-importer-une-sauvegarde" class="aide-point">
         <summary data-icones="bouton-importer"><span>Importer une sauvegarde</span></summary>
         <p>C'est un fichier « Exporter tout » ou KAAH_stockage_plein_.<br>
           KAAH montre ses parties, la plus récente en haut.<br>
@@ -2355,7 +2355,7 @@
           Un message vert confirme chaque export : le dossier et le fichier.<br>
           Il y range tout seul : Parties, Réglages, Sauvegardes, Tournois…<br>
           Rien n'est écrasé : le même nom devient « … (2) ». Sauf un banc LabAlone repris.</p>
-        <p>Pour en changer : <b>Réglages > Dossier des fichiers exportés</b>.<br>
+        <p>Pour en changer : <b><button type="button" class="lien-aide" data-rubrique-citee="dossier-exports">Réglages > Dossier des fichiers exportés</button></b>.<br>
           Ou <b>Choisir un dossier</b> dans Mes parties, Variantes, Puzzles, Tournoi et Mes tournois.<br>
           Le navigateur peut redemander l'autorisation : acceptez.</p>
         <p><b>Sinon</b> : dans les <b>Téléchargements</b> de l'appareil.<br>
@@ -2367,12 +2367,12 @@
           – <b>KAA_…</b> : variantes et puzzles My, entraînement.<br>
           Les deux derniers gardent le nom que KAAWA attend.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-stockage-plein" class="aide-point">
         <summary><span>Stockage plein</span></summary>
         <p>Le navigateur garde environ 5 Mo pour KAAH.<br>
           Plein, une partie ou un profil ne s'enregistre plus.</p>
         <p><b>Voir ce qui prend de la place</b> :<br>
-          <span data-icone="bouton-reglages">Réglages</span> &gt; Place utilisée dans le navigateur.<br>
+          <button type="button" class="lien-aide" data-rubrique-citee="place-utilisee"><span data-icone="bouton-reglages">Réglages</span> &gt; Place utilisée dans le navigateur</button>.<br>
           Chaque ligne donne la taille et dit quoi supprimer ou garder.<br>
           Ses boutons mènent au bon endroit.<br>
           Une partie supprimée va dans la Corbeille : videz-la pour libérer la place.<br>
@@ -2398,11 +2398,12 @@
           – Le supprimer : quand il n'y a plus rien à y reprendre.</p>
         <p>Attention à <b>Importer tout</b>, dans les Réglages.<br>
           Il remplace toutes les données de cet appareil par celles du fichier.</p>
+        <p>Pour ajouter seulement des ceintures : voir <button type="button" class="lien-aide" data-point="aide-importer-ceintures">Importer ses ceintures</button>.</p>
         <p>Pour ne rien télécharger tout seul :<br>
-          Réglages &gt; Sauvegarde complète.<br>
+          <button type="button" class="lien-aide" data-rubrique-citee="sauvegarde-complete" data-bouton-montre="case-export-automatique">Réglages &gt; Sauvegarde complète</button>.<br>
           Décochez « Stockage plein : télécharger tout seul ce qu'il contient ».</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-bloc-notes" class="aide-point">
         <summary><span><span data-icone="bouton-notes-perso">Bloc-notes</span></span></summary>
         <p>Un bloc-notes personnel : bug, idées, à retester…<br>
           Il s'enregistre à chaque frappe.<br>
@@ -2415,6 +2416,17 @@
           La partie est déjà enregistrée : rien n'est perdu.</p>
         <p>Certains navigateurs refusent qu'une page se ferme seule.<br>
           KAAH le dit alors : fermez sa fenêtre ou son onglet.</p>
+      </details>
+      <details id="aide-liens-et-point-d-interrogation" class="aide-point">
+        <summary data-icones="bouton-aide"><span>Aide : les liens et le « ? »</span></summary>
+        <p><b>De l'Aide vers un bouton</b> : touchez un nom souligné.<br>
+          KAAH vous y mène et l'entoure de jaune ; il ne le touche pas à votre place.<br>
+          Dans les Réglages, fermez-les pour revenir à l'Aide.</p>
+        <p><b>D'une boîte vers l'Aide</b> : touchez le <b>?</b> en haut à droite.<br>
+          L'Aide s'ouvre sur ce sujet ; fermez-la pour revenir à la boîte.<br>
+          Dans les Réglages, chaque rubrique ouverte a aussi le sien.<br>
+          Venu de l'Aide par un lien, le <b>?</b> des Réglages vous ramène à ce lien.<br>
+          Les tableaux à côté du plateau aussi : Conseils, Séquence, Réflexion IA…</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-aide"><span>Aide : les couleurs des rubriques</span></summary>
@@ -2574,7 +2586,7 @@
       <details id="aide-le-livre-d-ouvertures" class="aide-point">
         <summary><span>Le livre d'ouvertures</span></summary>
         <p>La case est cochée au départ.<br>
-          Elle est dans <span data-icone="bouton-reglages">Réglages</span> &gt; Machine, et pour chaque machine.<br>
+          Elle est dans <button type="button" class="lien-aide" data-rubrique-citee="machine"><span data-icone="bouton-reglages">Réglages</span> &gt; Machine</button>, et pour chaque machine.<br>
           Chaque profil a aussi la sienne.<br>
           Celle de Réglages peut l'interdire à toutes les machines.</p>
         <p>Tant que la position est dans la base de coups :<br>
@@ -2718,7 +2730,7 @@
           Elle ne joue pas mieux : vous attendez moins.</p>
         <p>Pas avec du hasard, ni après la première bille sortie, ni après 10 tours.<br>
           Le tableau de l'IA dit alors « déjà cherché ».</p>
-        <p>Pour partager ces coups : ⚙ Réglages &gt; Sauvegarde complète.<br>
+        <p>Pour partager ces coups : <button type="button" class="lien-aide" data-rubrique-citee="sauvegarde-complete" data-bouton-montre="bouton-exporter-ouvertures">⚙ Réglages &gt; Sauvegarde complète</button>.<br>
           Touchez <b>Exporter les ouvertures de l'IA</b>, puis envoyez le fichier à l'auteur de KAAH.</p>
       </details>
       <details class="aide-point">
@@ -2872,7 +2884,7 @@
         <p>Fenêtre étroite, plus large que haute : la colonne vient à droite du plateau dès qu'un tableau est ouvert.<br>
           Fenêtre étroite, plus haute que large : les tableaux vont sous le plateau, comme sur téléphone.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-recherche-par-1er-coup" class="aide-point">
         <summary><span>Recherche par 1er coup (KAI++, ordinateur)</span></summary>
         <p>Elle est dépliée sous le tableau.<br>
           On voit si la machine cherche trop sur des coups inutiles.</p>
@@ -2925,7 +2937,7 @@
           Puis elles se vident, sans arrêter la partie.<br>
           Le tableau dit « pleines : exportées… ».</p>
         <p>Pour ne rien télécharger tout seul :<br>
-          <span data-icone="bouton-reglages">Réglages</span> &gt; Sauvegarde complète.<br>
+          <button type="button" class="lien-aide" data-rubrique-citee="sauvegarde-complete" data-bouton-montre="case-export-automatique"><span data-icone="bouton-reglages">Réglages</span> &gt; Sauvegarde complète</button>.<br>
           Décochez « Stockage plein : télécharger tout seul… ».<br>
           Les plus anciennes s'effacent alors.</p>
       </details>
@@ -3025,7 +3037,7 @@
           La machine s'appelle alors …_h2.</p>
         <p>Survoler un profil montre tous ses réglages.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-comparer-les-profils-ia" class="aide-point">
         <summary><span>Comparer les profils</span></summary>
         <p><b>Comparer</b> les montre tous, côte à côte.<br>
           Date, nom, ce qu'il cherche, et chaque réglage avec sa couleur.<br>
@@ -3067,7 +3079,7 @@
       <details class="aide-point">
         <summary><span>Vos jeux d'ajouts : P<i>n</i>M<i>m</i></span></summary>
         <!-- Saab, 2026-11-01 : « je ne vois pas l'explication de Mn de PnMn pour mes versions de poids » ; ceux de l'appareil : interface/aide.js. -->
-        <p>Cochez ou décochez des ajouts dans <span data-icone="bouton-reglages">Réglages</span> &gt; Machine.<br>
+        <p>Cochez ou décochez des ajouts dans <button type="button" class="lien-aide" data-rubrique-citee="machine"><span data-icone="bouton-reglages">Réglages</span> &gt; Machine</button>.<br>
           Vous en faites un jeu à vous.</p>
         <p>Il prend le nom du jeu de KAAH le plus proche.<br>
           Puis <b>M</b> et son numéro sur cet appareil.<br>
@@ -3186,7 +3198,7 @@
         <p>Le bouton ⚙ choisit les termes, les profils et les mesures.<br>
           Aussi les champs du survol.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-panneau-d-une-bille" class="aide-point">
         <summary><span>Le panneau d'une bille : Piège et Course</span></summary>
         <p>Pour une bille des couronnes a et b.</p>
         <p><b>Piège</b> : KAI++ cherche si elle peut sortir de la zone éjectable.<br>
@@ -3231,7 +3243,7 @@
       </details>
       <details id="aide-le-graphique-ordinateur" class="aide-point">
         <summary data-icones="bouton-graphique"><span>Le Graphique (ordinateur)</span></summary>
-        <p>Son icône l'ouvre, ou Réglages &gt; Profil IA.<br>
+        <p>Son icône l'ouvre, ou <button type="button" class="lien-aide" data-rubrique-citee="machine">Réglages &gt; Profil IA</button>.<br>
           Il est au-dessus de la Séquence.</p>
         <p>Les courbes montrent chaque groupe de l'évaluation.<br>
           Une éjection est un pointillé vertical.<br>
@@ -3248,7 +3260,7 @@
 
     <details>
       <summary data-icones="bouton-entrainement">Entraînement et Ceintures</summary>
-      <details class="aide-point">
+      <details id="aide-entrainement-principe" class="aide-point">
         <summary><span>Le principe</span></summary>
         <p>Contre la machine, des grades comme au judo.<br>
           Deux parcours séparés :<br>
@@ -3302,7 +3314,7 @@
           <b>blanche et rouge</b>, du 6e au 8e ;<br>
           <b>rouge</b>, 9e et 10e.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-entrainement-boite" class="aide-point">
         <summary><span>La boîte</span></summary>
         <p><b>Nom, options, explications</b> : une ligne à toucher, pour les ouvrir ou les replier.<br>
           Votre nom et sa ceinture sont écrits en haut, à côté du titre.<br>
@@ -3513,14 +3525,35 @@
         <p>Le bouton conseillé est entouré de vert.<br>
           Quitter est entouré de rouge.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-entrainement-historique" class="aide-point">
         <summary><span>L'historique</span></summary>
         <p>Chaque jeu, le plus récent en haut.<br>
           ✓ ou ✗, la date, le mode, la ceinture, le sens, votre temps.<br>
           Puis le titre de la partie.<br>
           Choisissez le joueur en haut.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-importer-ceintures" class="aide-point">
+        <summary><span>Importer ses ceintures d'un autre navigateur ou appareil</span></summary>
+        <p>Vous avez des ceintures des deux côtés ? KAAH les réunit.</p>
+        <p>1) Là où sont les ceintures à reprendre :<br>
+          <button type="button" class="lien-aide" data-rubrique-citee="sauvegarde-complete" data-bouton-montre="bouton-exporter-ceintures"><span data-icone="bouton-reglages">Réglages</span> &gt; Sauvegarde complète &gt; <b>Exporter les ceintures</b></button>.<br>
+          2) Copiez ce fichier sur l'autre appareil, si besoin.<br>
+          3) Dans l'autre navigateur ou appareil :<br>
+          <button type="button" class="lien-aide" data-rubrique-citee="sauvegarde-complete" data-bouton-montre="bouton-importer-ceintures"><span data-icone="bouton-reglages">Réglages</span> &gt; Sauvegarde complète &gt; <b>Importer les ceintures</b></button>.<br>
+          4) Choisissez le fichier.<br>
+          5) KAAH montre les ceintures des deux côtés : touchez <b>Ajouter</b>.</p>
+        <p><b>Ce qui est gardé :</b><br>
+          – chaque joueur, avec ses ceintures ;<br>
+          – le même joueur des deux côtés : sa plus haute ceinture ;<br>
+          – à part pour les Variantes, les PZL et chaque plateau ;<br>
+          – ses jeux gagnés et ses historiques, réunis.</p>
+        <p>Le nom doit être écrit pareil : « Ana » et « ana » sont deux joueurs.<br>
+          Vos parties et vos réglages ne changent pas.</p>
+        <p>Aucun risque de se tromper : <b>Importer tout</b>, qui remplace tout, refuse ce fichier.<br>
+          Importer les ceintures accepte aussi un fichier « Exporter tout ».<br>
+          Il n'y prend que les ceintures.</p>
+      </details>
+      <details id="aide-entrainement-tableau" class="aide-point">
         <summary><span>Le tableau des réglages</span></summary>
         <p>Toutes les règles du profil, une colonne par grade.<br>
           <b>Transposer</b> : une ligne par grade.<br>
@@ -3544,7 +3577,7 @@
           Ce nombre ne dépasse jamais les jeux cochés.<br>
           Une série a au moins autant de jeux que d'imposés.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-ceintures-et-jeux" class="aide-point">
         <summary><span>Ceintures × Variantes et Ceintures × PZL</span></summary>
         <p>Toutes les listes en un seul tableau.<br>
           Une ligne par jeu, une colonne par ceinture.<br>
@@ -3588,7 +3621,7 @@
           Le résultat s'affiche en tableau.</p>
         <p>Sur ordinateur seulement : c'est trop lourd pour un téléphone.<br>
           Touchez l'icône <b>🧪</b> de la colonne de gauche.<br>
-          Ou <b>LabAlone</b>, dans <span data-icone="bouton-reglages">Réglages</span> &gt; Profil IA, à côté de Comparer.</p>
+          Ou <b>LabAlone</b>, dans <button type="button" class="lien-aide" data-rubrique-citee="machine"><span data-icone="bouton-reglages">Réglages</span> &gt; Profil IA</button>, à côté de Comparer.</p>
         <p><b>LabAlone</b> : le laboratoire d'Abalone (nom trouvé par saab).</p>
       </details>
       <details class="aide-point">
@@ -3603,7 +3636,7 @@
         <p>▲ ▼ les changent (les flèches du clavier aussi).<br>
           La référence a les siens à côté de son nom.</p>
         <p>Beaucoup de poids à changer ?<br>
-          1) Retouchez-les dans <span data-icone="bouton-reglages">Réglages</span> &gt; Profil IA.<br>
+          1) Retouchez-les dans <button type="button" class="lien-aide" data-rubrique-citee="machine"><span data-icone="bouton-reglages">Réglages</span> &gt; Profil IA</button>.<br>
           2) Validez.<br>
           3) Cochez la nouvelle version à côté de l'ancienne.</p>
       </details>
@@ -3876,7 +3909,7 @@
         <p>Une solution confirmée est retenue.<br>
           La suivante, identique, est reconnue tout de suite.</p>
       </details>
-      <details class="aide-point seulement-version-de-travail banc-ordinateur">
+      <details id="aide-solveur-sur-une-position" class="aide-point seulement-version-de-travail banc-ordinateur">
         <summary><span><span data-icone="bouton-solveur-position">Le Solveur sur une position</span></span></summary>
         <p>Version de travail, sur ordinateur, au-dessus de Test.<br>
           L'icône ouvre et ferme un panneau, sous les Conseils.<br>
@@ -4992,10 +5025,16 @@
       <details class="rubrique-reglages" data-rubrique="sauvegarde-complete">
         <summary>Sauvegarde complète (changer d'appareil)</summary>
         <p class="note-reglages">Tout KAAH dans un seul fichier : parties, historique des joueurs, ceintures, profils IA et d'Entraînement, noms, favoris, positions My, réglages.<br>
-          Exportez-le ici, copiez-le sur l'autre appareil, et Importer tout là-bas.</p>
+          Exportez-le ici, copiez-le sur l'autre appareil, et Importer tout là-bas.<br>
+          Importer tout remplace tout ce qui est là-bas.</p>
         <div class="barre-reglages-fichier">
           <button id="bouton-exporter-tout" class="bouton-dialogue" type="button" title="Enregistre tout KAAH (parties, réglages, profils...) dans un seul fichier">Exporter tout</button>
           <button id="bouton-importer-tout" class="bouton-dialogue" type="button" title="Remplace tout KAAH par le contenu d'un fichier « Exporter tout »">Importer tout</button>
+        </div>
+        <p class="note-reglages">Les ceintures seulement : elles s'ajoutent à celles déjà là, rien d'autre ne change.</p>
+        <div class="barre-reglages-fichier">
+          <button id="bouton-exporter-ceintures" class="bouton-dialogue" type="button" title="Enregistre dans un fichier les ceintures de tous les joueurs de cet appareil, et leur historique">Exporter les ceintures</button>
+          <button id="bouton-importer-ceintures" class="bouton-dialogue" type="button" title="Ajoute les ceintures d'un fichier à celles de cet appareil : la plus avancée est gardée, rien d'autre ne change">Importer les ceintures</button>
         </div>
         <p id="note-sauvegarde-complete" class="note-reglages"></p>
         <!-- L'export automatique (saab, 2026-10-31 ; interface/sauvegarde-complete.js), coche au depart ; son texte dit ce
@@ -6292,6 +6331,7 @@
   <script src="./moteur/entrainement-reprise.js"></script>
   <script src="./moteur/entrainement-ia.js"></script>
   <script src="./moteur/sauvegarde-complete.js"></script>
+  <script src="./moteur/ceintures-reunies.js"></script>
   <script src="./moteur/entrainement-reglages.js"></script>
   <script src="./moteur/entrainement-lecture.js"></script>
   <script src="./moteur/niveaux-ceinture.js"></script>
@@ -6466,6 +6506,7 @@
   <script src="./interface/entrainement-partie.js"></script>
   <script src="./interface/apercu-test.js"></script>
   <script src="./interface/sauvegarde-complete.js"></script>
+  <script src="./interface/import-ceintures.js"></script>
   <script src="./interface/tableau-stockage.js"></script>
   <script src="./interface/import-parties.js"></script>
   <script src="./interface/import-variantes.js"></script>
@@ -6597,6 +6638,7 @@
   <script src="./interface/autres-tableaux.js"></script>
   <script src="./interface/icones-actives.js"></script>
   <script src="./interface/raccourcis-reglages.js"></script>
+  <script src="./interface/renvois-aide.js"></script>
   <script src="./interface/icones-des-boutons.js"></script>
   <script src="./interface/aide-recherche.js"></script>
   <script src="./interface/aide-glossaire.js"></script>
@@ -9627,6 +9669,13 @@
       (message, action) => confirmation.demander(message, action, 'Remplacer'),
       demarrerRechargement
     );
+    demarrerExportDesCeintures(document.getElementById('bouton-exporter-ceintures'), document.getElementById('note-sauvegarde-complete'));
+    demarrerImportDesCeintures(
+      document.getElementById('bouton-importer-ceintures'),
+      document.getElementById('note-sauvegarde-complete'),
+      (message, action) => confirmation.demander(message, action, 'Ajouter', { titre: 'Ne change rien' }, { confirmerVert: true }),
+      demarrerRechargement
+    );
     // L'Entrainement (phase 36) : apres les listes des variantes et des puzzles. Seulement les jeux de son plateau
     // (interface/profils-entrainement.js, plateauDeLEntrainement ; moteur/variantes.js, duPlateau) : ceux du Grand Abalone
     // ont leurs propres ceintures (saab, 2026-12-02).
@@ -10335,6 +10384,7 @@
     rouvrirLesPanneauxRetenus();
     demarrerAutresTableaux();
     demarrerRaccourcisReglages();
+    demarrerRenvoisDeLAide(document.querySelector('#dialogue-aide .aide-corps'));
     mettreLesIconesDesBoutons();
     demarrerIconesActives(document.getElementById('message-demarrage-pendules'));
     demarrageFini(); // toujours en dernier

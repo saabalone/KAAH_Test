@@ -8117,6 +8117,51 @@ body:not(.face-a-face) .message-demarrage.attente-orion {
   cursor: pointer;
 }
 
+/* Les renvois entre l'Aide et les boutons (interface/renvois-aide.js). */
+.aide-corps p [data-icone], .aide-corps td [data-icone] { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.aide-corps .lien-aide [data-icone] { text-decoration: none; }
+.bouton-vers-l-aide {
+  width: var(--hauteur-commande);
+  height: var(--hauteur-commande);
+  padding: 0;
+  border: 2px solid var(--vert-demande);
+  border-radius: 50%;
+  background: #3a3a3a;
+  color: #ffffff;
+  font: bold 16px sans-serif;
+  cursor: pointer;
+}
+dialog > .bouton-vers-l-aide { position: absolute; top: 6px; right: 8px; }
+/* Dans les tableaux a cote du plateau : plus petit, la hauteur est comptee. */
+:is(#colonne-droite, .reflexion-ia, .panneau-bille) .bouton-vers-l-aide.bouton-vers-l-aide {
+  flex: none;
+  width: var(--hauteur-ligne-liste);
+  min-width: 0;
+  height: var(--hauteur-ligne-liste);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--vert-demande);
+  border-radius: 50%;
+  background: #3a3a3a;
+  color: #ffffff;
+  font-size: 14px;
+}
+:is(#panneau-embranchement, #panneau-occurrences) > h2 { display: flex; align-items: center; justify-content: space-between; }
+#sequence-barre .bouton-vers-l-aide.bouton-vers-l-aide, #commentaires-barre .bouton-vers-l-aide.bouton-vers-l-aide { margin: 0 4px 0 auto; }
+.reflexion-ia summary > .bouton-vers-l-aide.bouton-vers-l-aide { margin-left: 6px; }
+#panneau-conseils .entete-conseils h2 { margin-right: auto; }
+/* Sa place, au bout de la premiere ligne de la boite. */
+dialog:has(> .bouton-vers-l-aide) > :first-child { min-height: calc(var(--hauteur-commande) + 4px); padding-right: calc(var(--hauteur-commande) + 12px); }
+.rubrique-reglages > .bouton-vers-l-aide { float: right; margin: 0 0 4px 8px; }
+.aide-corps .lien-aide.aide-arrivee, .aide-corps .lien-aide.aide-arrivee * { background: #ffe14d; color: #000000; }
+/* Visible aussi tant que le plateau attend au loin (.attente-orion cache tout sauf la colonne). */
+.anneau-depuis-l-aide.anneau-depuis-l-aide { z-index: 1000; visibility: visible !important; }
+@media (prefers-reduced-motion: reduce) { .anneau-depuis-l-aide { animation: none; } }
+.montre-depuis-l-aide { outline: 4px solid #ffd400; outline-offset: 2px; animation: clignoter-depuis-l-aide 0.9s steps(1, end) infinite; }
+@keyframes clignoter-depuis-l-aide { 50% { outline-color: #000000; } }
+@media (prefers-reduced-motion: reduce) { .montre-depuis-l-aide { animation: none; } }
+
 /* Un titre de sujet et un titre de chapitre ne se confondent pas (saab, 2026-12-03 : « ils se mélangent qd c'est ouvert », « le gras ne
    suffit pas ») : le chapitre est plus grand ; le sujet, vert aussi, porte ouvert un bandeau et un trait vert le long de son texte. */
 .dialogue-aide .aide-corps > details > summary {
