@@ -2427,6 +2427,7 @@
           Dans les Réglages, chaque rubrique ouverte a aussi le sien.<br>
           Venu de l'Aide par un lien, le <b>?</b> des Réglages vous ramène à ce lien.<br>
           Les tableaux à côté du plateau aussi : Conseils, Séquence, Réflexion IA…</p>
+        <p>Dans une question ou un message, touchez un bouton nommé (icône, nom encadré) : KAAH vous le montre, sans l'actionner.</p>
       </details>
       <details class="aide-point">
         <summary data-icones="bouton-aide"><span>Aide : les couleurs des rubriques</span></summary>
@@ -2825,7 +2826,7 @@
         <p>Touchez un coup : le plateau y va.<br>
           Le coup regardé est <b>encadré</b>.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-rejouer-une-sequence-prevue" class="aide-point">
         <summary><span>Rejouer une séquence prévue</span></summary>
         <p>Touchez la <b>séquence prévue</b>.<br>
           Elle se rejoue sur un petit plateau, coup par coup.<br>
@@ -3049,7 +3050,7 @@
         <p><b>Noms</b> : le nom actuel de chaque profil, et son ancien nom.<br>
           C'est celui des anciens fichiers LabAl.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-nom-d-un-profil" class="aide-point">
         <summary><span>Le nom d'un profil</span></summary>
         <p>Il se calcule de ses réglages.<br>
           <b>Normal v5ElP2_v3</b> se lit :<br>
@@ -3564,7 +3565,7 @@
           L'<b>Historique</b> garde les versions.<br>
           Dans KAAH_Test, le tableau se lit sans se changer.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-jeux-par-grade" class="aide-point">
         <summary><span>Les jeux proposés à chaque grade</span></summary>
         <p>Les listes <b>Variantes</b> et <b>PZL</b> d'un grade les donnent.<br>
           <b>📌</b> : le jeu est imposé.</p>
@@ -4324,7 +4325,7 @@
           – <b>iPhone, dans Safari</b> : Partager, « Sur l'écran d'accueil ».</p>
         <p>Il marche ensuite hors ligne.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-la-premiere-ouverture" class="aide-point">
         <summary><span>La première ouverture</span></summary>
         <p>KAAH demande une seule fois s'il peut s'<b>installer</b>.<br>
           Il donne son poids.<br>
@@ -4344,7 +4345,7 @@
           Si la mention reste, touchez <b>Nouvelle version</b>.<br>
           Rien n'y fait ? <a href="./reparer.html">Réparer KAAH</a> recharge tous ses fichiers, sans toucher à vos parties.</p>
       </details>
-      <details class="aide-point">
+      <details id="aide-nouvelle-version" class="aide-point">
         <summary><span>Nouvelle version</span></summary>
         <p>Les boutons sont en haut de cette Aide.<br>
           Avec internet, KAAH vérifie tout seul (quelques Ko).</p>
@@ -6945,7 +6946,7 @@
         return;
       }
       const place = texteDeLaPlace(placeParZone(taillesDuStockage()));
-      window.alert(`Cette partie ne s'enregistre plus : le stockage du navigateur est plein (${place}).\n\nElle reste entière dans cette page. Pour ne pas la perdre :\n1. Téléchargez-la (icône Exporter de la colonne de gauche).\n2. ${faireDeLaPlace}\n3. Jouez ou naviguez d'un coup : elle s'enregistre de nouveau.`);
+      direSansBlocage(`Cette partie ne s'enregistre plus : le stockage du navigateur est plein (${place}).\n\nElle reste entière dans cette page. Pour ne pas la perdre :\n1. Téléchargez-la (icône Exporter de la colonne de gauche).\n2. ${faireDeLaPlace}\n3. Jouez ou naviguez d'un coup : elle s'enregistre de nouveau.`, SUJETS_DES_BOITES['dialogue-stockage-plein']);
     }
     // Au demarrage, rien n'a encore ete ecrit pour de vrai s'il n'y a pas
     // de partie reprise (rien a perdre avant le premier coup) : un texte
@@ -7153,6 +7154,15 @@
     // Confirmation avant Annuler/supprimer une branche (correctif de
     // disposition) : ne depend de rien d'autre, peut se creer avant
     // `partie` — voir interface/confirmation.js.
+    const direSansBlocage = demarrerLesMessagesSansBlocage({
+      dialogue: document.getElementById('dialogue-message'),
+      messages: document.getElementById('messages-sans-blocage'),
+      fermer: document.getElementById('bouton-fermer-message'),
+    });
+    // Un message qui nomme un bouton passe par la boite de KAAH, ou ce nom a son icone et se touche ; les autres restent dans celle
+    // du navigateur (saab, 2026-12-31). Un instant apres : devant l'Aide du demarrage, ou une boite que ce message precede.
+    const alerteDuNavigateur = window.alert.bind(window);
+    window.alert = (texte) => (nommeUnBouton(texte) ? void setTimeout(() => direSansBlocage(texte), 0) : alerteDuNavigateur(texte));
     const confirmation = demarrerConfirmation({
       dialogue: document.getElementById('dialogue-confirmation'),
       message: document.getElementById('message-confirmation'),
@@ -9172,7 +9182,7 @@
         proposerLaNouvelleVersion: (message) =>
           !navigator.serviceWorker?.controller
             ? window.alert(message)
-            : confirmation.demander(message, () => boutonNouvelleVersion.click(), 'Nouvelle version', { texte: 'Fermer' }, { confirmerVert: true, titreConfirmer: 'Cherche la nouvelle version de KAAH sur le site, et demande avant de la charger' }),
+            : confirmation.demander(message, () => boutonNouvelleVersion.click(), 'Nouvelle version', { texte: 'Fermer' }, { confirmerVert: true, titreConfirmer: 'Cherche la nouvelle version de KAAH sur le site, et demande avant de la charger', sujetDAide: SUJET_DE_LA_NOUVELLE_VERSION }),
         montrerLeLienAilleurs: demarrerLeLienAilleurs({
           dialogue: document.getElementById('dialogue-lien-ailleurs'),
           etapes: document.getElementById('etapes-lien-ailleurs'),
@@ -9185,13 +9195,7 @@
     );
     // Gardee des maintenant : une page rechargee avant le 1er coup doit retrouver la meme partie que l'autre appareil.
     if (positionChoisie?.direct) sauvegarderMaintenant(partie.obtenirArbre(), null);
-    if (directActif) {
-      window.alert = demarrerLesMessagesSansBlocage({
-        dialogue: document.getElementById('dialogue-message'),
-        messages: document.getElementById('messages-sans-blocage'),
-        fermer: document.getElementById('bouton-fermer-message'),
-      });
-    }
+    if (directActif) window.alert = (texte) => direSansBlocage(texte);
     setTimeout(() => partieDirecte.reprendre(), 0);
     const lienDirectRecu = lireLeLienDirect();
     if (lienDirectRecu) setTimeout(() => partieDirecte.ouvrirLeLien(lienDirectRecu), 0);
@@ -10158,7 +10162,7 @@
     function direLEchecDuChargement(texte) {
       bandeauDeMiseAJour(null);
       marquerLaVersionEnCours(null);
-      window.alert(texte);
+      direSansBlocage(texte, SUJET_DE_LA_NOUVELLE_VERSION);
     }
     function installationDejaProposee() {
       try {
@@ -10196,7 +10200,7 @@
         },
         'Installer',
         { texte: 'Plus tard' },
-        { enCouleur: [[NOM_VERSION_KAAH_TEST, 'version-nouvelle'], [laTaille, 'message-en-rouge']] }
+        { enCouleur: [[NOM_VERSION_KAAH_TEST, 'version-nouvelle'], [laTaille, 'message-en-rouge']], sujetDAide: SUJET_DE_L_INSTALLATION }
       );
     }
     function proposerLaMiseAJour({ version, tailleMo, charger }) {
@@ -10209,7 +10213,7 @@
         },
         'Charger',
         {},
-        { enCouleur: [[version, 'version-nouvelle'], [NOM_VERSION_KAAH_TEST, 'version-ancienne']] }
+        { enCouleur: [[version, 'version-nouvelle'], [NOM_VERSION_KAAH_TEST, 'version-ancienne']], sujetDAide: SUJET_DE_LA_NOUVELLE_VERSION }
       );
     }
     boutonNouvelleVersion.addEventListener('click', async () => {
@@ -10238,10 +10242,10 @@
       if (duSite && estPlusRecente(duSite)) return demander(() => proposerLeChargementForce(duSite));
       if (!verifiee || !duSite) {
         montrerLEtatDeLaVersion(null);
-        return window.alert(`Vérification impossible : pas d'internet ? Vous avez ${NOM_VERSION_KAAH_TEST} ; réessayez avec internet.`);
+        return direSansBlocage(`Vérification impossible : pas d'internet ? Vous avez ${NOM_VERSION_KAAH_TEST} ; réessayez avec internet.`, SUJET_DE_LA_NOUVELLE_VERSION);
       }
       montrerLEtatDeLaVersion('aJour');
-      window.alert(`Vous avez la dernière version : ${NOM_VERSION_KAAH_TEST}.`);
+      direSansBlocage(`Vous avez la dernière version : ${NOM_VERSION_KAAH_TEST}.`, SUJET_DE_LA_NOUVELLE_VERSION);
     });
     function proposerLeChargementForce(versionSurLeSite) {
       confirmation.demander(
@@ -10252,7 +10256,7 @@
         },
         'Forcer',
         undefined,
-        { confirmerVert: true, enCouleur: [[versionSurLeSite, 'version-nouvelle'], [NOM_VERSION_KAAH_TEST, 'version-ancienne']] }
+        { confirmerVert: true, enCouleur: [[versionSurLeSite, 'version-nouvelle'], [NOM_VERSION_KAAH_TEST, 'version-ancienne']], sujetDAide: SUJET_DE_LA_NOUVELLE_VERSION }
       );
     }
     // Apres la boite de chargement : l'alerte des ceintures (interface/alerte-ceintures.js),

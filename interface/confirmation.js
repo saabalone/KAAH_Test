@@ -27,6 +27,11 @@
 
 // `elements` : { dialogue, message, confirmer, refuser }.
 function demarrerConfirmation(elements) {
+  let sujetDeLAide = null;
+  // boutonVersLAide : interface/renvois-aide.js.
+  const versLAide = boutonVersLAide(() => sujetDeLAide);
+  versLAide.hidden = true;
+  elements.dialogue.append(versLAide);
   let rappelEnCours = null;
   let rappelDeRefus = null;
   let boutonObligatoire = false;
@@ -96,7 +101,11 @@ function demarrerConfirmation(elements) {
   // `enCouleur` : [[morceau, classe]...], des morceaux qui ne se traduisent pas (un nom de version) mis en couleur (saab,
   // 2026-12-10 : « mettre le nom de la nouvelle version en couleur et l'ancienne d'une autre couleur »).
   // `versLeHaut` : c'est le joueur du haut qui a touche ; en Face-a-face, la question se tourne vers lui (saab, 2026-12-12).
-  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null, enCouleur = null, titreConfirmer = '', versLeHaut = false, boutonObligatoire: obligatoire = false } = {}) {
+  // `sujetDAide` : le sujet de l'Aide ou mene le « ? » de la boite ; sans lui, pas de « ? » (saab, 2026-12-31 : « comme c'est la 1ere
+  // boite qu'on découvre ça serait bien »).
+  function demander(message, surConfirmation, texteConfirmer, refus = {}, { confirmerVert = false, neutre = false, enRouge = null, enCouleur = null, titreConfirmer = '', versLeHaut = false, boutonObligatoire: obligatoire = false, sujetDAide = null } = {}) {
+    sujetDeLAide = sujetDAide;
+    versLAide.hidden = !sujetDAide;
     boutonObligatoire = obligatoire;
     elements.dialogue.classList.toggle('dialogue-retourne', versLeHaut && document.body.classList.contains('face-a-face'));
     if (enCouleur) ecrireEnCouleur(message, enCouleur);

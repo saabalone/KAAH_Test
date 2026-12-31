@@ -88,6 +88,8 @@ const TRADUCTION_ANGLAIS = {
   "Ouvrir dans Chrome": "Open in Chrome",
   "Le lien reçu": "The link received",
   "Conseils": "Hints",
+  "icône Exporter": "Export icon",
+  "Importer (colonne de gauche)": "Import (left column)",
   "Séquence": "Sequence",
   "Pendules": "Clocks",
   "Réglages": "Settings",

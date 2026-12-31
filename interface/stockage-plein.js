@@ -49,7 +49,7 @@ function demarrerStockagePlein(elements, apresLeVidage) {
 
   function ouvrir(debut, fin) {
     const { partiesRetirees, partiesGardees } = ceQuiPart();
-    elements.texte.textContent = [
+    const texte = [
       ...debut,
       `Vider enlève d'ici :\n– toute la Corbeille ;\n– les recherches gardées ;\n– les parties les plus anciennes de Mes parties : ${partiesRetirees}.`,
       `Restent ici : les dernières parties, celle en cours et celles en ligne pas finies (${partiesGardees}), vos réglages, vos profils, l'Entraînement et l'historique des joueurs.`,
@@ -57,6 +57,8 @@ function demarrerStockagePlein(elements, apresLeVidage) {
       `N'utilisez pas « Importer tout » pour une partie : il remplacerait toutes vos données d'ici.`,
       ...fin,
     ].join('\n\n');
+    elements.texte.textContent = traduire(texte) ?? texte;
+    illustrerLesBoutonsCites(elements.texte); // interface/boutons-cites.js
     elements.dialogue.showModal();
   }
   const placePrise = () => texteDeLaPlace(placeParZone(taillesDuStockage()));

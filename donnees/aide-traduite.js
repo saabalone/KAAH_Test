@@ -2500,6 +2500,7 @@ const AIDE_TRADUITE = [
   ["L'Aide s'ouvre sur ce sujet ; fermez-la pour revenir à la boîte.", "The Help opens on that subject; close it to come back to the box.", "La Ayuda se abre en ese tema; ciérrala para volver a la ventana."],
   ["Dans les Réglages, chaque rubrique ouverte a aussi le sien.", "In the Settings, each open section has its own too.", "En los Ajustes, cada sección abierta también tiene el suyo."],
   ["Venu de l'Aide par un lien, le <b>?</b> des Réglages vous ramène à ce lien.", "If a link in the Help brought you there, the <b>?</b> in the Settings takes you back to that link.", "Si llegaste por un enlace de la Ayuda, el <b>?</b> de los Ajustes te devuelve a ese enlace."],
+  ["Dans une question ou un message, touchez un bouton nommé (icône, nom encadré) : KAAH vous le montre, sans l'actionner.", "In a question or a message, touch a named button (icon, framed name): KAAH shows it to you, without pressing it.", "En una pregunta o un mensaje, toca un botón nombrado (icono, nombre enmarcado): KAAH te lo muestra, sin pulsarlo."],
   ["Les tableaux à côté du plateau aussi : Conseils, Séquence, Réflexion IA…", "The tables beside the board too: Hints, Sequence, AI thinking…", "Las tablas al lado del tablero también: Consejos, Secuencia, Reflexión de la IA…"],
   ["<span>Aide : les couleurs des rubriques</span>", "<span>Help: the colours of the sections</span>", "<span>Ayuda: los colores de las secciones</span>"],
   ["En <b>vert</b> : pas encore ouverte.", "In <b>green</b>: not opened yet.", "En <b>verde</b>: aún no abierta."],

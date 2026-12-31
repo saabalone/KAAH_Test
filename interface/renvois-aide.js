@@ -39,6 +39,22 @@ const SUJETS_DES_BOITES = {
   'dialogue-stockage-plein': 'aide-stockage-plein',
   'dialogue-nom-joueur': 'aide-nom-des-joueurs',
   'dialogue-dossier-exports': 'aide-fichiers-exportes',
+  'dialogue-liste-entrainement': 'aide-jeux-par-grade',
+  'dialogue-recapitulatif-tournoi': 'aide-tournoi-creer',
+  'dialogue-machine-tournoi': 'aide-tournoi-creer',
+  'dialogue-verifications-joueur': 'aide-tournoi-jouer',
+  'dialogue-verifications-ronde': 'aide-tournoi-recevoir',
+  'dialogue-qr': 'aide-tournoi-envois',
+  'dialogue-lien-ailleurs': 'aide-direct-sans-scanner',
+  'dialogue-position-my': 'aide-variantes-et-puzzles',
+  'dialogue-import-variantes': 'aide-variantes-et-puzzles',
+  'dialogue-import-parties': 'aide-importer-une-sauvegarde',
+  'dialogue-comparaison-kaiga': 'aide-comparer-les-profils-ia',
+  'dialogue-noms-profils-ia': 'aide-nom-d-un-profil',
+  'dialogue-noms-profils-kaiga': 'aide-nom-d-un-profil',
+  'dialogue-noms-fin': 'aide-nom-des-joueurs',
+  'dialogue-sequence-prevue': 'aide-rejouer-une-sequence-prevue',
+  'dialogue-code-correspondance': 'aide-correspondance',
 };
 const SUJETS_DES_RUBRIQUES = {
   plateau: 'aide-fond-du-plateau',
@@ -67,6 +83,9 @@ const SUJETS_DES_TABLEAUX = {
   '#reflexion-ia > summary': 'aide-le-tableau-reflexion-ia',
   '#reflexion-ia .recherche-ia > summary': 'aide-recherche-par-1er-coup',
 };
+// Les questions de l'installation et des nouvelles versions (interface/confirmation.js, `sujetDAide`).
+const SUJET_DE_L_INSTALLATION = 'aide-la-premiere-ouverture';
+const SUJET_DE_LA_NOUVELLE_VERSION = 'aide-nouvelle-version';
 // Le panneau qui flotte sur le plateau (interface/infos-case.js) : une bille, ou une aire.
 const SUJET_D_UNE_BILLE = 'aide-panneau-d-une-bille';
 const SUJET_D_UNE_AIRE = 'aide-evaluer-une-aire-du-plateau-ordinateur';
@@ -77,7 +96,7 @@ const CLASSE_MONTRE_DEPUIS_L_AIDE = 'montre-depuis-l-aide';
 // Dans la colonne, l'anneau de la Demo (styles.css), pose par-dessus la page : la colonne coupe ce qui depasse d'une icone, et
 // le tour de celle-ci ne se voyait pas (saab, 2026-12-31 : « l’icone clignote mais on ne voit pas bien »).
 const MARGE_DE_L_ANNEAU_PX = 4;
-function poserLAnneauSur(icone) {
+function poserLAnneauSur(icone, parent) {
   const cadre = icone.getBoundingClientRect();
   const anneau = Object.assign(document.createElement('div'), { className: 'anneau-visite-demo anneau-depuis-l-aide' });
   // Jamais hors de l'ecran : la colonne en touche le bord.
@@ -89,7 +108,7 @@ function poserLAnneauSur(icone) {
     width: `${cadre.right + MARGE_DE_L_ANNEAU_PX - gauche}px`,
     height: `${cadre.bottom + MARGE_DE_L_ANNEAU_PX - haut}px`,
   });
-  document.body.append(anneau);
+  parent.append(anneau);
   return () => anneau.remove();
 }
 
@@ -100,10 +119,11 @@ function soulignerDansLaBoite(element) {
 
 // Jusqu'au toucher suivant, ou 8 secondes.
 let eteindreLAnneau = () => {};
-function entourerLeBoutonCite(element) {
+// `boite` : celle d'ou l'on montre une icone de la colonne ; l'anneau y est pose, sinon elle passerait devant.
+function entourerLeBoutonCite(element, boite = null) {
   eteindreLAnneau();
   element.scrollIntoView({ block: 'center', inline: 'nearest' });
-  const eteindre = element.closest('dialog') ? soulignerDansLaBoite(element) : poserLAnneauSur(element);
+  const eteindre = element.closest('dialog') ? soulignerDansLaBoite(element) : poserLAnneauSur(element, boite ?? document.body);
   eteindreLAnneau = eteindre;
   for (const evenement of ['pointerdown', 'resize', 'wheel']) window.addEventListener(evenement, eteindre, { once: true, capture: true });
   setTimeout(eteindre, DUREE_DE_L_ANNEAU_MS);
@@ -143,13 +163,29 @@ function montrerDansLaColonne(id) {
   entourerLeBoutonCite(bouton);
 }
 
-// `lien` : l'endroit precis de ce sujet ou revenir, s'il y en a un.
+// Un bouton nomme dans une question ou une note (interface/boutons-cites.js, data-montre-bouton ; saab, 2026-12-31 : « On pourrait
+// aussi les rendre actifs, ainsi que "i" de Aide ») : montre, jamais actionne, et la boite reste ouverte.
+function montrerLeBoutonNomme(nom) {
+  const boite = nom.closest('dialog');
+  const id = nom.dataset.montreBouton;
+  const bouton = document.getElementById(id);
+  if (id === 'bouton-aide') {
+    const versLAide = boite?.querySelector(':scope > .bouton-vers-l-aide:not([hidden])');
+    return versLAide ? versLAide.click() : ouvrirLAideSur(null);
+  }
+  if (bouton?.closest('dialog')?.id === 'dialogue-aide') ouvrirLAideSur(null);
+  // Une icone cachee par ce joueur, ou une question tournee vers le joueur du haut (Face-à-face) : rien a entourer.
+  if (!bouton || bouton.getClientRects().length === 0 || (boite && getComputedStyle(boite).transform !== 'none')) return;
+  entourerLeBoutonCite(bouton, boite);
+}
+
+// `sujet` null : l'Aide la ou on l'avait laissee. `lien` : l'endroit precis de ce sujet ou revenir, s'il y en a un.
 function ouvrirLAideSur(sujet, lien) {
   const aide = document.getElementById('dialogue-aide');
   // Deja ouverte dessous : la rouvrir la ramene devant.
   if (aide.open) aide.close();
   document.getElementById('bouton-aide').click();
-  if (!aide.open) return;
+  if (!aide.open || !sujet) return;
   for (const surligne of aide.querySelectorAll('.aide-arrivee')) surligne.classList.remove('aide-arrivee');
   ouvrirLeSujet(sujet);
   if (!lien) return;
@@ -169,6 +205,10 @@ function boutonVersLAide(quelSujet) {
 }
 
 function demarrerRenvoisDeLAide(corps) {
+  document.addEventListener('click', (evenement) => {
+    const nom = evenement.target.closest('[data-montre-bouton]');
+    if (nom) montrerLeBoutonNomme(nom);
+  });
   corps.addEventListener('click', (evenement) => {
     const chemin = evenement.target.closest('[data-rubrique-citee]');
     if (chemin) {

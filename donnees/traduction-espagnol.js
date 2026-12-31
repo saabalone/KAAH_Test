@@ -163,6 +163,8 @@ const TRADUCTION_ESPAGNOL = {
   "Ajouter à My": "Añadir a My",
   "Permutations": "Permutaciones",
   "Réflexion IA": "Reflexión IA",
+  "icône Exporter": "icono Exportar",
+  "Importer (colonne de gauche)": "Importar (columna izquierda)",
   "(facultatif)": "(opcional)",
   "Niveau moyen": "Nivel medio",
   "Coup suivant": "Jugada siguiente",

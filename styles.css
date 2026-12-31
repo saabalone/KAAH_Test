@@ -7476,6 +7476,9 @@ label[title] {
 }
 
 /* Un bouton nomme dans un texte (interface/boutons-cites.js) : son dessin, qui ne se touche pas. */
+#messages-sans-blocage p { white-space: pre-line; }
+[data-montre-bouton] { cursor: pointer; }
+.nom-cite { text-decoration: underline dotted; text-underline-offset: 3px; }
 .bouton-dialogue.bouton-cite {
   display: inline-block;
   width: auto;
@@ -8131,7 +8134,10 @@ body:not(.face-a-face) .message-demarrage.attente-orion {
   font: bold 16px sans-serif;
   cursor: pointer;
 }
+dialog > .bouton-vers-l-aide[hidden] { display: none; }
 dialog > .bouton-vers-l-aide { position: absolute; top: 6px; right: 8px; }
+/* Une question garde toute sa largeur, sinon ses lignes se coupent : le « ? » au-dessus du texte. */
+#dialogue-confirmation:has(> .bouton-vers-l-aide:not([hidden])) > #message-confirmation { padding: 12px 0 0; }
 /* Dans les tableaux a cote du plateau : plus petit, la hauteur est comptee. */
 :is(#colonne-droite, .reflexion-ia, .panneau-bille) .bouton-vers-l-aide.bouton-vers-l-aide {
   flex: none;
@@ -8152,7 +8158,7 @@ dialog > .bouton-vers-l-aide { position: absolute; top: 6px; right: 8px; }
 .reflexion-ia summary > .bouton-vers-l-aide.bouton-vers-l-aide { margin-left: 6px; }
 #panneau-conseils .entete-conseils h2 { margin-right: auto; }
 /* Sa place, au bout de la premiere ligne de la boite. */
-dialog:has(> .bouton-vers-l-aide) > :first-child { min-height: calc(var(--hauteur-commande) + 4px); padding-right: calc(var(--hauteur-commande) + 12px); }
+dialog:has(> .bouton-vers-l-aide:not([hidden])) > :first-child { min-height: calc(var(--hauteur-commande) + 4px); padding-right: calc(var(--hauteur-commande) + 12px); }
 .rubrique-reglages > .bouton-vers-l-aide { float: right; margin: 0 0 4px 8px; }
 .aide-corps .lien-aide.aide-arrivee, .aide-corps .lien-aide.aide-arrivee * { background: #ffe14d; color: #000000; }
 /* Visible aussi tant que le plateau attend au loin (.attente-orion cache tout sauf la colonne). */
